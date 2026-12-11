@@ -89,6 +89,7 @@ struct WorkspaceEditor: View {
       Button("Duplicate") { hub.duplicate(workspace) }
       Button("Open Workspace", systemImage: "arrow.up.forward.app") { hub.open(workspace) }
         .buttonStyle(PrimaryButtonStyle())
+        .fixedSize()
         .disabled(!workspace.items.contains(where: \.isEnabled))
         .help(
           workspace.items.contains(where: \.isEnabled)

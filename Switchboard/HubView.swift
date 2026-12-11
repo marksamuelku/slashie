@@ -60,7 +60,8 @@ struct HubView: View {
     } message: { _ in
       Text("Its apps and tabs are removed from Switchboard. The apps stay installed.")
     }
-    .frame(minWidth: 800, minHeight: 520)
+    // The inspector's 288 pt comes out of the editor, whose header needs about 512.
+    .frame(minWidth: isInspectorPresented ? 1088 : 800, minHeight: 520)
     // AppKit focuses the name field when the window opens, with its text selected: a stray key
     // would replace the name, and quitting saves it. The window isn't key yet when the app opens
     // in the background, so it's found by the Window scene's id, not as the key window.

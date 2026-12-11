@@ -27,7 +27,10 @@ struct LaunchPlan: Equatable {
 
   /// `browsers` is what `ChromiumBrowser.detectInstalled()` found: the profile is checked
   /// against it because a Chromium browser silently creates a profile directory it doesn't have.
-  init(_ workspace: Workspace, browsers: [DetectedBrowser]) {
+  /// `installed` tells a missing browser from one never opened, which detection leaves out too.
+  init(
+    _ workspace: Workspace, installed: Set<ChromiumBrowser>, browsers: [DetectedBrowser]
+  ) {
     for (item, app) in workspace.apps where item.isEnabled {
       if FileManager.default.fileExists(atPath: app.url.path) {
         apps.append(AppLaunch(item: item.id, name: app.name, app: app.url, opens: app.opens))
@@ -47,11 +50,15 @@ struct LaunchPlan: Equatable {
     case .safari:
       self.tabs = .safari(urls: urls, items: items)
     case .chromium(let browser, let directory):
-      guard let detected = browsers.first(where: { $0.browser == browser }) else {
+      guard installed.contains(browser) else {
         fail(items, "\(browser.rawValue) isn’t installed.")
         return
       }
-      guard case .success(let profiles) = detected.profiles else {
+      // A browser never opened has no Local State, so no profiles.
+      guard
+        case .success(let profiles) = browsers.first(where: { $0.browser == browser })?.profiles
+          ?? .success([])
+      else {
         fail(
           items,
           "Couldn’t check that the \(browser.rawValue) profile still exists. Settings › Browser Profiles says why."

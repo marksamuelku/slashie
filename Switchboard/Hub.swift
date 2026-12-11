@@ -96,7 +96,13 @@ final class Hub {
   }
 
   func open(_ workspace: Workspace) {
-    let plan = LaunchPlan(workspace, browsers: ChromiumBrowser.detectInstalled())
+    let plan = LaunchPlan(
+      workspace,
+      installed: Set(
+        ChromiumBrowser.allCases.filter {
+          NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0.bundleIdentifier) != nil
+        }),
+      browsers: ChromiumBrowser.detectInstalled())
     let toast = OpenToast(
       workspace: workspace.name, apps: workspace.apps.filter(\.item.isEnabled).count,
       tabs: workspace.tabs.filter(\.item.isEnabled).count)
