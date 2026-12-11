@@ -57,7 +57,7 @@ private struct BrowserProfilesSettings: View {
                 Divider().overlay(Color(.outlineVariant))
               }
             case .failure(let error):
-              UnreadableRow(browser: detected.browser, error: error)
+              UnreadableRow(browser: detected.browser, failure: LocalStateFailure(error))
               Divider().overlay(Color(.outlineVariant))
             }
           }
@@ -72,6 +72,13 @@ private struct BrowserProfilesSettings: View {
     .padding(24)
     .frame(minHeight: 600, alignment: .top)
     .background(Color(.neutralBg))
+    // Coming back from System Settings with Full Disk Access granted shows the profiles with no
+    // rescan.
+    .onReceive(
+      NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
+    ) { _ in
+      browsers = ChromiumBrowser.detectInstalled()
+    }
   }
 }
 
@@ -108,23 +115,40 @@ private struct ProfileRow: View {
 
 private struct UnreadableRow: View {
   let browser: ChromiumBrowser
-  let error: any Error
+  let failure: LocalStateFailure
 
   var body: some View {
-    Label {
-      // A file that can't be opened (permissions) isn't a damaged one; say which.
-      Text(
-        error is DecodingError
-          ? "Couldn’t read \(browser.rawValue)’s profiles: its Local State file isn’t in the expected format."
-          : "Couldn’t read \(browser.rawValue)’s profiles: \(error.localizedDescription)"
-      )
+    HStack(spacing: 12) {
+      Label {
+        switch failure {
+        case .needsFullDiskAccess:
+          VStack(alignment: .leading, spacing: 4) {
+            Text(browser.rawValue)
+              .font(.system(size: 14, weight: .semibold))
+            Text("Switchboard needs Full Disk Access to read this browser’s profiles.")
+          }
+        case .unexpectedFormat:
+          Text(
+            "Couldn’t read \(browser.rawValue)’s profiles: its Local State file isn’t in the expected format."
+          )
+        case .other(let reason):
+          Text("Couldn’t read \(browser.rawValue)’s profiles: \(reason)")
+        }
+      } icon: {
+        Image(systemName: "exclamationmark.triangle.fill")
+          .foregroundStyle(Color(.warning))
+      }
       .foregroundStyle(Color(.neutralText))
-    } icon: {
-      Image(systemName: "exclamationmark.triangle.fill")
-        .foregroundStyle(Color(.warning))
+      Spacer()
+      if failure == .needsFullDiskAccess {
+        Button("Open System Settings") {
+          NSWorkspace.shared.open(
+            URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")!
+          )
+        }
+      }
     }
     .font(.system(size: 12))
-    .frame(maxWidth: .infinity, alignment: .leading)
     .padding(16)
   }
 }

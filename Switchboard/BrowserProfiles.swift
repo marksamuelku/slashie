@@ -96,3 +96,18 @@ enum LocalState {
     }
   }
 }
+
+enum LocalStateFailure: Equatable {
+  /// macOS refuses another app's data to an app without Full Disk Access.
+  case needsFullDiskAccess
+  case unexpectedFormat
+  case other(reason: String)
+
+  init(_ error: any Error) {
+    switch error {
+    case CocoaError.fileReadNoPermission: self = .needsFullDiskAccess
+    case is DecodingError: self = .unexpectedFormat
+    default: self = .other(reason: error.localizedDescription)
+    }
+  }
+}
