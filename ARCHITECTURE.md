@@ -10,8 +10,8 @@ docs/decisions/, not here.
 ## Overview
 
 One native macOS app (SwiftUI, with AppKit where SwiftUI falls short), built from `project.yml`
-by XcodeGen. Today it is the hub window, where workspaces are created, edited and saved, and a
-Settings window that lists browser profiles. The parts listed as planned don't exist yet; a PR
+by XcodeGen. Today it is the hub window, where workspaces are created, edited, saved and opened,
+and a Settings window that lists browser profiles and the workspaces using each. The parts listed as planned don't exist yet; a PR
 that adds one moves it from planned to real.
 
 ## Parts
@@ -20,14 +20,15 @@ that adds one moves it from planned to real.
 |---|---|---|
 | App | `Switchboard/` | the app entry and every screen |
 | Workspace store | `Switchboard/WorkspaceStore.swift`, `Switchboard/Workspace.swift` | the workspace model and the JSON file it is saved to |
-| Hub | `Switchboard/Hub.swift`, `Switchboard/HubView.swift`, `Switchboard/WorkspaceEditor.swift` and its sheets | the one window: sidebar, editor, selection and the menu bar commands |
+| Hub | `Switchboard/Hub.swift`, `Switchboard/HubView.swift`, `Switchboard/WorkspaceEditor.swift`, `Switchboard/BrowserProfileCard.swift` and the sheets | the one window: sidebar, editor, the inspector's browser profile card, selection, the menu bar commands and the "Opening …" toast |
+| Launcher | `Switchboard/Launcher.swift` | the launch plan (what opens, with which arguments, in which profile, and what can't) as plain data, and running it |
 | Design tokens | `Switchboard/Assets.xcassets`, `Switchboard/Tokens.swift` | `DESIGN.md`'s colours (one colour set per token, light and dark) and type sizes |
 | Profile detection | `Switchboard/BrowserProfiles.swift` | finding installed Chromium browsers (Chrome, Brave, Edge) and reading their profiles |
 | Tests | `SwitchboardTests/` | Swift Testing tests, hosted in the app |
 | Build | `project.yml`, `Makefile` | the Xcode project spec and the one-word commands |
 | Mockups | `docs/design/mockups/` | HTML prototypes of the eight v1 screens (reference only) |
 
-Planned: a launcher (apps, documents, browser profiles), a window-layout
+Planned: a window-layout
 module (Accessibility), a session capture, global hotkeys, the menu bar popover and the quick
 switcher.
 
@@ -36,12 +37,13 @@ switcher.
 One JSON file at `~/Library/Application Support/Switchboard/workspaces.json`, written only by
 the app: an array of workspaces, each with its name, icon and one ordered list of items. An item
 is an app (its bundle, the documents, folders and URLs it opens with, a note) or a tab (title and
-URL), tagged by a `type` field, and can be turned off without being removed. The whole file is
+URL), tagged by a `type` field, and can be turned off without being removed. A workspace's
+browser profile is optional (absent in files saved before it existed): the browser's bundle id,
+plus the profile directory for a Chromium browser. The whole file is
 rewritten on every change. A file that can't be read is renamed to
 `workspaces-unreadable-<time>.json` beside it, never overwritten, and the hub says so.
 
-Planned in the same file: launch groups, each workspace's browser profile, saved window frames
-and hotkeys.
+Planned in the same file: launch groups, saved window frames and hotkeys.
 
 Browser profiles are read, never written, from each Chromium browser's `Local State` JSON file
 under `~/Library/Application Support/` (`profile.info_cache` maps each profile directory to its
@@ -62,5 +64,12 @@ missing is left out, one whose file macOS refuses asks for Full Disk Access with
 System Settings, one whose file can't be decoded or read otherwise shows a note in its row, and
 Safari is always listed as its default profile only.
 
-Planned, the one to trace once it exists: opening a workspace (apps launched, tabs opened in the
-profile, windows placed, the other workspaces kept, hidden or quit).
+Opening a workspace ("Open Workspace" in the editor, or ⌘O): the hub reads the browser
+profiles again and builds a launch plan. Each enabled app whose bundle exists is opened with its
+documents through `NSWorkspace` (a running one is brought forward). The enabled tabs open in one
+new window: a Chromium browser is launched as a new instance with `--profile-directory` and
+`--new-window`, which hands them to the running browser; Safari gets an Apple Events script
+(`docs/decisions/0004-opening-tabs-in-a-profile.md`). An item that can't open (app gone,
+browser not installed, profile gone or unconfirmable, Automation refused) is marked with the
+reason in the editor until the next open, and the toast counts it. Planned: windows placed, the
+other workspaces kept, hidden or quit.
