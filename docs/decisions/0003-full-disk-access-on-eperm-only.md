@@ -23,5 +23,6 @@ to check and the rescan step, with no button.
 
 - A refusal reported without an underlying POSIX error also gets the other-reason note, with
   Cocoa's own description, not the Full Disk Access one.
-- That macOS 27 reports a Full Disk Access refusal as EPERM is known from #3 and #9; no test
-  covers it, because a test run can't produce a privacy refusal.
+- On macOS 27.2, reading Chrome's `Local State` from a process without Full Disk Access failed
+  with Cocoa error 257 over POSIX error 1, EPERM (checked for #14). A test run can't produce a
+  privacy refusal, so the unit test builds that error by hand.
