@@ -64,9 +64,12 @@ struct AppIcon: View {
 }
 
 extension URL {
-  /// A file's name, or a web URL without its scheme.
+  /// A web URL as a person reads it: the host and path in Unicode, not punycode and %-escapes.
+  var displayAddress: String { formatted(.url.port(.always).query(.always).fragment(.always)) }
+
+  /// A file's name, or a web URL's display address without its scheme.
   var displayName: String {
-    isFileURL ? lastPathComponent : absoluteString.replacing(/^https?:\/\//.ignoresCase(), with: "")
+    isFileURL ? lastPathComponent : displayAddress.replacing(/^https?:\/\//.ignoresCase(), with: "")
   }
 }
 

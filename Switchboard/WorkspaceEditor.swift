@@ -167,7 +167,7 @@ private struct TabRow: View {
         .help("Drag to reorder")
       VStack(alignment: .leading, spacing: 2) {
         Text(tab.title).font(.titleMd).foregroundStyle(Color(.neutralText))
-        Text(tab.url.absoluteString).font(.monoSm).foregroundStyle(Color(.onSurfaceVariant))
+        Text(tab.url.displayAddress).font(.monoSm).foregroundStyle(Color(.onSurfaceVariant))
       }
       .lineLimit(1)
       .opacity(isEnabled ? 1 : 0.5)

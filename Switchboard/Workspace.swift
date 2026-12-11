@@ -1,4 +1,5 @@
 import Foundation
+import Network
 
 struct Workspace: Codable, Identifiable, Hashable {
   var id = UUID()
@@ -34,10 +35,11 @@ struct Workspace: Codable, Identifiable, Hashable {
   /// A copy with fresh ids, named so it doesn't clash with `existing`.
   func duplicated(among existing: [Workspace]) -> Workspace {
     let names = Set(existing.map { $0.name.lowercased() })
-    var copyName = "\(name) copy"
+    let base = name.replacing(#/ copy( \d+)?$/#, with: "")
+    var copyName = "\(base) copy"
     var number = 2
     while names.contains(copyName.lowercased()) {
-      copyName = "\(name) copy \(number)"
+      copyName = "\(base) copy \(number)"
       number += 1
     }
     var copy = Workspace(name: copyName, icon: icon, items: items)
@@ -100,18 +102,26 @@ struct TabItem: Codable, Hashable {
     // The lenient parse turns an internationalised host into punycode (bücher.de).
     guard let url = URL(string: isBare ? "https://\(trimmed)" : trimmed),
       let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme),
-      let host = url.host(percentEncoded: false)
+      let host = url.host(percentEncoded: false)?.lowercased(),
+      // A saved password would show in the hub and the file. With https:// put in front,
+      // "mailto:a@b.com" reads as user info too.
+      url.user() == nil, url.password() == nil,
+      (1...65535).contains(url.port ?? 1)
     else { return nil }
-    // With https:// put in front, "mailto:a@b.com" reads as user info.
-    if isBare, url.user() != nil { return nil }
-    if host == "localhost" { return url }
-    // Dotted labels of letters, digits and inner hyphens, ending in a name or forming an IPv4
-    // address: this refuses ".", "example..com", "-.-" and "1.2".
-    let labels = host.split(separator: ".", omittingEmptySubsequences: false)
+    // The parser doesn't check an IPv6 address between brackets.
+    if host.contains(":") { return IPv6Address(host) == nil ? nil : url }
+    // A trailing dot marks a fully qualified name: "example.com." is example.com.
+    let name = host.hasSuffix(".") ? host.dropLast() : Substring(host)
+    if name == "localhost" { return url }
+    let labels = name.split(separator: ".", omittingEmptySubsequences: false)
+    if labels.allSatisfy({ $0.allSatisfy(\.isNumber) }) {
+      return labels.count == 4 && labels.allSatisfy { UInt8($0) != nil } ? url : nil
+    }
+    // Dotted labels of letters, digits and inner hyphens, ending in a name: this refuses ".",
+    // "example..com" and "-.-".
     guard labels.count > 1,
-      labels.allSatisfy({ $0.wholeMatch(of: /[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?/) != nil }),
+      labels.allSatisfy({ $0.wholeMatch(of: /[a-z0-9]([a-z0-9-]*[a-z0-9])?/) != nil }),
       labels.last!.contains(where: \.isLetter)
-        || (labels.count == 4 && labels.allSatisfy { $0.allSatisfy(\.isNumber) })
     else { return nil }
     return url
   }

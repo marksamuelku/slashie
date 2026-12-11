@@ -37,6 +37,14 @@ struct WorkspaceTests {
     ("1.2", nil),
     ("192.168.0.1/admin", "https://192.168.0.1/admin"),
     ("bücher.de", "https://xn--bcher-kva.de"),
+    ("http://[::1]:8080/", "http://[::1]:8080/"),
+    ("http://[::g]/", nil),
+    ("example.com.", "https://example.com."),
+    ("LOCALHOST:4100", "https://LOCALHOST:4100"),
+    ("localhost.", "https://localhost."),
+    ("999.1.1.1", nil),
+    ("example.com:99999", nil),
+    ("http://user:pw@example.com", nil),
   ])
   func `tab URL validation`(text: String, expected: String?) {
     #expect(TabItem.validatedURL(text)?.absoluteString == expected)
@@ -69,5 +77,12 @@ struct WorkspaceTests {
     #expect(copy.id != original.id)
     #expect(copy.items.first?.id != item.id)
     #expect(copy.items.first?.kind == item.kind)
+  }
+
+  @Test func `a duplicate of a copy numbers the copy`() {
+    let original = Workspace(name: "Acme", icon: "briefcase")
+    let copy = Workspace(name: "Acme copy", icon: "briefcase")
+
+    #expect(copy.duplicated(among: [original, copy]).name == "Acme copy 2")
   }
 }

@@ -37,6 +37,9 @@ struct HubView: View {
       Text("Its apps and tabs are removed from Switchboard. The apps stay installed.")
     }
     .frame(minWidth: 800, minHeight: 520)
+    // AppKit focuses the name field when the window opens, with its text selected: a stray key
+    // would replace the name, and quitting saves it.
+    .onAppear { NSApp.keyWindow?.makeFirstResponder(nil) }
   }
 
   private var sidebar: some View {
