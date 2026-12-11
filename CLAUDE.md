@@ -27,19 +27,34 @@ The one place kit skills and agents read project facts from. Change a fact here,
   <!-- Worktrees live in .worktrees/. Each one's port is saved in <git-dir>/dev-port and
   registered in ~/.config/agent-kit/ports. -->
 - **Browser tool for `/qa`:** playwright (the server name in `.mcp.json`). It applies only to the
-  docs site, once there is one: the app is native, so a browser can't test it. QA for an app
-  change means `make run` and driving the app by hand (or with computer use), on the ticket's
-  worktree.
+  docs site, once there is one: the app is native, so `/qa` follows **Native QA** below.
   <!-- Or claude-in-chrome: the Claude in Chrome browser extension provides it, with no
   .mcp.json entry. Then allow "mcp__claude-in-chrome__*" in .claude/settings.json, or an
   unattended /qa stalls on permission prompts. -->
-- **Parallel QA:** no
+- **Parallel QA:** yes
   <!-- yes: /qa on several tickets starts a side session per ticket, each with its own browser.
   no: one ticket at a time. No when the stack holds a fixed port besides the dev port (a
   database, an API, Docker services), or the browser tool is claude-in-chrome. Needs
   "--isolated" in the browser server's .mcp.json args, so each session gets a fresh, logged-out
   profile: without it a second Playwright browser fails with "Browser is already in use" (tested).
   Chrome DevTools MCP documents the same flag; not tested here. -->
+- **Native QA:** `/agent-kit:qa` runs with these replacements, because the app has no dev server
+  and no browser surface. Everything else in the skill (rounds, fixes, verdict, PR body) holds.
+  - Preflight's browser check and step 1's dev server don't apply. Instead, in the worktree, run
+    `make build`, make a throwaway home (`mktemp -d`), and launch that build with it:
+    `open -n --env CFFIXED_USER_HOME=<tmp> .build/DerivedData/Build/Products/Debug/Switchboard.app`
+    (light appearance: add `--args -NSRequiresAquaSystemAppearance YES`). Note the new PID; quit
+    only that PID when QA ends.
+  - The tester drives that process with `osascript` (System Events, `first process whose unix id
+    is <pid>`; right-click menus with `perform action "AXShowMenu"`), and screenshots its windows
+    with `screencapture -x -o -l<window number>`, the number from `CGWindowListCopyWindowInfo`
+    filtered by that PID. Phone width doesn't apply. In place of the browser console, read
+    `log show --last 5m --predicate 'processIdentifier == <pid>'`.
+  - Never read or write the real home's Switchboard data, and never drive another Switchboard
+    instance (the person's own may be running): always target by PID.
+  - A fresh ad-hoc build has no Accessibility or Full Disk Access grant, and QA can't grant one
+    unattended. Test the refused path for real; list the granted path under "not checked" for
+    the person.
 - **Copy into worktrees:** none (gitignored files a new worktree needs)
 - **Runner:** herdr
   <!-- To switch, edit this line, then commit and push it to the main branch before the next
