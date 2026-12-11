@@ -147,20 +147,22 @@ final class PermissionHelper: NSObject {
 
     show(dragging: false)
     tile.onDragStart = { [unowned self] in show(dragging: true) }
-    // A drop on the list keeps the confirm copy up while macOS asks for Touch ID.
-    tile.onDragEnd = { [unowned self] point in
+    // A drop the list took keeps the confirm copy up while macOS asks for Touch ID.
+    tile.onDragEnd = { [unowned self] point, operation in
       tile.alphaValue = 1
-      if !settingsFrame.contains(point) { show(dragging: false) }
+      if !settingsFrame.contains(point) || operation.isEmpty { show(dragging: false) }
     }
 
     tasks = [
       Task {
-        // Another app's window sends no move events, so its frame is polled.
-        while (try? await Task.sleep(for: .seconds(0.15))) != nil { follow() }
+        // Another app's window sends no move events, so its frame is polled. A sleep that ended
+        // just before close() still returns normally, and a follow() then would show the closed
+        // helper again, so cancellation is checked after it too.
+        while (try? await Task.sleep(for: .seconds(0.15))) != nil, !Task.isCancelled { follow() }
       },
       Task {
         for _ in 0..<300 {
-          guard (try? await Task.sleep(for: .seconds(1))) != nil else { return }
+          guard (try? await Task.sleep(for: .seconds(1))) != nil, !Task.isCancelled else { return }
           if permission.isGranted {
             // The cooperative activate() is refused while System Settings is frontmost (tried on
             // macOS 27.2, as was NSRunningApplication.activate); only this deprecated call works.
@@ -257,7 +259,7 @@ private final class CutoutView: NSView {
 /// take from + too.
 private final class DragTile: NSStackView, NSDraggingSource {
   var onDragStart: () -> Void = {}
-  var onDragEnd: (NSPoint) -> Void = { _ in }
+  var onDragEnd: (NSPoint, NSDragOperation) -> Void = { _, _ in }
   private let icon = NSImageView(image: NSWorkspace.shared.icon(forFile: Bundle.main.bundlePath))
 
   init() {
@@ -314,5 +316,5 @@ private final class DragTile: NSStackView, NSDraggingSource {
 
   func draggingSession(
     _ session: NSDraggingSession, endedAt screenPoint: NSPoint, operation: NSDragOperation
-  ) { onDragEnd(screenPoint) }
+  ) { onDragEnd(screenPoint, operation) }
 }
