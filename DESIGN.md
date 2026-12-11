@@ -24,6 +24,7 @@ colors:
   light-primary: "#00288E"
   light-on-primary: "#FFFFFF"
   light-primary-container: "#1E40AF"
+  light-accent: "#1E40AF"
   light-secondary-container: "#C3CCFE"
   light-on-secondary-container: "#1E274D"
   light-neutral-bg: "#FBF8FF"
