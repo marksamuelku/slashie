@@ -66,4 +66,13 @@ import Testing
     #expect(hub.nameError == .duplicate)
     #expect(hub.selectedWorkspace?.name == "Initech")
   }
+
+  @Test func `asking to delete saves a typed name first`() throws {
+    let initech = try #require(hub.selectedWorkspace)
+    hub.nameDraft = "Hooli"
+
+    hub.requestDeletion(of: initech)
+
+    #expect(hub.pendingDeletion?.name == "Hooli")
+  }
 }

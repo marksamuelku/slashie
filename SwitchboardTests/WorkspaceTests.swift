@@ -31,6 +31,12 @@ struct WorkspaceTests {
     ("mailto:a@b.com", nil),
     ("tel:5551234", nil),
     ("localhost:4100/board", "https://localhost:4100/board"),
+    (".", nil),
+    ("example..com", nil),
+    ("-.-", nil),
+    ("1.2", nil),
+    ("192.168.0.1/admin", "https://192.168.0.1/admin"),
+    ("bücher.de", "https://xn--bcher-kva.de"),
   ])
   func `tab URL validation`(text: String, expected: String?) {
     #expect(TabItem.validatedURL(text)?.absoluteString == expected)

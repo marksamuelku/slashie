@@ -31,10 +31,23 @@ struct PrimaryButtonStyle: ButtonStyle {
 /// An icon-only button: a 32 pt square hit area around the symbol.
 struct IconButtonStyle: ButtonStyle {
   func makeBody(configuration: Configuration) -> some View {
-    configuration.label
-      .foregroundStyle(Color(.onSurfaceVariant))
-      .frame(width: 32, height: 32)
-      .contentShape(.rect)
-      .opacity(configuration.isPressed ? 0.6 : 1)
+    IconButton(configuration: configuration)
+  }
+
+  private struct IconButton: View {
+    let configuration: Configuration
+    @State private var isHovered = false
+
+    var body: some View {
+      configuration.label
+        .foregroundStyle(Color(.onSurfaceVariant))
+        .frame(width: 32, height: 32)
+        .background(
+          isHovered ? Color(.surfaceContainerHighest) : .clear, in: .rect(cornerRadius: 6)
+        )
+        .contentShape(.rect)
+        .opacity(configuration.isPressed ? 0.6 : 1)
+        .onHover { isHovered = $0 }
+    }
   }
 }

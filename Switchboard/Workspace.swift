@@ -97,15 +97,22 @@ struct TabItem: Codable, Hashable {
   static func validatedURL(_ text: String) -> URL? {
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
     let isBare = !trimmed.contains("://")
-    guard
-      let url = URL(
-        string: isBare ? "https://\(trimmed)" : trimmed, encodingInvalidCharacters: false),
+    // The lenient parse turns an internationalised host into punycode (bücher.de).
+    guard let url = URL(string: isBare ? "https://\(trimmed)" : trimmed),
       let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme),
-      let host = url.host(), !host.isEmpty
+      let host = url.host(percentEncoded: false)
     else { return nil }
-    // With https:// put in front, "mailto:a@b.com" reads as user info and "tel:5551234" as a
-    // host with a port: a bare address must be a plain dotted host or localhost.
-    if isBare, url.user() != nil || !(host.contains(".") || host == "localhost") { return nil }
+    // With https:// put in front, "mailto:a@b.com" reads as user info.
+    if isBare, url.user() != nil { return nil }
+    if host == "localhost" { return url }
+    // Dotted labels of letters, digits and inner hyphens, ending in a name or forming an IPv4
+    // address: this refuses ".", "example..com", "-.-" and "1.2".
+    let labels = host.split(separator: ".", omittingEmptySubsequences: false)
+    guard labels.count > 1,
+      labels.allSatisfy({ $0.wholeMatch(of: /[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?/) != nil }),
+      labels.last!.contains(where: \.isLetter)
+        || (labels.count == 4 && labels.allSatisfy { $0.allSatisfy(\.isNumber) })
+    else { return nil }
     return url
   }
 }

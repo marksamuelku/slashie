@@ -191,7 +191,8 @@ icon from the system, not a symbol.
 ## Components
 
 - **Buttons:** primary (filled `primary`, one per view), secondary (`surface-container-lowest`
-  with a border), icon-only (32 pt square, with a tooltip and an accessibility label).
+  with a border), icon-only (32 pt square, with a tooltip and an accessibility label;
+  hover `surface-container-highest`, so it shows on a hovered card).
 - **Chips:** pill-shaped; an action chip ("Add App", "Add Tab") has a `primary` plus symbol.
 - **Lists:** two-line rows (title + secondary line), dividers in `outline-variant`, a drag
   handle where order matters, trailing checkbox and delete.

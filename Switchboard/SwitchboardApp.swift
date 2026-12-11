@@ -7,6 +7,12 @@ struct SwitchboardApp: App {
   var body: some Scene {
     Window(AppInfo.name, id: "hub") {
       HubView(hub: hub)
+        // Quitting doesn't take focus from the name field, so a typed name would be lost.
+        .onReceive(
+          NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)
+        ) {
+          _ in hub.commitName()
+        }
     }
     .commands {
       CommandGroup(replacing: .newItem) {
@@ -20,8 +26,10 @@ struct SwitchboardApp: App {
         .keyboardShortcut("d")
         .disabled(hub.selection == nil)
         // No ⌘⌫: it would take the shortcut away from text fields, where it deletes a line.
-        Button("Delete Workspace…") { hub.pendingDeletion = hub.selectedWorkspace }
-          .disabled(hub.selection == nil)
+        Button("Delete Workspace…") {
+          if let workspace = hub.selectedWorkspace { hub.requestDeletion(of: workspace) }
+        }
+        .disabled(hub.selection == nil)
       }
     }
   }

@@ -51,7 +51,7 @@ struct HubView: View {
           .listRowInsets(EdgeInsets(top: 2, leading: 8, bottom: 2, trailing: 8))
           .contextMenu {
             Button("Duplicate") { hub.duplicate(workspace) }
-            Button("Delete…", role: .destructive) { hub.pendingDeletion = workspace }
+            Button("Delete…", role: .destructive) { hub.requestDeletion(of: workspace) }
           }
         }
       } header: {

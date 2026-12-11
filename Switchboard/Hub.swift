@@ -65,6 +65,11 @@ final class Hub {
     add(current.duplicated(among: store.workspaces))
   }
 
+  func requestDeletion(of workspace: Workspace) {
+    commitName()
+    pendingDeletion = store.workspaces.first { $0.id == workspace.id }
+  }
+
   func delete(_ workspace: Workspace) {
     guard let index = store.workspaces.firstIndex(where: { $0.id == workspace.id }) else { return }
     guard selection == workspace.id else {
