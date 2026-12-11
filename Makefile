@@ -1,7 +1,7 @@
 # One-word commands for Kit config, the allow list and CI.
-XCB = xcodebuild -project Switchboard.xcodeproj -scheme Switchboard \
+XCB = xcodebuild -project Slashie.xcodeproj -scheme Slashie \
 	-destination 'platform=macOS' -derivedDataPath .build/DerivedData -quiet
-SOURCES = Switchboard SwitchboardTests
+SOURCES = Slashie SlashieTests
 
 .PHONY: install build test fmt lint run
 
@@ -21,4 +21,4 @@ lint:
 	swift format lint --strict --recursive $(SOURCES)
 
 run: build
-	open .build/DerivedData/Build/Products/Debug/Switchboard.app
+	open .build/DerivedData/Build/Products/Debug/Slashie.app
