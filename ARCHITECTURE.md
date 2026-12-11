@@ -39,6 +39,7 @@ is an app (its bundle, the documents, folders and URLs it opens with, a note) or
 URL), tagged by a `type` field, and can be turned off without being removed. The whole file is
 rewritten on every change. A file that can't be read is renamed to
 `workspaces-unreadable-<time>.json` beside it, never overwritten, and the hub says so.
+A test run (the app hosting the tests) uses a temporary file instead, never this one.
 
 Planned in the same file: launch groups, each workspace's browser profile, saved window frames
 and hotkeys.
