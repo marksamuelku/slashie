@@ -19,43 +19,47 @@ struct WorkspaceEditor: View {
   }
 
   var body: some View {
-    List {
+    // The header sits outside the List: inside it, Return hands focus to the list, and a
+    // refused name could not be retyped without clicking the field again.
+    VStack(spacing: 0) {
       header
-        .listRowSeparator(.hidden)
-        .padding(.bottom, 24)
+        .padding([.horizontal, .top], 24)
+        .padding(.bottom, 8)
+      List {
+        Section {
+          appsGrid.listRowSeparator(.hidden)
+        } header: {
+          sectionHeader("Native macOS Apps", symbol: "square.grid.2x2", count: workspace.apps.count)
+          {
+            Button("Add App", systemImage: "plus") { addApps() }
+          }
+        }
 
-      Section {
-        appsGrid.listRowSeparator(.hidden)
-      } header: {
-        sectionHeader("Native macOS Apps", symbol: "square.grid.2x2", count: workspace.apps.count) {
-          Button("Add App", systemImage: "plus") { addApps() }
+        Section {
+          if workspace.tabs.isEmpty {
+            Text("No tabs yet. Add the pages this job opens.")
+              .font(.bodySm)
+              .foregroundStyle(Color(.onSurfaceVariant))
+              .listRowSeparator(.hidden)
+          }
+          ForEach(workspace.tabs, id: \.item.id) { entry in
+            TabRow(
+              tab: entry.tab, isEnabled: enabledBinding(entry.item),
+              remove: { remove(entry.item) }
+            )
+            .listRowSeparatorTint(Color(.outlineVariant))
+          }
+          .onMove { workspace.moveTabs(fromOffsets: $0, toOffset: $1) }
+        } header: {
+          sectionHeader("Tabs", symbol: "globe", count: workspace.tabs.count) {
+            Button("Add Tab", systemImage: "plus") { isAddingTab = true }
+          }
         }
       }
-
-      Section {
-        if workspace.tabs.isEmpty {
-          Text("No tabs yet. Add the pages this job opens.")
-            .font(.bodySm)
-            .foregroundStyle(Color(.onSurfaceVariant))
-            .listRowSeparator(.hidden)
-        }
-        ForEach(workspace.tabs, id: \.item.id) { entry in
-          TabRow(
-            tab: entry.tab, isEnabled: enabledBinding(entry.item),
-            remove: { remove(entry.item) }
-          )
-          .listRowSeparatorTint(Color(.outlineVariant))
-        }
-        .onMove { workspace.moveTabs(fromOffsets: $0, toOffset: $1) }
-      } header: {
-        sectionHeader("Tabs", symbol: "globe", count: workspace.tabs.count) {
-          Button("Add Tab", systemImage: "plus") { isAddingTab = true }
-        }
-      }
+      .listStyle(.plain)
+      .scrollContentBackground(.hidden)
+      .padding(.horizontal, 16)
     }
-    .listStyle(.plain)
-    .scrollContentBackground(.hidden)
-    .contentMargins(24, for: .scrollContent)
     .sheet(item: $editingApp) { item in
       if case .app(let app) = item.kind {
         AppItemSheet(app: app) { updated in
@@ -82,6 +86,7 @@ struct WorkspaceEditor: View {
           .onSubmit(commitName)
           .onChange(of: isNameFocused) { if !isNameFocused { commitName() } }
           .onChange(of: draftName) { nameError = nil }
+          .onExitCommand { draftName = workspace.name }
         if let nameError {
           Label(nameError.message, systemImage: "exclamationmark.circle")
             .font(.bodySm)
@@ -189,6 +194,7 @@ private struct TabRow: View {
       Spacer()
       Toggle("Open \(tab.title)", isOn: $isEnabled)
         .toggleStyle(.checkbox)
+        .tint(Color(.primary))
         .labelsHidden()
         .help(isEnabled ? "Opens with the workspace" : "Skipped when the workspace opens")
       Button("Remove \(tab.title)", systemImage: "trash", action: remove)

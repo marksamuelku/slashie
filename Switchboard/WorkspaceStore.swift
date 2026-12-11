@@ -65,7 +65,7 @@ final class WorkspaceStore {
       try FileManager.default.createDirectory(
         at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
       let encoder = JSONEncoder()
-      encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+      encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
       try encoder.encode(workspaces).write(to: fileURL, options: .atomic)
       if problem == .saveFailed { problem = nil }
     } catch {

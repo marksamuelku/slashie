@@ -29,6 +29,7 @@ struct AppCard: View {
 
       Toggle("Open \(app.name)", isOn: $isEnabled)
         .toggleStyle(.checkbox)
+        .tint(Color(.primary))
         .labelsHidden()
         .help(isEnabled ? "Opens with the workspace" : "Skipped when the workspace opens")
       Button("Remove \(app.name)", systemImage: "trash", action: remove)
@@ -78,8 +79,6 @@ extension AppItem {
     panel.allowsMultipleSelection = true
     panel.prompt = "Add"
     guard panel.runModal() == .OK else { return [] }
-    return panel.urls.map {
-      AppItem(url: $0, name: FileManager.default.displayName(atPath: $0.path))
-    }
+    return panel.urls.map { AppItem(url: $0, name: $0.deletingPathExtension().lastPathComponent) }
   }
 }

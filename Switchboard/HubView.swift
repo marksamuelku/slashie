@@ -11,11 +11,11 @@ struct HubView: View {
       detail
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(.neutralBg))
-    }
-    .safeAreaInset(edge: .top, spacing: 0) {
-      if let problem = hub.store.problem {
-        ProblemBanner(problem: problem) { hub.store.problem = nil }
-      }
+        .safeAreaInset(edge: .top, spacing: 0) {
+          if let problem = hub.store.problem {
+            ProblemBanner(problem: problem) { hub.store.problem = nil }
+          }
+        }
     }
     .toolbar {
       ToolbarItem(placement: .primaryAction) {
@@ -40,15 +40,19 @@ struct HubView: View {
   }
 
   private var sidebar: some View {
-    List(selection: $hub.selection) {
+    // Buttons rather than List selection: the system highlight fills the row with the user's
+    // accent colour, and DESIGN.md marks the selected row with a border and primary text.
+    List {
       Section {
         ForEach(hub.store.workspaces) { workspace in
-          SidebarRow(workspace: workspace)
-            .tag(workspace.id)
-            .contextMenu {
-              Button("Duplicate") { hub.duplicate(workspace) }
-              Button("Delete…", role: .destructive) { hub.pendingDeletion = workspace }
-            }
+          SidebarRow(workspace: workspace, isSelected: hub.selection == workspace.id) {
+            hub.selection = workspace.id
+          }
+          .listRowInsets(EdgeInsets(top: 2, leading: 8, bottom: 2, trailing: 8))
+          .contextMenu {
+            Button("Duplicate") { hub.duplicate(workspace) }
+            Button("Delete…", role: .destructive) { hub.pendingDeletion = workspace }
+          }
         }
       } header: {
         HStack {
@@ -84,21 +88,41 @@ struct HubView: View {
 
 private struct SidebarRow: View {
   let workspace: Workspace
+  let isSelected: Bool
+  let select: () -> Void
+
+  @State private var isHovered = false
 
   var body: some View {
-    Label {
-      VStack(alignment: .leading, spacing: 2) {
-        Text(workspace.name).font(.titleMd).lineLimit(1)
-        Text(
-          "^[\(workspace.apps.count) app](inflect: true) · ^[\(workspace.tabs.count) tab](inflect: true)"
-        )
-        .font(.monoSm)
-        .foregroundStyle(Color(.onSurfaceVariant))
+    Button(action: select) {
+      HStack(spacing: 8) {
+        Image(systemName: workspace.icon)
+          .frame(width: 20)
+        VStack(alignment: .leading, spacing: 2) {
+          Text(workspace.name).font(.titleMd).lineLimit(1)
+          Text(
+            "^[\(workspace.apps.count) app](inflect: true) · ^[\(workspace.tabs.count) tab](inflect: true)"
+          )
+          .font(.monoSm)
+          .foregroundStyle(Color(.onSurfaceVariant))
+        }
+        Spacer(minLength: 0)
       }
-    } icon: {
-      Image(systemName: workspace.icon)
+      .foregroundStyle(Color(isSelected ? .primary : .neutralText))
+      .padding(8)
+      .contentShape(.rect)
+      .background(
+        isSelected ? Color(.surfaceContainerLowest) : isHovered ? Color(.surfaceContainer) : .clear,
+        in: .rect(cornerRadius: 6)
+      )
+      .overlay(
+        RoundedRectangle(cornerRadius: 6)
+          .strokeBorder(isSelected ? Color(.outlineVariant) : .clear)
+      )
     }
-    .padding(.vertical, 4)
+    .buttonStyle(.plain)
+    .onHover { isHovered = $0 }
+    .accessibilityAddTraits(isSelected ? .isSelected : [])
   }
 }
 
