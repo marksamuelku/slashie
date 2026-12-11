@@ -19,6 +19,7 @@ The parts below are planned; a PR that adds one moves its row from planned to re
 |---|---|---|
 | App | `Switchboard/` | the app entry and every screen |
 | Profile detection | `Switchboard/BrowserProfiles.swift` | finding installed Chromium browsers (Chrome, Brave, Edge) and reading their profiles |
+| Permission helper | `Switchboard/PermissionHelper.swift` | the panel beside System Settings that Switchboard is dragged from into a permission's list, and each permission's pane, copy and grant check |
 | Tests | `SwitchboardTests/` | Swift Testing tests, hosted in the app |
 | Build | `project.yml`, `Makefile` | the Xcode project spec and the one-word commands |
 | Mockups | `docs/design/mockups/` | HTML prototypes of the eight v1 screens (reference only) |
@@ -51,6 +52,12 @@ Browsers" and whenever Switchboard becomes active again: a browser whose app or 
 missing is left out, one whose file macOS refuses asks for Full Disk Access with a button to
 System Settings, one whose file can't be decoded or read otherwise shows a note in its row, and
 Safari is always listed as its default profile only.
+
+Its "Open System Settings" button opens the Full Disk Access pane and the permission helper. The
+helper polls System Settings' window frame (`CGWindowListCopyWindowInfo`, about every 0.15 s,
+since another app's window sends no move events) to stay beside it, and checks for the grant
+every second for up to 5 minutes: on it, the helper closes and activates Switchboard, whose
+activation re-reads the profiles.
 
 Planned, the one to trace once it exists: opening a workspace (apps launched, tabs opened in the
 profile, windows placed, the other workspaces kept, hidden or quit).
