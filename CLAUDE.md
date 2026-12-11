@@ -45,10 +45,13 @@ The one place kit skills and agents read project facts from. Change a fact here,
     `open -n --env CFFIXED_USER_HOME=<tmp> .build/DerivedData/Build/Products/Debug/Switchboard.app`
     (light appearance: add `--args -NSRequiresAquaSystemAppearance YES`). Note the new PID; quit
     only that PID when QA ends.
-  - The tester drives that process with `osascript` (System Events, `first process whose unix id
-    is <pid>`; right-click menus with `perform action "AXShowMenu"`), and screenshots its windows
-    with `screencapture -x -o -l<window number>`, the number from `CGWindowListCopyWindowInfo`
-    filtered by that PID. Phone width doesn't apply. In place of the browser console, read
+  - The tester drives that process only through Accessibility bound to its PID: a small Swift
+    helper with `AXUIElementCreateApplication(<pid>)` for reads and clicks and `CGEvent.postToPid`
+    for keys. Never `osascript` or System Events, even with `first process whose unix id is
+    <pid>`: once a script stores or loops over an element, System Events looks the app up by name,
+    and in a QA round its clicks and reads reached the person's own Switchboard. Screenshots use
+    `screencapture -x -o -l<window number>`, the number from `CGWindowListCopyWindowInfo` filtered
+    by `kCGWindowOwnerPID`. Phone width doesn't apply. In place of the browser console, read
     `log show --last 5m --predicate 'processIdentifier == <pid>'`.
   - Never read or write the real home's Switchboard data, and never drive another Switchboard
     instance (the person's own may be running): always target by PID.
