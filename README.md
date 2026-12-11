@@ -1,4 +1,4 @@
-# Switchboard
+# Slashie
 
 A native macOS workspace launcher for people juggling several jobs or clients. Save each job's
 apps, Chromium browser profile and tabs as a workspace, then open all of it in one click, from

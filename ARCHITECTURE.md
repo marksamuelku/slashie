@@ -18,12 +18,12 @@ that adds one moves it from planned to real.
 
 | Part | Where | Owns |
 |---|---|---|
-| App | `Switchboard/` | the app entry and every screen |
-| Workspace store | `Switchboard/WorkspaceStore.swift`, `Switchboard/Workspace.swift` | the workspace model and the JSON file it is saved to |
-| Hub | `Switchboard/Hub.swift`, `Switchboard/HubView.swift`, `Switchboard/WorkspaceEditor.swift` and its sheets | the one window: sidebar, editor, selection and the menu bar commands |
-| Design tokens | `Switchboard/Assets.xcassets`, `Switchboard/Tokens.swift` | `DESIGN.md`'s colours (one colour set per token, light and dark) and type sizes |
-| Profile detection | `Switchboard/BrowserProfiles.swift` | finding installed Chromium browsers (Chrome, Brave, Edge) and reading their profiles |
-| Tests | `SwitchboardTests/` | Swift Testing tests, hosted in the app |
+| App | `Slashie/` | the app entry and every screen |
+| Workspace store | `Slashie/WorkspaceStore.swift`, `Slashie/Workspace.swift` | the workspace model and the JSON file it is saved to |
+| Hub | `Slashie/Hub.swift`, `Slashie/HubView.swift`, `Slashie/WorkspaceEditor.swift` and its sheets | the one window: sidebar, editor, selection and the menu bar commands |
+| Design tokens | `Slashie/Assets.xcassets`, `Slashie/Tokens.swift` | `DESIGN.md`'s colours (one colour set per token, light and dark) and type sizes |
+| Profile detection | `Slashie/BrowserProfiles.swift` | finding installed Chromium browsers (Chrome, Brave, Edge) and reading their profiles |
+| Tests | `SlashieTests/` | Swift Testing tests, hosted in the app |
 | Build | `project.yml`, `Makefile` | the Xcode project spec and the one-word commands |
 | Mockups | `docs/design/mockups/` | HTML prototypes of the eight v1 screens (reference only) |
 
@@ -33,7 +33,7 @@ switcher.
 
 ## Data
 
-One JSON file at `~/Library/Application Support/Switchboard/workspaces.json`, written only by
+One JSON file at `~/Library/Application Support/Slashie/workspaces.json`, written only by
 the app: an array of workspaces, each with its name, icon and one ordered list of items. An item
 is an app (its bundle, the documents, folders and URLs it opens with, a note) or a tab (title and
 URL), tagged by a `type` field, and can be turned off without being removed. The whole file is
@@ -46,7 +46,7 @@ and hotkeys.
 Browser profiles are read, never written, from each Chromium browser's `Local State` JSON file
 under `~/Library/Application Support/` (`profile.info_cache` maps each profile directory to its
 name and signed-in account). A profile is identified by its directory (`Default`, `Profile 2`),
-which is what a browser takes to open tabs in it. macOS refuses that read unless Switchboard has
+which is what a browser takes to open tabs in it. macOS refuses that read unless Slashie has
 Full Disk Access (`docs/decisions/0002-full-disk-access.md`); only that privacy refusal (EPERM)
 asks for it, not an ordinary file-mode one (`docs/decisions/0003-full-disk-access-on-eperm-only.md`).
 
@@ -58,7 +58,7 @@ in-app updates; a Homebrew tap for installs. Nothing else leaves the Mac.
 ## Flows
 
 Settings reads browser profiles when its Browser Profiles tab first appears, on "Rescan
-Browsers" and whenever Switchboard becomes active again: a browser whose app or `Local State` is
+Browsers" and whenever Slashie becomes active again: a browser whose app or `Local State` is
 missing is left out, one whose file macOS refuses asks for Full Disk Access with a button to
 System Settings, one whose file can't be decoded or read otherwise shows a note in its row, and
 Safari is always listed as its default profile only.

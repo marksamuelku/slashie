@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct SwitchboardApp: App {
+struct SlashieApp: App {
   @State private var hub = Hub(store: WorkspaceStore())
 
   var body: some Scene {
@@ -44,5 +44,5 @@ struct SwitchboardApp: App {
 }
 
 enum AppInfo {
-  static let name = "Switchboard"
+  static let name = "Slashie"
 }

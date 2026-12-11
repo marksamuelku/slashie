@@ -1,5 +1,5 @@
 ---
-name: Switchboard
+name: Slashie
 description: One click to switch between jobs without losing your flow.
 colors:
   primary: "#60A5FA"

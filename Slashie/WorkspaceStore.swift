@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import os
 
-private let log = Logger(subsystem: "dev.marksamuelku.Switchboard", category: "store")
+private let log = Logger(subsystem: "dev.marksamuelku.Slashie", category: "store")
 
 /// The workspaces and the JSON file they live in. Every change saves the whole file.
 @Observable @MainActor
@@ -22,7 +22,7 @@ final class WorkspaceStore {
   }
 
   static let defaultFileURL = URL.applicationSupportDirectory
-    .appending(path: "Switchboard").appending(path: "workspaces.json")
+    .appending(path: "Slashie").appending(path: "workspaces.json")
 
   init(fileURL: URL = defaultFileURL) {
     self.fileURL = fileURL

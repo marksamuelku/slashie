@@ -34,7 +34,7 @@ struct HubView: View {
     ) { workspace in
       Button("Delete Workspace", role: .destructive) { hub.delete(workspace) }
     } message: { _ in
-      Text("Its apps and tabs are removed from Switchboard. The apps stay installed.")
+      Text("Its apps and tabs are removed from Slashie. The apps stay installed.")
     }
     .frame(minWidth: 800, minHeight: 520)
     // AppKit focuses the name field when the window opens, with its text selected: a stray key
@@ -165,11 +165,11 @@ private struct ProblemBanner: View {
   private var message: String {
     switch problem {
     case .unreadable(let aside?):
-      "Your workspaces file could not be read, so Switchboard started empty. The old file was kept as \(aside.lastPathComponent)."
+      "Your workspaces file could not be read, so Slashie started empty. The old file was kept as \(aside.lastPathComponent)."
     case .unreadable(nil):
       "Your workspaces file could not be read or moved aside. Changes you make now will replace it."
     case .saveFailed:
-      "Your changes could not be saved. Check that ~/Library/Application Support/Switchboard is writable."
+      "Your changes could not be saved. Check that ~/Library/Application Support/Slashie is writable."
     }
   }
 }
