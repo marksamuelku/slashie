@@ -49,7 +49,7 @@ in-app updates; a Homebrew tap for installs. Nothing else leaves the Mac.
 Settings reads browser profiles when its Browser Profiles tab first appears, on "Rescan
 Browsers" and whenever Switchboard becomes active again: a browser whose app or `Local State` is
 missing is left out, one whose file macOS refuses asks for Full Disk Access with a button to
-System Settings, one whose file can't be decoded or read otherwise shows a one-line note, and
+System Settings, one whose file can't be decoded or read otherwise shows a note in its row, and
 Safari is always listed as its default profile only.
 
 Planned, the one to trace once it exists: opening a workspace (apps launched, tabs opened in the

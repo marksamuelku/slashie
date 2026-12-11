@@ -119,26 +119,29 @@ private struct UnreadableRow: View {
 
   var body: some View {
     HStack(spacing: 12) {
-      Label {
-        switch failure {
-        case .needsFullDiskAccess:
-          VStack(alignment: .leading, spacing: 4) {
-            Text(browser.rawValue)
-              .font(.system(size: 14, weight: .semibold))
+      Image(systemName: "exclamationmark.triangle.fill")
+        .font(.system(size: 18))
+        .foregroundStyle(Color(.warning))
+        .frame(width: 40, height: 40)
+        .background(Color(.surfaceContainer), in: .rect(cornerRadius: 8))
+      VStack(alignment: .leading, spacing: 4) {
+        Text(browser.rawValue)
+          .font(.system(size: 14, weight: .semibold))
+          .foregroundStyle(Color(.neutralText))
+          .lineLimit(1)
+        Group {
+          switch failure {
+          case .needsFullDiskAccess:
             Text("Switchboard needs Full Disk Access to read this browser’s profiles.")
+          case .unexpectedFormat:
+            Text("Couldn’t read its profiles: its Local State file isn’t in the expected format.")
+          case .other(let reason):
+            Text("Couldn’t read its profiles: \(reason)")
           }
-        case .unexpectedFormat:
-          Text(
-            "Couldn’t read \(browser.rawValue)’s profiles: its Local State file isn’t in the expected format."
-          )
-        case .other(let reason):
-          Text("Couldn’t read \(browser.rawValue)’s profiles: \(reason)")
         }
-      } icon: {
-        Image(systemName: "exclamationmark.triangle.fill")
-          .foregroundStyle(Color(.warning))
+        .font(.system(size: 12))
+        .foregroundStyle(Color(.onSurfaceVariant))
       }
-      .foregroundStyle(Color(.neutralText))
       Spacer()
       if failure == .needsFullDiskAccess {
         Button("Open System Settings") {
@@ -148,7 +151,6 @@ private struct UnreadableRow: View {
         }
       }
     }
-    .font(.system(size: 12))
     .padding(16)
   }
 }
