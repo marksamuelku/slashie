@@ -119,7 +119,7 @@ struct AppItemSheet: View {
       urlIsInvalid = true
       return
     }
-    if !app.opens.contains(url) { app.opens.append(url) }
+    app.addWebURL(url)
     urlText = ""
   }
 }

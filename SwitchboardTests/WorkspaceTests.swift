@@ -59,6 +59,26 @@ struct WorkspaceTests {
     #expect(TabItem.validatedURL(text)?.absoluteString == expected)
   }
 
+  @Test(arguments: [
+    ("dup.example.com", "dup.example.com", 1),
+    ("dup.example.com/", "dup.example.com", 1),
+    ("dup.example.com", "dup.example.com/", 1),
+    ("dup.example.com?q=1", "dup.example.com/?q=1", 1),
+    ("dup.example.com/a", "dup.example.com/a/", 2),
+    ("dup.example.com", "dup.example.com/a", 2),
+    ("dup.example.com", "dup.example.com?q=1", 2),
+    ("dup.example.com", "dup.example.com#x", 2),
+  ])
+  func `adding a web URL skips the same page`(listed: String, added: String, count: Int) throws {
+    var app = AppItem(
+      url: URL(filePath: "/Applications/Notes.app"), name: "Notes",
+      opens: [try #require(TabItem.validatedURL(listed))])
+
+    app.addWebURL(try #require(TabItem.validatedURL(added)))
+
+    #expect(app.opens.count == count)
+  }
+
   @Test func `moving tabs leaves apps in place`() throws {
     let app = Item(
       kind: .app(AppItem(url: URL(filePath: "/Applications/Notes.app"), name: "Notes")))
