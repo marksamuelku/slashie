@@ -66,7 +66,15 @@ struct AppIcon: View {
 
 extension URL {
   /// A web URL as a person reads it: the host and path in Unicode, not punycode and %-escapes.
-  var displayAddress: String { formatted(.url.port(.always).query(.always).fragment(.always)) }
+  var displayAddress: String {
+    let address = formatted(.url.port(.always).query(.always).fragment(.always))
+    // The formatter drops a path's last "/" when nothing follows it, but only an empty path is
+    // the same page with or without it: "example.com/board/" is not "example.com/board".
+    guard path() != "/", path().hasSuffix("/"), query() == nil, fragment() == nil else {
+      return address
+    }
+    return address + "/"
+  }
 
   /// A file's name, or a web URL's display address without its scheme.
   var displayName: String {
