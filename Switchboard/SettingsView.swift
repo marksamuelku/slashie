@@ -47,7 +47,9 @@ private struct BrowserProfilesSettings: View {
             case .success(let profiles):
               ForEach(profiles, id: \.directory) { profile in
                 ProfileRow(
-                  symbol: "globe", title: "\(detected.browser.rawValue) · \(profile.name)",
+                  symbol: "globe",
+                  title: [detected.browser.rawValue, profile.name].filter { !$0.isEmpty }
+                    .joined(separator: " · "),
                   detail: [profile.directory, profile.account].compactMap(\.self)
                     .joined(separator: " · "),
                   dimmed: false)
@@ -91,9 +93,11 @@ private struct ProfileRow: View {
         Text(title)
           .font(.system(size: 14, weight: .semibold))
           .foregroundStyle(Color(.neutralText))
+          .lineLimit(1)
         Text(detail)
           .font(.system(size: 12, weight: .medium, design: .monospaced))
           .foregroundStyle(Color(.onSurfaceVariant))
+          .lineLimit(1)
       }
       Spacer()
     }
