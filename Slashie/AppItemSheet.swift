@@ -6,10 +6,10 @@ struct AppItemSheet: View {
 
   @State private var app: AppItem
   @State private var urlText = ""
-  @State private var urlProblem: URLProblem?
-  // Counts adds of an already listed URL: a repeat add leaves urlProblem unchanged, so this is
+  @State private var addProblem: AddProblem?
+  // Counts adds of something already listed: a repeat add leaves addProblem unchanged, so this is
   // what scrolls its row back into view.
-  @State private var listedURLAdds = 0
+  @State private var listedAdds = 0
   @FocusState private var isNoteFocused: Bool
   @Environment(\.dismiss) private var dismiss
 
@@ -39,7 +39,7 @@ struct AppItemSheet: View {
             ScrollView {
               VStack(alignment: .leading, spacing: 0) {
                 ForEach(app.opens, id: \.self) { url in
-                  let isSelected = urlProblem == .alreadyListed(url)
+                  let isSelected = addProblem == .alreadyListed(url)
                   HStack(spacing: 8) {
                     if url.isFileURL {
                       AppIcon(url: url, size: 16)
@@ -75,10 +75,10 @@ struct AppItemSheet: View {
             Button("Add Files or Folders…") { addFiles() }
             TextField("Or a URL, like example.com/board", text: $urlText)
               .onSubmit { urlIsBlank ? done() : addURL() }
-              .onChange(of: urlText) { urlProblem = nil }
+              .onChange(of: urlText) { addProblem = nil }
             Button("Add URL", action: addURL).disabled(urlIsBlank)
           }
-          if urlProblem == .invalid {
+          if addProblem == .invalidURL {
             Label(
               "Enter a web address, like example.com/board.", systemImage: "exclamationmark.circle"
             )
@@ -90,8 +90,8 @@ struct AppItemSheet: View {
         .onChange(of: app.opens) { old, new in
           if new.count > old.count, let added = new.last { proxy.scrollTo(added) }
         }
-        .onChange(of: listedURLAdds) {
-          if case .alreadyListed(let url) = urlProblem { proxy.scrollTo(url) }
+        .onChange(of: listedAdds) {
+          if case .alreadyListed(let url) = addProblem { proxy.scrollTo(url) }
         }
       }
 
@@ -142,7 +142,7 @@ struct AppItemSheet: View {
   private func done() {
     if !urlIsBlank {
       addURL()
-      if urlProblem == .invalid { return }
+      if addProblem == .invalidURL { return }
     }
     save(app)
     dismiss()
@@ -154,25 +154,30 @@ struct AppItemSheet: View {
     panel.allowsMultipleSelection = true
     panel.prompt = "Add"
     guard panel.runModal() == .OK else { return }
-    app.opens += panel.urls.filter { !app.opens.contains($0) }
+    if let listed = app.addFiles(panel.urls) {
+      addProblem = .alreadyListed(listed)
+      listedAdds += 1
+    } else {
+      addProblem = nil
+    }
   }
 
   private func addURL() {
     guard let url = TabItem.validatedURL(urlText) else {
-      urlProblem = .invalid
+      addProblem = .invalidURL
       return
     }
     if let listed = app.addWebURL(url) {
-      urlProblem = .alreadyListed(listed)
-      listedURLAdds += 1
+      addProblem = .alreadyListed(listed)
+      listedAdds += 1
     } else {
       urlText = ""
     }
   }
 
-  /// Why the typed URL wasn't added; the text stays in the field until it changes.
-  private enum URLProblem: Equatable {
-    case invalid
+  /// Why the last add added nothing. A typed URL stays in the field until it changes.
+  private enum AddProblem: Equatable {
+    case invalidURL
     case alreadyListed(URL)
   }
 }
