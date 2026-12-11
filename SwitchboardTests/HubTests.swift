@@ -58,6 +58,23 @@ import Testing
     #expect(hub.nameDraft == "Hooli")
   }
 
+  @Test func `a duplicate numbers a name only inside its copy series`() throws {
+    hub.add(Workspace(name: "Acme copy", icon: "briefcase"))
+    hub.add(Workspace(name: "Budget", icon: "briefcase"))
+    hub.add(Workspace(name: "Budget copy 2024", icon: "briefcase"))
+    let acmeCopy = try #require(hub.store.workspaces.first { $0.name == "Acme copy" })
+    let budget = try #require(hub.store.workspaces.first { $0.name == "Budget copy 2024" })
+
+    hub.duplicate(acmeCopy)
+    hub.duplicate(acmeCopy)
+    hub.duplicate(budget)
+
+    #expect(
+      hub.store.workspaces.map(\.name).suffix(3) == [
+        "Acme copy 2", "Acme copy 3", "Budget copy 2024 copy",
+      ])
+  }
+
   @Test func `a refused name is not saved`() throws {
     hub.nameDraft = "acme"
 

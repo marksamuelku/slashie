@@ -36,8 +36,8 @@ struct Workspace: Codable, Identifiable, Hashable {
   func duplicated(among existing: [Workspace]) -> Workspace {
     let names = Set(existing.map { $0.name.lowercased() })
     let stripped = name.replacing(#/ copy( \d+)?$/#, with: "")
-    // "Budget copy 2024" is a name of its own unless a "Budget" exists to be its original.
-    let base = names.contains(stripped.lowercased()) ? stripped : name
+    // "Budget copy 2024" is a name of its own unless a "Budget copy" puts it in a copy series.
+    let base = names.contains("\(stripped) copy".lowercased()) ? stripped : name
     var copyName = "\(base) copy"
     var number = 2
     while names.contains(copyName.lowercased()) {
