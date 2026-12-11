@@ -70,8 +70,10 @@ final class Hub {
     }
   }
 
+  /// Does nothing while the name field holds a refused name, so the typed text and its error stay.
   func duplicate(_ workspace: Workspace) {
     commitName()
+    guard nameError == nil else { return }
     let current = store.workspaces.first { $0.id == workspace.id } ?? workspace
     add(current.duplicated(among: store.workspaces))
   }

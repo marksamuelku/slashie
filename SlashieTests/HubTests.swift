@@ -72,6 +72,18 @@ import Testing
     #expect(hub.nameDraft == "Hooli")
   }
 
+  @Test func `a refused typed name stops a duplicate and stays in the name field`() throws {
+    let initech = try #require(hub.selectedWorkspace)
+    hub.nameDraft = "acme"
+
+    hub.duplicate(initech)
+
+    #expect(hub.store.workspaces.map(\.name) == ["Acme", "Globex", "Initech"])
+    #expect(hub.selection == initech.id)
+    #expect(hub.nameDraft == "acme")
+    #expect(hub.nameError == .duplicate)
+  }
+
   @Test func `a duplicate numbers a name only inside its copy series`() throws {
     hub.add(Workspace(name: "Acme copy", icon: "briefcase"))
     hub.add(Workspace(name: "Budget", icon: "briefcase"))
