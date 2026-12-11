@@ -115,6 +115,14 @@ struct TabItem: Codable, Hashable {
   var title: String
   var url: URL
 
+  /// The title on one line, each line break and the spaces around it made one space, so the tab
+  /// row shows all of it; the site's address when nothing but whitespace is left.
+  static func validatedTitle(_ text: String, for url: URL) -> String {
+    let title = text.trimmingCharacters(in: .whitespacesAndNewlines)
+      .replacing(/\s*\R\s*/, with: " ")
+    return title.isEmpty ? url.displayName : title
+  }
+
   /// An http(s) URL with a host; a bare `example.com/path` gets `https://`. A one-word host
   /// (`http://wiki`) is accepted only with its scheme typed.
   static func validatedURL(_ text: String) -> URL? {
