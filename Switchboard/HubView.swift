@@ -127,6 +127,9 @@ private struct SidebarRow: View {
   let select: () -> Void
 
   @State private var isHovered = false
+  // Focus survives the window losing key status (another app in front, a sheet), but a native
+  // ring only shows in the key window.
+  @Environment(\.controlActiveState) private var controlActiveState
 
   var body: some View {
     Button(action: select) {
@@ -157,7 +160,8 @@ private struct SidebarRow: View {
       .overlay(
         RoundedRectangle(cornerRadius: 8)
           .strokeBorder(
-            isSelected && isFocused ? Color(nsColor: .keyboardFocusIndicatorColor) : .clear,
+            isSelected && isFocused && controlActiveState == .key
+              ? Color(nsColor: .keyboardFocusIndicatorColor) : .clear,
             lineWidth: 2
           )
           .padding(-2)
