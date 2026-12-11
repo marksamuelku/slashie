@@ -57,15 +57,6 @@ import Testing
     #expect(hub.selectedWorkspace?.name == selected)
   }
 
-  @Test func `moving the selection saves a typed name first`() {
-    hub.nameDraft = "Hooli"
-
-    hub.moveSelection(by: -1)
-
-    #expect(hub.store.workspaces.map(\.name) == ["Acme", "Globex", "Hooli"])
-    #expect(hub.selectedWorkspace?.name == "Globex")
-  }
-
   @Test func `a typed name is saved before a duplicate and before selecting another workspace`()
     throws
   {
