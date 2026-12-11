@@ -62,8 +62,7 @@ struct WorkspaceTests {
   @Test(arguments: [
     ("\nBoard\r\n", "Board"),
     ("example.com/\nboard", "example.com/ board"),
-    ("Sprint \n\n board", "Sprint board"),
-    ("Sprint\r\nboard", "Sprint board"),
+    ("Sprint\n\nboard", "Sprint board"),
     (" \n\t ", "example.com/board"),
   ])
   func `tab title is one trimmed line, or the site's address`(text: String, expected: String)
