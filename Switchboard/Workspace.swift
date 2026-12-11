@@ -1,0 +1,128 @@
+import Foundation
+
+struct Workspace: Codable, Identifiable, Hashable {
+  var id = UUID()
+  var name: String
+  /// An SF Symbol name.
+  var icon: String
+  /// Apps and tabs in one ordered list; launch groups will split it later.
+  var items: [Item] = []
+
+  static let icons = [
+    "briefcase", "building.2", "house", "bed.double", "cart", "doc.text", "chart.bar",
+    "paintbrush", "hammer", "graduationcap", "heart", "star",
+  ]
+
+  var apps: [Item] { items.filter { if case .app = $0.kind { true } else { false } } }
+  var tabs: [Item] { items.filter { if case .tab = $0.kind { true } else { false } } }
+
+  /// Reorders tabs among the positions tabs already hold, leaving apps where they are.
+  mutating func moveTabs(fromOffsets source: IndexSet, toOffset destination: Int) {
+    let slots = items.indices.filter { if case .tab = items[$0].kind { true } else { false } }
+    var reordered = slots.map { items[$0] }
+    reordered.move(fromOffsets: source, toOffset: destination)
+    for (slot, tab) in zip(slots, reordered) { items[slot] = tab }
+  }
+
+  /// A copy with fresh ids, named so it doesn't clash with `existing`.
+  func duplicated(among existing: [Workspace]) -> Workspace {
+    let names = Set(existing.map { $0.name.lowercased() })
+    var copyName = "\(name) copy"
+    var number = 2
+    while names.contains(copyName.lowercased()) {
+      copyName = "\(name) copy \(number)"
+      number += 1
+    }
+    var copy = Workspace(name: copyName, icon: icon, items: items)
+    for index in copy.items.indices { copy.items[index].id = UUID() }
+    return copy
+  }
+
+  /// The trimmed name, or the message to show under the field.
+  static func validatedName(
+    _ name: String, excluding id: Workspace.ID?, among existing: [Workspace]
+  ) -> Result<String, NameError> {
+    let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+    if trimmed.isEmpty { return .failure(.empty) }
+    let clashes = existing.contains {
+      $0.id != id && $0.name.compare(trimmed, options: .caseInsensitive) == .orderedSame
+    }
+    return clashes ? .failure(.duplicate) : .success(trimmed)
+  }
+
+  enum NameError: Error {
+    case empty, duplicate
+
+    var message: String {
+      switch self {
+      case .empty: "Enter a name."
+      case .duplicate: "A workspace with this name already exists."
+      }
+    }
+  }
+}
+
+struct Item: Codable, Identifiable, Hashable {
+  var id = UUID()
+  var isEnabled = true
+  var kind: Kind
+
+  enum Kind: Hashable {
+    case app(AppItem)
+    case tab(TabItem)
+  }
+}
+
+struct AppItem: Codable, Hashable {
+  /// The `.app` bundle.
+  var url: URL
+  var name: String
+  /// Documents, folders and web URLs the app opens with.
+  var opens: [URL] = []
+  var note = ""
+}
+
+struct TabItem: Codable, Hashable {
+  var title: String
+  var url: URL
+
+  /// An http(s) URL with a host; a bare `example.com/path` gets `https://`.
+  static func validatedURL(_ text: String) -> URL? {
+    let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    let withScheme = trimmed.contains("://") ? trimmed : "https://\(trimmed)"
+    guard let url = URL(string: withScheme, encodingInvalidCharacters: false),
+      let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme),
+      let host = url.host(), !host.isEmpty
+    else { return nil }
+    return url
+  }
+}
+
+// The file format other tickets read: `{"type": "app", "app": {...}}`, not Swift's
+// synthesized `{"app": {"_0": {...}}}`.
+extension Item.Kind: Codable {
+  private enum CodingKeys: String, CodingKey { case type, app, tab }
+
+  init(from decoder: any Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    switch try container.decode(String.self, forKey: .type) {
+    case "app": self = .app(try container.decode(AppItem.self, forKey: .app))
+    case "tab": self = .tab(try container.decode(TabItem.self, forKey: .tab))
+    case let other:
+      throw DecodingError.dataCorruptedError(
+        forKey: .type, in: container, debugDescription: "Unknown item type \(other)")
+    }
+  }
+
+  func encode(to encoder: any Encoder) throws {
+    var container = encoder.container(keyedBy: CodingKeys.self)
+    switch self {
+    case .app(let app):
+      try container.encode("app", forKey: .type)
+      try container.encode(app, forKey: .app)
+    case .tab(let tab):
+      try container.encode("tab", forKey: .type)
+      try container.encode(tab, forKey: .tab)
+    }
+  }
+}

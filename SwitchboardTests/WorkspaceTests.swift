@@ -1,0 +1,64 @@
+import Foundation
+import Testing
+
+@testable import Switchboard
+
+struct WorkspaceTests {
+  static let acme = Workspace(name: "Acme", icon: "briefcase")
+  static let globex = Workspace(name: "Globex", icon: "house")
+
+  @Test(arguments: [
+    ("  ", nil, Result<String, Workspace.NameError>.failure(.empty)),
+    ("acme", nil, .failure(.duplicate)),
+    (" Acme ", globex.id, .failure(.duplicate)),
+    ("ACME", acme.id, .success("ACME")),
+    (" Initech ", nil, .success("Initech")),
+  ])
+  func `name validation`(
+    name: String, editing: Workspace.ID?, expected: Result<String, Workspace.NameError>
+  ) {
+    #expect(
+      Workspace.validatedName(name, excluding: editing, among: [Self.acme, Self.globex]) == expected
+    )
+  }
+
+  @Test(arguments: [
+    ("example.com/board", "https://example.com/board"),
+    (" http://example.com ", "http://example.com"),
+    ("not a url", nil),
+    ("ftp://example.com", nil),
+    ("https://", nil),
+  ])
+  func `tab URL validation`(text: String, expected: String?) {
+    #expect(TabItem.validatedURL(text)?.absoluteString == expected)
+  }
+
+  @Test func `moving tabs leaves apps in place`() throws {
+    let app = Item(
+      kind: .app(AppItem(url: URL(filePath: "/Applications/Notes.app"), name: "Notes")))
+    let tabs = try (1...3).map {
+      Item(
+        kind: .tab(TabItem(title: "\($0)", url: try #require(URL(string: "https://e.com/\($0)")))))
+    }
+    var workspace = Workspace(
+      name: "Acme", icon: "briefcase", items: [tabs[0], app, tabs[1], tabs[2]])
+
+    workspace.moveTabs(fromOffsets: [2], toOffset: 0)
+
+    #expect(workspace.items.map(\.id) == [tabs[2].id, app.id, tabs[0].id, tabs[1].id])
+  }
+
+  @Test func `a duplicate gets fresh ids and a free name`() {
+    let item = Item(
+      kind: .app(AppItem(url: URL(filePath: "/Applications/Notes.app"), name: "Notes")))
+    let original = Workspace(name: "Acme", icon: "briefcase", items: [item])
+    let taken = Workspace(name: "acme copy", icon: "house")
+
+    let copy = original.duplicated(among: [original, taken])
+
+    #expect(copy.name == "Acme copy 2")
+    #expect(copy.id != original.id)
+    #expect(copy.items.first?.id != item.id)
+    #expect(copy.items.first?.kind == item.kind)
+  }
+}
