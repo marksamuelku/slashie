@@ -53,7 +53,10 @@ struct HubView: View {
       List {
         Section {
           ForEach(hub.store.workspaces) { workspace in
-            SidebarRow(workspace: workspace, isSelected: hub.selection == workspace.id) {
+            SidebarRow(
+              workspace: workspace, isSelected: hub.selection == workspace.id,
+              isFocused: isSidebarFocused
+            ) {
               hub.selection = workspace.id
               isSidebarFocused = true
             }
@@ -70,23 +73,31 @@ struct HubView: View {
             Text("\(hub.store.workspaces.count)").font(.monoSm)
           }
           .foregroundStyle(Color(.onSurfaceVariant))
+          .id(Self.sidebarHeader)
         }
       }
-      .focusable()
+      // The List is a focus stop of its own: .focusable() here adds a second stop the arrows miss.
       .focused($isSidebarFocused)
-      .onMoveCommand { direction in
-        switch direction {
-        case .up: hub.moveSelection(by: -1)
-        case .down: hub.moveSelection(by: 1)
-        default: break
+      .onKeyPress(keys: [.upArrow, .downArrow]) { press in
+        hub.moveSelection(by: press.key == .upArrow ? -1 : 1)
+        return .handled
+      }
+      // A duplicate or a new workspace is selected at the bottom, maybe out of view. The first
+      // row scrolls to the header instead, or the header stays hidden under the title bar.
+      .onChange(of: hub.selection) {
+        guard let id = hub.selection else { return }
+        if id == hub.store.workspaces.first?.id {
+          proxy.scrollTo(Self.sidebarHeader)
+        } else {
+          proxy.scrollTo(id)
         }
       }
-      // A duplicate or a new workspace is selected at the bottom, maybe out of view.
-      .onChange(of: hub.selection) { if let id = hub.selection { proxy.scrollTo(id) } }
       .scrollContentBackground(.hidden)
       .background(Color(.surfaceContainerLow))
     }
   }
+
+  private static let sidebarHeader = "sidebarHeader"
 
   @ViewBuilder private var detail: some View {
     if let workspace = hub.selectedWorkspace {
@@ -110,6 +121,9 @@ struct HubView: View {
 private struct SidebarRow: View {
   let workspace: Workspace
   let isSelected: Bool
+  /// The sidebar has keyboard focus. The selected row then shows the focus ring, since the
+  /// List draws none of its own.
+  let isFocused: Bool
   let select: () -> Void
 
   @State private var isHovered = false
@@ -139,6 +153,14 @@ private struct SidebarRow: View {
       .overlay(
         RoundedRectangle(cornerRadius: 6)
           .strokeBorder(isSelected ? Color(.outlineVariant) : .clear)
+      )
+      .overlay(
+        RoundedRectangle(cornerRadius: 8)
+          .strokeBorder(
+            isSelected && isFocused ? Color(nsColor: .keyboardFocusIndicatorColor) : .clear,
+            lineWidth: 2
+          )
+          .padding(-2)
       )
     }
     .buttonStyle(.plain)
