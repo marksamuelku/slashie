@@ -60,23 +60,26 @@ struct WorkspaceTests {
   }
 
   @Test(arguments: [
-    ("dup.example.com", "dup.example.com", 1),
-    ("dup.example.com/", "dup.example.com", 1),
-    ("dup.example.com", "dup.example.com/", 1),
-    ("dup.example.com?q=1", "dup.example.com/?q=1", 1),
-    ("dup.example.com/a", "dup.example.com/a/", 2),
-    ("dup.example.com", "dup.example.com/a", 2),
-    ("dup.example.com", "dup.example.com?q=1", 2),
-    ("dup.example.com", "dup.example.com#x", 2),
+    ("dup.example.com", "dup.example.com", true),
+    ("dup.example.com/", "dup.example.com", true),
+    ("dup.example.com", "dup.example.com/", true),
+    ("dup.example.com?q=1", "dup.example.com/?q=1", true),
+    ("dup.example.com/a", "dup.example.com/a/", false),
+    ("dup.example.com", "dup.example.com/a", false),
+    ("dup.example.com", "dup.example.com?q=1", false),
+    ("dup.example.com", "dup.example.com#x", false),
   ])
-  func `adding a web URL skips the same page`(listed: String, added: String, count: Int) throws {
+  func `adding a web URL skips the same page and returns the listed one`(
+    listed: String, added: String, isSamePage: Bool
+  ) throws {
+    let listedURL = try #require(TabItem.validatedURL(listed))
     var app = AppItem(
-      url: URL(filePath: "/Applications/Notes.app"), name: "Notes",
-      opens: [try #require(TabItem.validatedURL(listed))])
+      url: URL(filePath: "/Applications/Notes.app"), name: "Notes", opens: [listedURL])
 
-    app.addWebURL(try #require(TabItem.validatedURL(added)))
+    let alreadyListed = app.addWebURL(try #require(TabItem.validatedURL(added)))
 
-    #expect(app.opens.count == count)
+    #expect(alreadyListed == (isSamePage ? listedURL : nil))
+    #expect(app.opens.count == (isSamePage ? 1 : 2))
   }
 
   @Test func `moving tabs leaves apps in place`() throws {
