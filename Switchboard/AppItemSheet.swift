@@ -7,6 +7,7 @@ struct AppItemSheet: View {
   @State private var app: AppItem
   @State private var urlText = ""
   @State private var urlIsInvalid = false
+  @FocusState private var isNoteFocused: Bool
   @Environment(\.dismiss) private var dismiss
 
   init(app: AppItem, save: @escaping (AppItem) -> Void) {
@@ -78,8 +79,31 @@ struct AppItemSheet: View {
 
       VStack(alignment: .leading, spacing: 8) {
         Text("Note").font(.titleMd)
-        TextField("Channels, accounts, anything to remember", text: $app.note, axis: .vertical)
-          .lineLimit(3...6)
+        // A TextEditor, not a vertical TextField: Return in that field runs Done instead of
+        // starting a new line.
+        TextEditor(text: $app.note)
+          .font(.body)
+          .scrollContentBackground(.hidden)
+          .focused($isNoteFocused)
+          .padding(.vertical, 4)
+          .frame(minHeight: 60, maxHeight: 104)
+          .fixedSize(horizontal: false, vertical: true)
+          .overlay(alignment: .topLeading) {
+            if app.note.isEmpty {
+              Text("Channels, accounts, anything to remember")
+                .foregroundStyle(Color(.onSurfaceVariant))
+                .padding(.leading, 5)
+                .padding(.top, 4)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+          }
+          .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 6))
+          .overlay {
+            RoundedRectangle(cornerRadius: 6)
+              .strokeBorder(isNoteFocused ? Color(.accent) : Color(.outlineVariant))
+          }
+          .accessibilityLabel("Note")
       }
 
       HStack {
