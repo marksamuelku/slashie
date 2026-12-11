@@ -29,11 +29,9 @@ enum ChromiumBrowser: String, CaseIterable {
     allCases.compactMap { browser in
       guard
         NSWorkspace.shared.urlForApplication(withBundleIdentifier: browser.bundleIdentifier) != nil,
-        FileManager.default.fileExists(atPath: browser.localState.path)
+        let profiles = LocalState.profiles(at: browser.localState)
       else { return nil }
-      return DetectedBrowser(
-        browser: browser,
-        profiles: Result { try LocalState.profiles(from: Data(contentsOf: browser.localState)) })
+      return DetectedBrowser(browser: browser, profiles: profiles)
     }
   }
 }
@@ -52,6 +50,18 @@ struct BrowserProfile: Hashable {
 }
 
 enum LocalState {
+  /// Nil only when the file doesn't exist (the browser was never launched). A file that exists
+  /// but can't be opened, its folder included, is a failure, not a missing browser.
+  static func profiles(at url: URL) -> Result<[BrowserProfile], any Error>? {
+    do {
+      return .success(try profiles(from: Data(contentsOf: url)))
+    } catch CocoaError.fileReadNoSuchFile {
+      return nil
+    } catch {
+      return .failure(error)
+    }
+  }
+
   /// Sorted by directory, so a rescan keeps the order the JSON object doesn't guarantee.
   static func profiles(from data: Data) throws -> [BrowserProfile] {
     try JSONDecoder().decode(File.self, from: data).profile.infoCache
