@@ -35,7 +35,11 @@ struct IconPicker: View {
     .popover(item: $presentation) { presentation in
       switch presentation {
       case .keepingTextFieldFocus:
-        grid
+        // Tab moves focus out of the field with the picker still open, and the arrows would
+        // reach the sidebar again.
+        grid.onReceive(
+          NotificationCenter.default.publisher(for: NSControl.textDidEndEditingNotification)
+        ) { _ in self.presentation = nil }
       case .takingFocus:
         // A popover takes no key focus of its own: without it, ↑ and ↓ reach the hub sidebar
         // behind it, which selects another workspace and closes the picker with the editor.
