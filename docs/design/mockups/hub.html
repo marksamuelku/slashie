@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Switchboard — Workspace Hub</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500;600&family=Wix+Madefor+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="mockups.css">
+</head>
+<body class="bg-dark-background text-dark-on-background font-body antialiased">
+
+  <!-- macOS App Window Shell -->
+  <div class="min-h-screen flex flex-col bg-dark-surface">
+
+    <!-- Unified Titlebar & Toolbar -->
+    <header class="h-14 shrink-0 bg-dark-surface-container-low border-b border-dark-outline-variant px-gutter-lg flex items-center justify-between gap-gutter-lg">
+      <div class="flex items-center gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm" aria-label="Window controls">
+          <span class="w-3 h-3 rounded-full bg-dark-error inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-warning inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-dark-success inline-block"></span>
+        </div>
+        <div class="h-4 w-px bg-dark-outline-variant"></div>
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[18px] text-dark-primary" aria-hidden="true">workspaces</span>
+          <span class="font-title text-title-md text-dark-on-surface">Switchboard</span>
+        </div>
+      </div>
+
+      <!-- Quick Search / Jump -->
+      <div class="flex-1 max-w-md">
+        <label class="relative flex items-center w-full">
+          <span class="material-symbols-outlined text-[16px] text-dark-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+          <input id="workspace-search" type="search" placeholder="Filter workspaces, apps, or tabs..." class="w-full pl-9 pr-14 py-1.5 rounded bg-dark-surface-container-lowest border border-dark-outline-variant font-body text-body-sm text-dark-on-surface placeholder:text-dark-on-surface-variant focus:outline-none focus:border-dark-primary focus-visible:ring-2 focus-visible:ring-accent">
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant absolute right-2.5 pointer-events-none">⌘K</span>
+        </label>
+      </div>
+
+      <!-- Window Actions -->
+      <div class="flex items-center gap-gutter-sm">
+        <button id="new-workspace-btn" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-xs rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface hover:bg-dark-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+          <span class="font-label text-label-lg">New Workspace</span>
+        </button>
+        <button id="toggle-inspector-btn" type="button" aria-label="Toggle Inspector" aria-expanded="true" class="inline-flex items-center justify-center w-8 h-8 rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-primary hover:bg-dark-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dock_to_right</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Three-Pane Body -->
+    <div class="flex-1 flex min-h-0">
+
+      <!-- Left Sidebar: Grouped Workspaces -->
+      <aside class="w-64 shrink-0 min-h-screen bg-dark-surface-container-low border-r border-dark-outline-variant flex flex-col justify-between p-gutter-md">
+        <div class="flex flex-col gap-gutter-xl">
+
+          <section class="flex flex-col gap-gutter-sm">
+            <div class="px-gutter-sm flex items-center justify-between">
+              <h2 class="font-label text-label-sm uppercase text-dark-on-surface-variant">Workspaces</h2>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant">3</span>
+            </div>
+            <nav aria-label="Workspaces">
+              <ul id="sidebar-workspace-list" class="flex flex-col gap-gutter-xs">
+                <li>
+                  <button type="button" data-workspace-id="acme" aria-current="page" class="workspace-nav-item w-full text-left flex items-center justify-between px-gutter-md py-gutter-sm rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-primary transition-colors duration-state-change ease-state-change">
+                    <div class="flex items-center gap-gutter-sm min-w-0">
+                      <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">domain</span>
+                      <div class="flex flex-col min-w-0">
+                        <span class="font-title text-title-md">Acme Properties</span>
+                        <span class="font-body text-body-sm text-dark-on-surface-variant">4 apps · 5 tabs</span>
+                      </div>
+                    </div>
+                    <span class="font-mono text-mono-sm text-dark-on-surface-variant shrink-0">⌃⌥⌘1</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" data-workspace-id="globex" class="workspace-nav-item w-full text-left flex items-center justify-between px-gutter-md py-gutter-sm rounded border border-transparent text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+                    <div class="flex items-center gap-gutter-sm min-w-0">
+                      <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">hotel</span>
+                      <div class="flex flex-col min-w-0">
+                        <span class="font-title text-title-md">Globex Stays</span>
+                        <span class="font-body text-body-sm text-dark-on-surface-variant">4 apps · 4 tabs</span>
+                      </div>
+                    </div>
+                    <span class="font-mono text-mono-sm text-dark-on-surface-variant shrink-0">⌃⌥⌘2</span>
+                  </button>
+                </li>
+              </ul>
+            </nav>
+          </section>
+
+          <section class="flex flex-col gap-gutter-sm">
+            <div class="px-gutter-sm flex items-center justify-between">
+              <h2 class="font-label text-label-sm uppercase text-dark-on-surface-variant">Personal &amp; Admin</h2>
+            </div>
+            <ul class="flex flex-col gap-gutter-xs">
+              <li>
+                <button type="button" data-workspace-id="admin" class="workspace-nav-item w-full text-left flex items-center justify-between px-gutter-md py-gutter-sm rounded border border-transparent text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+                  <div class="flex items-center gap-gutter-sm min-w-0">
+                    <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">receipt_long</span>
+                    <div class="flex flex-col min-w-0">
+                      <span class="font-title text-title-md">Admin &amp; Billing</span>
+                      <span class="font-body text-body-sm text-dark-on-surface-variant">2 apps · 3 tabs</span>
+                    </div>
+                  </div>
+                  <span class="font-mono text-mono-sm text-dark-on-surface-variant shrink-0">⌃⌥⌘3</span>
+                </button>
+              </li>
+            </ul>
+          </section>
+        </div>
+
+        <!-- Sidebar Footer: Menu Bar Status -->
+        <div class="pt-gutter-md border-t border-dark-outline-variant flex items-center justify-between gap-gutter-sm px-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-2 h-2 rounded-full bg-success inline-block"></span>
+            <span class="font-body text-body-sm text-dark-on-surface-variant">Menu Bar Active</span>
+          </div>
+          <button type="button" aria-label="App preferences" class="inline-flex items-center justify-center w-7 h-7 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">settings</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Center: Workspace Editor -->
+      <main class="flex-1 bg-dark-surface p-gutter-xl pb-24 flex flex-col gap-gutter-xl min-w-0">
+
+        <section class="flex flex-wrap items-center justify-between gap-gutter-lg pb-gutter-lg border-b border-dark-outline-variant">
+          <div class="flex items-center gap-gutter-md">
+            <div id="ws-icon-box" class="w-11 h-11 rounded-md bg-dark-secondary-container text-dark-on-secondary-container flex items-center justify-center shrink-0">
+              <span id="ws-icon" class="material-symbols-outlined text-[24px]" aria-hidden="true">domain</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-sm">
+                <h1 id="ws-title" class="font-headline text-headline-lg text-dark-on-surface">Acme Properties</h1>
+                <span id="ws-status-pill" class="font-label text-label-sm px-gutter-sm py-0.5 rounded-full bg-dark-surface-container text-dark-on-surface-variant border border-dark-outline-variant">Saved</span>
+              </div>
+              <p id="ws-subtitle" class="font-body text-body-sm text-dark-on-surface-variant">Property operations · Google Chrome (Acme Work) · 3 of 4 apps enabled</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <button id="duplicate-btn" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface hover:bg-dark-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-state-change ease-state-change">
+              <span class="font-label text-label-lg">Duplicate</span>
+            </button>
+            <button id="launch-workspace-btn" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-dark-primary text-dark-on-primary hover:bg-dark-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">rocket_launch</span>
+              <span class="font-label text-label-lg">Open Workspace</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Native Apps -->
+        <section class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px] text-dark-primary" aria-hidden="true">apps</span>
+              <h2 class="font-title text-title-lg text-dark-on-surface">Native macOS Apps</h2>
+              <span id="apps-count-badge" class="font-mono text-mono-sm px-gutter-sm py-0.5 rounded-full bg-dark-surface-container text-dark-on-surface-variant">4</span>
+            </div>
+            <button id="add-app-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">add</span>
+              <span class="font-label text-label-lg">Add App</span>
+            </button>
+          </div>
+          <div id="apps-grid" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-stretch">
+            <!-- Rendered by JS -->
+          </div>
+        </section>
+
+        <!-- Browser Profile & Saved Tabs -->
+        <section class="flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px] text-dark-primary" aria-hidden="true">language</span>
+              <h2 class="font-title text-title-lg text-dark-on-surface">Browser Profile &amp; Tabs</h2>
+              <span id="browser-profile-chip" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-secondary-container text-dark-on-secondary-container">
+                <span id="browser-profile-label" class="font-label text-label-lg">Chrome · Acme Work</span>
+              </span>
+            </div>
+            <button id="add-tab-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">add</span>
+              <span class="font-label text-label-lg">Add Tab</span>
+            </button>
+          </div>
+          <ul id="tabs-list" class="divide-y divide-dark-outline-variant rounded-md border border-dark-outline-variant bg-dark-surface-container-lowest">
+            <!-- Rendered by JS -->
+          </ul>
+        </section>
+      </main>
+
+      <!-- Right Collapsible Inspector -->
+      <aside id="right-inspector" class="w-72 shrink-0 min-h-screen bg-dark-surface-container-low border-l border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-xl">
+
+        <div class="flex items-center justify-between pb-gutter-md border-b border-dark-outline-variant">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant" aria-hidden="true">tune</span>
+            <h2 class="font-title text-title-md text-dark-on-surface">Workspace Inspector</h2>
+          </div>
+          <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface">
+            <span id="inspector-shortcut" class="font-mono text-mono-sm">⌃⌥⌘1</span>
+          </button>
+        </div>
+
+        <article class="rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+          <header class="flex flex-col gap-gutter-xs">
+            <h3 class="font-title text-title-md text-dark-on-surface">Browser Profile</h3>
+            <p id="inspector-profile-name" class="font-body text-body-sm text-dark-primary">Google Chrome · Acme Work</p>
+          </header>
+          <p class="font-body text-body-sm text-dark-on-surface-variant">Launches saved tabs inside an isolated browser profile window.</p>
+          <footer class="pt-gutter-sm border-t border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
+            <span class="font-body text-body-sm text-dark-on-surface-variant">Session isolated</span>
+            <button id="switch-profile-btn" type="button" class="px-gutter-sm py-gutter-xs rounded bg-dark-surface-container-low text-dark-on-surface hover:bg-dark-surface-container font-label text-label-lg transition-colors duration-state-change">Switch</button>
+          </footer>
+        </article>
+
+        <section class="flex flex-col gap-gutter-md">
+          <h3 class="font-label text-label-sm uppercase text-dark-on-surface-variant">Launch Behavior</h3>
+
+          <label class="flex items-center justify-between gap-gutter-md cursor-pointer">
+            <span class="font-body text-body-md text-dark-on-surface">Pin to Menu Bar</span>
+            <button type="button" role="switch" aria-checked="true" class="inspector-toggle relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full bg-dark-primary transition-colors duration-state-change ease-state-change">
+              <span class="inline-block h-3.5 w-3.5 translate-x-4 rounded-full bg-dark-on-primary transition-transform duration-state-change"></span>
+            </button>
+          </label>
+
+          <label class="flex items-start justify-between gap-gutter-md cursor-pointer">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-body text-body-md text-dark-on-surface">Focus Mode on Launch</span>
+              <span id="toggle-desc-1" class="font-body text-body-sm text-dark-on-surface-variant">Hides apps from other jobs when opened.</span>
+            </div>
+            <button type="button" role="switch" aria-checked="false" aria-describedby="toggle-desc-1" class="inspector-toggle relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full bg-dark-surface-container-highest border border-dark-outline-variant transition-colors duration-state-change ease-state-change mt-0.5">
+              <span class="inline-block h-3.5 w-3.5 translate-x-0.5 rounded-full bg-dark-surface-container-lowest border border-dark-outline-variant transition-transform duration-state-change"></span>
+            </button>
+          </label>
+
+          <label class="flex items-center justify-between gap-gutter-md cursor-pointer">
+            <span class="font-body text-body-md text-dark-on-surface">Restore Window Layout</span>
+            <button type="button" role="switch" aria-checked="true" class="inspector-toggle relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full bg-dark-primary transition-colors duration-state-change ease-state-change">
+              <span class="inline-block h-3.5 w-3.5 translate-x-4 rounded-full bg-dark-on-primary transition-transform duration-state-change"></span>
+            </button>
+          </label>
+        </section>
+
+        <div class="mt-auto pt-gutter-md border-t border-dark-outline-variant flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-dark-on-surface-variant">Last Opened</span>
+          <span id="inspector-last-opened" class="font-body text-body-sm text-dark-on-surface">Today at 8:15 AM</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div id="launch-toast" class="hidden fixed bottom-6 right-6 z-50 rounded-md bg-dark-inverse-surface text-dark-inverse-on-surface px-gutter-lg py-gutter-md flex items-center gap-gutter-md border border-dark-outline">
+    <span class="material-symbols-outlined text-[18px] text-accent" aria-hidden="true">rocket_launch</span>
+    <span id="launch-toast-text" class="font-body text-body-md">Launching Acme Properties...</span>
+  </div>
+
+  <script>
+    const WORKSPACES = {
+      acme: {
+        name: 'Acme Properties', icon: 'domain', shortcut: '⌃⌥⌘1',
+        browser: 'Google Chrome', profile: 'Acme Work', lastOpened: 'Today at 8:15 AM',
+        roleSummary: 'Property operations',
+        apps: [
+          { name: 'Microsoft Excel', detail: 'Rent Roll & Ledger.xlsx', icon: 'table_chart', enabled: true },
+          { name: 'Slack', detail: '#acme-ops, #maintenance', icon: 'forum', enabled: true },
+          { name: 'Apple Mail', detail: 'ops@acme.example.com', icon: 'mail', enabled: true },
+          { name: 'Preview', detail: 'Lease Templates', icon: 'description', enabled: false }
+        ],
+        tabs: [
+          { title: 'Property Manager Dashboard', url: 'acme.appfolio.com/dashboard', enabled: true },
+          { title: 'DocuSign — Pending Leases', url: 'app.docusign.com/documents/inbox', enabled: true },
+          { title: 'Maintenance Board', url: 'linear.app/acme/active-requests', enabled: true },
+          { title: 'Google Calendar — Showings', url: 'calendar.google.com/calendar/u/1', enabled: true },
+          { title: 'QuickBooks Online', url: 'app.qbo.intuit.com/app/homepage', enabled: true }
+        ]
+      },
+      globex: {
+        name: 'Globex Stays', icon: 'hotel', shortcut: '⌃⌥⌘2',
+        browser: 'Brave', profile: 'Globex', lastOpened: 'Yesterday at 4:40 PM',
+        roleSummary: 'Short-term hospitality',
+        apps: [
+          { name: 'Notion', detail: 'Guest SOPs & Turnover', icon: 'menu_book', enabled: true },
+          { name: 'Figma', detail: 'Listing Brand Assets', icon: 'design_services', enabled: true },
+          { name: 'WhatsApp', detail: 'Cleaner & Host Dispatch', icon: 'chat', enabled: true },
+          { name: 'Calendar', detail: 'Check-in Schedule', icon: 'calendar_month', enabled: true }
+        ],
+        tabs: [
+          { title: 'Guesty — Multi-Calendar', url: 'app.guesty.com/calendar', enabled: true },
+          { title: 'Airbnb Host Dashboard', url: 'airbnb.com/hosting', enabled: true },
+          { title: 'Stripe — Payouts', url: 'dashboard.stripe.com/payouts', enabled: true },
+          { title: 'Housekeeping Tracker', url: 'docs.google.com/spreadsheets/globex', enabled: true }
+        ]
+      },
+      admin: {
+        name: 'Admin & Billing', icon: 'receipt_long', shortcut: '⌃⌥⌘3',
+        browser: 'Safari', profile: 'Default', lastOpened: 'Dec 8 at 11:20 AM',
+        roleSummary: 'Invoices & bookkeeping',
+        apps: [
+          { name: 'Finder', detail: '2026 Tax Receipts', icon: 'folder', enabled: true },
+          { name: 'Notes', detail: 'Weekly Hours Log', icon: 'edit_note', enabled: true }
+        ],
+        tabs: [
+          { title: 'Business Banking', url: 'bank.example.com/accounts', enabled: true },
+          { title: 'Gusto Payroll', url: 'app.gusto.com/dashboard', enabled: true },
+          { title: 'Harvest Time & Invoices', url: 'example.harvestapp.com/invoices', enabled: true }
+        ]
+      }
+    };
+
+    let activeId = 'acme';
+
+    function renderWorkspace(id) {
+      activeId = id;
+      const ws = WORKSPACES[id];
+      if (!ws) return;
+
+      document.querySelectorAll('.workspace-nav-item').forEach(btn => {
+        const isSelected = btn.dataset.workspaceId === id;
+        btn.setAttribute('aria-current', isSelected ? 'page' : 'false');
+        btn.classList.toggle('bg-dark-surface-container-lowest', isSelected);
+        btn.classList.toggle('border-dark-outline-variant', isSelected);
+        btn.classList.toggle('text-dark-primary', isSelected);
+        btn.classList.toggle('border-transparent', !isSelected);
+        btn.classList.toggle('text-dark-on-surface-variant', !isSelected);
+      });
+
+      const enabledApps = ws.apps.filter(a => a.enabled).length;
+      document.getElementById('ws-icon').textContent = ws.icon;
+      document.getElementById('ws-title').textContent = ws.name;
+      document.getElementById('ws-subtitle').textContent = `${ws.roleSummary} · ${ws.browser} (${ws.profile}) · ${enabledApps} of ${ws.apps.length} apps enabled`;
+      document.getElementById('apps-count-badge').textContent = String(ws.apps.length);
+      document.getElementById('browser-profile-label').textContent = `${ws.browser} · ${ws.profile}`;
+      document.getElementById('inspector-profile-name').textContent = `${ws.browser} · ${ws.profile}`;
+      document.getElementById('inspector-shortcut').textContent = ws.shortcut;
+      document.getElementById('inspector-last-opened').textContent = ws.lastOpened;
+
+      document.getElementById('apps-grid').innerHTML = ws.apps.map((app, idx) => `
+        <div role="button" tabindex="0" data-app-idx="${idx}" class="app-card h-full rounded-md ${app.enabled ? 'bg-dark-surface-container-lowest' : 'bg-dark-surface-container-low'} border border-dark-outline-variant p-gutter-lg flex items-center justify-between gap-gutter-md hover:border-dark-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <div class="w-10 h-10 rounded bg-dark-surface-container flex items-center justify-center text-dark-primary shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">${app.icon}</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs min-w-0">
+              <span class="font-title text-title-md text-dark-on-surface">${app.name}</span>
+              <span class="font-body text-body-sm text-dark-on-surface-variant">${app.detail}</span>
+            </div>
+          </div>
+          <span class="w-5 h-5 rounded-sm border ${app.enabled ? 'bg-dark-primary border-dark-primary text-dark-on-primary' : 'bg-dark-surface-container-lowest border-dark-outline-variant text-transparent'} flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check</span>
+          </span>
+        </div>
+      `).join('');
+
+      document.getElementById('tabs-list').innerHTML = ws.tabs.map((tab, idx) => `
+        <li class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md hover:bg-dark-surface-container-low transition-colors duration-state-change">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <span class="material-symbols-outlined text-[18px] text-dark-on-surface-variant cursor-grab shrink-0" aria-hidden="true">drag_indicator</span>
+            <div class="flex flex-col gap-gutter-xs min-w-0">
+              <span class="font-title text-title-md text-dark-on-surface">${tab.title}</span>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant">${tab.url}</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-gutter-sm shrink-0">
+            <button type="button" data-tab-toggle="${idx}" aria-label="Toggle ${tab.title}" class="w-5 h-5 rounded-sm border ${tab.enabled ? 'bg-dark-primary border-dark-primary text-dark-on-primary' : 'bg-dark-surface-container-lowest border-dark-outline-variant text-transparent'} flex items-center justify-center">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check</span>
+            </button>
+            <button type="button" data-tab-remove="${idx}" aria-label="Remove ${tab.title}" class="text-dark-on-surface-variant hover:text-dark-error p-1 rounded">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+            </button>
+          </div>
+        </li>
+      `).join('');
+
+      document.querySelectorAll('.app-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const i = Number(card.dataset.appIdx);
+          ws.apps[i].enabled = !ws.apps[i].enabled;
+          renderWorkspace(activeId);
+        });
+      });
+      document.querySelectorAll('[data-tab-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.tabToggle);
+          ws.tabs[i].enabled = !ws.tabs[i].enabled;
+          renderWorkspace(activeId);
+        });
+      });
+      document.querySelectorAll('[data-tab-remove]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ws.tabs.splice(Number(btn.dataset.tabRemove), 1);
+          renderWorkspace(activeId);
+        });
+      });
+    }
+
+    document.querySelectorAll('.workspace-nav-item').forEach(btn => {
+      btn.addEventListener('click', () => renderWorkspace(btn.dataset.workspaceId));
+    });
+
+    const inspectorBtn = document.getElementById('toggle-inspector-btn');
+    const inspectorPane = document.getElementById('right-inspector');
+    inspectorBtn.addEventListener('click', () => {
+      const isHidden = inspectorPane.classList.toggle('hidden');
+      inspectorBtn.setAttribute('aria-expanded', String(!isHidden));
+    });
+
+    document.querySelectorAll('.inspector-toggle').forEach(sw => {
+      sw.addEventListener('click', (e) => {
+        e.preventDefault();
+        const next = sw.getAttribute('aria-checked') !== 'true';
+        sw.setAttribute('aria-checked', String(next));
+        const thumb = sw.querySelector('span');
+        ['bg-dark-surface-container-highest', 'border', 'border-dark-outline-variant'].forEach(c => sw.classList.toggle(c, !next));
+        sw.classList.toggle('bg-dark-primary', next);
+        ['translate-x-0.5', 'bg-dark-surface-container-lowest', 'border', 'border-dark-outline-variant'].forEach(c => thumb.classList.toggle(c, !next));
+        ['translate-x-4', 'bg-dark-on-primary'].forEach(c => thumb.classList.toggle(c, next));
+      });
+    });
+
+    let toastTimer = null;
+    document.getElementById('launch-workspace-btn').addEventListener('click', () => {
+      const ws = WORKSPACES[activeId];
+      const appCount = ws.apps.filter(a => a.enabled).length;
+      const tabCount = ws.tabs.filter(t => t.enabled).length;
+      const toast = document.getElementById('launch-toast');
+      document.getElementById('launch-toast-text').textContent =
+        `Launching ${ws.name} — ${appCount} apps & ${tabCount} tabs in ${ws.browser} (${ws.profile})`;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    });
+
+    renderWorkspace('acme');
+  </script>
+</body>
+</html>

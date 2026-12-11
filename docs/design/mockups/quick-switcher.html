@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Switchboard — Quick Switcher</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500;600&family=Wix+Madefor+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="mockups.css">
+</head>
+<body class="bg-dark-surface-dim text-dark-on-background font-body antialiased">
+
+  <div class="min-h-screen flex items-start justify-center pt-28 p-gutter-xl">
+
+    <!-- Floating Spotlight-style Switcher -->
+    <main role="dialog" aria-modal="true" aria-label="Switchboard Quick Switcher" class="w-full max-w-2xl rounded-lg bg-dark-surface border border-dark-outline-variant overflow-hidden flex flex-col">
+
+      <header class="px-gutter-lg py-gutter-md bg-dark-surface-container-lowest border-b border-dark-outline-variant flex items-center gap-gutter-md">
+        <span class="material-symbols-outlined text-[22px] text-dark-primary shrink-0" aria-hidden="true">search</span>
+        <input id="palette-search" type="search" placeholder="Switch workspace, launch app group, or run command..." autofocus class="flex-1 bg-transparent border-0 p-0 font-title text-title-lg text-dark-on-surface placeholder:text-dark-on-surface-variant focus:outline-none focus:ring-0 focus-visible:ring-2 focus-visible:ring-accent rounded">
+        <span class="font-mono text-mono-sm px-gutter-sm py-0.5 rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant shrink-0">esc</span>
+      </header>
+
+      <div id="palette-results" class="max-h-[460px] overflow-y-auto divide-y divide-dark-outline-variant">
+
+        <section class="p-gutter-sm flex flex-col gap-gutter-xs">
+          <div class="px-gutter-md py-gutter-xs flex items-center justify-between">
+            <h2 class="font-label text-label-sm uppercase text-dark-on-surface-variant">Workspaces</h2>
+            <span class="font-mono text-mono-sm text-dark-on-surface-variant">3</span>
+          </div>
+
+          <button type="button" data-item="Acme Properties" class="palette-item w-full text-left px-gutter-md py-gutter-sm rounded bg-dark-secondary-container text-dark-on-secondary-container flex items-center justify-between gap-gutter-md transition-colors duration-state-change">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-8 h-8 rounded bg-dark-surface-container-lowest text-dark-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">domain</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="font-title text-title-md">Acme Properties</span>
+                  <span class="w-2 h-2 rounded-full bg-success inline-block" title="Running"></span>
+                </div>
+                <span class="font-body text-body-sm opacity-90">Google Chrome (Acme Work) · 3 apps · 5 tabs</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-sm shrink-0">
+              <span class="font-mono text-mono-sm px-gutter-sm py-0.5 rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface">⌃⌥⌘1</span>
+              <span class="font-label text-label-lg">Open</span>
+            </div>
+          </button>
+
+          <button type="button" data-item="Globex Stays" class="palette-item w-full text-left px-gutter-md py-gutter-sm rounded hover:bg-dark-surface-container-low text-dark-on-surface flex items-center justify-between gap-gutter-md transition-colors duration-state-change">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-8 h-8 rounded bg-dark-surface-container text-dark-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">hotel</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span class="font-title text-title-md">Globex Stays</span>
+                <span class="font-body text-body-sm text-dark-on-surface-variant">Brave (Globex) · 4 apps · 4 tabs</span>
+              </div>
+            </div>
+            <span class="font-mono text-mono-sm px-gutter-sm py-0.5 rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant shrink-0">⌃⌥⌘2</span>
+          </button>
+
+          <button type="button" data-item="Admin &amp; Billing" class="palette-item w-full text-left px-gutter-md py-gutter-sm rounded hover:bg-dark-surface-container-low text-dark-on-surface flex items-center justify-between gap-gutter-md transition-colors duration-state-change">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-8 h-8 rounded bg-dark-surface-container text-dark-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span class="font-title text-title-md">Admin &amp; Billing</span>
+                <span class="font-body text-body-sm text-dark-on-surface-variant">Safari (Default) · 2 apps · 3 tabs</span>
+              </div>
+            </div>
+            <span class="font-mono text-mono-sm px-gutter-sm py-0.5 rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant shrink-0">⌃⌥⌘3</span>
+          </button>
+        </section>
+
+        <section class="p-gutter-sm flex flex-col gap-gutter-xs">
+          <div class="px-gutter-md py-gutter-xs">
+            <h2 class="font-label text-label-sm uppercase text-dark-on-surface-variant">Quick Actions</h2>
+          </div>
+          <button type="button" data-item="Create New Workspace" class="palette-item w-full text-left px-gutter-md py-gutter-sm rounded hover:bg-dark-surface-container-low text-dark-on-surface flex items-center justify-between gap-gutter-md transition-colors duration-state-change">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[18px] text-dark-primary" aria-hidden="true">add_box</span>
+              <span class="font-body text-body-md">Create New Workspace</span>
+            </div>
+            <span class="font-mono text-mono-sm text-dark-on-surface-variant">⌘N</span>
+          </button>
+          <button type="button" data-item="Toggle Focus Mode" class="palette-item w-full text-left px-gutter-md py-gutter-sm rounded hover:bg-dark-surface-container-low text-dark-on-surface flex items-center justify-between gap-gutter-md transition-colors duration-state-change">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[18px] text-dark-primary" aria-hidden="true">visibility_off</span>
+              <span class="font-body text-body-md">Focus Mode: Hide Other Workspaces</span>
+            </div>
+            <span class="font-mono text-mono-sm text-dark-on-surface-variant">⌘⇧F</span>
+          </button>
+          <button type="button" data-item="Open Browser Profile Settings" class="palette-item w-full text-left px-gutter-md py-gutter-sm rounded hover:bg-dark-surface-container-low text-dark-on-surface flex items-center justify-between gap-gutter-md transition-colors duration-state-change">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[18px] text-dark-primary" aria-hidden="true">settings</span>
+              <span class="font-body text-body-md">Open Preferences &amp; Browser Profiles</span>
+            </div>
+            <span class="font-mono text-mono-sm text-dark-on-surface-variant">⌘,</span>
+          </button>
+        </section>
+      </div>
+
+      <footer class="bg-dark-surface-container-low border-t border-dark-outline-variant px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-lg">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="font-mono text-mono-sm px-1.5 py-0.5 rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface">↑↓</span>
+            <span class="font-body text-body-sm text-dark-on-surface-variant">Navigate</span>
+          </div>
+          <div class="flex items-center gap-gutter-xs">
+            <span class="font-mono text-mono-sm px-1.5 py-0.5 rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface">↵</span>
+            <span class="font-body text-body-sm text-dark-on-surface-variant">Launch</span>
+          </div>
+        </div>
+        <span id="palette-feedback" class="font-body text-body-sm text-dark-primary">Switchboard Quick Switcher</span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const items = Array.from(document.querySelectorAll('.palette-item'));
+    const feedback = document.getElementById('palette-feedback');
+    document.getElementById('palette-search').addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      items.forEach(item => item.classList.toggle('hidden', q && !item.textContent.toLowerCase().includes(q)));
+    });
+    items.forEach(item => item.addEventListener('click', () => { feedback.textContent = `Running: ${item.dataset.item}`; }));
+  </script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+# CLAUDE.md
+
+Switchboard: a native macOS workspace launcher that opens each job's apps, browser profile and tabs in one click. The product is described in `PRODUCT.md`.
+
+## Kit config
+
+The one place kit skills and agents read project facts from. Change a fact here, not in a skill.
+
+- **Tracker:** GitHub Issues, `marksamuelku/switchboard`
+- **Unit of work:** one issue per PR
+- **Ticket id:** `#<issue>`, the GitHub issue number
+- **Issue title prefix:** `SWB` (issue titles start `SWB-<n>`)
+- **Commit title:** `<type>: <summary> (#<issue>)`; PR titles use the same format
+- **Branch:** `issue-<n>-<slug>`, `<n>` the issue number, cut from the main branch
+- **Main branch:** `main`
+- **Owners:** maintainer @marksamuelku; reviewers none
+- **Review runs:** locally with `/agent-kit:review`
+- **Commands:**
+  - install: `make install`
+  - test: `make test`
+  - lint: `make lint`
+  - fmt: `make fmt`
+  - build: `make build`
+- **Checks before push:** fmt, lint, build, test
+- **Dev port:** `4620` (4100-4999), reserved: worktree setup needs a main port, and the docs site
+  will use it. The app has no dev server, so there is no dev command and nothing listens on it.
+  <!-- Worktrees live in .worktrees/. Each one's port is saved in <git-dir>/dev-port and
+  registered in ~/.config/agent-kit/ports. -->
+- **Browser tool for `/qa`:** playwright (the server name in `.mcp.json`). It applies only to the
+  docs site, once there is one: the app is native, so a browser can't test it. QA for an app
+  change means `make run` and driving the app by hand (or with computer use), on the ticket's
+  worktree.
+  <!-- Or claude-in-chrome: the Claude in Chrome browser extension provides it, with no
+  .mcp.json entry. Then allow "mcp__claude-in-chrome__*" in .claude/settings.json, or an
+  unattended /qa stalls on permission prompts. -->
+- **Parallel QA:** no
+  <!-- yes: /qa on several tickets starts a side session per ticket, each with its own browser.
+  no: one ticket at a time. No when the stack holds a fixed port besides the dev port (a
+  database, an API, Docker services), or the browser tool is claude-in-chrome. Needs
+  "--isolated" in the browser server's .mcp.json args, so each session gets a fresh, logged-out
+  profile: without it a second Playwright browser fails with "Browser is already in use" (tested).
+  Chrome DevTools MCP documents the same flag; not tested here. -->
+- **Copy into worktrees:** none (gitignored files a new worktree needs)
+- **Runner:** herdr
+  <!-- To switch, edit this line, then commit and push it to the main branch before the next
+  /dispatch. Nothing else changes. Sessions started under the old runner keep running there,
+  and worktrees cut earlier keep the old value until their branch takes main in. See
+  "Switching runner" in the kit's runners/<runner>.md. -->
+
+## Agent skills
+
+Read by `to-tickets` and other skills that publish to the tracker. This section is the setup
+`to-tickets` asks for: where it says to run `/setup-matt-pocock-skills`, read this section instead.
+
+### Issue tracker
+
+Issues live in GitHub Issues for `marksamuelku/switchboard`. Use the `gh` CLI (2.94+) for all operations.
+
+- Create: `gh issue create --title "..." --body-file <file>`. With an **Issue title prefix** in
+  Kit config, rename it right after: `gh issue edit <n> --title "<prefix>-<n> <title>"`, `<n>`
+  from the URL the create printed. Branch slugs, commit and PR titles leave the prefix out.
+- Read: `gh issue view <n> --json number,title,body,labels,comments`
+- Sub-issue: `gh issue create --parent <parent> ...`, or
+  `gh issue edit <parent> --add-sub-issue <child>`
+- Blocking: `gh issue create --blocked-by <n>,<n> ...`, or
+  `gh issue edit <child> --add-blocked-by <blocker>`. A ticket can start when every blocker is
+  closed.
+- Labels: `gh issue edit <n> --add-label "..."` / `--remove-label "..."`
+- Close: comment the reason with `gh issue comment`, then `gh issue close <n>`.
+
+File issues only into `marksamuelku/switchboard`. When a skill says "publish to the issue tracker", create a
+GitHub issue. When it says "fetch the relevant ticket", read it as above.
+
+A file a ticket points to (a mock, a spec, a sample) must be committed: on the main branch, or in
+a PR the ticket is blocked by. A ticket's worktree is cut from the main branch, so it never sees
+an untracked file from another checkout.
+
+A ticket that changes what a person sees or does quotes, word for word, the `DESIGN.md` or spec
+lines it covers, in a `## Design` section: a paraphrase drifts from the design (seen on a pilot).
+
+### Triage labels
+
+`ready-for-agent`: fully specified, an agent can build it without asking. New tickets get it
+unless the request says otherwise.
+
+`later`: listed under `PRODUCT.md`'s `## Later`, or outside its scope; parked instead of dropped.
+It takes the place of `ready-for-agent`; a person promotes the issue by swapping `later` for
+`ready-for-agent`.
+
+`needs-human`: needs a person in the loop (a login, an account, a decision, assets). It takes the
+place of `ready-for-agent`. An agent starts it only when a person names it by number
+(`/agent-kit:dispatch <n>`, `/agent-kit:start-ticket <n>`); the agent asks its questions in its
+session and waits for the answers there.
+
+Besides one of those, every ticket gets exactly ONE type label: something that exists but behaves
+wrongly, or misses what it should already do, is `bug`, whether or not it ever worked; a
+capability that doesn't exist yet, or a change to one that works as intended, is `enhancement`.
+
+### Domain docs
+
+Single-context. Before exploring, read `GLOSSARY.md` and the records in `docs/decisions/` that
+touch the area. Use the glossary's terms. If your output contradicts a decision record, say so
+and name it; don't override it silently.
+
+## Docs
+
+Docs change in the same PR as the code that makes them wrong.
+
+- `PRODUCT.md`: a user-facing behaviour, a user type or a scope line changes.
+- `docs/specs/<feature>.md`: written before a big feature is split into tickets; updated when its
+  end state or scope changes during the build.
+- `ARCHITECTURE.md`: a module, service, data store, external dependency or data flow is added,
+  removed or moved.
+- `GLOSSARY.md`: a new domain term appears, or an existing term changes meaning.
+- `docs/decisions/NNNN-<slug>.md`: a choice that is hard to reverse or that a reader would
+  question (stack, data model, auth, a dependency, a rejected obvious option). Number it next in
+  sequence. Never edit an accepted record; write a new one that supersedes it.
+- `DESIGN.md`: a token, a component or a layout rule changes.
+- `.claude/rules/`: a review finding repeats. Add it as a one-line rule to the file that covers
+  those paths.
+
+A PR that adds or changes `DESIGN.md` or a spec also checks the open tickets it covers
+(`gh issue list --state open`). Each one it touches gets a comment, naming this PR, that quotes
+the lines that now apply, word for word; ticket agents read comments. One whose own text
+disagrees with those lines also swaps `ready-for-agent` for `needs-human`, so a person settles
+which wins before it is built.
+
+## Architecture
+
+<!-- Only what `ls` and the manifests won't tell an agent: dead code that still looks like a
+pattern, the package that owns a concern, a tool the README names that no longer exists.
+The full picture is in ARCHITECTURE.md. -->
+
+- `Switchboard.xcodeproj` is generated from `project.yml` by XcodeGen and gitignored. Change
+  targets, settings and dependencies in `project.yml`, never in the Xcode project; `make install`
+  regenerates it (every `make build` and `make test` does too).
+- The app is not sandboxed and never will be (see `PRODUCT.md`'s Hard limits): it launches apps
+  with arguments, drives browsers over Apple Events and moves windows through Accessibility.
+- Local and CI builds are ad-hoc signed (`CODE_SIGN_IDENTITY: "-"`). Only release builds use the
+  stable self-signed certificate. Accessibility and Automation grants made to a local build reset
+  when its signature changes, which is every rebuild: re-grant in System Settings when testing
+  those paths.
+- The mockups in `docs/design/mockups/` are HTML prototypes from a web tool. Take layout, tokens
+  and copy from them; their web fonts, Material icons and Tailwind classes don't carry over
+  (`DESIGN.md` says what replaces them).
+- Swift idioms: the `write-swift` skill, when available.
+
+## Commands
+
+The commands are in Kit config. Before committing, run its Checks before push, fmt first.
+
+- `make lint` is also the format check: `swift format lint --strict` fails on unformatted code, so
+  CI has no separate fmt step. Run `make fmt` first.
+- CI builds with the `macos-26` runner's Xcode 26.6; locally you may have a newer Xcode, whose
+  `swift format` can disagree. When CI's lint fails on code that passes locally, CI's version
+  wins.
+- `make run` builds and opens the app. It is not a dev server: nothing reads `PORT`.
+
+## Workflow
+
+- Before multi-file or behaviour-changing work, state the goal as something checkable ("this
+  failing test passes", "this page loads in under 1 s"), not "make it work".
+- When changing behaviour, write the failing test first, then the fix.
+- Confirm a bug's root cause with evidence (a repro, a log line, a traced code path) before
+  changing code. After two failed attempts, stop and report what you found.
+- Don't claim what you haven't checked. "I haven't verified X" beats a confident wrong answer.
+- When there are two viable approaches, name each with the tradeoff that decides it and recommend
+  one.
+- After editing, check what you touched with the commands in Kit config. A failure in code you
+  didn't touch is pre-existing: name it, don't fold it into your change.
+- Other agents and people may edit the same tree. A file that changed under you keeps that
+  change; re-apply only your own edit.
+- Don't start or stop dev services unless asked: a second instance fails on the port or fights
+  the running one.
+- No attribution lines in commits or PRs: no `Co-Authored-By`, no "Generated with".
+- Asking the person: context first, in a normal message (what you found, the quotes, the rule
+  involved), then a short one-line question whose options carry the choices. No long context
+  inside the question itself.
+
+## Code
+
+The house rules live in `.claude/rules/` and load when you open a file they cover:
+`code-style.md` for the general bar, `comments.md`, `testing.md`, and any stack set. When the code
+around you and a rule disagree, follow the rule. Before finishing, reread your diff against each
+rule that loaded.
+
+<!-- Review lenses: security classes or performance shapes specific to this project, for the
+risk review to check (e.g. "every query goes through the tenant-scoped repository"). Delete
+when none. Product hard limits stay in PRODUCT.md, which the review reads: don't restate them
+here. -->
+
+## Tests
+
+Tests follow a behaviour change. Don't add them for code you didn't touch, and don't start a new
+suite where the area has none; match the framework and density already there. Tests for
+`Switchboard/Foo.swift` go in `SwitchboardTests/FooTests.swift`, never in a file named for a topic.

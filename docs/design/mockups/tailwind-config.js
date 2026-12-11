@@ -1,0 +1,62 @@
+// Shared Tailwind CDN config for every mockup: the DESIGN.md tokens as utility classes.
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#38BDF8', 'success': '#15803D', 'warning': '#B45309',
+        'light-primary': '#00288E', 'light-on-primary': '#FFFFFF', 'light-primary-container': '#1E40AF', 'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#525C87', 'light-on-secondary': '#FFFFFF', 'light-secondary-container': '#C3CCFE', 'light-on-secondary-container': '#1E274D',
+        'light-tertiary': '#611E00', 'light-on-tertiary': '#FFFFFF', 'light-tertiary-container': '#872D00', 'light-on-tertiary-container': '#FFFFFF',
+        'light-error': '#BA1A1A', 'light-on-error': '#FFFFFF', 'light-error-container': '#FFDAD6', 'light-on-error-container': '#93000A',
+        'light-background': '#FBF8FF', 'light-on-background': '#1A1B22', 'light-surface': '#FBF8FF', 'light-surface-dim': '#DAD9E3', 'light-surface-bright': '#FBF8FF',
+        'light-surface-container-lowest': '#FFFFFF', 'light-surface-container-low': '#F4F2FC', 'light-surface-container': '#EEEDF7',
+        'light-surface-container-high': '#E8E7F1', 'light-surface-container-highest': '#E3E1EB',
+        'light-on-surface': '#1A1B22', 'light-surface-variant': '#E1E1F2', 'light-on-surface-variant': '#444653',
+        'light-outline': '#727280', 'light-outline-variant': '#C4C5D5',
+        'light-inverse-surface': '#2F3037', 'light-inverse-on-surface': '#F1F0FA', 'light-inverse-primary': '#B8C4FF',
+        'dark-primary': '#60A5FA', 'dark-on-primary': '#08142B', 'dark-primary-container': '#1D4ED8', 'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#94A3B8', 'dark-on-secondary': '#0F172A', 'dark-secondary-container': '#1E293B', 'dark-on-secondary-container': '#E2E8F0',
+        'dark-tertiary': '#38BDF8', 'dark-on-tertiary': '#082F49', 'dark-tertiary-container': '#0369A1', 'dark-on-tertiary-container': '#FFFFFF',
+        'dark-error': '#F87171', 'dark-on-error': '#450A0A', 'dark-error-container': '#7F1D1D', 'dark-on-error-container': '#FEE2E2',
+        'dark-success': '#34D399', 'dark-warning': '#FBBF24',
+        'dark-background': '#121318', 'dark-on-background': '#ECEEF5', 'dark-surface': '#121318', 'dark-surface-dim': '#0E0F13', 'dark-surface-bright': '#2C2E38',
+        'dark-surface-container-lowest': '#161820', 'dark-surface-container-low': '#181920', 'dark-surface-container': '#1E1F26',
+        'dark-surface-container-high': '#252730', 'dark-surface-container-highest': '#2C2E38',
+        'dark-on-surface': '#ECEEF5', 'dark-surface-variant': '#252730', 'dark-on-surface-variant': '#A4A7B5',
+        'dark-outline': '#787B8C', 'dark-outline-variant': '#32343F',
+        'dark-inverse-surface': '#ECEEF5', 'dark-inverse-on-surface': '#181920', 'dark-inverse-primary': '#1D4ED8',
+      },
+      borderRadius: { 'sm': '4px', 'DEFAULT': '6px', 'md': '8px', 'lg': '12px', 'full': '9999px' },
+      spacing: {
+        'gutter-xs': '4px', 'gutter-sm': '8px', 'gutter-md': '12px', 'gutter-lg': '16px', 'gutter-xl': '24px',
+        'section': '32px', 'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'], 'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'], 'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'], 'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: { 'state-change': '100ms', 'surface-enter': '180ms', 'surface-exit': '120ms' },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};

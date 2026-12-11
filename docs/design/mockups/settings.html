@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Switchboard — Preferences &amp; Profiles</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500;600&family=Wix+Madefor+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="mockups.css">
+</head>
+<body class="bg-dark-surface-container text-dark-on-background font-body antialiased">
+
+  <div class="min-h-screen flex items-center justify-center p-gutter-xl">
+    <main class="w-full max-w-4xl rounded-lg bg-dark-surface border border-dark-outline-variant overflow-hidden flex flex-col">
+
+      <header class="bg-dark-surface-container-low border-b border-dark-outline-variant px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm" aria-label="Window controls">
+            <span class="w-3 h-3 rounded-full bg-dark-error inline-block"></span>
+            <span class="w-3 h-3 rounded-full bg-warning inline-block"></span>
+            <span class="w-3 h-3 rounded-full bg-success inline-block"></span>
+          </div>
+          <span class="font-title text-title-md text-dark-on-surface">Switchboard Settings</span>
+        </div>
+        <nav aria-label="Settings sections" class="flex items-center gap-gutter-xs bg-dark-surface-container p-1 rounded-md border border-dark-outline-variant">
+          <button type="button" data-pref-tab="profiles" class="pref-tab inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-dark-surface-container-lowest text-dark-primary">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">language</span>
+            <span class="font-label text-label-lg">Browser Profiles</span>
+          </button>
+          <button type="button" data-pref-tab="general" class="pref-tab inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-dark-on-surface-variant hover:text-dark-on-surface">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">tune</span>
+            <span class="font-label text-label-lg">General</span>
+          </button>
+          <button type="button" data-pref-tab="shortcuts" class="pref-tab inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-dark-on-surface-variant hover:text-dark-on-surface">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">keyboard</span>
+            <span class="font-label text-label-lg">Shortcuts</span>
+          </button>
+        </nav>
+      </header>
+
+      <!-- Browser Profiles -->
+      <section id="tab-profiles" class="p-gutter-xl flex flex-col gap-gutter-xl">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-md text-dark-on-surface">Browser Profile Mapping</h1>
+            <p class="font-body text-body-sm text-dark-on-surface-variant">Detected browser profiles on your Mac and which job workspaces use them.</p>
+          </div>
+          <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">refresh</span>
+            <span>Rescan Browsers</span>
+          </button>
+        </div>
+        <div class="rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant divide-y divide-dark-outline-variant">
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-10 h-10 rounded bg-dark-secondary-container text-dark-on-secondary-container flex items-center justify-center">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">public</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-title text-title-md text-dark-on-surface">Google Chrome · Acme Work</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface-variant">Profile 2 · ops@acme.example.com</span>
+              </div>
+            </div>
+            <span class="font-label text-label-lg px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant">Acme Properties</span>
+          </div>
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-10 h-10 rounded bg-dark-secondary-container text-dark-on-secondary-container flex items-center justify-center">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">explore</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-title text-title-md text-dark-on-surface">Brave · Globex</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface-variant">Profile 1 · ops@globex.example.com</span>
+              </div>
+            </div>
+            <span class="font-label text-label-lg px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant">Globex Stays</span>
+          </div>
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-10 h-10 rounded bg-dark-surface-container text-dark-on-surface-variant flex items-center justify-center">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">compass_calibration</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-title text-title-md text-dark-on-surface">Safari · Default</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface-variant">Default Profile · URLs only</span>
+              </div>
+            </div>
+            <span class="font-label text-label-lg px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant">Admin &amp; Billing</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- General -->
+      <section id="tab-general" class="hidden p-gutter-xl flex flex-col gap-gutter-xl">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-md text-dark-on-surface">General &amp; Startup</h1>
+          <p class="font-body text-body-sm text-dark-on-surface-variant">Control how Switchboard runs in the background and handles switching.</p>
+        </div>
+        <div class="rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant divide-y divide-dark-outline-variant">
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-title text-title-md text-dark-on-surface">Launch Switchboard at macOS Login</span>
+              <span class="font-body text-body-sm text-dark-on-surface-variant">Keep the menu bar switcher ready whenever you start your Mac.</span>
+            </div>
+            <button type="button" role="switch" aria-checked="true" class="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-dark-primary">
+              <span class="inline-block h-3.5 w-3.5 translate-x-4 rounded-full bg-dark-on-primary"></span>
+            </button>
+          </div>
+          <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-title text-title-md text-dark-on-surface">Show Active Workspace in Menu Bar</span>
+              <span class="font-body text-body-sm text-dark-on-surface-variant">Displays the current job name beside the Switchboard icon.</span>
+            </div>
+            <button type="button" role="switch" aria-checked="true" class="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-dark-primary">
+              <span class="inline-block h-3.5 w-3.5 translate-x-4 rounded-full bg-dark-on-primary"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Shortcuts -->
+      <section id="tab-shortcuts" class="hidden p-gutter-xl flex flex-col gap-gutter-xl">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-md text-dark-on-surface">Keyboard Shortcuts</h1>
+          <p class="font-body text-body-sm text-dark-on-surface-variant">Global hotkeys work from any macOS app.</p>
+        </div>
+        <div class="rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant divide-y divide-dark-outline-variant">
+          <div class="p-gutter-lg flex items-center justify-between">
+            <span class="font-body text-body-md text-dark-on-surface">Open Quick Switcher</span>
+            <span class="font-mono text-mono-sm px-gutter-md py-gutter-xs rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface">⌃⌥Space</span>
+          </div>
+          <div class="p-gutter-lg flex items-center justify-between">
+            <span class="font-body text-body-md text-dark-on-surface">Launch Acme Properties</span>
+            <span class="font-mono text-mono-sm px-gutter-md py-gutter-xs rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface">⌃⌥⌘1</span>
+          </div>
+          <div class="p-gutter-lg flex items-center justify-between">
+            <span class="font-body text-body-md text-dark-on-surface">Launch Globex Stays</span>
+            <span class="font-mono text-mono-sm px-gutter-md py-gutter-xs rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface">⌃⌥⌘2</span>
+          </div>
+        </div>
+      </section>
+
+      <footer class="bg-dark-surface-container-low border-t border-dark-outline-variant px-gutter-xl py-gutter-md flex items-center justify-between">
+        <span class="font-body text-body-sm text-dark-on-surface-variant">Switchboard v1.0 · Native macOS</span>
+        <button type="button" class="px-gutter-lg py-gutter-xs rounded bg-dark-primary text-dark-on-primary hover:bg-dark-primary-container font-label text-label-lg">Done</button>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const ACTIVE = 'pref-tab inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-dark-surface-container-lowest text-dark-primary';
+    const IDLE = 'pref-tab inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-dark-on-surface-variant hover:text-dark-on-surface';
+    document.querySelectorAll('.pref-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.prefTab;
+        ['profiles', 'general', 'shortcuts'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target));
+        document.querySelectorAll('.pref-tab').forEach(b => { b.className = b.dataset.prefTab === target ? ACTIVE : IDLE; });
+      });
+    });
+  </script>
+</body>
+</html>

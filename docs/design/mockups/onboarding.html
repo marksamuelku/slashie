@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Switchboard — Onboarding</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500;600&family=Wix+Madefor+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="mockups.css">
+</head>
+<body class="bg-dark-surface-container text-dark-on-background font-body antialiased">
+
+  <div class="min-h-screen flex items-center justify-center p-gutter-xl">
+    <main class="w-full max-w-3xl rounded-lg bg-dark-surface border border-dark-outline-variant overflow-hidden flex flex-col">
+
+      <!-- Window Titlebar -->
+      <header class="h-12 bg-dark-surface-container-low border-b border-dark-outline-variant px-gutter-lg flex items-center justify-between">
+        <div class="flex items-center gap-gutter-sm" aria-label="Window controls">
+          <span class="w-3 h-3 rounded-full bg-dark-error inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-warning inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-success inline-block"></span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[18px] text-dark-primary" aria-hidden="true">workspaces</span>
+          <span class="font-title text-title-md text-dark-on-surface">Welcome to Switchboard</span>
+        </div>
+        <button id="skip-onboarding-btn" type="button" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-on-surface px-gutter-sm py-gutter-xs rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">Skip Setup</button>
+      </header>
+
+      <!-- Step Indicator -->
+      <div class="bg-dark-surface-container-low border-b border-dark-outline-variant px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" data-step-btn="1" class="step-pill inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-primary text-dark-on-primary">
+            <span class="font-mono text-mono-sm">1</span>
+            <span class="font-label text-label-lg">Overview</span>
+          </button>
+          <span class="material-symbols-outlined text-[16px] text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+          <button type="button" data-step-btn="2" class="step-pill inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container text-dark-on-surface-variant border border-dark-outline-variant">
+            <span class="font-mono text-mono-sm">2</span>
+            <span class="font-label text-label-lg">Permissions &amp; Browsers</span>
+          </button>
+          <span class="material-symbols-outlined text-[16px] text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+          <button type="button" data-step-btn="3" class="step-pill inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container text-dark-on-surface-variant border border-dark-outline-variant">
+            <span class="font-mono text-mono-sm">3</span>
+            <span class="font-label text-label-lg">First Workspace</span>
+          </button>
+        </div>
+        <span id="step-counter" class="font-mono text-mono-sm text-dark-on-surface-variant">Step 1 of 3</span>
+      </div>
+
+      <!-- Step 1: Value Proposition -->
+      <section id="step-1" class="p-gutter-xl flex flex-col gap-gutter-xl">
+        <div class="flex flex-col gap-gutter-sm max-w-prose">
+          <h1 class="font-headline text-headline-lg text-dark-on-surface text-balance">One click to switch between jobs without losing your flow.</h1>
+          <p class="font-body text-body-md text-dark-on-surface-variant text-pretty">Group the exact macOS apps, browser profiles, and pinned tabs each job requires—so Acme Properties never collides with Globex Stays.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
+          <article class="h-full rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="w-9 h-9 rounded bg-dark-secondary-container text-dark-on-secondary-container flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">apps</span>
+            </div>
+            <h2 class="font-title text-title-md text-dark-on-surface">Bundle Native Apps</h2>
+            <p class="font-body text-body-sm text-dark-on-surface-variant">Pair Excel, Slack, Notion, or Mail with each job and launch them together.</p>
+          </article>
+          <article class="h-full rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="w-9 h-9 rounded bg-dark-secondary-container text-dark-on-secondary-container flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">language</span>
+            </div>
+            <h2 class="font-title text-title-md text-dark-on-surface">Isolate Browser Profiles</h2>
+            <p class="font-body text-body-sm text-dark-on-surface-variant">Open Chrome, Brave, or Edge profiles with saved job tabs.</p>
+          </article>
+          <article class="h-full rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="w-9 h-9 rounded bg-dark-secondary-container text-dark-on-secondary-container flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bolt</span>
+            </div>
+            <h2 class="font-title text-title-md text-dark-on-surface">Menu Bar &amp; Hotkeys</h2>
+            <p class="font-body text-body-sm text-dark-on-surface-variant">Switch contexts anytime from your macOS menu bar or with ⌃⌥⌘1, ⌃⌥⌘2.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Step 2: Permissions & Browser Detection -->
+      <section id="step-2" class="hidden p-gutter-xl flex flex-col gap-gutter-xl">
+        <div class="flex flex-col gap-gutter-sm max-w-prose">
+          <h1 class="font-headline text-headline-lg text-dark-on-surface">Grant macOS access &amp; verify detected browsers</h1>
+          <p class="font-body text-body-md text-dark-on-surface-variant">Switchboard needs permission to open apps and target specific browser profiles on your Mac.</p>
+        </div>
+        <div class="flex flex-col gap-gutter-md">
+          <div class="rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant p-gutter-lg flex items-center justify-between gap-gutter-lg">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-10 h-10 rounded bg-dark-surface-container flex items-center justify-center text-dark-primary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">accessibility_new</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-title text-title-md text-dark-on-surface">macOS Accessibility &amp; Automation</span>
+                <span class="font-body text-body-sm text-dark-on-surface-variant">Required to launch apps, restore window bounds, and hide other workspaces.</span>
+              </div>
+            </div>
+            <span class="font-label text-label-lg px-gutter-md py-gutter-xs rounded-full bg-dark-secondary-container text-dark-on-secondary-container">Granted</span>
+          </div>
+          <div class="rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <span class="font-title text-title-md text-dark-on-surface">Detected Browser Profiles</span>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant">3 profiles found</span>
+            </div>
+            <ul class="divide-y divide-dark-outline-variant border-t border-dark-outline-variant">
+              <li class="py-gutter-sm flex items-center justify-between">
+                <span class="font-body text-body-md text-dark-on-surface">Google Chrome · Acme Work</span>
+                <span class="font-mono text-mono-sm text-dark-success">Ready</span>
+              </li>
+              <li class="py-gutter-sm flex items-center justify-between">
+                <span class="font-body text-body-md text-dark-on-surface">Brave · Globex</span>
+                <span class="font-mono text-mono-sm text-dark-success">Ready</span>
+              </li>
+              <li class="py-gutter-sm flex items-center justify-between">
+                <span class="font-body text-body-md text-dark-on-surface">Safari · Default</span>
+                <span class="font-mono text-mono-sm text-dark-success">Ready</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 3: First Workspace -->
+      <section id="step-3" class="hidden p-gutter-xl flex flex-col gap-gutter-xl">
+        <div class="flex flex-col gap-gutter-sm max-w-prose">
+          <h1 class="font-headline text-headline-lg text-dark-on-surface">Create your first job workspace</h1>
+          <p class="font-body text-body-md text-dark-on-surface-variant">Start with a template or import your currently open apps and browser tabs.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+          <div class="rounded-md bg-dark-surface-container-lowest border-2 border-dark-primary p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-title text-title-md text-dark-primary">Acme Properties</span>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant">⌃⌥⌘1</span>
+            </div>
+            <p class="font-body text-body-sm text-dark-on-surface-variant">Chrome (Acme Work) · Excel, Slack, Apple Mail · 5 tabs</p>
+          </div>
+          <div class="rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-title text-title-md text-dark-on-surface">Globex Stays</span>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant">⌃⌥⌘2</span>
+            </div>
+            <p class="font-body text-body-sm text-dark-on-surface-variant">Brave (Globex) · Notion, Figma, WhatsApp · 4 tabs</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer Navigation -->
+      <footer class="bg-dark-surface-container-low border-t border-dark-outline-variant px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-md">
+        <button id="prev-step-btn" type="button" disabled class="px-gutter-md py-gutter-sm rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant cursor-not-allowed font-label text-label-lg">Back</button>
+        <button id="next-step-btn" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-dark-primary text-dark-on-primary hover:bg-dark-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors duration-state-change ease-state-change">
+          <span id="next-step-label" class="font-label text-label-lg">Continue</span>
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+        </button>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    let currentStep = 1;
+    const ACTIVE = 'step-pill inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-primary text-dark-on-primary';
+    const IDLE = 'step-pill inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container text-dark-on-surface-variant border border-dark-outline-variant';
+    function setStep(step) {
+      currentStep = step;
+      [1, 2, 3].forEach(s => document.getElementById(`step-${s}`).classList.toggle('hidden', s !== step));
+      document.getElementById('step-counter').textContent = `Step ${step} of 3`;
+      document.querySelectorAll('.step-pill').forEach(pill => {
+        pill.className = Number(pill.dataset.stepBtn) === step ? ACTIVE : IDLE;
+      });
+      const prevBtn = document.getElementById('prev-step-btn');
+      prevBtn.disabled = step === 1;
+      prevBtn.classList.toggle('opacity-50', step === 1);
+      prevBtn.classList.toggle('cursor-not-allowed', step === 1);
+      document.getElementById('next-step-label').textContent = step === 3 ? 'Finish & Open Hub' : 'Continue';
+    }
+    document.querySelectorAll('.step-pill').forEach(p => p.addEventListener('click', () => setStep(Number(p.dataset.stepBtn))));
+    document.getElementById('prev-step-btn').addEventListener('click', () => { if (currentStep > 1) setStep(currentStep - 1); });
+    document.getElementById('next-step-btn').addEventListener('click', () => { if (currentStep < 3) setStep(currentStep + 1); });
+  </script>
+</body>
+</html>
