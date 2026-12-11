@@ -23,7 +23,7 @@ struct IconPicker: View {
     .accessibilityLabel("Change Icon")
     .popover(isPresented: $isPresented) {
       LazyVGrid(columns: Array(repeating: GridItem(.fixed(32), spacing: 4), count: 6), spacing: 4) {
-        ForEach(Workspace.icons, id: \.self) { symbol in
+        ForEach(Workspace.icons, id: \.symbol) { symbol, label in
           Button {
             icon = symbol
             isPresented = false
@@ -31,10 +31,12 @@ struct IconPicker: View {
             Image(systemName: symbol)
               .frame(width: 32, height: 32)
               .background(
-                symbol == icon ? Color(.secondaryContainer) : .clear, in: .rect(cornerRadius: 6))
+                symbol == icon ? Color(.secondaryContainer) : .clear, in: .rect(cornerRadius: 6)
+              )
+              .contentShape(.rect)
           }
           .buttonStyle(.plain)
-          .accessibilityLabel(symbol)
+          .accessibilityLabel(label)
         }
       }
       .padding(12)

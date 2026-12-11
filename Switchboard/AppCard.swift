@@ -34,7 +34,7 @@ struct AppCard: View {
         .help(isEnabled ? "Opens with the workspace" : "Skipped when the workspace opens")
       Button("Remove \(app.name)", systemImage: "trash", action: remove)
         .labelStyle(.iconOnly)
-        .buttonStyle(.borderless)
+        .buttonStyle(IconButtonStyle())
         .help("Remove")
     }
     .padding(12)
@@ -66,19 +66,25 @@ struct AppIcon: View {
 extension URL {
   /// A file's name, or a web URL without its scheme.
   var displayName: String {
-    isFileURL ? lastPathComponent : absoluteString.replacing(/^https?:\/\//, with: "")
+    isFileURL ? lastPathComponent : absoluteString.replacing(/^https?:\/\//.ignoresCase(), with: "")
   }
 }
 
 extension AppItem {
-  /// Asks for apps with an open panel on /Applications; empty when cancelled.
-  @MainActor static func chooseFromApplications() -> [AppItem] {
+  /// Asks for apps with an open panel on /Applications, leaving out those in `existing`; empty
+  /// when cancelled.
+  @MainActor static func chooseFromApplications(excluding existing: [AppItem]) -> [AppItem] {
     let panel = NSOpenPanel()
     panel.directoryURL = URL(filePath: "/Applications")
     panel.allowedContentTypes = [.application]
     panel.allowsMultipleSelection = true
     panel.prompt = "Add"
     guard panel.runModal() == .OK else { return [] }
-    return panel.urls.map { AppItem(url: $0, name: $0.deletingPathExtension().lastPathComponent) }
+    return panel.urls.filter { url in !existing.contains { $0.url == url } }.map { url in
+      // The localized name ("Zoom" for zoom.us.app); it carries ".app" when Finder shows
+      // extensions.
+      let name = FileManager.default.displayName(atPath: url.path)
+      return AppItem(url: url, name: name.hasSuffix(".app") ? String(name.dropLast(4)) : name)
+    }
   }
 }

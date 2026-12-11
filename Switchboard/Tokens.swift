@@ -27,3 +27,14 @@ struct PrimaryButtonStyle: ButtonStyle {
       .opacity(configuration.isPressed || !isEnabled ? 0.7 : 1)
   }
 }
+
+/// An icon-only button: a 32 pt square hit area around the symbol.
+struct IconButtonStyle: ButtonStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label
+      .foregroundStyle(Color(.onSurfaceVariant))
+      .frame(width: 32, height: 32)
+      .contentShape(.rect)
+      .opacity(configuration.isPressed ? 0.6 : 1)
+  }
+}

@@ -1,22 +1,13 @@
 import SwiftUI
 
-/// The hub's content pane for one workspace. The hub gives it a fresh identity per workspace,
-/// so the name draft never carries over.
+/// The hub's content pane for one workspace.
 struct WorkspaceEditor: View {
   @Binding var workspace: Workspace
-  let hub: Hub
+  @Bindable var hub: Hub
 
-  @State private var draftName: String
-  @State private var nameError: Workspace.NameError?
   @FocusState private var isNameFocused: Bool
   @State private var editingApp: Item?
   @State private var isAddingTab = false
-
-  init(workspace: Binding<Workspace>, hub: Hub) {
-    _workspace = workspace
-    self.hub = hub
-    _draftName = State(initialValue: workspace.wrappedValue.name)
-  }
 
   var body: some View {
     // The header sits outside the List: inside it, Return hands focus to the list, and a
@@ -69,8 +60,6 @@ struct WorkspaceEditor: View {
         }
       }
     }
-    // Selecting another workspace replaces this view without taking focus from the field.
-    .onDisappear(perform: commitName)
     .sheet(isPresented: $isAddingTab) {
       TabSheet { workspace.items.append(Item(kind: .tab($0))) }
     }
@@ -80,20 +69,20 @@ struct WorkspaceEditor: View {
     HStack(alignment: .top, spacing: 16) {
       IconPicker(icon: $workspace.icon, size: 56)
       VStack(alignment: .leading, spacing: 4) {
-        TextField("Workspace Name", text: $draftName)
+        TextField("Workspace Name", text: $hub.nameDraft)
           .textFieldStyle(.plain)
           .font(.headlineLg)
           .foregroundStyle(Color(.neutralText))
           .focused($isNameFocused)
-          .onSubmit(commitName)
-          .onChange(of: isNameFocused) { if !isNameFocused { commitName() } }
-          .onChange(of: draftName) { nameError = nil }
-        if let nameError {
+          .onSubmit(hub.commitName)
+          .onChange(of: isNameFocused) { if !isNameFocused { hub.commitName() } }
+          .onChange(of: hub.nameDraft) { hub.nameError = nil }
+        if let nameError = hub.nameError {
           Label(nameError.message, systemImage: "exclamationmark.circle")
             .font(.bodySm)
             .foregroundStyle(Color(.error))
         } else {
-          Text(summary)
+          summary
             .font(.bodySm)
             .foregroundStyle(Color(.onSurfaceVariant))
         }
@@ -103,11 +92,11 @@ struct WorkspaceEditor: View {
     }
   }
 
-  private var summary: String {
+  private var summary: Text {
     let enabled = workspace.apps.filter(\.item.isEnabled).count
-    let tabs = workspace.tabs.count
-    return
-      "\(enabled) of \(workspace.apps.count) apps enabled · \(tabs) \(tabs == 1 ? "tab" : "tabs")"
+    return Text(
+      "\(enabled) of ^[\(workspace.apps.count) app](inflect: true) enabled · ^[\(workspace.tabs.count) tab](inflect: true)"
+    )
   }
 
   private var appsGrid: some View {
@@ -146,17 +135,6 @@ struct WorkspaceEditor: View {
     .padding(.vertical, 8)
   }
 
-  private func commitName() {
-    switch Workspace.validatedName(draftName, excluding: workspace.id, among: hub.store.workspaces)
-    {
-    case .success(let name):
-      draftName = name
-      if workspace.name != name { workspace.name = name }
-    case .failure(let error):
-      nameError = error
-    }
-  }
-
   private func enabledBinding(_ item: Item) -> Binding<Bool> {
     Binding(
       get: { item.isEnabled },
@@ -172,7 +150,8 @@ struct WorkspaceEditor: View {
   }
 
   private func addApps() {
-    workspace.items += AppItem.chooseFromApplications().map { Item(kind: .app($0)) }
+    workspace.items += AppItem.chooseFromApplications(excluding: workspace.apps.map(\.app))
+      .map { Item(kind: .app($0)) }
   }
 }
 
@@ -200,7 +179,7 @@ private struct TabRow: View {
         .help(isEnabled ? "Opens with the workspace" : "Skipped when the workspace opens")
       Button("Remove \(tab.title)", systemImage: "trash", action: remove)
         .labelStyle(.iconOnly)
-        .buttonStyle(.borderless)
+        .buttonStyle(IconButtonStyle())
         .help("Remove")
     }
     .padding(.vertical, 6)

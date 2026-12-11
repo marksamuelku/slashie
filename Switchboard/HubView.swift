@@ -143,7 +143,7 @@ private struct ProblemBanner: View {
       }
       Button("Dismiss", systemImage: "xmark", action: dismiss)
         .labelStyle(.iconOnly)
-        .buttonStyle(.borderless)
+        .buttonStyle(IconButtonStyle())
         .help("Dismiss")
     }
     .padding(.horizontal, 16)

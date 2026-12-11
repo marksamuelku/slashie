@@ -4,7 +4,7 @@ struct NewWorkspaceSheet: View {
   let hub: Hub
 
   @State private var name = ""
-  @State private var icon = Workspace.icons[0]
+  @State private var icon = Workspace.icons[0].symbol
   @State private var apps: [AppItem] = []
   @State private var nameError: Workspace.NameError?
   @Environment(\.dismiss) private var dismiss
@@ -38,9 +38,7 @@ struct NewWorkspaceSheet: View {
           Text("\(apps.count) selected").font(.monoSm).foregroundStyle(Color(.onSurfaceVariant))
           Spacer()
           Button("Add App", systemImage: "plus") {
-            apps += AppItem.chooseFromApplications().filter { new in
-              !apps.contains { $0.url == new.url }
-            }
+            apps += AppItem.chooseFromApplications(excluding: apps)
           }
         }
         ForEach(apps, id: \.url) { app in
@@ -52,7 +50,7 @@ struct NewWorkspaceSheet: View {
               apps.removeAll { $0.url == app.url }
             }
             .labelStyle(.iconOnly)
-            .buttonStyle(.borderless)
+            .buttonStyle(IconButtonStyle())
             .help("Remove")
           }
         }

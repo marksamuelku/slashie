@@ -33,4 +33,37 @@ import Testing
 
     #expect(hub.selection == nil)
   }
+
+  @Test func `deleting another workspace keeps the selection`() throws {
+    let selected = try #require(hub.store.workspaces.last)
+    hub.selection = selected.id
+
+    hub.delete(try #require(hub.store.workspaces.first))
+
+    #expect(hub.selection == selected.id)
+  }
+
+  @Test func `a typed name is saved before a duplicate and before selecting another workspace`()
+    throws
+  {
+    let initech = try #require(hub.selectedWorkspace)
+    hub.nameDraft = "Hooli"
+
+    hub.duplicate(initech)
+    #expect(hub.selectedWorkspace?.name == "Hooli copy")
+
+    hub.nameDraft = "Pied Piper"
+    hub.selection = initech.id
+    #expect(hub.store.workspaces.map(\.name) == ["Acme", "Globex", "Hooli", "Pied Piper"])
+    #expect(hub.nameDraft == "Hooli")
+  }
+
+  @Test func `a refused name is not saved`() throws {
+    hub.nameDraft = "acme"
+
+    hub.commitName()
+
+    #expect(hub.nameError == .duplicate)
+    #expect(hub.selectedWorkspace?.name == "Initech")
+  }
 }

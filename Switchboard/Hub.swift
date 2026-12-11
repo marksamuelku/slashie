@@ -4,13 +4,25 @@ import SwiftUI
 @Observable @MainActor
 final class Hub {
   let store: WorkspaceStore
-  var selection: Workspace.ID?
+  /// Changing it saves the typed name of the workspace being left.
+  var selection: Workspace.ID? {
+    willSet { commitName() }
+    didSet {
+      nameDraft = selectedWorkspace?.name ?? ""
+      nameError = nil
+    }
+  }
+  /// The selected workspace's name as typed in the editor. It lives here, not in the editor, so
+  /// every action that reads the workspace (duplicate, selecting another) saves it first.
+  var nameDraft: String
+  var nameError: Workspace.NameError?
   var isCreatingWorkspace = false
   var pendingDeletion: Workspace?
 
   init(store: WorkspaceStore) {
     self.store = store
     selection = store.workspaces.first?.id
+    nameDraft = store.workspaces.first?.name ?? ""
   }
 
   var selectedWorkspace: Workspace? {
@@ -33,12 +45,32 @@ final class Hub {
     selection = workspace.id
   }
 
+  /// Saves `nameDraft` to the selected workspace, or sets `nameError` and saves nothing.
+  func commitName() {
+    guard let index = store.workspaces.firstIndex(where: { $0.id == selection }),
+      store.workspaces[index].name != nameDraft
+    else { return }
+    switch Workspace.validatedName(nameDraft, excluding: selection, among: store.workspaces) {
+    case .success(let name):
+      store.workspaces[index].name = name
+      nameDraft = name
+    case .failure(let error):
+      nameError = error
+    }
+  }
+
   func duplicate(_ workspace: Workspace) {
-    add(workspace.duplicated(among: store.workspaces))
+    commitName()
+    let current = store.workspaces.first { $0.id == workspace.id } ?? workspace
+    add(current.duplicated(among: store.workspaces))
   }
 
   func delete(_ workspace: Workspace) {
     guard let index = store.workspaces.firstIndex(where: { $0.id == workspace.id }) else { return }
+    guard selection == workspace.id else {
+      store.workspaces.remove(at: index)
+      return
+    }
     selection = nil
     store.workspaces.remove(at: index)
     selection =

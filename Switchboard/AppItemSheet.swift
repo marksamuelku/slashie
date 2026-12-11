@@ -41,7 +41,7 @@ struct AppItemSheet: View {
               app.opens.removeAll { $0 == url }
             }
             .labelStyle(.iconOnly)
-            .buttonStyle(.borderless)
+            .buttonStyle(IconButtonStyle())
             .help("Remove")
           }
           .font(.bodySm)
@@ -73,6 +73,10 @@ struct AppItemSheet: View {
         Button("Cancel", role: .cancel) { dismiss() }
           .keyboardShortcut(.cancelAction)
         Button("Done") {
+          if !urlText.trimmingCharacters(in: .whitespaces).isEmpty {
+            addURL()
+            if urlIsInvalid { return }
+          }
           save(app)
           dismiss()
         }

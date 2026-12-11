@@ -8,9 +8,12 @@ struct Workspace: Codable, Identifiable, Hashable {
   /// Apps and tabs in one ordered list; launch groups will split it later.
   var items: [Item] = []
 
-  static let icons = [
-    "briefcase", "building.2", "house", "bed.double", "cart", "doc.text", "chart.bar",
-    "paintbrush", "hammer", "graduationcap", "heart", "star",
+  /// The SF Symbols a workspace can use, with the name VoiceOver reads for each.
+  static let icons: [(symbol: String, label: String)] = [
+    ("briefcase", "Briefcase"), ("building.2", "Building"), ("house", "House"),
+    ("bed.double", "Bed"), ("cart", "Cart"), ("doc.text", "Document"), ("chart.bar", "Chart"),
+    ("paintbrush", "Paintbrush"), ("hammer", "Hammer"), ("graduationcap", "Graduation Cap"),
+    ("heart", "Heart"), ("star", "Star"),
   ]
 
   var apps: [(item: Item, app: AppItem)] {
@@ -93,11 +96,16 @@ struct TabItem: Codable, Hashable {
   /// An http(s) URL with a host; a bare `example.com/path` gets `https://`.
   static func validatedURL(_ text: String) -> URL? {
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-    let withScheme = trimmed.contains("://") ? trimmed : "https://\(trimmed)"
-    guard let url = URL(string: withScheme, encodingInvalidCharacters: false),
+    let isBare = !trimmed.contains("://")
+    guard
+      let url = URL(
+        string: isBare ? "https://\(trimmed)" : trimmed, encodingInvalidCharacters: false),
       let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme),
       let host = url.host(), !host.isEmpty
     else { return nil }
+    // With https:// put in front, "mailto:a@b.com" reads as user info and "tel:5551234" as a
+    // host with a port: a bare address must be a plain dotted host or localhost.
+    if isBare, url.user() != nil || !(host.contains(".") || host == "localhost") { return nil }
     return url
   }
 }
