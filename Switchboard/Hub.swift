@@ -96,6 +96,8 @@ final class Hub {
   }
 
   func open(_ workspace: Workspace) {
+    commitName()
+    let workspace = store.workspaces.first { $0.id == workspace.id } ?? workspace
     let plan = LaunchPlan(
       workspace,
       installed: Set(
