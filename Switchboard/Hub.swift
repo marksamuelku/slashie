@@ -20,6 +20,17 @@ final class Hub {
   var isAddingTab = false
   var editingApp: Item?
   var pendingDeletion: Workspace?
+  /// Why each item didn't open, from the last workspace opened.
+  var openFailures: [Item.ID: String] = [:]
+  var toast: OpenToast?
+
+  struct OpenToast: Equatable {
+    let id = UUID()
+    let workspace: String
+    let apps: Int
+    let tabs: Int
+    var failed = 0
+  }
 
   /// A sheet or the delete confirmation is up. The menu bar commands stay enabled behind it, and
   /// one fired there would act on the window behind or pop its sheet up once this one closes.
@@ -82,6 +93,19 @@ final class Hub {
     store.workspaces[index].items += AppItem.chooseFromApplications(
       excluding: store.workspaces[index].apps.map(\.app)
     ).map { Item(kind: .app($0)) }
+  }
+
+  func open(_ workspace: Workspace) {
+    let plan = LaunchPlan(workspace, browsers: ChromiumBrowser.detectInstalled())
+    let toast = OpenToast(
+      workspace: workspace.name, apps: workspace.apps.filter(\.item.isEnabled).count,
+      tabs: workspace.tabs.filter(\.item.isEnabled).count)
+    self.toast = toast
+    openFailures = [:]
+    plan.run { item, message in
+      self.openFailures[item] = message
+      if self.toast?.id == toast.id { self.toast?.failed += 1 }
+    }
   }
 
   func requestDeletion(of workspace: Workspace) {

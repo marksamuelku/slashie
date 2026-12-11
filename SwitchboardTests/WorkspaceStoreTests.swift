@@ -13,7 +13,9 @@ import Testing
     let tab = TabItem(title: "Board", url: try #require(URL(string: "https://example.com/board")))
     store.workspaces.append(
       Workspace(
-        name: "Acme", icon: "briefcase", items: [Item(kind: .app(slack)), Item(kind: .tab(tab))]))
+        name: "Acme", icon: "briefcase", items: [Item(kind: .app(slack)), Item(kind: .tab(tab))],
+        browserProfile: .chromium(.brave, profileDirectory: "Profile 2")))
+    store.workspaces.append(Workspace(name: "Globex", icon: "house", browserProfile: .safari))
     store.workspaces[0].items[0].isEnabled = false
     store.workspaces[0].items[0].kind = .app(
       AppItem(
@@ -21,6 +23,20 @@ import Testing
 
     #expect(WorkspaceStore(fileURL: file).workspaces == store.workspaces)
     #expect(store.problem == nil)
+  }
+
+  @Test func `a file saved before browser profiles loads with none`() throws {
+    try FileManager.default.createDirectory(
+      at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try Data(
+      #"[{"id": "\#(UUID())", "name": "Acme", "icon": "briefcase", "items": []}]"#.utf8
+    ).write(to: file)
+
+    let store = WorkspaceStore(fileURL: file)
+
+    #expect(store.problem == nil)
+    #expect(store.workspaces.map(\.name) == ["Acme"])
+    #expect(store.workspaces.first?.browserProfile == nil)
   }
 
   @Test func `a missing file starts empty`() {

@@ -20,9 +20,16 @@ targets:
     type: application
     platform: macOS
     sources: [Switchboard]
+    # The hardened runtime refuses to send Apple Events without this entitlement: opening a
+    # workspace's tabs in a new Safari window needs them.
+    entitlements:
+      path: Switchboard/Switchboard.entitlements
+      properties:
+        com.apple.security.automation.apple-events: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.marksamuelku.Switchboard
+        INFOPLIST_KEY_NSAppleEventsUsageDescription: Switchboard opens a workspace’s tabs in a new browser window.
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Switchboard
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity

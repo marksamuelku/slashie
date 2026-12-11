@@ -4,6 +4,7 @@ import SwiftUI
 struct AppCard: View {
   let app: AppItem
   @Binding var isEnabled: Bool
+  let problem: String?
   let edit: () -> Void
   let remove: () -> Void
 
@@ -16,7 +17,11 @@ struct AppCard: View {
           AppIcon(url: app.url, size: 32)
           VStack(alignment: .leading, spacing: 2) {
             Text(app.name).font(.titleMd).foregroundStyle(Color(.neutralText))
-            Text(detail).font(.bodySm).foregroundStyle(Color(.onSurfaceVariant))
+            if let problem {
+              OpenProblem(message: problem)
+            } else {
+              Text(detail).font(.bodySm).foregroundStyle(Color(.onSurfaceVariant))
+            }
           }
           .lineLimit(1)
           Spacer(minLength: 0)
@@ -48,6 +53,18 @@ struct AppCard: View {
   private var detail: String {
     if !app.opens.isEmpty { return app.opens.map(\.displayName).joined(separator: ", ") }
     return app.note.isEmpty ? "Opens on its own" : app.note
+  }
+}
+
+/// Why an item didn't open when its workspace last did.
+struct OpenProblem: View {
+  let message: String
+
+  var body: some View {
+    Label(message, systemImage: "exclamationmark.triangle")
+      .font(.bodySm)
+      .foregroundStyle(Color(.error))
+      .lineLimit(3)
   }
 }
 

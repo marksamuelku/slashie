@@ -1,10 +1,12 @@
 import SwiftUI
 
 struct SettingsView: View {
+  let workspaces: [Workspace]
+
   var body: some View {
     TabView {
       Tab("Browser Profiles", systemImage: "globe") {
-        BrowserProfilesSettings()
+        BrowserProfilesSettings(workspaces: workspaces)
       }
     }
     .frame(width: 896)
@@ -12,6 +14,8 @@ struct SettingsView: View {
 }
 
 private struct BrowserProfilesSettings: View {
+  let workspaces: [Workspace]
+
   @State private var browsers = ChromiumBrowser.detectInstalled()
 
   var body: some View {
@@ -21,7 +25,7 @@ private struct BrowserProfilesSettings: View {
           Text("Browser Profile Mapping")
             .font(.system(size: 20, weight: .semibold))
             .foregroundStyle(Color(.neutralText))
-          Text("Detected browser profiles on your Mac.")
+          Text("Detected browser profiles on your Mac and which workspaces use them.")
             .font(.system(size: 12))
             .foregroundStyle(Color(.onSurfaceVariant))
         }
@@ -40,7 +44,7 @@ private struct BrowserProfilesSettings: View {
             ProfileRow(
               symbol: "magnifyingglass", title: "No Chrome, Brave or Edge Profiles Found",
               detail: "Install or open one to give workspaces their own browser profile.",
-              dimmed: true)
+              dimmed: true, usedBy: [])
             Divider().overlay(Color(.outlineVariant))
           }
           ForEach(browsers, id: \.browser) { detected in
@@ -53,7 +57,9 @@ private struct BrowserProfilesSettings: View {
                     .joined(separator: " · "),
                   detail: [profile.directory, profile.account].compactMap(\.self)
                     .joined(separator: " · "),
-                  dimmed: false)
+                  dimmed: false,
+                  usedBy: workspaces(
+                    using: .chromium(detected.browser, profileDirectory: profile.directory)))
                 Divider().overlay(Color(.outlineVariant))
               }
             case .failure(let error):
@@ -63,7 +69,7 @@ private struct BrowserProfilesSettings: View {
           }
           ProfileRow(
             symbol: "safari", title: "Safari · Default", detail: "Default Profile · URLs only",
-            dimmed: true)
+            dimmed: true, usedBy: workspaces(using: .safari))
         }
         .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 6))
         .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(.outlineVariant)))
@@ -80,6 +86,10 @@ private struct BrowserProfilesSettings: View {
       browsers = ChromiumBrowser.detectInstalled()
     }
   }
+
+  private func workspaces(using profile: BrowserTarget) -> [String] {
+    workspaces.filter { $0.browserProfile == profile }.map(\.name)
+  }
 }
 
 private struct ProfileRow: View {
@@ -88,6 +98,7 @@ private struct ProfileRow: View {
   let detail: String
   // Safari and the empty state: present, but not a profile a workspace can open tabs in.
   let dimmed: Bool
+  let usedBy: [String]
 
   var body: some View {
     HStack(spacing: 12) {
@@ -108,6 +119,16 @@ private struct ProfileRow: View {
           .lineLimit(1)
       }
       Spacer()
+      ForEach(usedBy, id: \.self) { name in
+        Text(name)
+          .font(.labelLg)
+          .foregroundStyle(Color(.neutralText))
+          .lineLimit(1)
+          .padding(.horizontal, 12)
+          .padding(.vertical, 4)
+          .background(Color(.surfaceContainer), in: .capsule)
+          .overlay(Capsule().strokeBorder(Color(.outlineVariant)))
+      }
     }
     .padding(16)
   }

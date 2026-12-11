@@ -3,6 +3,8 @@ import SwiftUI
 struct HubView: View {
   @Bindable var hub: Hub
 
+  @State private var isInspectorPresented = true
+
   var body: some View {
     NavigationSplitView {
       sidebar
@@ -16,13 +18,35 @@ struct HubView: View {
             ProblemBanner(problem: problem) { hub.store.problem = nil }
           }
         }
+        .inspector(isPresented: $isInspectorPresented) {
+          inspector
+            .inspectorColumnWidth(288)
+        }
     }
     .toolbar {
       ToolbarItem(placement: .primaryAction) {
         Button("New Workspace", systemImage: "plus") { hub.isCreatingWorkspace = true }
           .help("New Workspace (⌘N)")
       }
+      ToolbarItem(placement: .primaryAction) {
+        Button(
+          isInspectorPresented ? "Hide Inspector" : "Show Inspector", systemImage: "sidebar.right"
+        ) { isInspectorPresented.toggle() }
+        .help(isInspectorPresented ? "Hide Inspector" : "Show Inspector")
+      }
     }
+    .overlay(alignment: .bottomTrailing) {
+      if let toast = hub.toast {
+        OpenToastView(toast: toast)
+          .padding(24)
+          .transition(.move(edge: .bottom).combined(with: .opacity))
+          .task(id: toast.id) {
+            // A newer toast cancels this wait; only an uncancelled one dismisses.
+            if (try? await Task.sleep(for: .seconds(3))) != nil { hub.toast = nil }
+          }
+      }
+    }
+    .animation(.easeOut(duration: 0.18), value: hub.toast?.id)
     .sheet(isPresented: $hub.isCreatingWorkspace) {
       NewWorkspaceSheet(hub: hub)
     }
@@ -42,6 +66,18 @@ struct HubView: View {
     // in the background, so it's found by the Window scene's id, not as the key window.
     .onAppear {
       NSApp.windows.first { $0.identifier?.rawValue == "hub" }?.makeFirstResponder(nil)
+    }
+  }
+
+  @ViewBuilder private var inspector: some View {
+    if let workspace = hub.selectedWorkspace {
+      ScrollView {
+        BrowserProfileCard(browserProfile: hub.binding(for: workspace).browserProfile)
+          .padding(16)
+      }
+      .background(Color(.surfaceContainerLow))
+    } else {
+      Color(.surfaceContainerLow)
     }
   }
 
@@ -133,6 +169,35 @@ private struct SidebarRow: View {
     .buttonStyle(.plain)
     .onHover { isHovered = $0 }
     .accessibilityAddTraits(isSelected ? .isSelected : [])
+  }
+}
+
+private struct OpenToastView: View {
+  let toast: Hub.OpenToast
+
+  var body: some View {
+    // Inverse surface: the window's text and background colours swapped.
+    Label {
+      if toast.failed > 0 {
+        Text(
+          "Opening \(toast.workspace) · ^[\(toast.apps) app](inflect: true), ^[\(toast.tabs) tab](inflect: true) · ^[\(toast.failed) item](inflect: true) failed"
+        )
+      } else {
+        Text(
+          "Opening \(toast.workspace) · ^[\(toast.apps) app](inflect: true), ^[\(toast.tabs) tab](inflect: true)"
+        )
+      }
+    } icon: {
+      Image(systemName: toast.failed > 0 ? "exclamationmark.triangle" : "arrow.up.forward.app")
+    }
+    .font(.bodySm)
+    .foregroundStyle(Color(.neutralBg))
+    .padding(.horizontal, 16)
+    .padding(.vertical, 12)
+    .background(Color(.neutralText), in: .rect(cornerRadius: 6))
+    .onAppear {
+      AccessibilityNotification.Announcement("Opening \(toast.workspace)").post()
+    }
   }
 }
 

@@ -8,6 +8,8 @@ struct Workspace: Codable, Identifiable, Hashable {
   var icon: String
   /// Apps and tabs in one ordered list; launch groups will split it later.
   var items: [Item] = []
+  /// Where the tabs open; nil until one is chosen. Optional so files saved before it decode.
+  var browserProfile: BrowserTarget?
 
   /// The SF Symbols a workspace can use, with the name VoiceOver reads for each.
   static let icons: [(symbol: String, label: String)] = [
@@ -44,7 +46,7 @@ struct Workspace: Codable, Identifiable, Hashable {
       copyName = "\(base) copy \(number)"
       number += 1
     }
-    var copy = Workspace(name: copyName, icon: icon, items: items)
+    var copy = Workspace(name: copyName, icon: icon, items: items, browserProfile: browserProfile)
     for index in copy.items.indices { copy.items[index].id = UUID() }
     return copy
   }
@@ -133,6 +135,47 @@ struct TabItem: Codable, Hashable {
       labels.last!.contains(where: \.isLetter)
     else { return nil }
     return url
+  }
+}
+
+/// The browser a workspace opens its tabs in. Safari has no profiles Switchboard can open.
+enum BrowserTarget: Hashable {
+  case chromium(ChromiumBrowser, profileDirectory: String)
+  case safari
+
+  static let safariBundleIdentifier = "com.apple.Safari"
+}
+
+// Saved as `{"browser": "<bundle id>", "profileDirectory": "Profile 2"}`, Safari without the
+// directory: the bundle id stays stable where a display name could change.
+extension BrowserTarget: Codable {
+  private enum CodingKeys: String, CodingKey { case browser, profileDirectory }
+
+  init(from decoder: any Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    let bundleIdentifier = try container.decode(String.self, forKey: .browser)
+    if bundleIdentifier == Self.safariBundleIdentifier {
+      self = .safari
+    } else if let browser = ChromiumBrowser.allCases.first(where: {
+      $0.bundleIdentifier == bundleIdentifier
+    }) {
+      self = .chromium(
+        browser, profileDirectory: try container.decode(String.self, forKey: .profileDirectory))
+    } else {
+      throw DecodingError.dataCorruptedError(
+        forKey: .browser, in: container, debugDescription: "Unknown browser \(bundleIdentifier)")
+    }
+  }
+
+  func encode(to encoder: any Encoder) throws {
+    var container = encoder.container(keyedBy: CodingKeys.self)
+    switch self {
+    case .chromium(let browser, let profileDirectory):
+      try container.encode(browser.bundleIdentifier, forKey: .browser)
+      try container.encode(profileDirectory, forKey: .profileDirectory)
+    case .safari:
+      try container.encode(Self.safariBundleIdentifier, forKey: .browser)
+    }
   }
 }
 

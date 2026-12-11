@@ -21,6 +21,13 @@ struct SwitchboardApp: App {
           .disabled(hub.isPresenting)
       }
       CommandMenu("Workspace") {
+        Button("Open Workspace") {
+          if let workspace = hub.selectedWorkspace { hub.open(workspace) }
+        }
+        .keyboardShortcut("o")
+        .disabled(
+          !hub.canEditSelection
+            || hub.selectedWorkspace?.items.contains(where: \.isEnabled) != true)
         Button("Duplicate Workspace") {
           if let workspace = hub.selectedWorkspace { hub.duplicate(workspace) }
         }
@@ -38,7 +45,7 @@ struct SwitchboardApp: App {
       }
     }
     Settings {
-      SettingsView()
+      SettingsView(workspaces: hub.store.workspaces)
     }
   }
 }
