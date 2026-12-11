@@ -44,8 +44,7 @@ struct TabSheet: View {
       urlIsInvalid = true
       return
     }
-    let trimmed = title.trimmingCharacters(in: .whitespaces)
-    add(TabItem(title: trimmed.isEmpty ? url.displayName : trimmed, url: url))
+    add(TabItem(title: TabItem.validatedTitle(title, for: url), url: url))
     dismiss()
   }
 }

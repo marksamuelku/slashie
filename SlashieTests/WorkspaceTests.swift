@@ -60,6 +60,19 @@ struct WorkspaceTests {
   }
 
   @Test(arguments: [
+    ("\nBoard\r\n", "Board"),
+    ("example.com/\nboard", "example.com/ board"),
+    ("Sprint\n\nboard", "Sprint board"),
+    (" \n\t ", "example.com/board"),
+  ])
+  func `tab title is one trimmed line, or the site's address`(text: String, expected: String)
+    throws
+  {
+    let url = try #require(TabItem.validatedURL("example.com/board"))
+    #expect(TabItem.validatedTitle(text, for: url) == expected)
+  }
+
+  @Test(arguments: [
     ("dup.example.com", "dup.example.com", true),
     ("dup.example.com/", "dup.example.com", true),
     ("dup.example.com", "dup.example.com/", true),
