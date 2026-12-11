@@ -74,6 +74,16 @@ final class PermissionHelper: NSObject {
     return CGRect(origin: origin, size: size)
   }
 
+  /// The screen holding most of the window, so a window dragged half off one still has a helper;
+  /// nil when it is on none.
+  nonisolated static func screenFrame(for window: CGRect, among screens: [CGRect]) -> CGRect? {
+    let area = { (screen: CGRect) in
+      let overlap = screen.intersection(window)
+      return overlap.width * overlap.height
+    }
+    return screens.filter { area($0) > 0 }.max { area($0) < area($1) }
+  }
+
   private let permission: Permission
   private let panel = NSPanel(
     contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered,
@@ -161,7 +171,10 @@ final class PermissionHelper: NSObject {
         while (try? await Task.sleep(for: .seconds(0.15))) != nil, !Task.isCancelled { follow() }
       },
       Task {
-        for _ in 0..<300 {
+        // A deadline, not a count of sleeps: under load each sleep ran long, and 300 of them kept
+        // the helper up for over half an hour.
+        let deadline = ContinuousClock.now + .seconds(300)
+        while ContinuousClock.now < deadline {
           guard (try? await Task.sleep(for: .seconds(1))) != nil, !Task.isCancelled else { return }
           if permission.isGranted {
             // The cooperative activate() is refused while System Settings is frontmost (tried on
@@ -184,9 +197,8 @@ final class PermissionHelper: NSObject {
     guard
       NSWorkspace.shared.frontmostApplication?.bundleIdentifier == Self.settingsBundleID,
       let window = Self.settingsWindow(),
-      let screen = NSScreen.screens.first(where: {
-        $0.frame.contains(CGPoint(x: window.midX, y: window.midY))
-      })
+      let frame = Self.screenFrame(for: window, among: NSScreen.screens.map(\.frame)),
+      let screen = NSScreen.screens.first(where: { $0.frame == frame })
     else {
       panel.orderOut(nil)
       dim.orderOut(nil)
