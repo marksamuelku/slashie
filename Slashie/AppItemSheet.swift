@@ -12,6 +12,8 @@ struct AppItemSheet: View {
   @State private var listedURLAdds = 0
   @Environment(\.dismiss) private var dismiss
 
+  private var urlIsBlank: Bool { urlText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
   init(app: AppItem, save: @escaping (AppItem) -> Void) {
     self.save = save
     _app = State(initialValue: app)
@@ -71,9 +73,9 @@ struct AppItemSheet: View {
           HStack {
             Button("Add Files or Folders…") { addFiles() }
             TextField("Or a URL, like example.com/board", text: $urlText)
-              .onSubmit { urlText.trimmingCharacters(in: .whitespaces).isEmpty ? done() : addURL() }
+              .onSubmit { urlIsBlank ? done() : addURL() }
               .onChange(of: urlText) { urlProblem = nil }
-            Button("Add URL", action: addURL).disabled(urlText.isEmpty)
+            Button("Add URL", action: addURL).disabled(urlIsBlank)
           }
           if urlProblem == .invalid {
             Label(
@@ -113,7 +115,7 @@ struct AppItemSheet: View {
   }
 
   private func done() {
-    if !urlText.trimmingCharacters(in: .whitespaces).isEmpty {
+    if !urlIsBlank {
       addURL()
       if urlProblem == .invalid { return }
     }
