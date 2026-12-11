@@ -64,6 +64,8 @@ struct WorkspaceTests {
     ("dup.example.com/", "dup.example.com", true),
     ("dup.example.com", "dup.example.com/", true),
     ("dup.example.com?q=1", "dup.example.com/?q=1", true),
+    ("dup.example.com/board", "DUP.example.com/board", true),
+    ("dup.example.com/board", "dup.example.com/Board", false),
     ("dup.example.com/a", "dup.example.com/a/", false),
     ("dup.example.com", "dup.example.com/a", false),
     ("dup.example.com", "dup.example.com?q=1", false),
