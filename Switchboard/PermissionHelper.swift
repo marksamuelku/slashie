@@ -159,8 +159,10 @@ final class PermissionHelper: NSObject {
 
     show(dragging: false)
     tile.onDragStart = { [unowned self] in show(dragging: true) }
-    // A drop the list took keeps the confirm copy up while macOS asks for Touch ID.
-    tile.onDragEnd = { [unowned self] point, operation in
+    // A drop the list took keeps the confirm copy up while macOS asks for Touch ID. Weak: the
+    // drag session outlives the helper when the timeout closes it mid-drag.
+    tile.onDragEnd = { [weak self] point, operation in
+      guard let self else { return }
       tile.alphaValue = 1
       if !settingsFrame.contains(point) || operation.isEmpty { show(dragging: false) }
     }
