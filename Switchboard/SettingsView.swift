@@ -38,8 +38,9 @@ private struct BrowserProfilesSettings: View {
         VStack(spacing: 0) {
           if browsers.isEmpty {
             ProfileRow(
-              symbol: "magnifyingglass", title: "No Chrome, Brave or Edge Found",
-              detail: "Install one to give workspaces their own browser profile.", dimmed: true)
+              symbol: "magnifyingglass", title: "No Chrome, Brave or Edge Profiles Found",
+              detail: "Install or open one to give workspaces their own browser profile.",
+              dimmed: true)
             Divider().overlay(Color(.outlineVariant))
           }
           ForEach(browsers, id: \.browser) { detected in
@@ -88,7 +89,7 @@ private struct ProfileRow: View {
         .foregroundStyle(Color(dimmed ? .onSurfaceVariant : .onSecondaryContainer))
         .frame(width: 40, height: 40)
         .background(
-          Color(dimmed ? .surfaceContainer : .secondaryContainer), in: .rect(cornerRadius: 4))
+          Color(dimmed ? .surfaceContainer : .secondaryContainer), in: .rect(cornerRadius: 8))
       VStack(alignment: .leading, spacing: 4) {
         Text(title)
           .font(.system(size: 14, weight: .semibold))
