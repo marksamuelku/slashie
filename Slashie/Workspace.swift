@@ -95,12 +95,14 @@ struct AppItem: Codable, Hashable {
   var note = ""
 
   /// Appends a web URL unless `opens` already lists the same page: an empty path and "/" are one
-  /// page (`example.com` and `example.com/`), any other difference is another.
+  /// page (`example.com` and `example.com/`), and so are hosts that differ only in case
+  /// (`EXAMPLE.com`); any other difference is another.
   /// Returns the URL already listed, as `opens` spells it, or nil when `url` was appended.
   mutating func addWebURL(_ url: URL) -> URL? {
     func page(_ url: URL) -> URLComponents? {
-      var parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
-      if parts?.path.isEmpty == true { parts?.path = "/" }
+      guard var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
+      if parts.path.isEmpty { parts.path = "/" }
+      parts.encodedHost = parts.encodedHost?.lowercased()
       return parts
     }
     if let listed = opens.first(where: { page($0) == page(url) }) { return listed }
