@@ -47,7 +47,8 @@ Browser profiles are read, never written, from each Chromium browser's `Local St
 under `~/Library/Application Support/` (`profile.info_cache` maps each profile directory to its
 name and signed-in account). A profile is identified by its directory (`Default`, `Profile 2`),
 which is what a browser takes to open tabs in it. macOS refuses that read unless Switchboard has
-Full Disk Access (`docs/decisions/0002-full-disk-access.md`).
+Full Disk Access (`docs/decisions/0002-full-disk-access.md`); only that privacy refusal (EPERM)
+asks for it, not an ordinary file-mode one (`docs/decisions/0003-full-disk-access-on-eperm-only.md`).
 
 ## External services
 
