@@ -9,7 +9,7 @@ struct AppItemSheet: View {
   @State private var urlIsInvalid = false
   @Environment(\.dismiss) private var dismiss
 
-  private var urlIsBlank: Bool { urlText.trimmingCharacters(in: .whitespaces).isEmpty }
+  private var urlIsBlank: Bool { urlText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
   init(app: AppItem, save: @escaping (AppItem) -> Void) {
     self.save = save
