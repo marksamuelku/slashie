@@ -48,29 +48,33 @@ struct HubView: View {
   private var sidebar: some View {
     // Buttons rather than List selection: the system highlight fills the row with the user's
     // accent colour, and DESIGN.md marks the selected row with a border and primary text.
-    List {
-      Section {
-        ForEach(hub.store.workspaces) { workspace in
-          SidebarRow(workspace: workspace, isSelected: hub.selection == workspace.id) {
-            hub.selection = workspace.id
+    ScrollViewReader { proxy in
+      List {
+        Section {
+          ForEach(hub.store.workspaces) { workspace in
+            SidebarRow(workspace: workspace, isSelected: hub.selection == workspace.id) {
+              hub.selection = workspace.id
+            }
+            .listRowInsets(EdgeInsets(top: 2, leading: 8, bottom: 2, trailing: 8))
+            .contextMenu {
+              Button("Duplicate") { hub.duplicate(workspace) }
+              Button("Delete…", role: .destructive) { hub.requestDeletion(of: workspace) }
+            }
           }
-          .listRowInsets(EdgeInsets(top: 2, leading: 8, bottom: 2, trailing: 8))
-          .contextMenu {
-            Button("Duplicate") { hub.duplicate(workspace) }
-            Button("Delete…", role: .destructive) { hub.requestDeletion(of: workspace) }
+        } header: {
+          HStack {
+            Text("WORKSPACES").font(.labelSm)
+            Spacer()
+            Text("\(hub.store.workspaces.count)").font(.monoSm)
           }
+          .foregroundStyle(Color(.onSurfaceVariant))
         }
-      } header: {
-        HStack {
-          Text("WORKSPACES").font(.labelSm)
-          Spacer()
-          Text("\(hub.store.workspaces.count)").font(.monoSm)
-        }
-        .foregroundStyle(Color(.onSurfaceVariant))
       }
+      // A duplicate or a new workspace is selected at the bottom, maybe out of view.
+      .onChange(of: hub.selection) { if let id = hub.selection { proxy.scrollTo(id) } }
+      .scrollContentBackground(.hidden)
+      .background(Color(.surfaceContainerLow))
     }
-    .scrollContentBackground(.hidden)
-    .background(Color(.surfaceContainerLow))
   }
 
   @ViewBuilder private var detail: some View {

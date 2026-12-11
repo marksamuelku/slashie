@@ -35,7 +35,9 @@ struct Workspace: Codable, Identifiable, Hashable {
   /// A copy with fresh ids, named so it doesn't clash with `existing`.
   func duplicated(among existing: [Workspace]) -> Workspace {
     let names = Set(existing.map { $0.name.lowercased() })
-    let base = name.replacing(#/ copy( \d+)?$/#, with: "")
+    let stripped = name.replacing(#/ copy( \d+)?$/#, with: "")
+    // "Budget copy 2024" is a name of its own unless a "Budget" exists to be its original.
+    let base = names.contains(stripped.lowercased()) ? stripped : name
     var copyName = "\(base) copy"
     var number = 2
     while names.contains(copyName.lowercased()) {
@@ -98,19 +100,24 @@ struct TabItem: Codable, Hashable {
   /// An http(s) URL with a host; a bare `example.com/path` gets `https://`.
   static func validatedURL(_ text: String) -> URL? {
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-    let isBare = !trimmed.contains("://")
+    // Only a leading scheme counts: "example.com/?next=http://x" is still bare.
+    let isBare = trimmed.prefixMatch(of: /[a-z][a-z0-9+.-]*:\/\//.ignoresCase()) == nil
     // The lenient parse turns an internationalised host into punycode (bücher.de).
     guard let url = URL(string: isBare ? "https://\(trimmed)" : trimmed),
       let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme),
+      let encodedHost = URLComponents(url: url, resolvingAgainstBaseURL: false)?.encodedHost,
       let host = url.host(percentEncoded: false)?.lowercased(),
       // A saved password would show in the hub and the file. With https:// put in front,
       // "mailto:a@b.com" reads as user info too.
-      url.user() == nil, url.password() == nil,
-      (1...65535).contains(url.port ?? 1)
+      url.user() == nil, url.password() == nil
     else { return nil }
-    // The parser takes anything between brackets as the host, unchecked. With user info refused,
-    // the host starts right after the scheme.
-    if url.absoluteString.contains("://[") { return IPv6Address(host) == nil ? nil : url }
+    // The parser reads an empty or overflowing port ("example.com:") as no port. With user info
+    // refused, the host starts right after the scheme.
+    let afterHost = url.absoluteString.dropFirst(scheme.count + 3 + encodedHost.count)
+      .prefix { !"/?#".contains($0) }
+    guard afterHost.isEmpty || (1...65535).contains(url.port ?? 0) else { return nil }
+    // The parser takes anything between brackets as the host, unchecked.
+    if encodedHost.hasPrefix("[") { return IPv6Address(host) == nil ? nil : url }
     // A trailing dot marks a fully qualified name: "example.com." is example.com.
     let name = host.hasSuffix(".") ? host.dropLast() : Substring(host)
     if name == "localhost" { return url }

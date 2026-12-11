@@ -27,29 +27,37 @@ struct AppItemSheet: View {
           Text("Nothing yet: the app opens on its own.")
             .font(.bodySm)
             .foregroundStyle(Color(.onSurfaceVariant))
-        }
-        ForEach(app.opens, id: \.self) { url in
-          HStack(spacing: 8) {
-            if url.isFileURL {
-              AppIcon(url: url, size: 16)
-            } else {
-              Image(systemName: "link").frame(width: 16)
+        } else {
+          // Scrolls past about six rows, so a long list can't push Done off the screen.
+          ScrollView {
+            VStack(alignment: .leading, spacing: 8) {
+              ForEach(app.opens, id: \.self) { url in
+                HStack(spacing: 8) {
+                  if url.isFileURL {
+                    AppIcon(url: url, size: 16)
+                  } else {
+                    Image(systemName: "link").frame(width: 16)
+                  }
+                  Text(url.displayName).lineLimit(1).truncationMode(.middle)
+                  Spacer()
+                  Button("Remove \(url.displayName)", systemImage: "trash") {
+                    app.opens.removeAll { $0 == url }
+                  }
+                  .labelStyle(.iconOnly)
+                  .buttonStyle(IconButtonStyle())
+                  .help("Remove")
+                }
+                .font(.bodySm)
+              }
             }
-            Text(url.displayName).lineLimit(1).truncationMode(.middle)
-            Spacer()
-            Button("Remove \(url.displayName)", systemImage: "trash") {
-              app.opens.removeAll { $0 == url }
-            }
-            .labelStyle(.iconOnly)
-            .buttonStyle(IconButtonStyle())
-            .help("Remove")
           }
-          .font(.bodySm)
+          .frame(maxHeight: 240)
+          .fixedSize(horizontal: false, vertical: true)
         }
         HStack {
           Button("Add Files or Folders…") { addFiles() }
           TextField("Or a URL, like example.com/board", text: $urlText)
-            .onSubmit(addURL)
+            .onSubmit { urlText.trimmingCharacters(in: .whitespaces).isEmpty ? done() : addURL() }
             .onChange(of: urlText) { urlIsInvalid = false }
           Button("Add URL", action: addURL).disabled(urlText.isEmpty)
         }
@@ -72,21 +80,23 @@ struct AppItemSheet: View {
         Spacer()
         Button("Cancel", role: .cancel) { dismiss() }
           .keyboardShortcut(.cancelAction)
-        Button("Done") {
-          if !urlText.trimmingCharacters(in: .whitespaces).isEmpty {
-            addURL()
-            if urlIsInvalid { return }
-          }
-          save(app)
-          dismiss()
-        }
-        .buttonStyle(PrimaryButtonStyle())
-        .keyboardShortcut(.defaultAction)
+        Button("Done", action: done)
+          .buttonStyle(PrimaryButtonStyle())
+          .keyboardShortcut(.defaultAction)
       }
     }
     .padding(24)
     .frame(width: 520)
     .background(Color(.neutralBg))
+  }
+
+  private func done() {
+    if !urlText.trimmingCharacters(in: .whitespaces).isEmpty {
+      addURL()
+      if urlIsInvalid { return }
+    }
+    save(app)
+    dismiss()
   }
 
   private func addFiles() {

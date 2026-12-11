@@ -47,6 +47,11 @@ struct WorkspaceTests {
     ("999.1.1.1", nil),
     ("example.com:99999", nil),
     ("http://user:pw@example.com", nil),
+    ("example.com/?next=http://[::1]/", "https://example.com/?next=http://%5B::1%5D/"),
+    ("https://example.com/?next=http://[::1]/", "https://example.com/?next=http://%5B::1%5D/"),
+    ("example.com:", nil),
+    ("example.com:99999999999999999999999", nil),
+    ("bücher.de:8080", "https://xn--bcher-kva.de:8080"),
   ])
   func `tab URL validation`(text: String, expected: String?) {
     #expect(TabItem.validatedURL(text)?.absoluteString == expected)
@@ -86,5 +91,11 @@ struct WorkspaceTests {
     let copy = Workspace(name: "Acme copy", icon: "briefcase")
 
     #expect(copy.duplicated(among: [original, copy]).name == "Acme copy 2")
+  }
+
+  @Test func `a name that only looks like a copy keeps its number`() {
+    let budget = Workspace(name: "Budget copy 2024", icon: "briefcase")
+
+    #expect(budget.duplicated(among: [budget]).name == "Budget copy 2024 copy")
   }
 }
