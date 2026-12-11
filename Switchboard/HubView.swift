@@ -51,7 +51,8 @@ struct HubView: View {
       NewWorkspaceSheet(hub: hub)
     }
     .confirmationDialog(
-      "Delete “\(hub.pendingDeletion?.name ?? "")”?",
+      // Verbatim: a workspace name never goes through a localized string, which reads Markdown.
+      Text(verbatim: "Delete “\(hub.pendingDeletion?.name ?? "")”?"),
       isPresented: Binding(
         get: { hub.pendingDeletion != nil }, set: { if !$0 { hub.pendingDeletion = nil } }),
       presenting: hub.pendingDeletion
