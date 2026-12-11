@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 /// A permission the person grants by adding Switchboard to a list in System Settings. Automation
 /// isn't one: macOS asks for it itself, and its list takes no dropped apps.
@@ -105,14 +106,15 @@ final class PermissionHelper: NSObject {
     title.textColor = NSColor(resource: .neutralText)
     subtitle.font = .systemFont(ofSize: 12)
     subtitle.textColor = NSColor(resource: .onSurfaceVariant)
-    let closeButton = NSButton(
-      image: NSImage(systemSymbolName: "xmark", accessibilityDescription: "Close")!, target: self,
-      action: #selector(close))
-    closeButton.isBordered = false
-    closeButton.contentTintColor = NSColor(resource: .onSurfaceVariant)
-    closeButton.toolTip = "Close"
-    closeButton.widthAnchor.constraint(equalToConstant: 32).isActive = true
-    closeButton.heightAnchor.constraint(equalToConstant: 32).isActive = true
+    let closeButton = NSHostingView(
+      rootView: Button { [unowned self] in
+        close()
+      } label: {
+        Image(systemName: "xmark")
+      }
+      .buttonStyle(IconButtonStyle())
+      .help("Close")
+      .accessibilityLabel("Close"))
 
     let text = NSStackView(views: [title, subtitle])
     text.orientation = .vertical
@@ -243,7 +245,7 @@ final class PermissionHelper: NSObject {
       .max { $0.width * $0.height < $1.width * $1.height }
   }
 
-  @objc private func close() {
+  private func close() {
     for task in tasks { task.cancel() }
     panel.orderOut(nil)
     dim.orderOut(nil)
