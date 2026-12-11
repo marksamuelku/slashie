@@ -21,8 +21,14 @@ final class WorkspaceStore {
     case saveFailed
   }
 
-  static let defaultFileURL = URL.applicationSupportDirectory
-    .appending(path: "Slashie").appending(path: "workspaces.json")
+  // Tests run hosted in the app, which builds a store at launch: a test run gets a throwaway
+  // file, so it never reads the person's workspaces or renames them aside.
+  static let defaultFileURL =
+    ProcessInfo.processInfo.environment["XCTestBundlePath"] == nil
+    ? URL.applicationSupportDirectory.appending(path: "Slashie")
+      .appending(path: "workspaces.json")
+    : URL.temporaryDirectory.appending(path: UUID().uuidString)
+      .appending(path: "workspaces.json")
 
   init(fileURL: URL = defaultFileURL) {
     self.fileURL = fileURL

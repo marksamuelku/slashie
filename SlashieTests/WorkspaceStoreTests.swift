@@ -48,4 +48,8 @@ import Testing
     #expect(try Data(contentsOf: aside) == garbage)
     #expect(WorkspaceStore(fileURL: file).workspaces == store.workspaces)
   }
+
+  @Test func `a test run keeps off the real file`() {
+    #expect(!WorkspaceStore.defaultFileURL.path.hasPrefix(URL.applicationSupportDirectory.path))
+  }
 }

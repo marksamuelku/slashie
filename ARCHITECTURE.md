@@ -23,6 +23,7 @@ that adds one moves it from planned to real.
 | Hub | `Slashie/Hub.swift`, `Slashie/HubView.swift`, `Slashie/WorkspaceEditor.swift` and its sheets | the one window: sidebar, editor, selection and the menu bar commands |
 | Design tokens | `Slashie/Assets.xcassets`, `Slashie/Tokens.swift` | `DESIGN.md`'s colours (one colour set per token, light and dark) and type sizes |
 | Profile detection | `Slashie/BrowserProfiles.swift` | finding installed Chromium browsers (Chrome, Brave, Edge) and reading their profiles |
+| Permission helper | `Slashie/PermissionHelper.swift` | the panel beside System Settings that Slashie is dragged from into a permission's list, and each permission's pane, copy and grant check |
 | Tests | `SlashieTests/` | Swift Testing tests, hosted in the app |
 | Build | `project.yml`, `Makefile` | the Xcode project spec and the one-word commands |
 | Mockups | `docs/design/mockups/` | HTML prototypes of the eight v1 screens (reference only) |
@@ -39,6 +40,7 @@ is an app (its bundle, the documents, folders and URLs it opens with, a note) or
 URL), tagged by a `type` field, and can be turned off without being removed. The whole file is
 rewritten on every change. A file that can't be read is renamed to
 `workspaces-unreadable-<time>.json` beside it, never overwritten, and the hub says so.
+A test run (the app hosting the tests) uses a temporary file instead, never this one.
 
 Planned in the same file: launch groups, each workspace's browser profile, saved window frames
 and hotkeys.
@@ -62,6 +64,12 @@ Browsers" and whenever Slashie becomes active again: a browser whose app or `Loc
 missing is left out, one whose file macOS refuses asks for Full Disk Access with a button to
 System Settings, one whose file can't be decoded or read otherwise shows a note in its row, and
 Safari is always listed as its default profile only.
+
+Its "Open System Settings" button opens the Full Disk Access pane and the permission helper. The
+helper polls System Settings' window frame (`CGWindowListCopyWindowInfo`, about every 0.15 s,
+since another app's window sends no move events) to stay beside it, and checks for the grant
+every second for up to 5 minutes: on it, the helper closes and activates Slashie, whose
+activation re-reads the profiles.
 
 Planned, the one to trace once it exists: opening a workspace (apps launched, tabs opened in the
 profile, windows placed, the other workspaces kept, hidden or quit).
