@@ -40,7 +40,22 @@ private func fixture(_ name: String) throws -> Data {
   #expect(LocalState.profiles(at: folder.appending(path: "Local State")) == nil)
 }
 
-@Test func asksForFullDiskAccessWhenLocalStateCannotBeOpened() throws {
+@Test func asksForFullDiskAccessWhenPrivacyRefusesLocalState() {
+  let error = CocoaError(
+    .fileReadNoPermission, userInfo: [NSUnderlyingErrorKey: POSIXError(.EPERM)])
+
+  #expect(LocalStateFailure(error) == .needsFullDiskAccess)
+}
+
+@Test func reportsARefusalWithoutACauseAsAnOtherReadError() {
+  let error = NSError(
+    domain: NSCocoaErrorDomain, code: CocoaError.fileReadNoPermission.rawValue,
+    userInfo: [NSLocalizedDescriptionKey: "No permission."])
+
+  #expect(LocalStateFailure(error) == .other(reason: "no permission"))
+}
+
+@Test func reportsAFileModeRefusalAsAnOtherReadError() throws {
   let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
   try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
   try fixture("local-state-normal").write(to: folder.appending(path: "Local State"))
@@ -53,7 +68,7 @@ private func fixture(_ name: String) throws -> Data {
   let result = try #require(LocalState.profiles(at: folder.appending(path: "Local State")))
 
   let error = #expect(throws: CocoaError.self) { try result.get() }
-  #expect(LocalStateFailure(try #require(error)) == .needsFullDiskAccess)
+  #expect(LocalStateFailure(try #require(error)) == .other(reason: "permission denied"))
 }
 
 @Test func reportsTheUnderlyingCauseOfAnyOtherReadError() throws {

@@ -98,21 +98,23 @@ enum LocalState {
 }
 
 enum LocalStateFailure: Equatable {
-  /// macOS refuses another app's data to an app without Full Disk Access.
+  /// macOS refuses another app's data to an app without Full Disk Access, with EPERM. A file
+  /// mode refusal fails with EACCES instead, which the grant wouldn't fix.
   case needsFullDiskAccess
   case unexpectedFormat
   /// The reason reads as the end of a sentence: first letter lowercased, no final period.
   case other(reason: String)
 
   init(_ error: any Error) {
+    let posix = (error as? CocoaError)?.underlying as? POSIXError
     switch error {
-    case CocoaError.fileReadNoPermission: self = .needsFullDiskAccess
+    case CocoaError.fileReadNoPermission where posix?.code == .EPERM: self = .needsFullDiskAccess
     case is DecodingError: self = .unexpectedFormat
     default:
       // Cocoa's own description names the file but drops why it couldn't be opened; the
       // underlying POSIX error carries the why.
       let reason =
-        if let posix = (error as? CocoaError)?.underlying as? POSIXError {
+        if let posix {
           String(cString: strerror(posix.code.rawValue))
         } else {
           error.localizedDescription
