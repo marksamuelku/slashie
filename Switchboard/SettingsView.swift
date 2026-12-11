@@ -1,0 +1,130 @@
+import SwiftUI
+
+struct SettingsView: View {
+  var body: some View {
+    TabView {
+      Tab("Browser Profiles", systemImage: "globe") {
+        BrowserProfilesSettings()
+      }
+    }
+    .frame(width: 896)
+  }
+}
+
+private struct BrowserProfilesSettings: View {
+  @State private var browsers = ChromiumBrowser.detectInstalled()
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 24) {
+      HStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: 4) {
+          Text("Browser Profile Mapping")
+            .font(.system(size: 20, weight: .semibold))
+            .foregroundStyle(Color(.neutralText))
+          Text("Detected browser profiles on your Mac.")
+            .font(.system(size: 12))
+            .foregroundStyle(Color(.onSurfaceVariant))
+        }
+        Spacer()
+        Button {
+          browsers = ChromiumBrowser.detectInstalled()
+        } label: {
+          Label("Rescan Browsers", systemImage: "arrow.clockwise")
+            .font(.system(size: 13, weight: .semibold))
+        }
+      }
+
+      ScrollView {
+        VStack(spacing: 0) {
+          if browsers.isEmpty {
+            ProfileRow(
+              symbol: "magnifyingglass", title: "No Chrome, Brave or Edge Profiles Found",
+              detail: "Install or open one to give workspaces their own browser profile.",
+              dimmed: true)
+            Divider().overlay(Color(.outlineVariant))
+          }
+          ForEach(browsers, id: \.browser) { detected in
+            switch detected.profiles {
+            case .success(let profiles):
+              ForEach(profiles, id: \.directory) { profile in
+                ProfileRow(
+                  symbol: "globe",
+                  title: [detected.browser.rawValue, profile.name].filter { !$0.isEmpty }
+                    .joined(separator: " · "),
+                  detail: [profile.directory, profile.account].compactMap(\.self)
+                    .joined(separator: " · "),
+                  dimmed: false)
+                Divider().overlay(Color(.outlineVariant))
+              }
+            case .failure(let error):
+              UnreadableRow(browser: detected.browser, error: error)
+              Divider().overlay(Color(.outlineVariant))
+            }
+          }
+          ProfileRow(
+            symbol: "safari", title: "Safari · Default", detail: "Default Profile · URLs only",
+            dimmed: true)
+        }
+        .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 6))
+        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(.outlineVariant)))
+      }
+    }
+    .padding(24)
+    .frame(minHeight: 600, alignment: .top)
+    .background(Color(.neutralBg))
+  }
+}
+
+private struct ProfileRow: View {
+  let symbol: String
+  let title: String
+  let detail: String
+  // Safari and the empty state: present, but not a profile a workspace can open tabs in.
+  let dimmed: Bool
+
+  var body: some View {
+    HStack(spacing: 12) {
+      Image(systemName: symbol)
+        .font(.system(size: 18))
+        .foregroundStyle(Color(dimmed ? .onSurfaceVariant : .onSecondaryContainer))
+        .frame(width: 40, height: 40)
+        .background(
+          Color(dimmed ? .surfaceContainer : .secondaryContainer), in: .rect(cornerRadius: 8))
+      VStack(alignment: .leading, spacing: 4) {
+        Text(title)
+          .font(.system(size: 14, weight: .semibold))
+          .foregroundStyle(Color(.neutralText))
+          .lineLimit(1)
+        Text(detail)
+          .font(.system(size: 12, weight: .medium, design: .monospaced))
+          .foregroundStyle(Color(.onSurfaceVariant))
+          .lineLimit(1)
+      }
+      Spacer()
+    }
+    .padding(16)
+  }
+}
+
+private struct UnreadableRow: View {
+  let browser: ChromiumBrowser
+  let error: any Error
+
+  var body: some View {
+    Label {
+      // A file that can't be opened (permissions) isn't a damaged one; say which.
+      Text(
+        error is DecodingError
+          ? "Couldn’t read \(browser.rawValue)’s profiles: its Local State file isn’t in the expected format."
+          : "Couldn’t read \(browser.rawValue)’s profiles: \(error.localizedDescription)"
+      )
+      .foregroundStyle(Color(.neutralText))
+    } icon: {
+      Image(systemName: "exclamationmark.triangle.fill")
+        .foregroundStyle(Color(.warning))
+    }
+    .font(.system(size: 12))
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .padding(16)
+  }
+}
