@@ -18,7 +18,17 @@ final class Hub {
   var nameError: Workspace.NameError?
   var isCreatingWorkspace = false
   var isAddingTab = false
+  var editingApp: Item?
   var pendingDeletion: Workspace?
+
+  /// A sheet or the delete confirmation is up. The menu bar commands stay enabled behind it, and
+  /// one fired there would act on the window behind or pop its sheet up once this one closes.
+  var isPresenting: Bool {
+    isCreatingWorkspace || isAddingTab || editingApp != nil || pendingDeletion != nil
+  }
+
+  /// The menu bar's commands on the selected workspace can run.
+  var canEditSelection: Bool { selection != nil && !isPresenting }
 
   init(store: WorkspaceStore) {
     self.store = store

@@ -6,7 +6,6 @@ struct WorkspaceEditor: View {
   @Bindable var hub: Hub
 
   @FocusState private var isNameFocused: Bool
-  @State private var editingApp: Item?
 
   var body: some View {
     // The header sits outside the List: inside it, Return hands focus to the list, and a
@@ -50,7 +49,7 @@ struct WorkspaceEditor: View {
       .scrollContentBackground(.hidden)
       .padding(.horizontal, 16)
     }
-    .sheet(item: $editingApp) { item in
+    .sheet(item: $hub.editingApp) { item in
       if case .app(let app) = item.kind {
         AppItemSheet(app: app) { updated in
           if let index = workspace.items.firstIndex(where: { $0.id == item.id }) {
@@ -111,7 +110,7 @@ struct WorkspaceEditor: View {
           ForEach(workspace.apps, id: \.item.id) { item, app in
             AppCard(
               app: app, isEnabled: enabledBinding(item),
-              edit: { editingApp = item }, remove: { remove(item) })
+              edit: { hub.editingApp = item }, remove: { remove(item) })
           }
         }
       }

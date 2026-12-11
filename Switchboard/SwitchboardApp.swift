@@ -18,22 +18,23 @@ struct SwitchboardApp: App {
       CommandGroup(replacing: .newItem) {
         Button("New Workspace") { hub.isCreatingWorkspace = true }
           .keyboardShortcut("n")
+          .disabled(hub.isPresenting)
       }
       CommandMenu("Workspace") {
         Button("Duplicate Workspace") {
           if let workspace = hub.selectedWorkspace { hub.duplicate(workspace) }
         }
         .keyboardShortcut("d")
-        .disabled(hub.selection == nil)
+        .disabled(!hub.canEditSelection)
         Button("Add App…", action: hub.addApps)
-          .disabled(hub.selection == nil)
+          .disabled(!hub.canEditSelection)
         Button("Add Tab…") { hub.isAddingTab = true }
-          .disabled(hub.selection == nil)
+          .disabled(!hub.canEditSelection)
         // No ⌘⌫: it would take the shortcut away from text fields, where it deletes a line.
         Button("Delete Workspace…") {
           if let workspace = hub.selectedWorkspace { hub.requestDeletion(of: workspace) }
         }
-        .disabled(hub.selection == nil)
+        .disabled(!hub.canEditSelection)
       }
     }
     Settings {
