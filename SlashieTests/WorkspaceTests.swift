@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Switchboard
+@testable import Slashie
 
 struct WorkspaceTests {
   static let acme = Workspace(name: "Acme", icon: "briefcase")
@@ -99,5 +99,19 @@ struct WorkspaceTests {
     let budget = Workspace(name: "Budget copy 2024", icon: "briefcase")
 
     #expect(budget.duplicated(among: [budget]).name == "Budget copy 2024 copy")
+  }
+
+  @Test(arguments: [
+    (["MASS copy"], "Maß", "Maß copy 2"),
+    (["Acme", "Acme copy"], "Acme Copy 9", "Acme copy 2"),
+    (["Delta"], "Delta COPY", "Delta copy 2"),
+  ])
+  func `a duplicate compares names as name validation does`(
+    others: [String], name: String, expected: String
+  ) {
+    let workspace = Workspace(name: name, icon: "briefcase")
+    let existing = others.map { Workspace(name: $0, icon: "briefcase") } + [workspace]
+
+    #expect(workspace.duplicated(among: existing).name == expected)
   }
 }

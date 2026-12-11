@@ -1,4 +1,4 @@
-# Switchboard
+# Slashie
 
 <!--
 The whole product on one page: what it is, who it's for, what it does and what it won't do.
@@ -9,7 +9,7 @@ user-facing behaviour, user types or scope. Big features get their own spec in d
 ## What it is
 
 People who work several jobs or clients on one Mac reopen the same apps, switch browser
-profiles and hunt for the same tabs every time they change hats. Switchboard saves each job as
+profiles and hunt for the same tabs every time they change hats. Slashie saves each job as
 a workspace (its apps, their documents, one Chromium browser profile and its tabs, and where
 the windows sit) and opens all of it in one click, from a window, the menu bar, a global hotkey
 or a quick switcher.
@@ -50,7 +50,7 @@ or a quick switcher.
 - Settings: browser profile mapping, launch at login, active workspace in the menu bar,
   shortcuts, the "When opening a workspace" default. Browser profiles need Full Disk Access:
   macOS refuses another app's profile files without it, so a refused browser says so and opens
-  System Settings at that permission.
+  System Settings at that permission, with a helper to drag Slashie into its list.
 - Updates itself in the app (Sparkle 2). Installs with Homebrew from the project's own tap.
 
 ## What it won't do
@@ -79,7 +79,7 @@ or a quick switcher.
   automation and window control.
 - No telemetry. No data leaves the Mac except Sparkle's update check against the project's
   appcast. Workspaces live in one local JSON file in
-  `~/Library/Application Support/Switchboard/`.
+  `~/Library/Application Support/Slashie/`.
 - Distribution is a self-signed build with one stable certificate, so Accessibility and
   Automation grants survive updates.
 - No real business names, people or addresses in the repo: docs, sample data, tests and

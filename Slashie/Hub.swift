@@ -133,6 +133,14 @@ final class Hub {
     }
   }
 
+  /// Selects the workspace `offset` rows away in the sidebar; past either end the selection stays.
+  func moveSelection(by offset: Int) {
+    guard let index = store.workspaces.firstIndex(where: { $0.id == selection }),
+      store.workspaces.indices.contains(index + offset)
+    else { return }
+    selection = store.workspaces[index + offset].id
+  }
+
   func requestDeletion(of workspace: Workspace) {
     commitName()
     pendingDeletion = store.workspaces.first { $0.id == workspace.id }

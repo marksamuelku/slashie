@@ -1,7 +1,7 @@
 import AppKit
 import os
 
-private let log = Logger(subsystem: "dev.marksamuelku.Switchboard", category: "launcher")
+private let log = Logger(subsystem: "dev.marksamuelku.Slashie", category: "launcher")
 
 /// What opening a workspace does, worked out before anything launches.
 struct LaunchPlan {
@@ -165,7 +165,7 @@ extension LaunchPlan {
     guard let error else { return nil }
     if error[NSAppleScript.errorNumber] as? Int == -1743 {
       return
-        "Switchboard isn’t allowed to control Safari. Turn it on in System Settings › Privacy & Security › Automation."
+        "Slashie isn’t allowed to control Safari. Turn it on in System Settings › Privacy & Security › Automation."
     }
     return "Safari couldn’t open the tabs: \(error[NSAppleScript.errorMessage] ?? "unknown error")."
   }

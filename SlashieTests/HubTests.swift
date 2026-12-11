@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Switchboard
+@testable import Slashie
 
 @MainActor struct HubTests {
   let hub = Hub(
@@ -43,6 +43,29 @@ import Testing
     #expect(hub.selection == selected.id)
   }
 
+  @Test(arguments: [
+    ("Globex", -1, "Acme"), ("Globex", 1, "Initech"), ("Acme", -1, "Acme"),
+    ("Initech", 1, "Initech"),
+  ])
+  func `moving the selection steps to the adjacent workspace and stops at the ends`(
+    from: String, offset: Int, selected: String
+  ) throws {
+    hub.selection = try #require(hub.store.workspaces.first { $0.name == from }).id
+
+    hub.moveSelection(by: offset)
+
+    #expect(hub.selectedWorkspace?.name == selected)
+  }
+
+  @Test func `moving the selection saves a typed name first`() {
+    hub.nameDraft = "Hooli"
+
+    hub.moveSelection(by: -1)
+
+    #expect(hub.store.workspaces.map(\.name) == ["Acme", "Globex", "Hooli"])
+    #expect(hub.selectedWorkspace?.name == "Globex")
+  }
+
   @Test func `a typed name is saved before a duplicate and before selecting another workspace`()
     throws
   {
@@ -56,6 +79,23 @@ import Testing
     hub.selection = initech.id
     #expect(hub.store.workspaces.map(\.name) == ["Acme", "Globex", "Hooli", "Pied Piper"])
     #expect(hub.nameDraft == "Hooli")
+  }
+
+  @Test func `a duplicate numbers a name only inside its copy series`() throws {
+    hub.add(Workspace(name: "Acme copy", icon: "briefcase"))
+    hub.add(Workspace(name: "Budget", icon: "briefcase"))
+    hub.add(Workspace(name: "Budget copy 2024", icon: "briefcase"))
+    let acmeCopy = try #require(hub.store.workspaces.first { $0.name == "Acme copy" })
+    let budget = try #require(hub.store.workspaces.first { $0.name == "Budget copy 2024" })
+
+    hub.duplicate(acmeCopy)
+    hub.duplicate(acmeCopy)
+    hub.duplicate(budget)
+
+    #expect(
+      hub.store.workspaces.map(\.name).suffix(3) == [
+        "Acme copy 2", "Acme copy 3", "Budget copy 2024 copy",
+      ])
   }
 
   @Test func `a refused name is not saved`() throws {

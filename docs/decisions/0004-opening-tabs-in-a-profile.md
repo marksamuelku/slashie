@@ -7,7 +7,7 @@
 
 Opening a workspace puts its enabled tabs in one new window of its browser profile (#5). Chromium
 browsers (Chrome, Brave, Edge) take a profile on the command line; Safari takes no arguments and
-has no profile Switchboard can open (`PRODUCT.md`). Checked on macOS 27.2 with throwaway user
+has no profile Slashie can open (`PRODUCT.md`). Checked on macOS 27.2 with throwaway user
 data directories, for Chrome while it was running and for Edge both cold and running:
 
 - `--profile-directory=<dir> --new-window <urls>`, passed to a new instance, opens the URLs in
