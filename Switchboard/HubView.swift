@@ -38,8 +38,11 @@ struct HubView: View {
     }
     .frame(minWidth: 800, minHeight: 520)
     // AppKit focuses the name field when the window opens, with its text selected: a stray key
-    // would replace the name, and quitting saves it.
-    .onAppear { NSApp.keyWindow?.makeFirstResponder(nil) }
+    // would replace the name, and quitting saves it. The window isn't key yet when the app opens
+    // in the background, so it's found by the Window scene's id, not as the key window.
+    .onAppear {
+      NSApp.windows.first { $0.identifier?.rawValue == "hub" }?.makeFirstResponder(nil)
+    }
   }
 
   private var sidebar: some View {

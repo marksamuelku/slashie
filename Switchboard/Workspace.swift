@@ -108,8 +108,9 @@ struct TabItem: Codable, Hashable {
       url.user() == nil, url.password() == nil,
       (1...65535).contains(url.port ?? 1)
     else { return nil }
-    // The parser doesn't check an IPv6 address between brackets.
-    if host.contains(":") { return IPv6Address(host) == nil ? nil : url }
+    // The parser takes anything between brackets as the host, unchecked. With user info refused,
+    // the host starts right after the scheme.
+    if url.absoluteString.contains("://[") { return IPv6Address(host) == nil ? nil : url }
     // A trailing dot marks a fully qualified name: "example.com." is example.com.
     let name = host.hasSuffix(".") ? host.dropLast() : Substring(host)
     if name == "localhost" { return url }

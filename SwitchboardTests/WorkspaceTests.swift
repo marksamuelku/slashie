@@ -39,6 +39,8 @@ struct WorkspaceTests {
     ("bücher.de", "https://xn--bcher-kva.de"),
     ("http://[::1]:8080/", "http://[::1]:8080/"),
     ("http://[::g]/", nil),
+    ("http://[example.com]/", nil),
+    ("http://[1.2.3.4]/", nil),
     ("example.com.", "https://example.com."),
     ("LOCALHOST:4100", "https://LOCALHOST:4100"),
     ("localhost.", "https://localhost."),
