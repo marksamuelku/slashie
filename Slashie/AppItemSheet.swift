@@ -10,6 +10,7 @@ struct AppItemSheet: View {
   // Counts adds of an already listed URL: a repeat add leaves urlProblem unchanged, so this is
   // what scrolls its row back into view.
   @State private var listedURLAdds = 0
+  @FocusState private var isNoteFocused: Bool
   @Environment(\.dismiss) private var dismiss
 
   private var urlIsBlank: Bool { urlText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
@@ -96,8 +97,32 @@ struct AppItemSheet: View {
 
       VStack(alignment: .leading, spacing: 8) {
         Text("Note").font(.titleMd)
-        TextField("Channels, accounts, anything to remember", text: $app.note, axis: .vertical)
-          .lineLimit(3...6)
+        // A TextEditor, not a vertical TextField: Return in that field runs Done instead of
+        // starting a new line.
+        TextEditor(text: $app.note)
+          .font(.body)
+          .scrollContentBackground(.hidden)
+          .focused($isNoteFocused)
+          .padding(.vertical, 4)
+          // A fixed height: sized to its text, the editor sometimes reported a wrong height on the
+          // sheet's first layout, and the URL field took up the difference.
+          .frame(height: 72)
+          .overlay(alignment: .topLeading) {
+            if app.note.isEmpty {
+              Text("Channels, accounts, anything to remember")
+                .foregroundStyle(Color(nsColor: .placeholderTextColor))
+                .padding(.leading, 5)
+                .padding(.top, 4)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+          }
+          .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 6))
+          .overlay {
+            RoundedRectangle(cornerRadius: 6)
+              .strokeBorder(isNoteFocused ? Color(.accent) : Color(.outlineVariant))
+          }
+          .accessibilityLabel("Note")
       }
 
       HStack {
