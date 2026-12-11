@@ -1,0 +1,84 @@
+# Switchboard
+
+<!--
+The whole product on one page: what it is, who it's for, what it does and what it won't do.
+Agents read this to judge whether a change fits. Update it in the same PR as any change to
+user-facing behaviour, user types or scope. Big features get their own spec in docs/specs/.
+-->
+
+## What it is
+
+People who work several jobs or clients on one Mac reopen the same apps, switch browser
+profiles and hunt for the same tabs every time they change hats. Switchboard saves each job as
+a workspace (its apps, their documents, one Chromium browser profile and its tabs, and where
+the windows sit) and opens all of it in one click, from a window, the menu bar, a global hotkey
+or a quick switcher.
+
+## Who it's for
+
+- **Multi-job worker:** a freelancer, contractor or operator with two or more jobs or clients
+  on one Mac. Switches several times a day; sets a workspace up once and edits it rarely.
+
+## What it does
+
+- Keeps workspaces: native apps (each with optional documents, folders or URLs to open with it
+  and a free-form note), one Chromium browser profile (Chrome, Brave, Edge) and its saved tabs.
+  Safari opens tabs in its default profile only.
+- Opens a whole workspace in one click from the hub window, with its apps launched, its tabs
+  opened in its browser profile and its windows placed where they were saved.
+- Splits a workspace into launch groups. Every item belongs to exactly one group; a workspace
+  with one group shows no group UI. "Open Workspace" opens every group, "Launch Group" opens
+  one. A group can target a display. The browser profile belongs to the workspace: each group's
+  tabs open as one window in it.
+- Restores layout: the front window of each app, keyed by display, falling back to the main
+  display, scaled to fit, when that display is missing. Needs the Accessibility permission;
+  without it, launching still works and layout and hiding are turned off with a note.
+- Handles the workspace being left, by one setting, "When opening a workspace": keep others
+  open (default), hide others (focus mode) or quit others (a normal quit, never forced). A
+  global default with a per-workspace override. Apps in both workspaces are left alone;
+  browsers are handled per profile window, not per app.
+- Captures the current session: running apps, their front window frames, and the tabs of each
+  Chromium profile window, saved into a new or an existing workspace after the user picks what
+  to keep.
+- Switches from anywhere: a menu bar popover listing workspaces, a global hotkey per workspace
+  (⌃⌥⌘1…9 by default) and a quick switcher (⌃⌥Space by default; ⌘K inside the hub window) that
+  finds workspaces, launch groups and commands. Every hotkey can be rebound; a combo another app
+  holds shows as taken and keeps the old binding.
+- Onboards new users: what it does, the Accessibility permission (asked up front; Automation is
+  asked per browser by macOS on first use), detected browser profiles, the first workspace.
+- Settings: browser profile mapping, launch at login, active workspace in the menu bar,
+  shortcuts, the "When opening a workspace" default.
+- Updates itself in the app (Sparkle 2). Installs with Homebrew from the project's own tap.
+
+## What it won't do
+
+- Control what happens inside an app: Slack channels, Mail accounts and the like are notes, not
+  automation.
+- Restore more than each app's front window.
+- Force-quit an app, or quit one without letting it ask about unsaved work.
+- Target Safari profiles or Arc spaces in v1: macOS gives no reliable way to open them.
+- Sync, sign in, or run a server.
+
+## Later
+
+- Arc spaces and Safari profiles, if they gain a way to be opened from outside.
+- iCloud sync of workspaces.
+- Developer ID signing and notarization ($99 a year), once real users show up.
+- Submission to the official `homebrew/cask`, after notarization.
+- Direct download from a website.
+- Docs site (agent-kit docs skill), on Fumadocs.
+
+## Hard limits
+
+- macOS 15 and later.
+- $0 a year to run and ship: no paid services, no Apple Developer Program until "Later" says so.
+- Never on the Mac App Store: its sandbox blocks launching apps with arguments, browser
+  automation and window control.
+- No telemetry. No data leaves the Mac except Sparkle's update check against the project's
+  appcast. Workspaces live in one local JSON file in
+  `~/Library/Application Support/Switchboard/`.
+- Distribution is a self-signed build with one stable certificate, so Accessibility and
+  Automation grants survive updates.
+- No real business names, people or addresses in the repo: docs, sample data, tests and
+  mockups use made-up ones.
+- Free and open source, MIT licensed, public repo.

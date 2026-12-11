@@ -1,0 +1,20 @@
+# Glossary
+
+<!--
+The project's domain terms. Agents use these words in code, tickets, specs and UI copy, and
+avoid the synonyms listed. Add a term when it first appears; update it in the same PR when its
+meaning changes. Alphabetical.
+-->
+
+| Term | Meaning | Avoid |
+|---|---|---|
+| Browser profile | The Chromium profile (Chrome, Brave, Edge) a workspace opens its tabs in. | account, persona |
+| Capture | Saving what is open right now (apps, window frames, profile tabs) into a workspace. | snapshot, import |
+| Focus mode | Hiding the apps of other workspaces; the "Hide others" switch behavior, or a one-off command. | do not disturb |
+| Hub | The main window: workspace list, editor and inspector. | dashboard, home |
+| Item | One app (with optional documents) or one tab in a workspace. | entry, resource |
+| Launch group | A named part of a workspace that can be opened on its own; every item is in exactly one. | folder, set, sub-workspace |
+| Layout | Each app's saved front-window frame and display. | arrangement, snapshot |
+| Quick switcher | The palette (⌃⌥Space) that finds workspaces, launch groups and commands. | command palette, spotlight |
+| Switch behavior | The "When opening a workspace" setting: keep, hide or quit others. | focus setting |
+| Workspace | One job's saved environment: items, launch groups, browser profile, layout, hotkey. | job, profile, context |

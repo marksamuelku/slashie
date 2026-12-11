@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Switchboard — Menu Bar Popover</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500;600&family=Wix+Madefor+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="mockups.css">
+</head>
+<body class="bg-dark-surface-container text-dark-on-background font-body antialiased">
+
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Simulated macOS Menu Bar -->
+    <header class="h-8 bg-dark-surface-dim text-dark-on-surface border-b border-dark-outline-variant px-gutter-lg flex items-center justify-between">
+      <div class="flex items-center gap-gutter-lg">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">laptop_mac</span>
+        <span class="font-label text-label-lg">Switchboard</span>
+        <span class="font-body text-body-sm opacity-80">File</span>
+        <span class="font-body text-body-sm opacity-80">Workspaces</span>
+        <span class="font-body text-body-sm opacity-80">Window</span>
+      </div>
+      <div class="flex items-center gap-gutter-md">
+        <div class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded bg-dark-primary text-dark-on-primary">
+          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">workspaces</span>
+          <span class="font-label text-label-sm">Acme</span>
+        </div>
+        <span class="material-symbols-outlined text-[15px]" aria-hidden="true">wifi</span>
+        <span class="font-body text-body-sm tabular-nums">Thu 8:31 AM</span>
+      </div>
+    </header>
+
+    <main class="flex-1 flex justify-end items-start p-gutter-xl pr-24">
+
+      <!-- Menu Bar Popover -->
+      <section aria-label="Switchboard Menu Bar Popover" class="w-96 rounded-lg bg-dark-surface border border-dark-outline-variant overflow-hidden flex flex-col">
+
+        <div class="bg-dark-surface-container-low border-b border-dark-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px] text-dark-primary" aria-hidden="true">workspaces</span>
+            <h1 class="font-title text-title-md text-dark-on-surface">Switchboard</h1>
+          </div>
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant">3 workspaces</span>
+        </div>
+
+        <div class="p-gutter-md border-b border-dark-outline-variant bg-dark-surface">
+          <label class="relative flex items-center w-full">
+            <span class="material-symbols-outlined text-[16px] text-dark-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" placeholder="Jump to job..." class="w-full pl-9 pr-3 py-1.5 rounded bg-dark-surface-container-low border border-dark-outline-variant font-body text-body-sm text-dark-on-surface placeholder:text-dark-on-surface-variant focus:outline-none focus:border-dark-primary focus-visible:ring-2 focus-visible:ring-accent">
+          </label>
+        </div>
+
+        <ul class="divide-y divide-dark-outline-variant">
+          <!-- Active workspace -->
+          <li class="p-gutter-md bg-dark-surface-container-lowest flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-9 h-9 rounded bg-dark-secondary-container text-dark-on-secondary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">domain</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="font-title text-title-md text-dark-on-surface">Acme Properties</span>
+                  <span class="w-2 h-2 rounded-full bg-success inline-block" title="Running"></span>
+                </div>
+                <span class="font-body text-body-sm text-dark-on-surface-variant">Chrome · 3 apps · 5 tabs</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant">⌃⌥⌘1</span>
+              <button type="button" class="popover-launch px-gutter-md py-gutter-xs rounded bg-dark-primary text-dark-on-primary hover:bg-dark-primary-container font-label text-label-lg">Focus</button>
+            </div>
+          </li>
+          <li class="p-gutter-md bg-dark-surface-container-lowest hover:bg-dark-surface-container-low flex items-center justify-between gap-gutter-md transition-colors duration-state-change">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-9 h-9 rounded bg-dark-surface-container text-dark-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">hotel</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span class="font-title text-title-md text-dark-on-surface">Globex Stays</span>
+                <span class="font-body text-body-sm text-dark-on-surface-variant">Brave · 4 apps · 4 tabs</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant">⌃⌥⌘2</span>
+              <button type="button" class="popover-launch px-gutter-md py-gutter-xs rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary font-label text-label-lg">Open</button>
+            </div>
+          </li>
+          <li class="p-gutter-md bg-dark-surface-container-lowest hover:bg-dark-surface-container-low flex items-center justify-between gap-gutter-md transition-colors duration-state-change">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-9 h-9 rounded bg-dark-surface-container text-dark-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span class="font-title text-title-md text-dark-on-surface">Admin &amp; Billing</span>
+                <span class="font-body text-body-sm text-dark-on-surface-variant">Safari · 2 apps · 3 tabs</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-xs shrink-0">
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant">⌃⌥⌘3</span>
+              <button type="button" class="popover-launch px-gutter-md py-gutter-xs rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary font-label text-label-lg">Open</button>
+            </div>
+          </li>
+        </ul>
+
+        <footer class="bg-dark-surface-container-low border-t border-dark-outline-variant px-gutter-lg py-gutter-sm flex items-center justify-between">
+          <button type="button" class="inline-flex items-center gap-gutter-xs text-dark-primary hover:underline font-label text-label-lg">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+            <span>Open Switchboard Window</span>
+          </button>
+          <button type="button" aria-label="Settings" class="inline-flex items-center justify-center w-7 h-7 rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">settings</span>
+          </button>
+        </footer>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
