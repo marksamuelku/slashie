@@ -28,6 +28,8 @@ struct WorkspaceTests {
     ("\nexample.com/board\n", "https://example.com/board"),
     ("example.com/\nboard", nil),
     ("example.com/a b", nil),
+    ("example.com/a\u{200B}b", nil),
+    ("example.com/a\u{7}b", nil),
     ("not a url", nil),
     ("ftp://example.com", nil),
     ("https://", nil),
