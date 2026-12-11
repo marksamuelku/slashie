@@ -6,6 +6,7 @@ struct IconPicker: View {
   let size: CGFloat
 
   @State private var isPresented = false
+  @FocusState private var isGridFocused: Bool
 
   var body: some View {
     Button {
@@ -40,6 +41,13 @@ struct IconPicker: View {
         }
       }
       .padding(12)
+      // A popover takes no key focus of its own: without it, ↑ and ↓ reach the hub sidebar behind
+      // it, which selects another workspace and closes the picker with the editor.
+      .focusable()
+      .focusEffectDisabled()
+      .focused($isGridFocused)
+      .onAppear { isGridFocused = true }
+      .onKeyPress(keys: [.upArrow, .downArrow]) { _ in .handled }
     }
   }
 }
