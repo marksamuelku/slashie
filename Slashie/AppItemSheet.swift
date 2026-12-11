@@ -6,9 +6,14 @@ struct AppItemSheet: View {
 
   @State private var app: AppItem
   @State private var urlText = ""
-  @State private var urlIsInvalid = false
+  @State private var urlProblem: URLProblem?
+  // Counts adds of an already listed URL: a repeat add leaves urlProblem unchanged, so this is
+  // what scrolls its row back into view.
+  @State private var listedURLAdds = 0
   @FocusState private var isNoteFocused: Bool
   @Environment(\.dismiss) private var dismiss
+
+  private var urlIsBlank: Bool { urlText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
   init(app: AppItem, save: @escaping (AppItem) -> Void) {
     self.save = save
@@ -32,8 +37,9 @@ struct AppItemSheet: View {
           } else {
             // Scrolls past about six rows, so a long list can't push Done off the screen.
             ScrollView {
-              VStack(alignment: .leading, spacing: 8) {
+              VStack(alignment: .leading, spacing: 0) {
                 ForEach(app.opens, id: \.self) { url in
+                  let isSelected = urlProblem == .alreadyListed(url)
                   HStack(spacing: 8) {
                     if url.isFileURL {
                       AppIcon(url: url, size: 16)
@@ -41,6 +47,7 @@ struct AppItemSheet: View {
                       Image(systemName: "link").frame(width: 16)
                     }
                     Text(url.displayName).lineLimit(1).truncationMode(.middle)
+                      .accessibilityAddTraits(isSelected ? .isSelected : [])
                     Spacer()
                     Button("Remove \(url.displayName)", systemImage: "trash") {
                       app.opens.removeAll { $0 == url }
@@ -50,6 +57,14 @@ struct AppItemSheet: View {
                     .help("Remove")
                   }
                   .font(.bodySm)
+                  .padding(4)
+                  .background(
+                    isSelected ? Color(.surfaceContainerLowest) : .clear, in: .rect(cornerRadius: 6)
+                  )
+                  .overlay(
+                    RoundedRectangle(cornerRadius: 6)
+                      .strokeBorder(isSelected ? Color(.outlineVariant) : .clear)
+                  )
                 }
               }
             }
@@ -59,11 +74,11 @@ struct AppItemSheet: View {
           HStack {
             Button("Add Files or Folders…") { addFiles() }
             TextField("Or a URL, like example.com/board", text: $urlText)
-              .onSubmit { urlText.trimmingCharacters(in: .whitespaces).isEmpty ? done() : addURL() }
-              .onChange(of: urlText) { urlIsInvalid = false }
-            Button("Add URL", action: addURL).disabled(urlText.isEmpty)
+              .onSubmit { urlIsBlank ? done() : addURL() }
+              .onChange(of: urlText) { urlProblem = nil }
+            Button("Add URL", action: addURL).disabled(urlIsBlank)
           }
-          if urlIsInvalid {
+          if urlProblem == .invalid {
             Label(
               "Enter a web address, like example.com/board.", systemImage: "exclamationmark.circle"
             )
@@ -74,6 +89,9 @@ struct AppItemSheet: View {
         // On the section, not the list: the list doesn't exist yet when the first adds create it.
         .onChange(of: app.opens) { old, new in
           if new.count > old.count, let added = new.last { proxy.scrollTo(added) }
+        }
+        .onChange(of: listedURLAdds) {
+          if case .alreadyListed(let url) = urlProblem { proxy.scrollTo(url) }
         }
       }
 
@@ -122,9 +140,9 @@ struct AppItemSheet: View {
   }
 
   private func done() {
-    if !urlText.trimmingCharacters(in: .whitespaces).isEmpty {
+    if !urlIsBlank {
       addURL()
-      if urlIsInvalid { return }
+      if urlProblem == .invalid { return }
     }
     save(app)
     dismiss()
@@ -141,10 +159,20 @@ struct AppItemSheet: View {
 
   private func addURL() {
     guard let url = TabItem.validatedURL(urlText) else {
-      urlIsInvalid = true
+      urlProblem = .invalid
       return
     }
-    if !app.opens.contains(url) { app.opens.append(url) }
-    urlText = ""
+    if let listed = app.addWebURL(url) {
+      urlProblem = .alreadyListed(listed)
+      listedURLAdds += 1
+    } else {
+      urlText = ""
+    }
+  }
+
+  /// Why the typed URL wasn't added; the text stays in the field until it changes.
+  private enum URLProblem: Equatable {
+    case invalid
+    case alreadyListed(URL)
   }
 }

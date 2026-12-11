@@ -93,6 +93,20 @@ struct AppItem: Codable, Hashable {
   /// Documents, folders and web URLs the app opens with.
   var opens: [URL] = []
   var note = ""
+
+  /// Appends a web URL unless `opens` already lists the same page: an empty path and "/" are one
+  /// page (`example.com` and `example.com/`), any other difference is another.
+  /// Returns the URL already listed, as `opens` spells it, or nil when `url` was appended.
+  mutating func addWebURL(_ url: URL) -> URL? {
+    func page(_ url: URL) -> URLComponents? {
+      var parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
+      if parts?.path.isEmpty == true { parts?.path = "/" }
+      return parts
+    }
+    if let listed = opens.first(where: { page($0) == page(url) }) { return listed }
+    opens.append(url)
+    return nil
+  }
 }
 
 struct TabItem: Codable, Hashable {
