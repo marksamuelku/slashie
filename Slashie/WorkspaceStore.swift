@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import os
 
-private let log = Logger(subsystem: "dev.marksamuelku.Switchboard", category: "store")
+private let log = Logger(subsystem: "dev.marksamuelku.Slashie", category: "store")
 
 /// The workspaces and the JSON file they live in. Every change saves the whole file.
 @Observable @MainActor
@@ -25,7 +25,7 @@ final class WorkspaceStore {
   // file, so it never reads the person's workspaces or renames them aside.
   static let defaultFileURL =
     ProcessInfo.processInfo.environment["XCTestBundlePath"] == nil
-    ? URL.applicationSupportDirectory.appending(path: "Switchboard")
+    ? URL.applicationSupportDirectory.appending(path: "Slashie")
       .appending(path: "workspaces.json")
     : URL.temporaryDirectory.appending(path: UUID().uuidString)
       .appending(path: "workspaces.json")

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct HubView: View {
   @Bindable var hub: Hub
+  @FocusState private var isSidebarFocused: Bool
 
   var body: some View {
     NavigationSplitView {
@@ -34,7 +35,7 @@ struct HubView: View {
     ) { workspace in
       Button("Delete Workspace", role: .destructive) { hub.delete(workspace) }
     } message: { _ in
-      Text("Its apps and tabs are removed from Switchboard. The apps stay installed.")
+      Text("Its apps and tabs are removed from Slashie. The apps stay installed.")
     }
     .frame(minWidth: 800, minHeight: 520)
     // AppKit focuses the name field when the window opens, with its text selected: a stray key
@@ -52,8 +53,12 @@ struct HubView: View {
       List {
         Section {
           ForEach(hub.store.workspaces) { workspace in
-            SidebarRow(workspace: workspace, isSelected: hub.selection == workspace.id) {
+            SidebarRow(
+              workspace: workspace, isSelected: hub.selection == workspace.id,
+              isFocused: isSidebarFocused
+            ) {
               hub.selection = workspace.id
+              isSidebarFocused = true
             }
             .listRowInsets(EdgeInsets(top: 2, leading: 8, bottom: 2, trailing: 8))
             .contextMenu {
@@ -68,14 +73,31 @@ struct HubView: View {
             Text("\(hub.store.workspaces.count)").font(.monoSm)
           }
           .foregroundStyle(Color(.onSurfaceVariant))
+          .id(Self.sidebarHeader)
         }
       }
-      // A duplicate or a new workspace is selected at the bottom, maybe out of view.
-      .onChange(of: hub.selection) { if let id = hub.selection { proxy.scrollTo(id) } }
+      // The List is a focus stop of its own: .focusable() here adds a second stop the arrows miss.
+      .focused($isSidebarFocused)
+      .onKeyPress(keys: [.upArrow, .downArrow]) { press in
+        hub.moveSelection(by: press.key == .upArrow ? -1 : 1)
+        return .handled
+      }
+      // A duplicate or a new workspace is selected at the bottom, maybe out of view. The first
+      // row scrolls to the header instead, or the header stays hidden under the title bar.
+      .onChange(of: hub.selection) {
+        guard let id = hub.selection else { return }
+        if id == hub.store.workspaces.first?.id {
+          proxy.scrollTo(Self.sidebarHeader)
+        } else {
+          proxy.scrollTo(id)
+        }
+      }
       .scrollContentBackground(.hidden)
       .background(Color(.surfaceContainerLow))
     }
   }
+
+  private static let sidebarHeader = "sidebarHeader"
 
   @ViewBuilder private var detail: some View {
     if let workspace = hub.selectedWorkspace {
@@ -99,9 +121,15 @@ struct HubView: View {
 private struct SidebarRow: View {
   let workspace: Workspace
   let isSelected: Bool
+  /// The sidebar has keyboard focus. The selected row then shows the focus ring, since the
+  /// List draws none of its own.
+  let isFocused: Bool
   let select: () -> Void
 
   @State private var isHovered = false
+  // Focus survives the window losing key status (another app in front, a sheet), but a native
+  // ring only shows in the key window.
+  @Environment(\.controlActiveState) private var controlActiveState
 
   var body: some View {
     Button(action: select) {
@@ -128,6 +156,15 @@ private struct SidebarRow: View {
       .overlay(
         RoundedRectangle(cornerRadius: 6)
           .strokeBorder(isSelected ? Color(.outlineVariant) : .clear)
+      )
+      .overlay(
+        RoundedRectangle(cornerRadius: 8)
+          .strokeBorder(
+            isSelected && isFocused && controlActiveState == .key
+              ? Color(nsColor: .keyboardFocusIndicatorColor) : .clear,
+            lineWidth: 2
+          )
+          .padding(-2)
       )
     }
     .buttonStyle(.plain)
@@ -165,11 +202,11 @@ private struct ProblemBanner: View {
   private var message: String {
     switch problem {
     case .unreadable(let aside?):
-      "Your workspaces file could not be read, so Switchboard started empty. The old file was kept as \(aside.lastPathComponent)."
+      "Your workspaces file could not be read, so Slashie started empty. The old file was kept as \(aside.lastPathComponent)."
     case .unreadable(nil):
       "Your workspaces file could not be read or moved aside. Changes you make now will replace it."
     case .saveFailed:
-      "Your changes could not be saved. Check that ~/Library/Application Support/Switchboard is writable."
+      "Your changes could not be saved. Check that ~/Library/Application Support/Slashie is writable."
     }
   }
 }

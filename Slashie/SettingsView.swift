@@ -132,7 +132,7 @@ private struct UnreadableRow: View {
         Group {
           switch failure {
           case .needsFullDiskAccess:
-            Text("Switchboard needs Full Disk Access to read this browser’s profiles.")
+            Text("Slashie needs Full Disk Access to read this browser’s profiles.")
           case .unexpectedFormat:
             Text("Couldn’t read its profiles: its Local State file isn’t in the expected format.")
           case .other(let reason):
@@ -147,9 +147,7 @@ private struct UnreadableRow: View {
       Spacer()
       if failure == .needsFullDiskAccess {
         Button("Open System Settings") {
-          NSWorkspace.shared.open(
-            URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")!
-          )
+          PermissionHelper.open(.fullDiskAccess)
         }
       }
     }

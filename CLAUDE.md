@@ -1,15 +1,15 @@
 # CLAUDE.md
 
-Switchboard: a native macOS workspace launcher that opens each job's apps, browser profile and tabs in one click. The product is described in `PRODUCT.md`.
+Slashie: a native macOS workspace launcher that opens each job's apps, browser profile and tabs in one click. The product is described in `PRODUCT.md`.
 
 ## Kit config
 
 The one place kit skills and agents read project facts from. Change a fact here, not in a skill.
 
-- **Tracker:** GitHub Issues, `marksamuelku/switchboard`
+- **Tracker:** GitHub Issues, `marksamuelku/slashie`
 - **Unit of work:** one issue per PR
 - **Ticket id:** `#<issue>`, the GitHub issue number
-- **Issue title prefix:** `SWB` (issue titles start `SWB-<n>`)
+- **Issue title prefix:** `SLS` (issue titles start `SLS-<n>`)
 - **Commit title:** `<type>: <summary> (#<issue>)`; PR titles use the same format
 - **Branch:** `issue-<n>-<slug>`, `<n>` the issue number, cut from the main branch
 - **Main branch:** `main`
@@ -42,22 +42,26 @@ The one place kit skills and agents read project facts from. Change a fact here,
   and no browser surface. Everything else in the skill (rounds, fixes, verdict, PR body) holds.
   - Preflight's browser check and step 1's dev server don't apply. Instead, in the worktree, run
     `make build`, make a throwaway home (`mktemp -d`), and launch that build with it:
-    `open -n --env CFFIXED_USER_HOME=<tmp> .build/DerivedData/Build/Products/Debug/Switchboard.app`
+    `open -n --env CFFIXED_USER_HOME=<tmp> .build/DerivedData/Build/Products/Debug/Slashie.app`
     (light appearance: add `--args -NSRequiresAquaSystemAppearance YES`). Note the new PID; quit
     only that PID when QA ends.
   - The tester drives that process only through Accessibility bound to its PID: a small Swift
     helper with `AXUIElementCreateApplication(<pid>)` for reads and clicks and `CGEvent.postToPid`
     for keys. Never `osascript` or System Events, even with `first process whose unix id is
     <pid>`: once a script stores or loops over an element, System Events looks the app up by name,
-    and in a QA round its clicks and reads reached the person's own Switchboard. Screenshots use
+    and in a QA round its clicks and reads reached the person's own Slashie. Screenshots use
     `screencapture -x -o -l<window number>`, the number from `CGWindowListCopyWindowInfo` filtered
     by `kCGWindowOwnerPID`. Phone width doesn't apply. In place of the browser console, read
     `log show --last 5m --predicate 'processIdentifier == <pid>'`.
-  - Never read or write the real home's Switchboard data, and never drive another Switchboard
+  - Never read or write the real home's Slashie data, and never drive another Slashie
     instance (the person's own may be running): always target by PID.
   - A fresh ad-hoc build has no Accessibility or Full Disk Access grant, and QA can't grant one
     unattended. Test the refused path for real; list the granted path under "not checked" for
     the person.
+  - Never launch anything that raises a system dialog outside the QA PID, such as a damaged or
+    unsigned app fixture: Finder's "may be damaged or incomplete" alert lands on the person's
+    screen, every round (seen on #5's QA). Test a failed app launch with an app path that
+    doesn't exist, and list the damaged-app case under "not checked".
 - **Copy into worktrees:** none (gitignored files a new worktree needs)
 - **Runner:** herdr
   <!-- To switch, edit this line, then commit and push it to the main branch before the next
@@ -72,7 +76,7 @@ Read by `to-tickets` and other skills that publish to the tracker. This section 
 
 ### Issue tracker
 
-Issues live in GitHub Issues for `marksamuelku/switchboard`. Use the `gh` CLI (2.94+) for all operations.
+Issues live in GitHub Issues for `marksamuelku/slashie`. Use the `gh` CLI (2.94+) for all operations.
 
 - Create: `gh issue create --title "..." --body-file <file>`. With an **Issue title prefix** in
   Kit config, rename it right after: `gh issue edit <n> --title "<prefix>-<n> <title>"`, `<n>`
@@ -86,7 +90,7 @@ Issues live in GitHub Issues for `marksamuelku/switchboard`. Use the `gh` CLI (2
 - Labels: `gh issue edit <n> --add-label "..."` / `--remove-label "..."`
 - Close: comment the reason with `gh issue comment`, then `gh issue close <n>`.
 
-File issues only into `marksamuelku/switchboard`. When a skill says "publish to the issue tracker", create a
+File issues only into `marksamuelku/slashie`. When a skill says "publish to the issue tracker", create a
 GitHub issue. When it says "fetch the relevant ticket", read it as above.
 
 A file a ticket points to (a mock, a spec, a sample) must be committed: on the main branch, or in
@@ -149,7 +153,7 @@ which wins before it is built.
 pattern, the package that owns a concern, a tool the README names that no longer exists.
 The full picture is in ARCHITECTURE.md. -->
 
-- `Switchboard.xcodeproj` is generated from `project.yml` by XcodeGen and gitignored. Change
+- `Slashie.xcodeproj` is generated from `project.yml` by XcodeGen and gitignored. Change
   targets, settings and dependencies in `project.yml`, never in the Xcode project; `make install`
   regenerates it (every `make build` and `make test` does too).
 - The app is not sandboxed and never will be (see `PRODUCT.md`'s Hard limits): it launches apps
@@ -211,4 +215,4 @@ here. -->
 
 Tests follow a behaviour change. Don't add them for code you didn't touch, and don't start a new
 suite where the area has none; match the framework and density already there. Tests for
-`Switchboard/Foo.swift` go in `SwitchboardTests/FooTests.swift`, never in a file named for a topic.
+`Slashie/Foo.swift` go in `SlashieTests/FooTests.swift`, never in a file named for a topic.

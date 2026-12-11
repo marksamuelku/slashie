@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Switchboard
+@testable import Slashie
 
 @MainActor struct HubTests {
   let hub = Hub(
@@ -41,6 +41,29 @@ import Testing
     hub.delete(try #require(hub.store.workspaces.first))
 
     #expect(hub.selection == selected.id)
+  }
+
+  @Test(arguments: [
+    ("Globex", -1, "Acme"), ("Globex", 1, "Initech"), ("Acme", -1, "Acme"),
+    ("Initech", 1, "Initech"),
+  ])
+  func `moving the selection steps to the adjacent workspace and stops at the ends`(
+    from: String, offset: Int, selected: String
+  ) throws {
+    hub.selection = try #require(hub.store.workspaces.first { $0.name == from }).id
+
+    hub.moveSelection(by: offset)
+
+    #expect(hub.selectedWorkspace?.name == selected)
+  }
+
+  @Test func `moving the selection saves a typed name first`() {
+    hub.nameDraft = "Hooli"
+
+    hub.moveSelection(by: -1)
+
+    #expect(hub.store.workspaces.map(\.name) == ["Acme", "Globex", "Hooli"])
+    #expect(hub.selectedWorkspace?.name == "Globex")
   }
 
   @Test func `a typed name is saved before a duplicate and before selecting another workspace`()
