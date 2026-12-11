@@ -37,15 +37,15 @@ struct WorkspaceEditor: View {
 
         Section {
           if workspace.tabs.isEmpty {
-            Text("No tabs yet. Add the pages this job opens.")
+            Text("No tabs yet. Add the pages this workspace opens.")
               .font(.bodySm)
               .foregroundStyle(Color(.onSurfaceVariant))
               .listRowSeparator(.hidden)
           }
-          ForEach(workspace.tabs, id: \.item.id) { entry in
+          ForEach(workspace.tabs, id: \.item.id) { item, tab in
             TabRow(
-              tab: entry.tab, isEnabled: enabledBinding(entry.item),
-              remove: { remove(entry.item) }
+              tab: tab, isEnabled: enabledBinding(item),
+              remove: { remove(item) }
             )
             .listRowSeparatorTint(Color(.outlineVariant))
           }
@@ -69,6 +69,8 @@ struct WorkspaceEditor: View {
         }
       }
     }
+    // Selecting another workspace replaces this view without taking focus from the field.
+    .onDisappear(perform: commitName)
     .sheet(isPresented: $isAddingTab) {
       TabSheet { workspace.items.append(Item(kind: .tab($0))) }
     }
@@ -86,7 +88,6 @@ struct WorkspaceEditor: View {
           .onSubmit(commitName)
           .onChange(of: isNameFocused) { if !isNameFocused { commitName() } }
           .onChange(of: draftName) { nameError = nil }
-          .onExitCommand { draftName = workspace.name }
         if let nameError {
           Label(nameError.message, systemImage: "exclamationmark.circle")
             .font(.bodySm)
@@ -112,17 +113,17 @@ struct WorkspaceEditor: View {
   private var appsGrid: some View {
     Group {
       if workspace.apps.isEmpty {
-        Text("No apps yet. Add the apps this job uses.")
+        Text("No apps yet. Add the apps this workspace opens.")
           .font(.bodySm)
           .foregroundStyle(Color(.onSurfaceVariant))
       } else {
         LazyVGrid(
           columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 12
         ) {
-          ForEach(workspace.apps, id: \.item.id) { entry in
+          ForEach(workspace.apps, id: \.item.id) { item, app in
             AppCard(
-              app: entry.app, isEnabled: enabledBinding(entry.item),
-              edit: { editingApp = entry.item }, remove: { remove(entry.item) })
+              app: app, isEnabled: enabledBinding(item),
+              edit: { editingApp = item }, remove: { remove(item) })
           }
         }
       }

@@ -13,7 +13,7 @@ struct NewWorkspaceSheet: View {
     VStack(alignment: .leading, spacing: 24) {
       VStack(alignment: .leading, spacing: 4) {
         Text("New Workspace").font(.headlineMd)
-        Text("Name the job and pick the apps it opens. You can add tabs next.")
+        Text("Name the workspace and pick the apps it opens. You can add tabs next.")
           .font(.bodySm)
           .foregroundStyle(Color(.onSurfaceVariant))
       }

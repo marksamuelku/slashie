@@ -27,7 +27,6 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: Switchboard
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
         ENABLE_HARDENED_RUNTIME: YES
-        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: accent
   SwitchboardTests:
     type: bundle.unit-test
     platform: macOS
