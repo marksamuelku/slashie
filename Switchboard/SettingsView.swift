@@ -147,9 +147,7 @@ private struct UnreadableRow: View {
       Spacer()
       if failure == .needsFullDiskAccess {
         Button("Open System Settings") {
-          NSWorkspace.shared.open(
-            URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")!
-          )
+          PermissionHelper.open(.fullDiskAccess)
         }
       }
     }
