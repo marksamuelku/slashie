@@ -39,6 +39,7 @@ is an app (its bundle, the documents, folders and URLs it opens with, a note) or
 URL), tagged by a `type` field, and can be turned off without being removed. The whole file is
 rewritten on every change. A file that can't be read is renamed to
 `workspaces-unreadable-<time>.json` beside it, never overwritten, and the hub says so.
+A test run (the app hosting the tests) uses a temporary file instead, never this one.
 
 Planned in the same file: launch groups, each workspace's browser profile, saved window frames
 and hotkeys.
@@ -47,7 +48,8 @@ Browser profiles are read, never written, from each Chromium browser's `Local St
 under `~/Library/Application Support/` (`profile.info_cache` maps each profile directory to its
 name and signed-in account). A profile is identified by its directory (`Default`, `Profile 2`),
 which is what a browser takes to open tabs in it. macOS refuses that read unless Switchboard has
-Full Disk Access (`docs/decisions/0002-full-disk-access.md`).
+Full Disk Access (`docs/decisions/0002-full-disk-access.md`); only that privacy refusal (EPERM)
+asks for it, not an ordinary file-mode one (`docs/decisions/0003-full-disk-access-on-eperm-only.md`).
 
 ## External services
 
