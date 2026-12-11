@@ -7,7 +7,6 @@ struct WorkspaceEditor: View {
 
   @FocusState private var isNameFocused: Bool
   @State private var editingApp: Item?
-  @State private var isAddingTab = false
 
   var body: some View {
     // The header sits outside the List: inside it, Return hands focus to the list, and a
@@ -22,7 +21,7 @@ struct WorkspaceEditor: View {
         } header: {
           sectionHeader("Native macOS Apps", symbol: "square.grid.2x2", count: workspace.apps.count)
           {
-            Button("Add App", systemImage: "plus") { addApps() }
+            Button("Add App", systemImage: "plus", action: hub.addApps)
           }
         }
 
@@ -43,7 +42,7 @@ struct WorkspaceEditor: View {
           .onMove { workspace.moveTabs(fromOffsets: $0, toOffset: $1) }
         } header: {
           sectionHeader("Tabs", symbol: "globe", count: workspace.tabs.count) {
-            Button("Add Tab", systemImage: "plus") { isAddingTab = true }
+            Button("Add Tab", systemImage: "plus") { hub.isAddingTab = true }
           }
         }
       }
@@ -60,7 +59,7 @@ struct WorkspaceEditor: View {
         }
       }
     }
-    .sheet(isPresented: $isAddingTab) {
+    .sheet(isPresented: $hub.isAddingTab) {
       TabSheet { workspace.items.append(Item(kind: .tab($0))) }
     }
   }
@@ -129,7 +128,7 @@ struct WorkspaceEditor: View {
       Text("\(count)").font(.monoSm).foregroundStyle(Color(.onSurfaceVariant))
       Spacer()
       action()
-        .buttonStyle(.bordered)
+        .buttonStyle(ChipButtonStyle())
     }
     .foregroundStyle(Color(.neutralText))
     .padding(.vertical, 8)
@@ -147,11 +146,6 @@ struct WorkspaceEditor: View {
 
   private func remove(_ item: Item) {
     workspace.items.removeAll { $0.id == item.id }
-  }
-
-  private func addApps() {
-    workspace.items += AppItem.chooseFromApplications(excluding: workspace.apps.map(\.app))
-      .map { Item(kind: .app($0)) }
   }
 }
 

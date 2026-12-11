@@ -52,6 +52,8 @@ struct WorkspaceTests {
     ("example.com:", nil),
     ("example.com:99999999999999999999999", nil),
     ("bücher.de:8080", "https://xn--bcher-kva.de:8080"),
+    ("http://wiki:8080/", "http://wiki:8080/"),
+    ("wiki", nil),
   ])
   func `tab URL validation`(text: String, expected: String?) {
     #expect(TabItem.validatedURL(text)?.absoluteString == expected)

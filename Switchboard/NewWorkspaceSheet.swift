@@ -40,6 +40,7 @@ struct NewWorkspaceSheet: View {
           Button("Add App", systemImage: "plus") {
             apps += AppItem.chooseFromApplications(excluding: apps)
           }
+          .buttonStyle(ChipButtonStyle())
         }
         ForEach(apps, id: \.url) { app in
           HStack(spacing: 8) {

@@ -28,6 +28,43 @@ struct PrimaryButtonStyle: ButtonStyle {
   }
 }
 
+/// An action chip ("Add App"): a pill with its symbol in `primary`.
+struct ChipButtonStyle: ButtonStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    Chip(configuration: configuration)
+  }
+
+  private struct Chip: View {
+    let configuration: Configuration
+    @State private var isHovered = false
+
+    var body: some View {
+      configuration.label
+        .labelStyle(ChipLabelStyle())
+        .font(.labelLg)
+        .foregroundStyle(Color(.neutralText))
+        .padding(.vertical, 4)
+        .padding(.horizontal, 12)
+        .background(Color(.surfaceContainerLowest), in: .capsule)
+        .overlay(
+          Capsule().strokeBorder(isHovered ? Color(.primary) : Color(.outlineVariant))
+        )
+        .contentShape(.capsule)
+        .opacity(configuration.isPressed ? 0.6 : 1)
+        .onHover { isHovered = $0 }
+    }
+  }
+
+  private struct ChipLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+      HStack(spacing: 4) {
+        configuration.icon.foregroundStyle(Color(.primary))
+        configuration.title
+      }
+    }
+  }
+}
+
 /// An icon-only button: a 32 pt square hit area around the symbol.
 struct IconButtonStyle: ButtonStyle {
   func makeBody(configuration: Configuration) -> some View {

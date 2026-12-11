@@ -17,6 +17,7 @@ final class Hub {
   var nameDraft: String
   var nameError: Workspace.NameError?
   var isCreatingWorkspace = false
+  var isAddingTab = false
   var pendingDeletion: Workspace?
 
   init(store: WorkspaceStore) {
@@ -63,6 +64,14 @@ final class Hub {
     commitName()
     let current = store.workspaces.first { $0.id == workspace.id } ?? workspace
     add(current.duplicated(among: store.workspaces))
+  }
+
+  /// Adds the apps chosen in the Applications panel to the selected workspace.
+  func addApps() {
+    guard let index = store.workspaces.firstIndex(where: { $0.id == selection }) else { return }
+    store.workspaces[index].items += AppItem.chooseFromApplications(
+      excluding: store.workspaces[index].apps.map(\.app)
+    ).map { Item(kind: .app($0)) }
   }
 
   func requestDeletion(of workspace: Workspace) {

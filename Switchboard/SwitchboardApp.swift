@@ -25,6 +25,10 @@ struct SwitchboardApp: App {
         }
         .keyboardShortcut("d")
         .disabled(hub.selection == nil)
+        Button("Add App…", action: hub.addApps)
+          .disabled(hub.selection == nil)
+        Button("Add Tab…") { hub.isAddingTab = true }
+          .disabled(hub.selection == nil)
         // No ⌘⌫: it would take the shortcut away from text fields, where it deletes a line.
         Button("Delete Workspace…") {
           if let workspace = hub.selectedWorkspace { hub.requestDeletion(of: workspace) }

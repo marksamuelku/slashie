@@ -97,7 +97,8 @@ struct TabItem: Codable, Hashable {
   var title: String
   var url: URL
 
-  /// An http(s) URL with a host; a bare `example.com/path` gets `https://`.
+  /// An http(s) URL with a host; a bare `example.com/path` gets `https://`. A one-word host
+  /// (`http://wiki`) is accepted only with its scheme typed.
   static func validatedURL(_ text: String) -> URL? {
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
     // Only a leading scheme counts: "example.com/?next=http://x" is still bare.
@@ -126,8 +127,8 @@ struct TabItem: Codable, Hashable {
       return labels.count == 4 && labels.allSatisfy { UInt8($0) != nil } ? url : nil
     }
     // Dotted labels of letters, digits and inner hyphens, ending in a name: this refuses ".",
-    // "example..com" and "-.-".
-    guard labels.count > 1,
+    // "example..com" and "-.-". A one-word intranet host ("http://wiki") needs its scheme.
+    guard labels.count > 1 || !isBare,
       labels.allSatisfy({ $0.wholeMatch(of: /[a-z0-9]([a-z0-9-]*[a-z0-9])?/) != nil }),
       labels.last!.contains(where: \.isLetter)
     else { return nil }
