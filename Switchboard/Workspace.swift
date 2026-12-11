@@ -34,13 +34,15 @@ struct Workspace: Codable, Identifiable, Hashable {
 
   /// A copy with fresh ids, named so it doesn't clash with `existing`.
   func duplicated(among existing: [Workspace]) -> Workspace {
-    let names = Set(existing.map { $0.name.lowercased() })
-    let stripped = name.replacing(#/ copy( \d+)?$/#, with: "")
+    let isTaken = { (candidate: String) in
+      Self.validatedName(candidate, excluding: nil, among: existing) == .failure(.duplicate)
+    }
+    let stripped = name.replacing(#/ copy( \d+)?$/#.ignoresCase(), with: "")
     // "Budget copy 2024" is a name of its own unless a "Budget copy" puts it in a copy series.
-    let base = names.contains("\(stripped) copy".lowercased()) ? stripped : name
+    let base = isTaken("\(stripped) copy") ? stripped : name
     var copyName = "\(base) copy"
     var number = 2
-    while names.contains(copyName.lowercased()) {
+    while isTaken(copyName) {
       copyName = "\(base) copy \(number)"
       number += 1
     }
