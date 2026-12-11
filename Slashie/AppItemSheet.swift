@@ -7,6 +7,9 @@ struct AppItemSheet: View {
   @State private var app: AppItem
   @State private var urlText = ""
   @State private var urlProblem: URLProblem?
+  // Counts adds of an already listed URL: a repeat add leaves urlProblem unchanged, so this is
+  // what scrolls its row back into view.
+  @State private var listedURLAdds = 0
   @Environment(\.dismiss) private var dismiss
 
   init(app: AppItem, save: @escaping (AppItem) -> Void) {
@@ -41,6 +44,7 @@ struct AppItemSheet: View {
                       Image(systemName: "link").frame(width: 16)
                     }
                     Text(url.displayName).lineLimit(1).truncationMode(.middle)
+                      .accessibilityAddTraits(isSelected ? .isSelected : [])
                     Spacer()
                     Button("Remove \(url.displayName)", systemImage: "trash") {
                       app.opens.removeAll { $0 == url }
@@ -58,7 +62,6 @@ struct AppItemSheet: View {
                     RoundedRectangle(cornerRadius: 6)
                       .strokeBorder(isSelected ? Color(.outlineVariant) : .clear)
                   )
-                  .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
               }
             }
@@ -84,7 +87,7 @@ struct AppItemSheet: View {
         .onChange(of: app.opens) { old, new in
           if new.count > old.count, let added = new.last { proxy.scrollTo(added) }
         }
-        .onChange(of: urlProblem) {
+        .onChange(of: listedURLAdds) {
           if case .alreadyListed(let url) = urlProblem { proxy.scrollTo(url) }
         }
       }
@@ -134,6 +137,7 @@ struct AppItemSheet: View {
     }
     if let listed = app.addWebURL(url) {
       urlProblem = .alreadyListed(listed)
+      listedURLAdds += 1
     } else {
       urlText = ""
     }
