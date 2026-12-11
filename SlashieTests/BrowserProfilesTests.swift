@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Switchboard
+@testable import Slashie
 
 private func fixture(_ name: String) throws -> Data {
   try Data(

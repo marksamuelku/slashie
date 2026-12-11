@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// A permission the person grants by adding Switchboard to a list in System Settings. Automation
+/// A permission the person grants by adding Slashie to a list in System Settings. Automation
 /// isn't one: macOS asks for it itself, and its list takes no dropped apps.
 enum Permission {
   case fullDiskAccess
@@ -25,7 +25,7 @@ enum Permission {
       case .fullDiskAccess: "Full Disk Access"
       case .accessibility: "Accessibility"
       }
-    return ("Drag Switchboard into Settings", "Drop it on the \(list) list.")
+    return ("Drag Slashie into Settings", "Drop it on the \(list) list.")
   }
 
   var isGranted: Bool {
@@ -43,7 +43,7 @@ enum Permission {
 }
 
 /// The panel beside System Settings that holds a tile the person drags into a permission's list,
-/// in place of finding Switchboard with +. One shows at a time; it closes itself on the grant,
+/// in place of finding Slashie with +. One shows at a time; it closes itself on the grant,
 /// after 5 minutes, or on Close.
 @MainActor
 final class PermissionHelper: NSObject {
@@ -271,7 +271,7 @@ private final class CutoutView: NSView {
   }
 }
 
-/// Switchboard's icon and name, dragged as the app bundle's file URL: what System Settings' lists
+/// Slashie's icon and name, dragged as the app bundle's file URL: what System Settings' lists
 /// take from + too.
 private final class DragTile: NSStackView, NSDraggingSource {
   var onDragStart: () -> Void = {}
@@ -293,10 +293,10 @@ private final class DragTile: NSStackView, NSDraggingSource {
     addView(grip, in: .trailing)
     spacing = 12
     edgeInsets = NSEdgeInsets(top: 12, left: 12, bottom: 12, right: 12)
-    toolTip = "Drag Switchboard into System Settings"
+    toolTip = "Drag Slashie into System Settings"
     setAccessibilityElement(true)
     setAccessibilityRole(.group)
-    setAccessibilityLabel("Drag Switchboard into System Settings")
+    setAccessibilityLabel("Drag Slashie into System Settings")
   }
 
   required init?(coder: NSCoder) { fatalError("not used from a nib") }
@@ -310,7 +310,7 @@ private final class DragTile: NSStackView, NSDraggingSource {
     border.stroke()
   }
 
-  // One press starts the drag although Switchboard isn't the active app.
+  // One press starts the drag although Slashie isn't the active app.
   override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
   // The icon and name would otherwise take the press.

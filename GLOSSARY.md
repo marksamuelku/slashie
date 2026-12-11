@@ -16,7 +16,7 @@ meaning changes. Alphabetical.
 | Launch group | A named part of a workspace that can be opened on its own; every item is in exactly one. | folder, set, sub-workspace |
 | Layout | Each app's saved front-window frame and display. | arrangement, snapshot |
 | Permission helper | The panel beside System Settings with a tile the person drags into a permission's list (Full Disk Access, Accessibility). | drag helper, permission overlay |
-| Profile directory | The folder a Chromium browser keeps a browser profile in (`Default`, `Profile 2`); how Switchboard identifies and opens a profile, unlike its display name. | profile id, profile path |
+| Profile directory | The folder a Chromium browser keeps a browser profile in (`Default`, `Profile 2`); how Slashie identifies and opens a profile, unlike its display name. | profile id, profile path |
 | Quick switcher | The palette (⌃⌥Space) that finds workspaces, launch groups and commands. | command palette, spotlight |
 | Switch behavior | The "When opening a workspace" setting: keep, hide or quit others. | focus setting |
 | Workspace | One job's saved environment: items, launch groups, browser profile, layout, hotkey. | job, profile, context |

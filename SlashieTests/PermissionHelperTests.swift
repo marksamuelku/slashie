@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Switchboard
+@testable import Slashie
 
 @Test func opensEachPermissionsPaneInSystemSettings() {
   #expect(
@@ -16,9 +16,9 @@ import Testing
   let fullDiskAccess = Permission.fullDiskAccess.helperCopy(dragging: false)
   let accessibility = Permission.accessibility.helperCopy(dragging: false)
 
-  #expect(fullDiskAccess.title == "Drag Switchboard into Settings")
+  #expect(fullDiskAccess.title == "Drag Slashie into Settings")
   #expect(fullDiskAccess.subtitle == "Drop it on the Full Disk Access list.")
-  #expect(accessibility.title == "Drag Switchboard into Settings")
+  #expect(accessibility.title == "Drag Slashie into Settings")
   #expect(accessibility.subtitle == "Drop it on the Accessibility list.")
 }
 

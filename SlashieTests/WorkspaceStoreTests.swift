@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Switchboard
+@testable import Slashie
 
 @MainActor struct WorkspaceStoreTests {
   let file = FileManager.default.temporaryDirectory
