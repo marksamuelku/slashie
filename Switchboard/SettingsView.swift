@@ -136,7 +136,9 @@ private struct UnreadableRow: View {
           case .unexpectedFormat:
             Text("Couldn’t read its profiles: its Local State file isn’t in the expected format.")
           case .other(let reason):
-            Text("Couldn’t read its profiles: \(reason)")
+            Text(
+              "Couldn’t read its Local State file: \(reason). Check it in \((browser.localState.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath), then press Rescan Browsers."
+            )
           }
         }
         .font(.system(size: 12))

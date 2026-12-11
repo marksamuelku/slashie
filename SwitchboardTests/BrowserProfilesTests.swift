@@ -56,8 +56,22 @@ private func fixture(_ name: String) throws -> Data {
   #expect(LocalStateFailure(try #require(error)) == .needsFullDiskAccess)
 }
 
-@Test func reportsAnyOtherReadErrorWithItsOwnReason() {
-  let error = CocoaError(.fileReadCorruptFile)
+@Test func reportsTheUnderlyingCauseOfAnyOtherReadError() throws {
+  let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+  try FileManager.default.createDirectory(
+    at: folder.appending(path: "Local State"), withIntermediateDirectories: true)
+  defer { try? FileManager.default.removeItem(at: folder) }
 
-  #expect(LocalStateFailure(error) == .other(reason: error.localizedDescription))
+  let result = try #require(LocalState.profiles(at: folder.appending(path: "Local State")))
+
+  let error = #expect(throws: CocoaError.self) { try result.get() }
+  #expect(LocalStateFailure(try #require(error)) == .other(reason: "is a directory"))
+}
+
+@Test func reportsAnOtherReadErrorWithoutACauseByItsOwnDescription() {
+  let error = NSError(
+    domain: NSCocoaErrorDomain, code: CocoaError.fileReadUnknown.rawValue,
+    userInfo: [NSLocalizedDescriptionKey: "Disk went away."])
+
+  #expect(LocalStateFailure(error) == .other(reason: "disk went away"))
 }

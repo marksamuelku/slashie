@@ -101,13 +101,24 @@ enum LocalStateFailure: Equatable {
   /// macOS refuses another app's data to an app without Full Disk Access.
   case needsFullDiskAccess
   case unexpectedFormat
+  /// The reason reads as the end of a sentence: first letter lowercased, no final period.
   case other(reason: String)
 
   init(_ error: any Error) {
     switch error {
     case CocoaError.fileReadNoPermission: self = .needsFullDiskAccess
     case is DecodingError: self = .unexpectedFormat
-    default: self = .other(reason: error.localizedDescription)
+    default:
+      // Cocoa's own description names the file but drops why it couldn't be opened; the
+      // underlying POSIX error carries the why.
+      let reason =
+        if let posix = (error as? CocoaError)?.underlying as? POSIXError {
+          String(cString: strerror(posix.code.rawValue))
+        } else {
+          error.localizedDescription
+        }
+      let sentence = reason.prefix(1).lowercased() + reason.dropFirst()
+      self = .other(reason: sentence.hasSuffix(".") ? String(sentence.dropLast()) : sentence)
     }
   }
 }
