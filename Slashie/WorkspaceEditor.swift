@@ -72,7 +72,7 @@ struct WorkspaceEditor: View {
           .font(.headlineLg)
           .foregroundStyle(Color(.neutralText))
           .focused($isNameFocused)
-          .onSubmit(hub.commitName)
+          .onSubmit { hub.commitName() }
           .onChange(of: isNameFocused) { if !isNameFocused { hub.commitName() } }
           .onChange(of: hub.nameDraft) { hub.nameError = nil }
         if let nameError = hub.nameError {

@@ -72,6 +72,29 @@ import Testing
     #expect(hub.nameDraft == "Hooli")
   }
 
+  @Test func `a refused typed name stops a duplicate and stays in the name field`() throws {
+    let initech = try #require(hub.selectedWorkspace)
+    hub.nameDraft = "acme"
+
+    hub.duplicate(initech)
+
+    #expect(hub.store.workspaces.map(\.name) == ["Acme", "Globex", "Initech"])
+    #expect(hub.selection == initech.id)
+    #expect(hub.nameDraft == "acme")
+    #expect(hub.nameError == .duplicate)
+  }
+
+  @Test func `a name refused earlier and valid now is saved before a duplicate`() throws {
+    let initech = try #require(hub.selectedWorkspace)
+    hub.nameDraft = "acme"
+    hub.commitName()
+    hub.delete(try #require(hub.store.workspaces.first))
+
+    hub.duplicate(initech)
+
+    #expect(hub.store.workspaces.map(\.name) == ["Globex", "acme", "acme copy"])
+  }
+
   @Test func `a duplicate numbers a name only inside its copy series`() throws {
     hub.add(Workspace(name: "Acme copy", icon: "briefcase"))
     hub.add(Workspace(name: "Budget", icon: "briefcase"))
