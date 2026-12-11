@@ -114,9 +114,13 @@ struct TabItem: Codable, Hashable {
   var url: URL
 
   /// An http(s) URL with a host; a bare `example.com/path` gets `https://`. A one-word host
-  /// (`http://wiki`) is accepted only with its scheme typed.
+  /// (`http://wiki`) is accepted only with its scheme typed. Whitespace is trimmed from the ends
+  /// and refused inside.
   static func validatedURL(_ text: String) -> URL? {
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    // The parser percent-encodes inner whitespace, so a URL wrapped across lines would open a
+    // different page.
+    guard !trimmed.contains(where: \.isWhitespace) else { return nil }
     // Only a leading scheme counts: "example.com/?next=http://x" is still bare.
     let isBare = trimmed.prefixMatch(of: /[a-z][a-z0-9+.-]*:\/\//.ignoresCase()) == nil
     // The lenient parse turns an internationalised host into punycode (bücher.de).
