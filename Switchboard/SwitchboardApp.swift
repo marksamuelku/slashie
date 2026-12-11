@@ -32,6 +32,9 @@ struct SwitchboardApp: App {
         .disabled(hub.selection == nil)
       }
     }
+    Settings {
+      SettingsView()
+    }
   }
 }
 

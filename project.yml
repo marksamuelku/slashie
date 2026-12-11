@@ -30,6 +30,7 @@ targets:
         # The focus ring colour, used when the system accent is Multicolor (the default); a
         # person's chosen accent overrides it.
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: accent
+        ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOLS: YES
   SwitchboardTests:
     type: bundle.unit-test
     platform: macOS

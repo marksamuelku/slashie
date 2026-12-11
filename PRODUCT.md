@@ -44,10 +44,13 @@ or a quick switcher.
   (⌃⌥⌘1…9 by default) and a quick switcher (⌃⌥Space by default; ⌘K inside the hub window) that
   finds workspaces, launch groups and commands. Every hotkey can be rebound; a combo another app
   holds shows as taken and keeps the old binding.
-- Onboards new users: what it does, the Accessibility permission (asked up front; Automation is
-  asked per browser by macOS on first use), detected browser profiles, the first workspace.
+- Onboards new users: what it does, the Accessibility and Full Disk Access permissions (asked up
+  front; Automation is asked per browser by macOS on first use), detected browser profiles, the
+  first workspace.
 - Settings: browser profile mapping, launch at login, active workspace in the menu bar,
-  shortcuts, the "When opening a workspace" default.
+  shortcuts, the "When opening a workspace" default. Browser profiles need Full Disk Access:
+  macOS refuses another app's profile files without it, so a refused browser says so and opens
+  System Settings at that permission.
 - Updates itself in the app (Sparkle 2). Installs with Homebrew from the project's own tap.
 
 ## What it won't do
