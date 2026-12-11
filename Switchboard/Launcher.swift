@@ -1,7 +1,10 @@
 import AppKit
+import os
+
+private let log = Logger(subsystem: "dev.marksamuelku.Switchboard", category: "launcher")
 
 /// What opening a workspace does, worked out before anything launches.
-struct LaunchPlan: Equatable {
+struct LaunchPlan {
   var apps: [AppLaunch] = []
   var tabs: TabLaunch?
   /// Items that won't open, each with the message shown on it.
@@ -89,11 +92,17 @@ extension LaunchPlan {
   @MainActor func run(failed: @escaping @MainActor (Item.ID, String) -> Void) {
     for (item, message) in failures { failed(item, message) }
     for app in apps {
-      Task { if let message = await Self.open(app) { failed(app.item, message) } }
+      Task {
+        guard let message = await Self.open(app) else { return }
+        log.error("\(message, privacy: .public)")
+        failed(app.item, message)
+      }
     }
     if let tabs {
       Task {
-        if let message = await Self.open(tabs) { for item in tabs.items { failed(item, message) } }
+        guard let message = await Self.open(tabs) else { return }
+        log.error("\(message, privacy: .public)")
+        for item in tabs.items { failed(item, message) }
       }
     }
   }
