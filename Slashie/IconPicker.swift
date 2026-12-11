@@ -5,12 +5,20 @@ struct IconPicker: View {
   @Binding var icon: String
   let size: CGFloat
 
-  @State private var isPresented = false
+  @State private var presentation: Presentation?
   @FocusState private var isGridFocused: Bool
+
+  /// A text field that loses focus to the picker gets it back with all its text selected, so the
+  /// next key would replace the name. The arrows only move its caret, so it keeps the focus.
+  private enum Presentation: Identifiable {
+    case keepingTextFieldFocus, takingFocus
+    var id: Self { self }
+  }
 
   var body: some View {
     Button {
-      isPresented = true
+      presentation =
+        NSApp.keyWindow?.firstResponder is NSText ? .keepingTextFieldFocus : .takingFocus
     } label: {
       Image(systemName: icon)
         .font(.system(size: size * 0.45))
@@ -22,32 +30,43 @@ struct IconPicker: View {
     .buttonStyle(.plain)
     .help("Change Icon")
     .accessibilityLabel("Change Icon")
-    .popover(isPresented: $isPresented) {
-      LazyVGrid(columns: Array(repeating: GridItem(.fixed(32), spacing: 4), count: 6), spacing: 4) {
-        ForEach(Workspace.icons, id: \.symbol) { symbol, label in
-          Button {
-            icon = symbol
-            isPresented = false
-          } label: {
-            Image(systemName: symbol)
-              .frame(width: 32, height: 32)
-              .background(
-                symbol == icon ? Color(.secondaryContainer) : .clear, in: .rect(cornerRadius: 6)
-              )
-              .contentShape(.rect)
-          }
-          .buttonStyle(.plain)
-          .accessibilityLabel(label)
-        }
+    // The presentation is passed in rather than read from state: a popover over a sheet reads
+    // the value from before the click.
+    .popover(item: $presentation) { presentation in
+      switch presentation {
+      case .keepingTextFieldFocus:
+        grid
+      case .takingFocus:
+        // A popover takes no key focus of its own: without it, ↑ and ↓ reach the hub sidebar
+        // behind it, which selects another workspace and closes the picker with the editor.
+        grid
+          .focusable()
+          .focusEffectDisabled()
+          .focused($isGridFocused)
+          .onAppear { isGridFocused = true }
+          .onKeyPress(keys: [.upArrow, .downArrow]) { _ in .handled }
       }
-      .padding(12)
-      // A popover takes no key focus of its own: without it, ↑ and ↓ reach the hub sidebar behind
-      // it, which selects another workspace and closes the picker with the editor.
-      .focusable()
-      .focusEffectDisabled()
-      .focused($isGridFocused)
-      .onAppear { isGridFocused = true }
-      .onKeyPress(keys: [.upArrow, .downArrow]) { _ in .handled }
     }
+  }
+
+  private var grid: some View {
+    LazyVGrid(columns: Array(repeating: GridItem(.fixed(32), spacing: 4), count: 6), spacing: 4) {
+      ForEach(Workspace.icons, id: \.symbol) { symbol, label in
+        Button {
+          icon = symbol
+          presentation = nil
+        } label: {
+          Image(systemName: symbol)
+            .frame(width: 32, height: 32)
+            .background(
+              symbol == icon ? Color(.secondaryContainer) : .clear, in: .rect(cornerRadius: 6)
+            )
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+      }
+    }
+    .padding(12)
   }
 }
