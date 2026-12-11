@@ -47,6 +47,14 @@ private func fixture(_ name: String) throws -> Data {
   #expect(LocalStateFailure(error) == .needsFullDiskAccess)
 }
 
+@Test func reportsARefusalWithoutACauseAsAnOtherReadError() {
+  let error = NSError(
+    domain: NSCocoaErrorDomain, code: CocoaError.fileReadNoPermission.rawValue,
+    userInfo: [NSLocalizedDescriptionKey: "No permission."])
+
+  #expect(LocalStateFailure(error) == .other(reason: "no permission"))
+}
+
 @Test func reportsAFileModeRefusalAsAnOtherReadError() throws {
   let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
   try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
