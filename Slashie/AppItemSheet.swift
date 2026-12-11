@@ -86,12 +86,13 @@ struct AppItemSheet: View {
           .scrollContentBackground(.hidden)
           .focused($isNoteFocused)
           .padding(.vertical, 4)
-          .frame(minHeight: 60, maxHeight: 104)
-          .fixedSize(horizontal: false, vertical: true)
+          // A fixed height: sized to its text, the editor sometimes reported a wrong height on the
+          // sheet's first layout, and the URL field took up the difference.
+          .frame(height: 72)
           .overlay(alignment: .topLeading) {
             if app.note.isEmpty {
               Text("Channels, accounts, anything to remember")
-                .foregroundStyle(Color(.onSurfaceVariant))
+                .foregroundStyle(Color(nsColor: .placeholderTextColor))
                 .padding(.leading, 5)
                 .padding(.top, 4)
                 .allowsHitTesting(false)
