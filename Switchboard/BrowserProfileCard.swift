@@ -28,9 +28,9 @@ struct BrowserProfileCard: View {
         }
         // The saved profile stays selectable after it disappears, so the picker doesn't go blank.
         if case .chromium(let browser, let directory) = browserProfile,
-          !detects(browser, directory)
+          let missing = missingLabel(browser, directory)
         {
-          Text("\(browser.rawValue) · \(directory) (not found)").tag(browserProfile)
+          Text("\(browser.rawValue) · \(directory) (\(missing))").tag(browserProfile)
         }
         Text("Safari · Default").tag(BrowserTarget?.some(.safari))
       }
@@ -56,10 +56,12 @@ struct BrowserProfileCard: View {
     }
   }
 
-  private func detects(_ browser: ChromiumBrowser, _ directory: String) -> Bool {
-    guard let detected = browsers.first(where: { $0.browser == browser }),
-      case .success(let profiles) = detected.profiles
-    else { return false }
-    return profiles.contains { $0.directory == directory }
+  /// Nil when the saved profile is listed.
+  private func missingLabel(_ browser: ChromiumBrowser, _ directory: String) -> String? {
+    switch browsers.first(where: { $0.browser == browser })?.profiles {
+    case .failure: "can’t read profiles"
+    case .success(let profiles) where profiles.contains(where: { $0.directory == directory }): nil
+    case .success, nil: "not found"
+    }
   }
 }

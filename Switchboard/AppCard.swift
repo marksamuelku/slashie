@@ -11,17 +11,28 @@ struct AppCard: View {
   @State private var isHovered = false
 
   var body: some View {
+    // The reason sits under the row, across the card: the text column beside the icon is too
+    // narrow to show a path.
+    VStack(alignment: .leading, spacing: 8) {
+      row
+      if let problem { OpenProblem(message: problem) }
+    }
+    .padding(12)
+    .background(
+      Color(isHovered ? .surfaceContainer : .surfaceContainerLowest), in: .rect(cornerRadius: 8)
+    )
+    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color(.outlineVariant)))
+    .onHover { isHovered = $0 }
+  }
+
+  private var row: some View {
     HStack(spacing: 12) {
       Button(action: edit) {
         HStack(spacing: 12) {
           AppIcon(url: app.url, size: 32)
           VStack(alignment: .leading, spacing: 2) {
             Text(app.name).font(.titleMd).foregroundStyle(Color(.neutralText))
-            if let problem {
-              OpenProblem(message: problem)
-            } else {
-              Text(detail).font(.bodySm).foregroundStyle(Color(.onSurfaceVariant))
-            }
+            Text(detail).font(.bodySm).foregroundStyle(Color(.onSurfaceVariant))
           }
           .lineLimit(1)
           Spacer(minLength: 0)
@@ -42,12 +53,6 @@ struct AppCard: View {
         .buttonStyle(IconButtonStyle())
         .help("Remove")
     }
-    .padding(12)
-    .background(
-      Color(isHovered ? .surfaceContainer : .surfaceContainerLowest), in: .rect(cornerRadius: 8)
-    )
-    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color(.outlineVariant)))
-    .onHover { isHovered = $0 }
   }
 
   private var detail: String {
@@ -64,7 +69,9 @@ struct OpenProblem: View {
     Label(message, systemImage: "exclamationmark.triangle")
       .font(.bodySm)
       .foregroundStyle(Color(.error))
-      .lineLimit(3)
+      // A tab row clips its lines to one; the reason shows whole.
+      .lineLimit(nil)
+      .fixedSize(horizontal: false, vertical: true)
   }
 }
 
