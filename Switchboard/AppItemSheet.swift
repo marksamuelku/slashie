@@ -29,30 +29,35 @@ struct AppItemSheet: View {
             .foregroundStyle(Color(.onSurfaceVariant))
         } else {
           // Scrolls past about six rows, so a long list can't push Done off the screen.
-          ScrollView {
-            VStack(alignment: .leading, spacing: 8) {
-              ForEach(app.opens, id: \.self) { url in
-                HStack(spacing: 8) {
-                  if url.isFileURL {
-                    AppIcon(url: url, size: 16)
-                  } else {
-                    Image(systemName: "link").frame(width: 16)
+          ScrollViewReader { proxy in
+            ScrollView {
+              VStack(alignment: .leading, spacing: 8) {
+                ForEach(app.opens, id: \.self) { url in
+                  HStack(spacing: 8) {
+                    if url.isFileURL {
+                      AppIcon(url: url, size: 16)
+                    } else {
+                      Image(systemName: "link").frame(width: 16)
+                    }
+                    Text(url.displayName).lineLimit(1).truncationMode(.middle)
+                    Spacer()
+                    Button("Remove \(url.displayName)", systemImage: "trash") {
+                      app.opens.removeAll { $0 == url }
+                    }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(IconButtonStyle())
+                    .help("Remove")
                   }
-                  Text(url.displayName).lineLimit(1).truncationMode(.middle)
-                  Spacer()
-                  Button("Remove \(url.displayName)", systemImage: "trash") {
-                    app.opens.removeAll { $0 == url }
-                  }
-                  .labelStyle(.iconOnly)
-                  .buttonStyle(IconButtonStyle())
-                  .help("Remove")
+                  .font(.bodySm)
                 }
-                .font(.bodySm)
               }
             }
+            .frame(maxHeight: 240)
+            .fixedSize(horizontal: false, vertical: true)
+            .onChange(of: app.opens) { old, new in
+              if new.count > old.count, let added = new.last { proxy.scrollTo(added) }
+            }
           }
-          .frame(maxHeight: 240)
-          .fixedSize(horizontal: false, vertical: true)
         }
         HStack {
           Button("Add Files or Folders…") { addFiles() }
