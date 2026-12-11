@@ -67,7 +67,7 @@ private struct BrowserProfilesSettings: View {
       }
     }
     .padding(24)
-    .frame(minHeight: 420, alignment: .top)
+    .frame(minHeight: 600, alignment: .top)
     .background(Color(.neutralBg))
   }
 }
