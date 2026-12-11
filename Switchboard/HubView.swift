@@ -2,6 +2,7 @@ import SwiftUI
 
 struct HubView: View {
   @Bindable var hub: Hub
+  @FocusState private var isSidebarFocused: Bool
 
   var body: some View {
     NavigationSplitView {
@@ -54,6 +55,7 @@ struct HubView: View {
           ForEach(hub.store.workspaces) { workspace in
             SidebarRow(workspace: workspace, isSelected: hub.selection == workspace.id) {
               hub.selection = workspace.id
+              isSidebarFocused = true
             }
             .listRowInsets(EdgeInsets(top: 2, leading: 8, bottom: 2, trailing: 8))
             .contextMenu {
@@ -68,6 +70,15 @@ struct HubView: View {
             Text("\(hub.store.workspaces.count)").font(.monoSm)
           }
           .foregroundStyle(Color(.onSurfaceVariant))
+        }
+      }
+      .focusable()
+      .focused($isSidebarFocused)
+      .onMoveCommand { direction in
+        switch direction {
+        case .up: hub.moveSelection(by: -1)
+        case .down: hub.moveSelection(by: 1)
+        default: break
         }
       }
       // A duplicate or a new workspace is selected at the bottom, maybe out of view.
