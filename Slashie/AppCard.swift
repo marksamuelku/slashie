@@ -47,7 +47,8 @@ struct AppCard: View {
 
   private var detail: String {
     if !app.opens.isEmpty { return app.opens.map(\.displayName).joined(separator: ", ") }
-    return app.note.isEmpty ? "Opens on its own" : app.note
+    let note = app.note.trimmingCharacters(in: .whitespacesAndNewlines)
+    return note.isEmpty ? "Opens on its own" : note
   }
 }
 
