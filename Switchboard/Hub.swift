@@ -27,9 +27,12 @@ final class Hub {
   struct OpenToast: Equatable {
     let id = UUID()
     let workspace: String
-    let apps: Int
-    let tabs: Int
-    var failed = 0
+    let apps: Set<Item.ID>
+    let tabs: Set<Item.ID>
+    var failed: Set<Item.ID> = []
+
+    var openingApps: Int { apps.subtracting(failed).count }
+    var openingTabs: Int { tabs.subtracting(failed).count }
   }
 
   /// A sheet or the delete confirmation is up. The menu bar commands stay enabled behind it, and
@@ -100,19 +103,17 @@ final class Hub {
     let workspace = store.workspaces.first { $0.id == workspace.id } ?? workspace
     let plan = LaunchPlan(
       workspace,
-      installed: Set(
-        ChromiumBrowser.allCases.filter {
-          NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0.bundleIdentifier) != nil
-        }),
+      installed: Set(ChromiumBrowser.allCases.filter(\.isInstalled)),
       browsers: ChromiumBrowser.detectInstalled())
     let toast = OpenToast(
-      workspace: workspace.name, apps: workspace.apps.filter(\.item.isEnabled).count,
-      tabs: workspace.tabs.filter(\.item.isEnabled).count)
+      workspace: workspace.name,
+      apps: Set(workspace.apps.map(\.item).filter(\.isEnabled).map(\.id)),
+      tabs: Set(workspace.tabs.map(\.item).filter(\.isEnabled).map(\.id)))
     self.toast = toast
     openFailures = [:]
     plan.run { item, message in
       self.openFailures[item] = message
-      if self.toast?.id == toast.id { self.toast?.failed += 1 }
+      if self.toast?.id == toast.id { self.toast?.failed.insert(item) }
     }
   }
 

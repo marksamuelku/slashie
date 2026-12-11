@@ -23,6 +23,10 @@ enum ChromiumBrowser: String, CaseIterable {
     return URL.applicationSupportDirectory.appending(path: "\(folder)/Local State")
   }
 
+  var isInstalled: Bool {
+    NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleIdentifier) != nil
+  }
+
   /// Browsers whose app is gone but whose profile folder remains are left out: their profiles
   /// can't be opened.
   static func detectInstalled() -> [DetectedBrowser] {

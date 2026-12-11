@@ -112,7 +112,10 @@ struct WorkspaceEditor: View {
           .foregroundStyle(Color(.onSurfaceVariant))
       } else {
         LazyVGrid(
-          columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 12
+          columns: [
+            GridItem(.flexible(), spacing: 12, alignment: .top),
+            GridItem(.flexible(), alignment: .top),
+          ], spacing: 12
         ) {
           ForEach(workspace.apps, id: \.item.id) { item, app in
             AppCard(

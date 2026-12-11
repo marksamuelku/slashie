@@ -118,19 +118,31 @@ private struct ProfileRow: View {
           .foregroundStyle(Color(.onSurfaceVariant))
           .lineLimit(1)
       }
+      // The profile's own name wins the row's width; the pills shrink first.
+      .layoutPriority(1)
       Spacer()
-      ForEach(usedBy, id: \.self) { name in
-        Text(name)
-          .font(.labelLg)
-          .foregroundStyle(Color(.neutralText))
-          .lineLimit(1)
-          .padding(.horizontal, 12)
-          .padding(.vertical, 4)
-          .background(Color(.surfaceContainer), in: .capsule)
-          .overlay(Capsule().strokeBorder(Color(.outlineVariant)))
+      // Two names, then a count: past that, pills shrink until no name can be read.
+      ForEach(usedBy.prefix(2), id: \.self) { name in
+        pill(name).help(name)
+      }
+      if usedBy.count > 2 {
+        pill("+\(usedBy.count - 2)")
+          .help(usedBy.dropFirst(2).joined(separator: ", "))
+          .accessibilityLabel(usedBy.dropFirst(2).joined(separator: ", "))
       }
     }
     .padding(16)
+  }
+
+  private func pill(_ text: String) -> some View {
+    Text(text)
+      .font(.labelLg)
+      .foregroundStyle(Color(.neutralText))
+      .lineLimit(1)
+      .padding(.horizontal, 12)
+      .padding(.vertical, 4)
+      .background(Color(.surfaceContainer), in: .capsule)
+      .overlay(Capsule().strokeBorder(Color(.outlineVariant)))
   }
 }
 

@@ -60,9 +60,9 @@ struct HubView: View {
     } message: { _ in
       Text("Its apps and tabs are removed from Switchboard. The apps stay installed.")
     }
-    // The inspector's 288 pt comes out of the editor, whose header needs about 640 for the name
-    // field to keep about 200 beside Duplicate and Open Workspace.
-    .frame(minWidth: isInspectorPresented ? 1184 : 800, minHeight: 520)
+    // The editor's header needs about 640 for the name field to keep about 200 beside Duplicate
+    // and Open Workspace; the inspector adds its 288.
+    .frame(minWidth: isInspectorPresented ? 1184 : 896, minHeight: 520)
     // AppKit focuses the name field when the window opens, with its text selected: a stray key
     // would replace the name, and quitting saves it. The window isn't key yet when the app opens
     // in the background, so it's found by the Window scene's id, not as the key window.
@@ -180,17 +180,20 @@ private struct OpenToastView: View {
   var body: some View {
     // Inverse surface: the window's text and background colours swapped.
     Label {
-      if toast.failed > 0 {
+      if toast.openingApps + toast.openingTabs == 0 {
         Text(
-          "Opening \(toast.workspace) · ^[\(toast.apps) app](inflect: true), ^[\(toast.tabs) tab](inflect: true) · ^[\(toast.failed) item](inflect: true) failed"
+          "Couldn’t open \(toast.workspace) · ^[\(toast.failed.count) item](inflect: true) failed")
+      } else if toast.failed.isEmpty {
+        Text(
+          "Opening \(toast.workspace) · ^[\(toast.openingApps) app](inflect: true), ^[\(toast.openingTabs) tab](inflect: true)"
         )
       } else {
         Text(
-          "Opening \(toast.workspace) · ^[\(toast.apps) app](inflect: true), ^[\(toast.tabs) tab](inflect: true)"
+          "Opening \(toast.workspace) · ^[\(toast.openingApps) app](inflect: true), ^[\(toast.openingTabs) tab](inflect: true) · ^[\(toast.failed.count) item](inflect: true) failed"
         )
       }
     } icon: {
-      Image(systemName: toast.failed > 0 ? "exclamationmark.triangle" : "arrow.up.forward.app")
+      Image(systemName: toast.failed.isEmpty ? "arrow.up.forward.app" : "exclamationmark.triangle")
     }
     .font(.bodySm)
     .foregroundStyle(Color(.neutralBg))

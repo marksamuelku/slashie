@@ -27,21 +27,28 @@ struct BrowserProfileCard: View {
           }
         }
         // The saved profile stays selectable after it disappears, so the picker doesn't go blank.
-        if case .chromium(let browser, let directory) = browserProfile,
-          let missing = missingLabel(browser, directory)
-        {
-          Text("\(browser.rawValue) · \(directory) (\(missing))").tag(browserProfile)
+        if case .chromium(let browser, let directory) = browserProfile, savedProblem != nil {
+          Text("\(browser.rawValue) · \(directory)").tag(browserProfile)
         }
         Text("Safari · Default").tag(BrowserTarget?.some(.safari))
       }
       .labelsHidden()
-      if browsers.contains(where: { if case .failure = $0.profiles { true } else { false } }) {
+      let someUnreadable = browsers.contains {
+        if case .failure = $0.profiles { true } else { false }
+      }
+      if savedProblem != nil || someUnreadable {
         VStack(alignment: .leading, spacing: 4) {
-          Label("Some browsers’ profiles can’t be read.", systemImage: "exclamationmark.triangle")
-            .font(.bodySm)
-            .foregroundStyle(Color(.warning))
-          SettingsLink { Text("Show in Settings") }
-            .font(.bodySm)
+          // Under the picker, not in its label: the 288 pt inspector cuts a long label short.
+          Label(
+            savedProblem ?? "Some browsers’ profiles can’t be read.",
+            systemImage: "exclamationmark.triangle"
+          )
+          .font(.bodySm)
+          .foregroundStyle(Color(.warning))
+          if someUnreadable {
+            SettingsLink { Text("Show in Settings") }
+              .font(.bodySm)
+          }
         }
       }
     }
@@ -56,12 +63,17 @@ struct BrowserProfileCard: View {
     }
   }
 
-  /// Nil when the saved profile is listed.
-  private func missingLabel(_ browser: ChromiumBrowser, _ directory: String) -> String? {
+  /// Why the saved Chromium profile isn't among the detected ones; nil when it is.
+  private var savedProblem: String? {
+    guard case .chromium(let browser, let directory) = browserProfile else { return nil }
     switch browsers.first(where: { $0.browser == browser })?.profiles {
-    case .failure: "can’t read profiles"
-    case .success(let profiles) where profiles.contains(where: { $0.directory == directory }): nil
-    case .success, nil: "not found"
+    case .failure: return "Can’t read \(browser.rawValue)’s profiles to find this one."
+    case .success(let profiles) where profiles.contains(where: { $0.directory == directory }):
+      return nil
+    case .success, nil:
+      return browser.isInstalled
+        ? "This profile no longer exists in \(browser.rawValue)."
+        : "\(browser.rawValue) isn’t installed."
     }
   }
 }
