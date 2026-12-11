@@ -33,6 +33,22 @@ final class Hub {
 
     var openingApps: Int { apps.subtracting(failed).count }
     var openingTabs: Int { tabs.subtracting(failed).count }
+
+    // The name goes in as plain text: interpolated into a localized string, it is read as Markdown.
+    var message: AttributedString {
+      if openingApps + openingTabs == 0 {
+        return AttributedString("Couldn’t open \(workspace) · ")
+          + AttributedString(localized: "^[\(failed.count) item](inflect: true) failed")
+      }
+      var message =
+        AttributedString("Opening \(workspace) · ")
+        + AttributedString(
+          localized: "^[\(openingApps) app](inflect: true), ^[\(openingTabs) tab](inflect: true)")
+      if !failed.isEmpty {
+        message += AttributedString(localized: " · ^[\(failed.count) item](inflect: true) failed")
+      }
+      return message
+    }
   }
 
   /// A sheet or the delete confirmation is up. The menu bar commands stay enabled behind it, and
