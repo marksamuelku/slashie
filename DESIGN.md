@@ -204,6 +204,19 @@ icon from the system, not a symbol.
   footer.
 - **Toast:** bottom-right, inverse surface, for "Opening …" feedback; it disappears after about
   3 s.
+- **Permission helper:** shown when Switchboard sends the person to System Settings for a
+  permission they grant by adding it to a list (Full Disk Access, Accessibility). A borderless
+  panel (352 pt wide, `neutral-bg`, 1 px `outline-variant` border, `xl` radius) 24 pt right of
+  the System Settings window, vertically centred; left if the right has no room, else centred
+  over its lower edge; always on screen. It follows that window and hides while System Settings
+  isn't frontmost. It holds a tile (Switchboard's icon and name, a dashed border, a grip symbol)
+  that the person drags into the permission's list; the tile dims while dragging. Behind it,
+  black at 40% covers the screen except a rounded cutout over System Settings, and lets clicks
+  and the drop through. Copy: "Drag Switchboard into Settings" over "Drop it on the Full Disk
+  Access list." (or "Drop it on the Accessibility list."); while dragging, "Now drop it here"
+  over "Then confirm with Touch ID or your password." The tile's tooltip and accessibility label:
+  "Drag Switchboard into System Settings". An icon-only Close button (tooltip "Close"). It closes
+  on the grant, bringing Switchboard back to the front, on Close, or after 5 minutes.
 
 ## Do's and Don'ts
 
