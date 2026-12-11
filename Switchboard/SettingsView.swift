@@ -101,37 +101,58 @@ private struct ProfileRow: View {
   let usedBy: [String]
 
   var body: some View {
-    HStack(spacing: 12) {
-      Image(systemName: symbol)
-        .font(.system(size: 18))
-        .foregroundStyle(Color(dimmed ? .onSurfaceVariant : .onSecondaryContainer))
-        .frame(width: 40, height: 40)
-        .background(
-          Color(dimmed ? .surfaceContainer : .secondaryContainer), in: .rect(cornerRadius: 8))
-      VStack(alignment: .leading, spacing: 4) {
-        Text(title)
-          .font(.system(size: 14, weight: .semibold))
-          .foregroundStyle(Color(.neutralText))
-          .lineLimit(1)
-        Text(detail)
-          .font(.system(size: 12, weight: .medium, design: .monospaced))
-          .foregroundStyle(Color(.onSurfaceVariant))
-          .lineLimit(1)
+    // The pills sit beside the profile while both fit, and drop under its name when they don't.
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: 12) {
+        icon
+        text
+        Spacer()
+        pills
       }
-      // The profile's own name wins the row's width; the pills shrink first.
-      .layoutPriority(1)
-      Spacer()
-      // Two names, then a count: past that, pills shrink until no name can be read.
-      ForEach(usedBy.prefix(2), id: \.self) { name in
-        pill(name).help(name)
-      }
-      if usedBy.count > 2 {
-        pill("+\(usedBy.count - 2)")
-          .help(usedBy.dropFirst(2).joined(separator: ", "))
-          .accessibilityLabel(usedBy.dropFirst(2).joined(separator: ", "))
+      HStack(alignment: .top, spacing: 12) {
+        icon
+        VStack(alignment: .leading, spacing: 8) {
+          text
+          HStack(spacing: 8) { pills }
+        }
+        Spacer(minLength: 0)
       }
     }
     .padding(16)
+  }
+
+  private var icon: some View {
+    Image(systemName: symbol)
+      .font(.system(size: 18))
+      .foregroundStyle(Color(dimmed ? .onSurfaceVariant : .onSecondaryContainer))
+      .frame(width: 40, height: 40)
+      .background(
+        Color(dimmed ? .surfaceContainer : .secondaryContainer), in: .rect(cornerRadius: 8))
+  }
+
+  private var text: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      Text(title)
+        .font(.system(size: 14, weight: .semibold))
+        .foregroundStyle(Color(.neutralText))
+        .lineLimit(1)
+      Text(detail)
+        .font(.system(size: 12, weight: .medium, design: .monospaced))
+        .foregroundStyle(Color(.onSurfaceVariant))
+        .lineLimit(1)
+    }
+  }
+
+  // Two names, then a count: more pills than that shrink until no name can be read.
+  @ViewBuilder private var pills: some View {
+    ForEach(usedBy.prefix(2), id: \.self) { name in
+      pill(name).help(name)
+    }
+    if usedBy.count > 2 {
+      pill("+\(usedBy.count - 2)")
+        .help(usedBy.dropFirst(2).joined(separator: ", "))
+        .accessibilityLabel(usedBy.dropFirst(2).joined(separator: ", "))
+    }
   }
 
   private func pill(_ text: String) -> some View {

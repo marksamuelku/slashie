@@ -33,19 +33,14 @@ struct BrowserProfileCard: View {
         Text("Safari · Default").tag(BrowserTarget?.some(.safari))
       }
       .labelsHidden()
-      let someUnreadable = browsers.contains {
-        if case .failure = $0.profiles { true } else { false }
-      }
-      if savedProblem != nil || someUnreadable {
+      if let warning {
         VStack(alignment: .leading, spacing: 4) {
           // Under the picker, not in its label: the 288 pt inspector cuts a long label short.
-          Label(
-            savedProblem ?? "Some browsers’ profiles can’t be read.",
-            systemImage: "exclamationmark.triangle"
-          )
-          .font(.bodySm)
-          .foregroundStyle(Color(.warning))
-          if someUnreadable {
+          Label(warning.message, systemImage: "exclamationmark.triangle")
+            .font(.bodySm)
+            .foregroundStyle(Color(.warning))
+          // Only where Settings explains the line: it shows unreadable browsers, nothing else.
+          if warning.isExplainedInSettings {
             SettingsLink { Text("Show in Settings") }
               .font(.bodySm)
           }
@@ -63,17 +58,25 @@ struct BrowserProfileCard: View {
     }
   }
 
+  private var warning: (message: String, isExplainedInSettings: Bool)? {
+    if let savedProblem { return savedProblem }
+    let someUnreadable = browsers.contains {
+      if case .failure = $0.profiles { true } else { false }
+    }
+    return someUnreadable ? ("Some browsers’ profiles can’t be read.", true) : nil
+  }
+
   /// Why the saved Chromium profile isn't among the detected ones; nil when it is.
-  private var savedProblem: String? {
+  private var savedProblem: (message: String, isExplainedInSettings: Bool)? {
     guard case .chromium(let browser, let directory) = browserProfile else { return nil }
     switch browsers.first(where: { $0.browser == browser })?.profiles {
-    case .failure: return "Can’t read \(browser.rawValue)’s profiles to find this one."
+    case .failure: return ("Can’t read \(browser.rawValue)’s profiles to find this one.", true)
     case .success(let profiles) where profiles.contains(where: { $0.directory == directory }):
       return nil
     case .success, nil:
       return browser.isInstalled
-        ? "This profile no longer exists in \(browser.rawValue)."
-        : "\(browser.rawValue) isn’t installed."
+        ? ("This profile no longer exists in \(browser.rawValue).", false)
+        : ("\(browser.rawValue) isn’t installed.", false)
     }
   }
 }

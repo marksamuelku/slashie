@@ -180,18 +180,7 @@ private struct OpenToastView: View {
   var body: some View {
     // Inverse surface: the window's text and background colours swapped.
     Label {
-      if toast.openingApps + toast.openingTabs == 0 {
-        Text(
-          "Couldn’t open \(toast.workspace) · ^[\(toast.failed.count) item](inflect: true) failed")
-      } else if toast.failed.isEmpty {
-        Text(
-          "Opening \(toast.workspace) · ^[\(toast.openingApps) app](inflect: true), ^[\(toast.openingTabs) tab](inflect: true)"
-        )
-      } else {
-        Text(
-          "Opening \(toast.workspace) · ^[\(toast.openingApps) app](inflect: true), ^[\(toast.openingTabs) tab](inflect: true) · ^[\(toast.failed.count) item](inflect: true) failed"
-        )
-      }
+      Text(message)
     } icon: {
       Image(systemName: toast.failed.isEmpty ? "arrow.up.forward.app" : "exclamationmark.triangle")
     }
@@ -200,8 +189,26 @@ private struct OpenToastView: View {
     .padding(.horizontal, 16)
     .padding(.vertical, 12)
     .background(Color(.neutralText), in: .rect(cornerRadius: 6))
-    .onAppear {
-      AccessibilityNotification.Announcement("Opening \(toast.workspace)").post()
+    .onAppear { AccessibilityNotification.Announcement(message).post() }
+    // Failures arrive after the toast appears and change what it says.
+    .onChange(of: message) { AccessibilityNotification.Announcement(message).post() }
+  }
+
+  private var message: AttributedString {
+    if toast.openingApps + toast.openingTabs == 0 {
+      AttributedString(
+        localized:
+          "Couldn’t open \(toast.workspace) · ^[\(toast.failed.count) item](inflect: true) failed")
+    } else if toast.failed.isEmpty {
+      AttributedString(
+        localized:
+          "Opening \(toast.workspace) · ^[\(toast.openingApps) app](inflect: true), ^[\(toast.openingTabs) tab](inflect: true)"
+      )
+    } else {
+      AttributedString(
+        localized:
+          "Opening \(toast.workspace) · ^[\(toast.openingApps) app](inflect: true), ^[\(toast.openingTabs) tab](inflect: true) · ^[\(toast.failed.count) item](inflect: true) failed"
+      )
     }
   }
 }
