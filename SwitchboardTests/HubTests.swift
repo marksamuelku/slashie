@@ -1,0 +1,95 @@
+import Foundation
+import Testing
+
+@testable import Switchboard
+
+@MainActor struct HubTests {
+  let hub = Hub(
+    store: WorkspaceStore(
+      fileURL: FileManager.default.temporaryDirectory
+        .appending(path: UUID().uuidString).appending(path: "workspaces.json")))
+
+  init() {
+    for name in ["Acme", "Globex", "Initech"] {
+      hub.add(Workspace(name: name, icon: "briefcase"))
+    }
+  }
+
+  @Test(arguments: [("Globex", "Initech"), ("Initech", "Globex"), ("Acme", "Globex")])
+  func `deleting selects the next workspace, or the last`(deleted: String, selected: String) throws
+  {
+    let workspace = try #require(hub.store.workspaces.first { $0.name == deleted })
+    hub.selection = workspace.id
+
+    hub.delete(workspace)
+
+    #expect(hub.selectedWorkspace?.name == selected)
+  }
+
+  @Test func `deleting the only workspace clears the selection`() throws {
+    for workspace in hub.store.workspaces.dropLast() { hub.delete(workspace) }
+
+    hub.delete(try #require(hub.store.workspaces.first))
+
+    #expect(hub.selection == nil)
+  }
+
+  @Test func `deleting another workspace keeps the selection`() throws {
+    let selected = try #require(hub.store.workspaces.last)
+    hub.selection = selected.id
+
+    hub.delete(try #require(hub.store.workspaces.first))
+
+    #expect(hub.selection == selected.id)
+  }
+
+  @Test func `a typed name is saved before a duplicate and before selecting another workspace`()
+    throws
+  {
+    let initech = try #require(hub.selectedWorkspace)
+    hub.nameDraft = "Hooli"
+
+    hub.duplicate(initech)
+    #expect(hub.selectedWorkspace?.name == "Hooli copy")
+
+    hub.nameDraft = "Pied Piper"
+    hub.selection = initech.id
+    #expect(hub.store.workspaces.map(\.name) == ["Acme", "Globex", "Hooli", "Pied Piper"])
+    #expect(hub.nameDraft == "Hooli")
+  }
+
+  @Test func `a duplicate numbers a name only inside its copy series`() throws {
+    hub.add(Workspace(name: "Acme copy", icon: "briefcase"))
+    hub.add(Workspace(name: "Budget", icon: "briefcase"))
+    hub.add(Workspace(name: "Budget copy 2024", icon: "briefcase"))
+    let acmeCopy = try #require(hub.store.workspaces.first { $0.name == "Acme copy" })
+    let budget = try #require(hub.store.workspaces.first { $0.name == "Budget copy 2024" })
+
+    hub.duplicate(acmeCopy)
+    hub.duplicate(acmeCopy)
+    hub.duplicate(budget)
+
+    #expect(
+      hub.store.workspaces.map(\.name).suffix(3) == [
+        "Acme copy 2", "Acme copy 3", "Budget copy 2024 copy",
+      ])
+  }
+
+  @Test func `a refused name is not saved`() throws {
+    hub.nameDraft = "acme"
+
+    hub.commitName()
+
+    #expect(hub.nameError == .duplicate)
+    #expect(hub.selectedWorkspace?.name == "Initech")
+  }
+
+  @Test func `asking to delete saves a typed name first`() throws {
+    let initech = try #require(hub.selectedWorkspace)
+    hub.nameDraft = "Hooli"
+
+    hub.requestDeletion(of: initech)
+
+    #expect(hub.pendingDeletion?.name == "Hooli")
+  }
+}
