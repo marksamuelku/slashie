@@ -116,7 +116,7 @@ final class PermissionHelper: NSObject {
     content.spacing = 12
     content.edgeInsets = NSEdgeInsets(top: 16, left: 16, bottom: 16, right: 16)
     NSLayoutConstraint.activate([
-      content.widthAnchor.constraint(equalToConstant: 320),
+      content.widthAnchor.constraint(equalToConstant: 352),
       header.widthAnchor.constraint(equalTo: content.widthAnchor, constant: -32),
       tile.widthAnchor.constraint(equalTo: content.widthAnchor, constant: -32),
     ])
@@ -162,7 +162,9 @@ final class PermissionHelper: NSObject {
         for _ in 0..<300 {
           guard (try? await Task.sleep(for: .seconds(1))) != nil else { return }
           if permission.isGranted {
-            NSApp.activate()
+            // The cooperative activate() is refused while System Settings is frontmost (tried on
+            // macOS 27.2, as was NSRunningApplication.activate); only this deprecated call works.
+            NSApp.activate(ignoringOtherApps: true)
             break
           }
         }
@@ -275,11 +277,8 @@ private final class DragTile: NSStackView, NSDraggingSource {
     edgeInsets = NSEdgeInsets(top: 12, left: 12, bottom: 12, right: 12)
     toolTip = "Drag Switchboard into System Settings"
     setAccessibilityElement(true)
+    setAccessibilityRole(.group)
     setAccessibilityLabel("Drag Switchboard into System Settings")
-    // Cursor rects only work in the key window, and this panel never is.
-    addTrackingArea(
-      NSTrackingArea(
-        rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self))
   }
 
   required init?(coder: NSCoder) { fatalError("not used from a nib") }
@@ -298,10 +297,6 @@ private final class DragTile: NSStackView, NSDraggingSource {
 
   // The icon and name would otherwise take the press.
   override func hitTest(_ point: NSPoint) -> NSView? { frame.contains(point) ? self : nil }
-
-  override func mouseEntered(with event: NSEvent) { NSCursor.openHand.set() }
-
-  override func mouseExited(with event: NSEvent) { NSCursor.arrow.set() }
 
   override func mouseDown(with event: NSEvent) {}
 
