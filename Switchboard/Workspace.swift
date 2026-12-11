@@ -1,0 +1,166 @@
+import Foundation
+import Network
+
+struct Workspace: Codable, Identifiable, Hashable {
+  var id = UUID()
+  var name: String
+  /// An SF Symbol name.
+  var icon: String
+  /// Apps and tabs in one ordered list; launch groups will split it later.
+  var items: [Item] = []
+
+  /// The SF Symbols a workspace can use, with the name VoiceOver reads for each.
+  static let icons: [(symbol: String, label: String)] = [
+    ("briefcase", "Briefcase"), ("building.2", "Building"), ("house", "House"),
+    ("bed.double", "Bed"), ("cart", "Cart"), ("doc.text", "Document"), ("chart.bar", "Chart"),
+    ("paintbrush", "Paintbrush"), ("hammer", "Hammer"), ("graduationcap", "Graduation Cap"),
+    ("heart", "Heart"), ("star", "Star"),
+  ]
+
+  var apps: [(item: Item, app: AppItem)] {
+    items.compactMap { if case .app(let app) = $0.kind { ($0, app) } else { nil } }
+  }
+  var tabs: [(item: Item, tab: TabItem)] {
+    items.compactMap { if case .tab(let tab) = $0.kind { ($0, tab) } else { nil } }
+  }
+
+  /// Reorders tabs among the positions tabs already hold, leaving apps where they are.
+  mutating func moveTabs(fromOffsets source: IndexSet, toOffset destination: Int) {
+    let slots = items.indices.filter { if case .tab = items[$0].kind { true } else { false } }
+    var reordered = slots.map { items[$0] }
+    reordered.move(fromOffsets: source, toOffset: destination)
+    for (slot, tab) in zip(slots, reordered) { items[slot] = tab }
+  }
+
+  /// A copy with fresh ids, named so it doesn't clash with `existing`.
+  func duplicated(among existing: [Workspace]) -> Workspace {
+    let names = Set(existing.map { $0.name.lowercased() })
+    let stripped = name.replacing(#/ copy( \d+)?$/#, with: "")
+    // "Budget copy 2024" is a name of its own unless a "Budget" exists to be its original.
+    let base = names.contains(stripped.lowercased()) ? stripped : name
+    var copyName = "\(base) copy"
+    var number = 2
+    while names.contains(copyName.lowercased()) {
+      copyName = "\(base) copy \(number)"
+      number += 1
+    }
+    var copy = Workspace(name: copyName, icon: icon, items: items)
+    for index in copy.items.indices { copy.items[index].id = UUID() }
+    return copy
+  }
+
+  /// The trimmed name, or the message to show under the field.
+  static func validatedName(
+    _ name: String, excluding id: Workspace.ID?, among existing: [Workspace]
+  ) -> Result<String, NameError> {
+    let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+    if trimmed.isEmpty { return .failure(.empty) }
+    let clashes = existing.contains {
+      $0.id != id && $0.name.compare(trimmed, options: .caseInsensitive) == .orderedSame
+    }
+    return clashes ? .failure(.duplicate) : .success(trimmed)
+  }
+
+  enum NameError: Error {
+    case empty, duplicate
+
+    var message: String {
+      switch self {
+      case .empty: "Enter a name."
+      case .duplicate: "A workspace with this name already exists."
+      }
+    }
+  }
+}
+
+struct Item: Codable, Identifiable, Hashable {
+  var id = UUID()
+  var isEnabled = true
+  var kind: Kind
+
+  enum Kind: Hashable {
+    case app(AppItem)
+    case tab(TabItem)
+  }
+}
+
+struct AppItem: Codable, Hashable {
+  /// The `.app` bundle.
+  var url: URL
+  var name: String
+  /// Documents, folders and web URLs the app opens with.
+  var opens: [URL] = []
+  var note = ""
+}
+
+struct TabItem: Codable, Hashable {
+  var title: String
+  var url: URL
+
+  /// An http(s) URL with a host; a bare `example.com/path` gets `https://`. A one-word host
+  /// (`http://wiki`) is accepted only with its scheme typed.
+  static func validatedURL(_ text: String) -> URL? {
+    let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    // Only a leading scheme counts: "example.com/?next=http://x" is still bare.
+    let isBare = trimmed.prefixMatch(of: /[a-z][a-z0-9+.-]*:\/\//.ignoresCase()) == nil
+    // The lenient parse turns an internationalised host into punycode (bücher.de).
+    guard let url = URL(string: isBare ? "https://\(trimmed)" : trimmed),
+      let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme),
+      let encodedHost = URLComponents(url: url, resolvingAgainstBaseURL: false)?.encodedHost,
+      let host = url.host(percentEncoded: false)?.lowercased(),
+      // A saved password would show in the hub and the file. With https:// put in front,
+      // "mailto:a@b.com" reads as user info too.
+      url.user() == nil, url.password() == nil
+    else { return nil }
+    // The parser reads an empty or overflowing port ("example.com:") as no port. With user info
+    // refused, the host starts right after the scheme.
+    let afterHost = url.absoluteString.dropFirst(scheme.count + 3 + encodedHost.count)
+      .prefix { !"/?#".contains($0) }
+    guard afterHost.isEmpty || (1...65535).contains(url.port ?? 0) else { return nil }
+    // The parser takes anything between brackets as the host, unchecked.
+    if encodedHost.hasPrefix("[") { return IPv6Address(host) == nil ? nil : url }
+    // A trailing dot marks a fully qualified name: "example.com." is example.com.
+    let name = host.hasSuffix(".") ? host.dropLast() : Substring(host)
+    if name == "localhost" { return url }
+    let labels = name.split(separator: ".", omittingEmptySubsequences: false)
+    if labels.allSatisfy({ $0.allSatisfy(\.isNumber) }) {
+      return labels.count == 4 && labels.allSatisfy { UInt8($0) != nil } ? url : nil
+    }
+    // Dotted labels of letters, digits and inner hyphens, ending in a name: this refuses ".",
+    // "example..com" and "-.-". A one-word intranet host ("http://wiki") needs its scheme.
+    guard labels.count > 1 || !isBare,
+      labels.allSatisfy({ $0.wholeMatch(of: /[a-z0-9]([a-z0-9-]*[a-z0-9])?/) != nil }),
+      labels.last!.contains(where: \.isLetter)
+    else { return nil }
+    return url
+  }
+}
+
+// The file format other tickets read: `{"type": "app", "app": {...}}`, not Swift's
+// synthesized `{"app": {"_0": {...}}}`.
+extension Item.Kind: Codable {
+  private enum CodingKeys: String, CodingKey { case type, app, tab }
+
+  init(from decoder: any Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    switch try container.decode(String.self, forKey: .type) {
+    case "app": self = .app(try container.decode(AppItem.self, forKey: .app))
+    case "tab": self = .tab(try container.decode(TabItem.self, forKey: .tab))
+    case let other:
+      throw DecodingError.dataCorruptedError(
+        forKey: .type, in: container, debugDescription: "Unknown item type \(other)")
+    }
+  }
+
+  func encode(to encoder: any Encoder) throws {
+    var container = encoder.container(keyedBy: CodingKeys.self)
+    switch self {
+    case .app(let app):
+      try container.encode("app", forKey: .type)
+      try container.encode(app, forKey: .app)
+    case .tab(let tab):
+      try container.encode("tab", forKey: .type)
+      try container.encode(tab, forKey: .tab)
+    }
+  }
+}
