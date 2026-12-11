@@ -6,6 +6,9 @@ struct SwitchboardApp: App {
     WindowGroup("Switchboard") {
       ContentView()
     }
+    Settings {
+      SettingsView()
+    }
   }
 }
 
