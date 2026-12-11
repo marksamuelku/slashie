@@ -25,11 +25,17 @@ import Testing
     #expect(store.problem == nil)
   }
 
-  @Test func `a file saved before browser profiles loads with none`() throws {
+  @Test(arguments: [
+    "",
+    #", "browserProfile": {"browser": "org.mozilla.firefox", "profileDirectory": "x"}"#,
+  ])
+  func `a workspace with no profile, or one it doesn't know, loads with none`(
+    profile: String
+  ) throws {
     try FileManager.default.createDirectory(
       at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
     try Data(
-      #"[{"id": "\#(UUID())", "name": "Acme", "icon": "briefcase", "items": []}]"#.utf8
+      #"[{"id": "\#(UUID())", "name": "Acme", "icon": "briefcase", "items": []\#(profile)}]"#.utf8
     ).write(to: file)
 
     let store = WorkspaceStore(fileURL: file)

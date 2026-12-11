@@ -138,6 +138,19 @@ struct TabItem: Codable, Hashable {
   }
 }
 
+extension Workspace {
+  // An unknown browser (from a newer build, or a hand edit) costs only that workspace its
+  // profile: throwing would set the whole file aside.
+  init(from decoder: any Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    id = try container.decode(UUID.self, forKey: .id)
+    name = try container.decode(String.self, forKey: .name)
+    icon = try container.decode(String.self, forKey: .icon)
+    items = try container.decode([Item].self, forKey: .items)
+    browserProfile = try? container.decodeIfPresent(BrowserTarget.self, forKey: .browserProfile)
+  }
+}
+
 /// The browser a workspace opens its tabs in. Safari has no profiles Switchboard can open.
 enum BrowserTarget: Hashable {
   case chromium(ChromiumBrowser, profileDirectory: String)
