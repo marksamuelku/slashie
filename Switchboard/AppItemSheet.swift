@@ -21,15 +21,15 @@ struct AppItemSheet: View {
         Text(app.name).font(.headlineMd)
       }
 
-      VStack(alignment: .leading, spacing: 8) {
-        Text("Opens With").font(.titleMd)
-        if app.opens.isEmpty {
-          Text("Nothing yet: the app opens on its own.")
-            .font(.bodySm)
-            .foregroundStyle(Color(.onSurfaceVariant))
-        } else {
-          // Scrolls past about six rows, so a long list can't push Done off the screen.
-          ScrollViewReader { proxy in
+      ScrollViewReader { proxy in
+        VStack(alignment: .leading, spacing: 8) {
+          Text("Opens With").font(.titleMd)
+          if app.opens.isEmpty {
+            Text("Nothing yet: the app opens on its own.")
+              .font(.bodySm)
+              .foregroundStyle(Color(.onSurfaceVariant))
+          } else {
+            // Scrolls past about six rows, so a long list can't push Done off the screen.
             ScrollView {
               VStack(alignment: .leading, spacing: 8) {
                 ForEach(app.opens, id: \.self) { url in
@@ -54,24 +54,25 @@ struct AppItemSheet: View {
             }
             .frame(maxHeight: 240)
             .fixedSize(horizontal: false, vertical: true)
-            .onChange(of: app.opens) { old, new in
-              if new.count > old.count, let added = new.last { proxy.scrollTo(added) }
-            }
+          }
+          HStack {
+            Button("Add Files or Folders…") { addFiles() }
+            TextField("Or a URL, like example.com/board", text: $urlText)
+              .onSubmit { urlText.trimmingCharacters(in: .whitespaces).isEmpty ? done() : addURL() }
+              .onChange(of: urlText) { urlIsInvalid = false }
+            Button("Add URL", action: addURL).disabled(urlText.isEmpty)
+          }
+          if urlIsInvalid {
+            Label(
+              "Enter a web address, like example.com/board.", systemImage: "exclamationmark.circle"
+            )
+            .font(.bodySm)
+            .foregroundStyle(Color(.error))
           }
         }
-        HStack {
-          Button("Add Files or Folders…") { addFiles() }
-          TextField("Or a URL, like example.com/board", text: $urlText)
-            .onSubmit { urlText.trimmingCharacters(in: .whitespaces).isEmpty ? done() : addURL() }
-            .onChange(of: urlText) { urlIsInvalid = false }
-          Button("Add URL", action: addURL).disabled(urlText.isEmpty)
-        }
-        if urlIsInvalid {
-          Label(
-            "Enter a web address, like example.com/board.", systemImage: "exclamationmark.circle"
-          )
-          .font(.bodySm)
-          .foregroundStyle(Color(.error))
+        // On the section, not the list: the list doesn't exist yet when the first adds create it.
+        .onChange(of: app.opens) { old, new in
+          if new.count > old.count, let added = new.last { proxy.scrollTo(added) }
         }
       }
 
