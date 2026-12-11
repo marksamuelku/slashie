@@ -27,10 +27,11 @@ private func fixture(_ name: String) throws -> Data {
     ])
 }
 
-@Test func rejectsMalformedLocalState() throws {
+@Test func reportsMalformedLocalStateAsUnexpectedFormat() throws {
   let data = try fixture("local-state-malformed")
 
-  #expect(throws: DecodingError.self) { try LocalState.profiles(from: data) }
+  let error = #expect(throws: DecodingError.self) { try LocalState.profiles(from: data) }
+  #expect(LocalStateFailure(try #require(error)) == .unexpectedFormat)
 }
 
 @Test func skipsMissingLocalState() throws {
@@ -39,7 +40,7 @@ private func fixture(_ name: String) throws -> Data {
   #expect(LocalState.profiles(at: folder.appending(path: "Local State")) == nil)
 }
 
-@Test func reportsLocalStateInAFolderThatCannotBeOpened() throws {
+@Test func asksForFullDiskAccessWhenLocalStateCannotBeOpened() throws {
   let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
   try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
   try fixture("local-state-normal").write(to: folder.appending(path: "Local State"))
@@ -51,5 +52,12 @@ private func fixture(_ name: String) throws -> Data {
 
   let result = try #require(LocalState.profiles(at: folder.appending(path: "Local State")))
 
-  #expect(throws: CocoaError.self) { try result.get() }
+  let error = #expect(throws: CocoaError.self) { try result.get() }
+  #expect(LocalStateFailure(try #require(error)) == .needsFullDiskAccess)
+}
+
+@Test func reportsAnyOtherReadErrorWithItsOwnReason() {
+  let error = CocoaError(.fileReadCorruptFile)
+
+  #expect(LocalStateFailure(error) == .other(reason: error.localizedDescription))
 }

@@ -33,7 +33,7 @@ Nothing is stored yet. Browser profiles are read, never written, from each Chrom
 `Local State` JSON file under `~/Library/Application Support/` (`profile.info_cache` maps each
 profile directory to its name and signed-in account). A profile is identified by its directory
 (`Default`, `Profile 2`), which is what a browser takes to open tabs in it. macOS refuses that
-read unless Switchboard has Full Disk Access; how the app asks for it is open in #9.
+read unless Switchboard has Full Disk Access (`docs/decisions/0002-full-disk-access.md`).
 
 Planned: one JSON file at `~/Library/Application Support/Switchboard/workspaces.json`, written
 only by the app, holding workspaces, their launch groups and items (apps with optional documents,
@@ -46,9 +46,11 @@ in-app updates; a Homebrew tap for installs. Nothing else leaves the Mac.
 
 ## Flows
 
-Settings reads browser profiles when its Browser Profiles tab first appears and on "Rescan
-Browsers": a browser whose app or `Local State` is missing is left out, one whose file can't be
-opened or decoded shows a one-line note, and Safari is always listed as its default profile only.
+Settings reads browser profiles when its Browser Profiles tab first appears, on "Rescan
+Browsers" and whenever Switchboard becomes active again: a browser whose app or `Local State` is
+missing is left out, one whose file macOS refuses asks for Full Disk Access with a button to
+System Settings, one whose file can't be decoded or read otherwise shows a note in its row, and
+Safari is always listed as its default profile only.
 
 Planned, the one to trace once it exists: opening a workspace (apps launched, tabs opened in the
 profile, windows placed, the other workspaces kept, hidden or quit).
