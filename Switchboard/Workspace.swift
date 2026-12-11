@@ -13,8 +13,12 @@ struct Workspace: Codable, Identifiable, Hashable {
     "paintbrush", "hammer", "graduationcap", "heart", "star",
   ]
 
-  var apps: [Item] { items.filter { if case .app = $0.kind { true } else { false } } }
-  var tabs: [Item] { items.filter { if case .tab = $0.kind { true } else { false } } }
+  var apps: [(item: Item, app: AppItem)] {
+    items.compactMap { if case .app(let app) = $0.kind { ($0, app) } else { nil } }
+  }
+  var tabs: [(item: Item, tab: TabItem)] {
+    items.compactMap { if case .tab(let tab) = $0.kind { ($0, tab) } else { nil } }
+  }
 
   /// Reorders tabs among the positions tabs already hold, leaving apps where they are.
   mutating func moveTabs(fromOffsets source: IndexSet, toOffset destination: Int) {

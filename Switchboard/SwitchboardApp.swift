@@ -2,18 +2,28 @@ import SwiftUI
 
 @main
 struct SwitchboardApp: App {
-  var body: some Scene {
-    WindowGroup("Switchboard") {
-      ContentView()
-    }
-  }
-}
+  @State private var hub = Hub(store: WorkspaceStore())
 
-struct ContentView: View {
-  var body: some View {
-    Text(AppInfo.name)
-      .font(.title)
-      .frame(minWidth: 480, minHeight: 320)
+  var body: some Scene {
+    Window(AppInfo.name, id: "hub") {
+      HubView(hub: hub)
+    }
+    .commands {
+      CommandGroup(replacing: .newItem) {
+        Button("New Workspace") { hub.isCreatingWorkspace = true }
+          .keyboardShortcut("n")
+      }
+      CommandMenu("Workspace") {
+        Button("Duplicate Workspace") {
+          if let workspace = hub.selectedWorkspace { hub.duplicate(workspace) }
+        }
+        .keyboardShortcut("d")
+        .disabled(hub.selection == nil)
+        // No ⌘⌫: it would take the shortcut away from text fields, where it deletes a line.
+        Button("Delete Workspace…") { hub.pendingDeletion = hub.selectedWorkspace }
+          .disabled(hub.selection == nil)
+      }
+    }
   }
 }
 

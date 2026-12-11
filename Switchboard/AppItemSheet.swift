@@ -1,0 +1,105 @@
+import SwiftUI
+
+/// Edits what one app opens with and its note, on a draft applied by Done.
+struct AppItemSheet: View {
+  let save: (AppItem) -> Void
+
+  @State private var app: AppItem
+  @State private var urlText = ""
+  @State private var urlIsInvalid = false
+  @Environment(\.dismiss) private var dismiss
+
+  init(app: AppItem, save: @escaping (AppItem) -> Void) {
+    self.save = save
+    _app = State(initialValue: app)
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 24) {
+      HStack(spacing: 12) {
+        AppIcon(url: app.url, size: 40)
+        Text(app.name).font(.headlineMd)
+      }
+
+      VStack(alignment: .leading, spacing: 8) {
+        Text("Opens With").font(.titleMd)
+        if app.opens.isEmpty {
+          Text("Nothing yet: the app opens on its own.")
+            .font(.bodySm)
+            .foregroundStyle(Color(.onSurfaceVariant))
+        }
+        ForEach(app.opens, id: \.self) { url in
+          HStack(spacing: 8) {
+            if url.isFileURL {
+              AppIcon(url: url, size: 16)
+            } else {
+              Image(systemName: "link").frame(width: 16)
+            }
+            Text(url.displayName).lineLimit(1).truncationMode(.middle)
+            Spacer()
+            Button("Remove \(url.displayName)", systemImage: "trash") {
+              app.opens.removeAll { $0 == url }
+            }
+            .labelStyle(.iconOnly)
+            .buttonStyle(.borderless)
+            .help("Remove")
+          }
+          .font(.bodySm)
+        }
+        HStack {
+          Button("Add Files or Folders…") { addFiles() }
+          TextField("Or a URL, like example.com/board", text: $urlText)
+            .onSubmit(addURL)
+            .onChange(of: urlText) { urlIsInvalid = false }
+          Button("Add URL", action: addURL).disabled(urlText.isEmpty)
+        }
+        if urlIsInvalid {
+          Label(
+            "Enter a web address, like example.com/board.", systemImage: "exclamationmark.circle"
+          )
+          .font(.bodySm)
+          .foregroundStyle(Color(.error))
+        }
+      }
+
+      VStack(alignment: .leading, spacing: 8) {
+        Text("Note").font(.titleMd)
+        TextField("Channels, accounts, anything to remember", text: $app.note, axis: .vertical)
+          .lineLimit(3...6)
+      }
+
+      HStack {
+        Spacer()
+        Button("Cancel", role: .cancel) { dismiss() }
+          .keyboardShortcut(.cancelAction)
+        Button("Done") {
+          save(app)
+          dismiss()
+        }
+        .buttonStyle(PrimaryButtonStyle())
+        .keyboardShortcut(.defaultAction)
+      }
+    }
+    .padding(24)
+    .frame(width: 520)
+    .background(Color(.neutralBg))
+  }
+
+  private func addFiles() {
+    let panel = NSOpenPanel()
+    panel.canChooseDirectories = true
+    panel.allowsMultipleSelection = true
+    panel.prompt = "Add"
+    guard panel.runModal() == .OK else { return }
+    app.opens += panel.urls.filter { !app.opens.contains($0) }
+  }
+
+  private func addURL() {
+    guard let url = TabItem.validatedURL(urlText) else {
+      urlIsInvalid = true
+      return
+    }
+    if !app.opens.contains(url) { app.opens.append(url) }
+    urlText = ""
+  }
+}
