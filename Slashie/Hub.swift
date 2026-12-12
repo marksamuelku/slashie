@@ -220,10 +220,11 @@ final class Hub {
 
   /// Adds the apps chosen in the Applications panel to a group of the selected workspace.
   func addApps(to group: LaunchGroup.ID) {
-    updateSelection { workspace in
-      let apps = AppItem.chooseFromApplications(excluding: workspace.apps.map(\.app))
-      workspace.add(apps.map { Item(kind: .app($0)) }, to: group)
-    }
+    guard let workspace = selectedWorkspace else { return }
+    // The panel runs before the store is touched: while it is up the hub redraws and reads the
+    // store, which crashes on an exclusive access still open.
+    let apps = AppItem.chooseFromApplications(excluding: workspace.apps.map(\.app))
+    updateSelection { $0.add(apps.map { Item(kind: .app($0)) }, to: group) }
   }
 
   /// Puts each group name of the selected workspace on one line, trimmed, and names an empty one
