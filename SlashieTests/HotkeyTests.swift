@@ -9,10 +9,11 @@ struct HotkeyTests {
   @Test(arguments: [
     (NSEvent.ModifierFlags().rawValue, nil),
     (NSEvent.ModifierFlags.shift.rawValue, nil),
-    (NSEvent.ModifierFlags([.option, .shift]).rawValue, "⌥⇧K"),
+    (NSEvent.ModifierFlags([.command, .shift]).rawValue, nil),
+    (NSEvent.ModifierFlags([.option, .command, .shift]).rawValue, "⌥⇧⌘K"),
     (NSEvent.ModifierFlags([.command, .control]).rawValue, "⌃⌘K"),
   ])
-  func `a hotkey needs ⌘, ⌥ or ⌃`(modifiers: UInt, expected: String?) throws {
+  func `a hotkey needs two of ⌃, ⌥ and ⌘`(modifiers: UInt, expected: String?) throws {
     let event = try #require(
       NSEvent.keyEvent(
         with: .keyDown, location: .zero, modifierFlags: NSEvent.ModifierFlags(rawValue: modifiers),

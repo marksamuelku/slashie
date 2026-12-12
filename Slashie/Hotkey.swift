@@ -27,11 +27,14 @@ struct Hotkey: Codable, Hashable, CustomStringConvertible {
     defaults.first { hotkey in !workspaces.contains { $0.hotkey == hotkey } }
   }
 
-  /// The combo `event` types, or nil without ⌘, ⌥ or ⌃: a global hotkey on a bare key, or on ⇧
-  /// alone, would take that character away from typing in every app.
+  /// The combo `event` types, or nil with fewer than two of ⌃, ⌥ and ⌘: one alone is what apps
+  /// use for their own commands (⌘Q, ⌘C), accented letters (⌥E) and text editing (⌃A), and a
+  /// global hotkey would take it away from every app.
   init?(_ event: NSEvent) {
     let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
-    guard !flags.isDisjoint(with: [.command, .option, .control]) else { return nil }
+    guard flags.intersection([.command, .option, .control]).rawValue.nonzeroBitCount >= 2 else {
+      return nil
+    }
     keyCode = UInt32(event.keyCode)
     modifiers = Self.symbols.reduce(0) { mask, modifier in
       flags.contains(modifier.flag) ? mask | modifier.carbon : mask
