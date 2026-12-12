@@ -144,7 +144,8 @@ the apps to hide or quit and the windows to minimize or close.
 
 - The opening workspace is the only workspace: nothing is hidden or quit.
 - Two workspaces share a browser profile: its windows are left alone when either opens.
-- The opening workspace has no browser profile: every other workspace's profile counts as other.
+- The opening workspace has no browser profile: every other workspace's profile counts as other,
+  except those of a browser it lists as an app.
 - An app turned off in another workspace isn't that workspace's app for this purpose: it is
   never opened by it.
 - An app item whose bundle is gone is skipped.
@@ -212,5 +213,7 @@ With Accessibility granted to the build, two workspaces on two Chrome profiles:
 - Web apps: with Chrome on one profile, an installed web app's window (Meet, say) stays open
   through Quit Others and unminimized through Hide Others. Repeat with an Edge app, and a Safari
   web app added to the Dock, on a Safari workspace's other side.
+- A browser listed as an app: a workspace on a Chrome profile that lists Safari, beside a Safari
+  workspace, keeps Safari's windows open through Quit Others and unminimized through Hide Others.
 - Brave on one profile, if installed: a normal window still minimizes and closes. One that stays
   means its title doesn't end in " - Brave".
