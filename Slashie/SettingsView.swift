@@ -352,7 +352,7 @@ private struct GeneralSettings: View {
     } catch {
       readLaunchAtLogin(turningOn: isOn)
       // Not approved in Login Items: register() throws, and the hint already says what to do.
-      if launchAtLoginProblem == nil {
+      if !isOn || launchAtLoginProblem == nil {
         launchAtLoginProblem =
           "Couldn’t \(isOn ? "turn on" : "turn off") launch at login: \(error.localizedDescription)"
       }
