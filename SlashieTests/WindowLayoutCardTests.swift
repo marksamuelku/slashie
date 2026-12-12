@@ -2,7 +2,7 @@ import Testing
 
 @testable import Slashie
 
-struct WindowLayoutCardTests {
+@MainActor struct WindowLayoutCardTests {
   @Test(arguments: [
     (0, 4, "No saved positions yet"),
     (1, 1, "1 of 1 app has a saved position"),
