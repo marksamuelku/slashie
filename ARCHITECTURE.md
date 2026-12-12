@@ -137,7 +137,8 @@ when exactly one window is new is it moved, found as the one Accessibility windo
 of its owning process with the same frame. Without the
 grant nothing is placed. "Save Window Layout" reads the front window of each of the workspace's
 apps that is running, matched by bundle path, and saves it against the display holding most of
-it. The hub reads the Accessibility grant again whenever Slashie becomes active.
+it; a full-screen or minimized front window is skipped, and that app keeps its earlier saved
+frame. The hub reads the Accessibility grant again whenever Slashie becomes active.
 
 Hotkeys: at launch, and after every add, delete and rebind, each workspace's combo is registered
 with Carbon as exclusive, which needs no permission. A combo another app registered exclusively
