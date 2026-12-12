@@ -1,7 +1,7 @@
-import Foundation
+import AppKit
 
-/// What opening a whole workspace does to the apps of every other workspace
-/// (`docs/specs/switch-behavior.md`).
+/// What opening a whole workspace does to the apps and browser profile windows of every other
+/// workspace (`docs/specs/switch-behavior.md`).
 enum SwitchBehavior: String, Codable, CaseIterable {
   case keep, hide, quit
 
@@ -41,5 +41,67 @@ enum SwitchBehavior: String, Codable, CaseIterable {
         .union([ownBundleIdentifier].compactMap(\.self))
         .union(self == .quit ? ["com.apple.finder"] : []))
     return running.filter { touched.contains($0.bundleIdentifier) }.map(\.processIdentifier)
+  }
+
+  /// The browser profiles whose windows opening workspace `opening` minimizes (hide) or closes
+  /// (quit): every other workspace's, minus its own. None without Accessibility, which finding the
+  /// windows needs.
+  func profiles(
+    opening: Workspace.ID, among workspaces: [Workspace], isAccessibilityGranted: Bool
+  ) -> Set<BrowserTarget> {
+    guard self != .keep, isAccessibilityGranted else { return [] }
+    return Set(workspaces.filter { $0.id != opening }.compactMap(\.browserProfile))
+      .subtracting(workspaces.filter { $0.id == opening }.compactMap(\.browserProfile))
+  }
+
+  /// The profile a window belongs to: Safari's one profile; for a Chromium browser, its only
+  /// profile, else the one whose display name follows " - <browser> - " at the end of the title
+  /// (record 0007). Nil when that can't be told: no such ending, a name two profiles share, a
+  /// browser whose profiles couldn't be read, or an app that isn't a browser.
+  static func owner(
+    ofWindowTitled title: String, browserBundleIdentifier: String, browsers: [DetectedBrowser]
+  ) -> BrowserTarget? {
+    if browserBundleIdentifier == BrowserTarget.safariBundleIdentifier { return .safari }
+    guard
+      let detected = browsers.first(where: {
+        $0.browser.bundleIdentifier == browserBundleIdentifier
+      }),
+      case .success(let profiles) = detected.profiles
+    else { return nil }
+    let owners =
+      profiles.count == 1
+      ? profiles
+      : profiles.filter { title.hasSuffix(" - \(detected.browser.rawValue) - \($0.name)") }
+    guard owners.count == 1 else { return nil }
+    return .chromium(detected.browser, profileDirectory: owners[0].directory)
+  }
+
+  /// Minimizes (hide) or closes (quit) the windows of the running browsers that belong to
+  /// `profiles`. Closing presses the window's close button, so a browser's own "close all tabs?"
+  /// prompt still asks.
+  @MainActor func handleWindows(
+    of running: [NSRunningApplication], profiles: Set<BrowserTarget>, browsers: [DetectedBrowser]
+  ) {
+    let browserIdentifiers = Set(
+      browsers.map(\.browser.bundleIdentifier) + [BrowserTarget.safariBundleIdentifier])
+    for app in running {
+      guard let identifier = app.bundleIdentifier, browserIdentifiers.contains(identifier),
+        let windows: [AXUIElement] = WindowLayout.attribute(
+          AXUIElementCreateApplication(app.processIdentifier), kAXWindowsAttribute)
+      else { continue }
+      for window in windows {
+        guard let title: String = WindowLayout.attribute(window, kAXTitleAttribute),
+          let owner = Self.owner(
+            ofWindowTitled: title, browserBundleIdentifier: identifier, browsers: browsers),
+          profiles.contains(owner)
+        else { continue }
+        if self == .hide {
+          AXUIElementSetAttributeValue(window, kAXMinimizedAttribute as CFString, kCFBooleanTrue)
+        } else if let button: AXUIElement = WindowLayout.attribute(window, kAXCloseButtonAttribute)
+        {
+          AXUIElementPerformAction(button, kAXPressAction as CFString)
+        }
+      }
+    }
   }
 }
