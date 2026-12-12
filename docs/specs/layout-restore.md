@@ -39,9 +39,11 @@ A card under the Browser Profile card, in the inspector's card style:
   when none has one.
 - "Save Window Layout" (secondary button): reads the front window of each of the workspace's apps
   that is running and has a window, and saves its frame. Apps that aren't running keep the frame
-  they had, if any.
+  they had, if any. A front window in full screen or minimized is skipped, as opening leaves it
+  alone: its app keeps the frame it had, if any.
 - After saving, the status line reads "Saved 3 apps. 1 wasn’t running." for about 3 s, then goes
-  back to the count. "Saved 3 apps." when every app was running.
+  back to the count. "Saved 3 apps." when every app was running. Skipped apps follow, by name:
+  "Saved 2 apps. 1 wasn’t running. Skipped Safari (full screen), Notes (minimized)."
 - "Forget Layout" (secondary button, shown only when an app has a saved frame) removes every saved
   frame in the workspace after asking: "Forget the window layout of “<workspace>”?", text "Its apps
   will open wherever they open on their own.", buttons "Forget Layout" and "Cancel".
@@ -130,6 +132,8 @@ visible frames. It returns the frame to set, or nothing.
   restoring its last session), nothing is moved.
 - Save Window Layout on a workspace whose browser is one of its apps saves that browser's front
   window like any app's.
+- Save Window Layout with an app's front window in full screen or minimized saves nothing for that
+  app: the frame of a full-screen window would later open stretched over the visible frame (#148).
 
 ## Out of scope
 
@@ -157,7 +161,9 @@ Unit tests over pure code, in the test file named for the source file that holds
 - Flipping an `NSScreen` frame into top-left coordinates, with a second display above and to the
   left of the main one.
 - Decoding an app item without `frame`, with one, and with a malformed one (dropped, item kept).
-- The status line's counts and the "Saved 3 apps. 1 wasn’t running." message.
+- The status line's counts and the "Saved 3 apps. 1 wasn’t running." message, with skipped apps
+  named.
+- A full-screen or minimized front window is skipped when saving; any other saves its frame.
 
 QA (no grant on a QA build): the inspector shows the Accessibility note and its button, Save
 Window Layout is disabled, opening a workspace still opens its apps and tabs, Forget Layout asks
@@ -173,3 +179,5 @@ With Accessibility granted to the build:
   scaled down, inside the visible frame.
 - Set a group's target display and Launch Group: its apps' windows and its tabs window move there.
 - An app that opens with no window (a menu bar app) is skipped without a mark.
+- Put one app's window in full screen and minimize another's, then Save Window Layout: the status
+  line names both as skipped, and each keeps the frame it had.

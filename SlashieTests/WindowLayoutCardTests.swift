@@ -2,7 +2,7 @@ import Testing
 
 @testable import Slashie
 
-struct WindowLayoutCardTests {
+@MainActor struct WindowLayoutCardTests {
   @Test(arguments: [
     (0, 4, "No saved positions yet"),
     (1, 1, "1 of 1 app has a saved position"),
@@ -16,14 +16,27 @@ struct WindowLayoutCardTests {
   }
 
   @Test(arguments: [
-    (3, 0, "Saved 3 apps."),
-    (1, 0, "Saved 1 app."),
-    (3, 1, "Saved 3 apps. 1 wasn’t running."),
-    (0, 2, "Saved 0 apps. 2 weren’t running."),
+    (3, [], 0, "Saved 3 apps."),
+    (1, [], 0, "Saved 1 app."),
+    (3, [], 1, "Saved 3 apps. 1 wasn’t running."),
+    (0, [], 2, "Saved 0 apps. 2 weren’t running."),
+    (
+      2, [Hub.SkippedApp(name: "Safari", reason: .fullScreen)], 0,
+      "Saved 2 apps. Skipped Safari (full screen)."
+    ),
+    (
+      1,
+      [
+        Hub.SkippedApp(name: "Safari", reason: .fullScreen),
+        Hub.SkippedApp(name: "Notes", reason: .minimized),
+      ], 1, "Saved 1 app. 1 wasn’t running. Skipped Safari (full screen), Notes (minimized)."
+    ),
   ])
-  func `after a save the status line says what was saved and what wasn't running`(
-    saved: Int, notRunning: Int, expected: String
+  func `after a save the status line says what was saved, skipped and not running`(
+    saved: Int, skipped: [Hub.SkippedApp], notRunning: Int, expected: String
   ) {
-    #expect(WindowLayoutCard.savedMessage(saved: saved, notRunning: notRunning) == expected)
+    #expect(
+      WindowLayoutCard.savedMessage(saved: saved, skipped: skipped, notRunning: notRunning)
+        == expected)
   }
 }
