@@ -4,6 +4,7 @@ import SwiftUI
 struct SlashieApp: App {
   @State private var hub: Hub
   @FocusedValue(\.isHubWindow) private var isHubWindow
+  @Environment(\.openWindow) private var openWindow
 
   init() {
     let store = WorkspaceStore()
@@ -23,13 +24,21 @@ struct SlashieApp: App {
         .focusedSceneValue(\.isHubWindow, true)
     }
     .commands {
+      // Each opens the hub first: with it closed, the sheet would wait unseen and keep both
+      // items disabled until the hub came back.
       CommandGroup(replacing: .newItem) {
-        Button("New Workspace") { hub.requestNewWorkspace() }
-          .keyboardShortcut("n")
-          .disabled(hub.isPresenting)
-        Button("Capture Current Session…") { hub.requestCapture(saveTo: hub.selection) }
-          .keyboardShortcut("n", modifiers: [.command, .option])
-          .disabled(hub.isPresenting)
+        Button("New Workspace") {
+          openWindow(id: "hub")
+          hub.requestNewWorkspace()
+        }
+        .keyboardShortcut("n")
+        .disabled(hub.isPresenting)
+        Button("Capture Current Session…") {
+          openWindow(id: "hub")
+          hub.requestCapture(saveTo: hub.selection)
+        }
+        .keyboardShortcut("n", modifiers: [.command, .option])
+        .disabled(hub.isPresenting)
       }
       CommandGroup(after: .windowArrangement) {
         Button("Quick Switcher", action: hub.toggleQuickSwitcher)
