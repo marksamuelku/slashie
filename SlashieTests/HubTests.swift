@@ -177,9 +177,15 @@ import Testing
         == "Opening \u{2068}🚀 Launch שלום עולם مرحبا 👩‍💻\u{2069} · 1 app, 0 tabs")
   }
 
-  @Test func `the open toast drops a name's own isolate marks, which would end its run early`() {
-    let toast = Hub.OpenToast(workspace: "\u{2069}שלום 9\u{2066}", apps: [UUID()], tabs: [])
+  @Test(arguments: [
+    ("\u{2069}שלום 9\u{2066}", "\u{2068}שלום 9\u{2066}\u{2069}\u{2069}"),
+    ("שלום \u{2066}C++\u{2069} עולם", "\u{2068}שלום \u{2066}C++\u{2069} עולם\u{2069}"),
+  ])
+  func `the open toast balances a name's own isolate marks, so they can't end its run early`(
+    name: String, isolated: String
+  ) {
+    let toast = Hub.OpenToast(workspace: name, apps: [UUID()], tabs: [])
 
-    #expect(String(toast.message.characters) == "Opening \u{2068}שלום 9\u{2069} · 1 app, 0 tabs")
+    #expect(String(toast.message.characters) == "Opening \(isolated) · 1 app, 0 tabs")
   }
 }
