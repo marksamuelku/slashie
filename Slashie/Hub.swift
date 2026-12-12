@@ -293,17 +293,20 @@ final class Hub {
     return true
   }
 
-  func open(_ workspace: Workspace) {
+  /// Opens every group of `workspace`, or only `group` ("Launch Group"), which never hides or
+  /// quits anything.
+  func open(_ workspace: Workspace, group: LaunchGroup.ID? = nil) {
     commitName()
     let workspace = store.workspaces.first { $0.id == workspace.id } ?? workspace
+    let groups = workspace.groups.filter { group == nil || $0.id == group }
     let browsers = ChromiumBrowser.detectInstalled()
     let plan = LaunchPlan(
-      workspace.groups, browserProfile: workspace.browserProfile,
+      groups, browserProfile: workspace.browserProfile,
       installed: Set(ChromiumBrowser.allCases.filter(\.isInstalled)), browsers: browsers)
     let toast = OpenToast(
-      workspace: workspace.name,
-      apps: Set(workspace.apps.map(\.item).filter(\.isEnabled).map(\.id)),
-      tabs: Set(workspace.tabs.map(\.item).filter(\.isEnabled).map(\.id)))
+      workspace: group == nil ? workspace.name : "\(workspace.name) › \(groups[0].name)",
+      apps: Set(groups.flatMap(\.apps).map(\.item).filter(\.isEnabled).map(\.id)),
+      tabs: Set(groups.flatMap(\.tabs).map(\.item).filter(\.isEnabled).map(\.id)))
     place(toast)
     // Here, not in a view: with the hub window closed no view is left to dismiss it.
     Task {
@@ -315,13 +318,18 @@ final class Hub {
       if self.toast == nil { floatingToast?.hide() }
     }
     activeWorkspace = workspace.id
-    openFailures = [:]
+    if group == nil {
+      openFailures = [:]
+    } else {
+      for item in groups[0].items { openFailures[item.id] = nil }
+    }
     plan.run { item, message in
       self.openFailures[item] = message
       guard var current = self.toast, current.id == toast.id else { return }
       current.failed.insert(item)
       self.place(current)
     }
+    guard group == nil else { return }
     let behavior = workspace.switchBehavior ?? settings.switchBehavior
     let running = NSWorkspace.shared.runningApplications
     // Read now, not the cached grant: a hotkey opens a workspace with Slashie in the background.

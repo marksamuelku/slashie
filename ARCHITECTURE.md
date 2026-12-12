@@ -100,14 +100,18 @@ every second for up to 5 minutes: on it, the helper closes and activates Slashie
 activation re-reads the profiles.
 
 
-Opening a workspace ("Open Workspace" in the editor, or ⌘O): the hub reads the browser
-profiles again and builds a launch plan. Each enabled app whose bundle exists is opened with its
-documents through `NSWorkspace` (a running one is brought forward). The plan has one tab launch
-per launch group with enabled tabs, all started together, each for one new window: a Chromium browser is launched as a new instance with `--profile-directory` and
-`--new-window`, which hands them to the running browser; Safari gets an Apple Events script
-(`docs/decisions/0005-opening-tabs-in-a-profile.md`). An item that can't open (app gone,
+Opening a workspace ("Open Workspace" in the editor, or ⌘O) or one launch group ("Launch
+Group"): the hub reads the browser profiles again and builds a launch plan from every group, or
+from that one. Each enabled app whose bundle exists is opened with its documents through
+`NSWorkspace` (a running one is brought forward). The plan has one tab launch per launch group
+with enabled tabs, each for one new window: a Chromium browser is launched as a new instance with
+`--profile-directory` and `--new-window`, which hands them to the running browser; Safari gets an
+Apple Events script (`docs/decisions/0005-opening-tabs-in-a-profile.md`). The apps start
+together; the tab launches run one after another, each waiting until the previous one's new
+window shows in the browser's on-screen window list, or 10 s. An item that can't open (app gone,
 browser not installed, profile gone or unconfirmable, Automation refused) is marked with the
-reason in the editor until the next open, and the toast counts it. When the hub window is off
+reason in the editor until the next open, and the toast counts it. Launch Group clears only its
+own items' marks, names the group in the toast, and never hides or quits anything. When the hub window is off
 screen, or its bottom-right corner is off the screen's visible frame or under another window
 (read from the on-screen window list, which needs no grant), the toast shows in a non-activating panel at the screen's bottom-right.
 This is checked again each time the toast changes, as when a failure is counted, since the apps

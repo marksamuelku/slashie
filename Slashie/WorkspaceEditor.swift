@@ -163,6 +163,13 @@ struct WorkspaceEditor: View {
       .foregroundStyle(Color(.onSurfaceVariant))
       .fixedSize()
       Spacer()
+      Button("Launch Group") { hub.open(workspace, group: group.id) }
+        .buttonStyle(SecondaryButtonStyle())
+        .fixedSize()
+        .disabled(!group.items.contains(where: \.isEnabled))
+        .help(
+          group.items.contains(where: \.isEnabled)
+            ? "Open this group’s apps and tabs" : "Turn on an app or tab in this group to open")
     }
     .padding(.top, group.id == workspace.groups.first?.id ? 8 : 24)
     .padding(.bottom, 4)
