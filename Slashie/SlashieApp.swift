@@ -46,7 +46,11 @@ struct SlashieApp: App {
         if let workspace = hub.selectedWorkspace, workspace.groups.count > 1 {
           Menu("Launch Groups") {
             ForEach(workspace.groups) { group in
-              Menu(group.name) { GroupCommands(group: group, workspace: workspace, hub: hub) }
+              Menu(group.name) {
+                Button("Launch Group") { hub.open(workspace, group: group.id) }
+                  .disabled(!group.items.contains(where: \.isEnabled))
+                GroupCommands(group: group, workspace: workspace, hub: hub)
+              }
             }
           }
           .disabled(!hub.canEditSelection)
