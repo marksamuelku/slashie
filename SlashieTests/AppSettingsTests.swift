@@ -17,19 +17,23 @@ import Testing
     let settings = AppSettings(fileURL: file, workspaces: [])
 
     #expect(!settings.showsActiveWorkspaceInMenuBar)
+    #expect(settings.switchBehavior == .keep)
     #expect(settings.quickSwitcherHotkey == .quickSwitcherDefault)
     #expect(!FileManager.default.fileExists(atPath: file.path))
   }
 
-  @Test func `a change saves and loads in new settings`() {
+  @Test func `a change saves and loads in new settings, keeping the others`() {
+    AppSettings(fileURL: file, workspaces: []).switchBehavior = .hide
     AppSettings(fileURL: file, workspaces: []).showsActiveWorkspaceInMenuBar = true
 
-    #expect(AppSettings(fileURL: file, workspaces: []).showsActiveWorkspaceInMenuBar)
+    let settings = AppSettings(fileURL: file, workspaces: [])
+    #expect(settings.showsActiveWorkspaceInMenuBar)
+    #expect(settings.switchBehavior == .hide)
   }
 
   @Test(arguments: [
     #"{}"#,
-    #"{"showsActiveWorkspaceInMenuBar": "yes", "quickSwitcherHotkey": 49}"#,
+    #"{"showsActiveWorkspaceInMenuBar": "yes", "switchBehavior": "minimize", "quickSwitcherHotkey": 49}"#,
   ])
   func `a missing key or a bad value takes its default and keeps the file`(text: String) throws {
     try write(text)
@@ -37,6 +41,7 @@ import Testing
     let settings = AppSettings(fileURL: file, workspaces: [])
 
     #expect(!settings.showsActiveWorkspaceInMenuBar)
+    #expect(settings.switchBehavior == .keep)
     #expect(settings.quickSwitcherHotkey == .quickSwitcherDefault)
     #expect(try String(contentsOf: file, encoding: .utf8) == text)
   }

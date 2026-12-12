@@ -12,6 +12,10 @@ final class AppSettings {
   var showsActiveWorkspaceInMenuBar: Bool {
     didSet { save() }
   }
+  /// What opening a workspace does to the others, unless the workspace overrides it.
+  var switchBehavior: SwitchBehavior {
+    didSet { save() }
+  }
   /// Nil once cleared.
   var quickSwitcherHotkey: Hotkey? {
     didSet { save() }
@@ -25,6 +29,7 @@ final class AppSettings {
 
   fileprivate struct File: Codable {
     var showsActiveWorkspaceInMenuBar = false
+    var switchBehavior = SwitchBehavior.keep
     /// nil when the file has none, or one that can't be decoded; `.some(nil)` once cleared.
     var quickSwitcherHotkey: Hotkey??
   }
@@ -39,11 +44,12 @@ final class AppSettings {
     let takenByWorkspace =
       file.quickSwitcherHotkey == nil
       && workspaces.contains { $0.hotkey == .quickSwitcherDefault }
-    // Before the non-optional setting: once that is set, initialization is complete and an
+    // Before the non-optional settings: once they are set, initialization is complete and an
     // assignment runs didSet, which saves.
     quickSwitcherHotkey =
       file.quickSwitcherHotkey ?? (takenByWorkspace ? nil : .quickSwitcherDefault)
     showsActiveWorkspaceInMenuBar = file.showsActiveWorkspaceInMenuBar
+    switchBehavior = file.switchBehavior
     if takenByWorkspace { save() }
   }
 
@@ -70,6 +76,7 @@ final class AppSettings {
       try encoder.encode(
         File(
           showsActiveWorkspaceInMenuBar: showsActiveWorkspaceInMenuBar,
+          switchBehavior: switchBehavior,
           quickSwitcherHotkey: .some(quickSwitcherHotkey))
       )
       .write(to: fileURL, options: .atomic)
@@ -87,6 +94,9 @@ extension AppSettings.File {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     if let shows = try? container.decode(Bool.self, forKey: .showsActiveWorkspaceInMenuBar) {
       showsActiveWorkspaceInMenuBar = shows
+    }
+    if let behavior = try? container.decode(SwitchBehavior.self, forKey: .switchBehavior) {
+      switchBehavior = behavior
     }
     if (try? container.decodeNil(forKey: .quickSwitcherHotkey)) == true {
       quickSwitcherHotkey = .some(nil)

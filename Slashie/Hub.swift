@@ -5,7 +5,7 @@ import SwiftUI
 final class Hub {
   let store: WorkspaceStore
   let settings: AppSettings
-  /// Changing it saves the typed name of the workspace being left.
+  /// Changing it saves the typed names of the workspace being left.
   var selection: Workspace.ID? {
     willSet { commitName() }
     didSet {
@@ -28,9 +28,18 @@ final class Hub {
     return error
   }
   var isCreatingWorkspace = false
-  var isAddingTab = false
+  /// The group the tab sheet adds to; nil while the sheet is closed.
+  var addingTabTo: LaunchGroup.ID?
   var editingApp: Item?
   var pendingDeletion: Workspace?
+  /// The group "Delete Group…" asks about.
+  var pendingGroupDeletion: LaunchGroup?
+  /// The group name being typed in the editor. It lives here, like `nameDraft`, so selecting
+  /// another workspace or quitting saves it; until then, menus and dialogs show the saved name.
+  var groupNameDraft: (group: LaunchGroup.ID, name: String)?
+  /// The group whose name field the editor focuses next: a new group's, or one picked to rename
+  /// from a menu.
+  var groupNameToFocus: LaunchGroup.ID?
   /// The workspace whose window layout waits on the Forget confirmation.
   var pendingLayoutForget: Workspace?
   /// The last Save Window Layout, which the Window Layout card reports for about 3 s.
@@ -131,16 +140,15 @@ final class Hub {
   /// A sheet or the delete confirmation is up. The menu bar commands stay enabled behind it, and
   /// one fired there would act on the window behind or pop its sheet up once this one closes.
   var isPresenting: Bool {
-    isCreatingWorkspace || isAddingTab || editingApp != nil || pendingDeletion != nil
-      || pendingLayoutForget != nil
+    isCreatingWorkspace || addingTabTo != nil || editingApp != nil || pendingDeletion != nil
+      || pendingGroupDeletion != nil || pendingLayoutForget != nil
   }
 
   /// The menu bar's commands on the selected workspace can run.
   var canEditSelection: Bool { selection != nil && !isPresenting }
 
   init(
-    store: WorkspaceStore,
-    settings: AppSettings,
+    store: WorkspaceStore, settings: AppSettings,
     toastFloats: @escaping @MainActor (FloatingToast?) -> Bool = FloatingToast.floats(panel:)
   ) {
     self.store = store
@@ -237,9 +245,11 @@ final class Hub {
   }
 
   /// Saves `nameDraft` to the selected workspace, or sets `refusedName` and saves nothing. Either
-  /// way the last refusal goes, so a later draft shows no error before its own commit.
+  /// way the last refusal goes, so a later draft shows no error before its own commit. A group
+  /// name being typed is saved too: every action that reads the workspace commits first.
   /// Returns false when the name was refused.
   @discardableResult func commitName() -> Bool {
+    commitGroupName()
     refusedName = nil
     guard let index = store.workspaces.firstIndex(where: { $0.id == selection }),
       store.workspaces[index].name != nameDraft
@@ -264,12 +274,46 @@ final class Hub {
     add(current.duplicated(among: store.workspaces))
   }
 
-  /// Adds the apps chosen in the Applications panel to the selected workspace.
-  func addApps() {
+  private func updateSelection(_ change: (inout Workspace) -> Void) {
     guard let index = store.workspaces.firstIndex(where: { $0.id == selection }) else { return }
-    store.workspaces[index].groups[0].items += AppItem.chooseFromApplications(
-      excluding: store.workspaces[index].apps.map(\.app)
-    ).map { Item(kind: .app($0)) }
+    change(&store.workspaces[index])
+  }
+
+  /// Adds the apps chosen in the Applications panel to a group of the selected workspace.
+  func addApps(to group: LaunchGroup.ID) {
+    guard let workspace = selectedWorkspace else { return }
+    // The panel runs before the store is touched: while it is up the hub redraws and reads the
+    // store, which crashes on an exclusive access still open.
+    let apps = AppItem.chooseFromApplications(excluding: workspace.apps.map(\.app))
+    updateSelection { $0.add(apps.map { Item(kind: .app($0)) }, to: group) }
+  }
+
+  func commitGroupName() {
+    guard let draft = groupNameDraft else { return }
+    groupNameDraft = nil
+    updateSelection { $0.renameGroup(draft.group, to: draft.name) }
+  }
+
+  /// Adds a group at the end of the selected workspace and asks the editor to focus its name.
+  func addGroup() {
+    updateSelection { groupNameToFocus = $0.addGroup() }
+  }
+
+  func moveGroup(_ id: LaunchGroup.ID, by offset: Int) {
+    updateSelection { $0.moveGroup(id, by: offset) }
+  }
+
+  /// Asks before deleting a group with items; an empty one goes at once.
+  func requestGroupDeletion(_ group: LaunchGroup) {
+    if group.items.isEmpty {
+      deleteGroup(group.id)
+    } else {
+      pendingGroupDeletion = group
+    }
+  }
+
+  func deleteGroup(_ id: LaunchGroup.ID) {
+    updateSelection { $0.deleteGroup(id) }
   }
 
   func revertName() {
@@ -313,6 +357,23 @@ final class Hub {
       guard var current = self.toast, current.id == toast.id else { return }
       current.failed.insert(item)
       self.place(current)
+    }
+    let behavior = workspace.switchBehavior ?? settings.switchBehavior
+    let running = NSWorkspace.shared.runningApplications
+    let touched = behavior.apps(
+      opening: workspace.id, among: store.workspaces,
+      running: running.compactMap { app in
+        app.bundleIdentifier.map {
+          SwitchBehavior.RunningApp(bundleIdentifier: $0, processIdentifier: app.processIdentifier)
+        }
+      },
+      // Read now, not the cached grant: a hotkey opens a workspace with Slashie in the background.
+      isAccessibilityGranted: Permission.accessibility.isGranted,
+      ownBundleIdentifier: Bundle.main.bundleIdentifier,
+      bundleIdentifier: { Bundle(url: $0)?.bundleIdentifier })
+    for app in running where touched.contains(app.processIdentifier) {
+      // A normal quit, as the Dock's: an app with unsaved work asks, and Slashie doesn't wait.
+      _ = behavior == .hide ? app.hide() : app.terminate()
     }
   }
 

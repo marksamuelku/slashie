@@ -3,7 +3,6 @@ import SwiftUI
 
 struct SettingsView: View {
   let hub: Hub
-  let settings: AppSettings
 
   var body: some View {
     TabView {
@@ -11,7 +10,7 @@ struct SettingsView: View {
         BrowserProfilesSettings(workspaces: hub.store.workspaces)
       }
       Tab("General", systemImage: "slider.horizontal.3") {
-        GeneralSettings(settings: settings)
+        GeneralSettings(settings: hub.settings, isAccessibilityGranted: hub.isAccessibilityGranted)
       }
       Tab("Shortcuts", systemImage: "keyboard") {
         ShortcutsSettings(hub: hub)
@@ -221,6 +220,7 @@ private struct UnreadableRow: View {
 
 private struct GeneralSettings: View {
   @Bindable var settings: AppSettings
+  let isAccessibilityGranted: Bool
   // Read from the system each time, never stored: the person can also change it in Login Items.
   @State private var launchesAtLogin = false
   @State private var launchAtLoginProblem: String?
@@ -284,6 +284,38 @@ private struct GeneralSettings: View {
       }
       .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 6))
       .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(.outlineVariant)))
+      VStack(alignment: .leading, spacing: 12) {
+        Text("Switching")
+          .font(.titleLg)
+          .foregroundStyle(Color(.neutralText))
+        VStack(alignment: .leading, spacing: 8) {
+          HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+              Text("When opening a workspace")
+                .font(.titleMd)
+                .foregroundStyle(Color(.neutralText))
+              Text(
+                "Others are the apps and browser profile windows of your other workspaces. Apps a workspace shares are left alone."
+              )
+              .font(.bodySm)
+              .foregroundStyle(Color(.onSurfaceVariant))
+              .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer()
+            Picker("When opening a workspace", selection: $settings.switchBehavior) {
+              ForEach(SwitchBehavior.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+            .labelsHidden()
+            .fixedSize()
+          }
+          if settings.switchBehavior != .keep, !isAccessibilityGranted {
+            SwitchAccessibilityNote()
+          }
+        }
+        .padding(16)
+        .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 6))
+        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(.outlineVariant)))
+      }
     }
     .padding(24)
     .frame(maxWidth: .infinity, minHeight: 600, alignment: .topLeading)

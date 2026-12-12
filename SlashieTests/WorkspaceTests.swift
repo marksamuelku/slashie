@@ -150,13 +150,87 @@ struct WorkspaceTests {
       Item(
         kind: .tab(TabItem(title: "\($0)", url: try #require(URL(string: "https://e.com/\($0)")))))
     }
+    var group = LaunchGroup(items: [tabs[0], app, tabs[1], tabs[2]])
+
+    group.moveTabs(fromOffsets: [2], toOffset: 0)
+
+    #expect(group.items.map(\.id) == [tabs[2].id, app.id, tabs[0].id, tabs[1].id])
+  }
+
+  static func items(_ names: String...) -> [Item] {
+    names.map {
+      Item(kind: .app(AppItem(url: URL(filePath: "/Applications/\($0).app"), name: $0)))
+    }
+  }
+
+  @Test func `deleting a group moves its items to the end of the group above`() {
+    let (main, morning) = (Self.items("Notes", "Mail"), Self.items("Slack"))
     var workspace = Workspace(
       name: "Acme", icon: "briefcase",
-      groups: [LaunchGroup(items: [tabs[0], app, tabs[1], tabs[2]])])
+      groups: [
+        LaunchGroup(items: main), LaunchGroup(name: "Morning", items: morning),
+        LaunchGroup(name: "Late"),
+      ])
 
-    workspace.moveTabs(fromOffsets: [2], toOffset: 0)
+    workspace.deleteGroup(workspace.groups[1].id)
 
-    #expect(workspace.items.map(\.id) == [tabs[2].id, app.id, tabs[0].id, tabs[1].id])
+    #expect(workspace.groups.map(\.name) == ["Main", "Late"])
+    #expect(workspace.groups[0].items == main + morning)
+  }
+
+  @Test func `deleting the first group moves its items to the start of the group below`() {
+    let (main, morning) = (Self.items("Notes"), Self.items("Slack", "Mail"))
+    let display = TargetDisplay(id: UUID(), name: "Studio Display")
+    var workspace = Workspace(
+      name: "Acme", icon: "briefcase",
+      groups: [
+        LaunchGroup(items: main),
+        LaunchGroup(name: "Morning", display: display, items: morning),
+      ])
+
+    #expect(workspace.heir(of: workspace.groups[0].id)?.name == "Morning")
+    workspace.deleteGroup(workspace.groups[0].id)
+
+    #expect(workspace.groups.map(\.name) == ["Morning"])
+    #expect(workspace.groups[0].items == main + morning)
+    // The one group left has no header to show or change its target.
+    #expect(workspace.groups[0].display == nil)
+  }
+
+  @Test func `a new group takes the first number no group uses`() {
+    var workspace = Workspace(
+      name: "Acme", icon: "briefcase",
+      groups: [LaunchGroup(), LaunchGroup(name: "Group 3")])
+
+    let id = workspace.addGroup()
+
+    #expect(workspace.groups.last?.id == id)
+    #expect(workspace.groups.last?.name == "Group 2")
+    #expect(workspace.nextGroupName == "Group 4")
+  }
+
+  @Test func `a renamed group is trimmed, and an empty name takes the first free number`() {
+    var workspace = Workspace(
+      name: "Acme", icon: "briefcase",
+      groups: [LaunchGroup(), LaunchGroup(name: "Group 2"), LaunchGroup(name: "Group 4")])
+
+    workspace.renameGroup(workspace.groups[0].id, to: " Morning\nOps ")
+    workspace.renameGroup(workspace.groups[1].id, to: " \u{200B}\n")
+
+    #expect(workspace.groups.map(\.name) == ["Morning Ops", "Group 2", "Group 4"])
+  }
+
+  @Test func `moving an item to another group puts it at the end`() {
+    let (main, morning) = (Self.items("Notes", "Mail"), Self.items("Slack"))
+    var workspace = Workspace(
+      name: "Acme", icon: "briefcase",
+      groups: [LaunchGroup(items: main), LaunchGroup(name: "Morning", items: morning)])
+
+    workspace.moveItem(main[0].id, to: workspace.groups[1].id)
+    workspace.moveItem(main[1].id, to: workspace.groups[0].id)
+
+    #expect(workspace.groups[0].items == [main[1]])
+    #expect(workspace.groups[1].items == morning + [main[0]])
   }
 
   @Test func `a duplicate gets fresh ids and a free name`() throws {
@@ -182,6 +256,32 @@ struct WorkspaceTests {
     #expect(Set(copy.groups.map(\.id)).isDisjoint(with: original.groups.map(\.id)))
     #expect(copy.items.map(\.kind) == original.items.map(\.kind))
     #expect(Set(copy.items.map(\.id)).isDisjoint(with: original.items.map(\.id)))
+  }
+
+  @Test func `a duplicate keeps the switch behavior`() {
+    let original = Workspace(name: "Acme", icon: "briefcase", switchBehavior: .quit)
+
+    #expect(original.duplicated(among: [original]).switchBehavior == .quit)
+  }
+
+  @Test(arguments: [
+    (#", "switchBehavior": "hide""#, SwitchBehavior.hide), ("", nil),
+    (#", "switchBehavior": "minimize""#, nil),
+  ])
+  func `a switch behavior saves and loads, and a missing or unknown one is Default`(
+    saved: String, expected: SwitchBehavior?
+  ) throws {
+    let workspace = try #require(
+      Workspace.decodeFile(
+        Data(
+          #"[{"id": "\#(UUID())", "name": "Acme", "icon": "briefcase", "groups": []\#(saved)}]"#
+            .utf8)
+      ).first)
+
+    #expect(workspace.switchBehavior == expected)
+    #expect(
+      try JSONDecoder().decode(Workspace.self, from: JSONEncoder().encode(workspace))
+        .switchBehavior == expected)
   }
 
   @Test func `a duplicate of a copy numbers the copy`() {
