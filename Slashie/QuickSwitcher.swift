@@ -31,7 +31,7 @@ enum QuickSwitcher {
     }
   }
 
-  enum Row: Equatable, Identifiable {
+  enum Row: Identifiable {
     case workspace(Workspace)
     case command(Command)
 
@@ -56,7 +56,7 @@ enum QuickSwitcher {
     }
   }
 
-  struct Results: Equatable {
+  struct Results {
     var workspaces: [Workspace]
     var commands: [Command]
 
