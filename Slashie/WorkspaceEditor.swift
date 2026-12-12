@@ -6,6 +6,10 @@ struct WorkspaceEditor: View {
   @Bindable var hub: Hub
 
   @FocusState private var isNameFocused: Bool
+  @FocusState private var focusedGroup: LaunchGroup.ID?
+
+  /// With one group the editor shows no group UI.
+  private var isGrouped: Bool { workspace.groups.count > 1 }
 
   var body: some View {
     // The header sits outside the List: inside it, Return hands focus to the list, and a
@@ -14,41 +18,35 @@ struct WorkspaceEditor: View {
       header
         .padding([.horizontal, .top], 24)
         .padding(.bottom, 8)
-      List {
-        Section {
-          appsGrid.listRowSeparator(.hidden)
-        } header: {
-          sectionHeader("Native macOS Apps", symbol: "square.grid.2x2", count: workspace.apps.count)
-          {
-            Button("Add App", systemImage: "plus", action: hub.addApps)
+      if isGrouped {
+        Button("New Group", systemImage: "folder.badge.plus", action: hub.addGroup)
+          .buttonStyle(SecondaryButtonStyle())
+          .frame(maxWidth: .infinity, alignment: .trailing)
+          .padding(.horizontal, 24)
+      }
+      ScrollViewReader { proxy in
+        List {
+          ForEach(workspace.groups) { group in
+            groupSections(group)
           }
         }
-
-        Section {
-          if workspace.tabs.isEmpty {
-            Text("No tabs yet. Add the pages this workspace opens.")
-              .font(.bodySm)
-              .foregroundStyle(Color(.onSurfaceVariant))
-              .listRowSeparator(.hidden)
-          }
-          ForEach(workspace.tabs, id: \.item.id) { item, tab in
-            TabRow(
-              tab: tab, isEnabled: enabledBinding(item), problem: hub.openFailures[item.id],
-              remove: { remove(item) }
-            )
-            .listRowSeparatorTint(Color(.outlineVariant))
-          }
-          .onMove { workspace.moveTabs(fromOffsets: $0, toOffset: $1) }
-        } header: {
-          sectionHeader("Tabs", symbol: "globe", count: workspace.tabs.count) {
-            Button("Add Tab", systemImage: "plus") { hub.isAddingTab = true }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .padding(.horizontal, 16)
+        // A new group lands at the end, maybe out of view. Scrolling and focusing in the same
+        // update as the press that added it does neither (seen with the New Group button): the
+        // List hasn't laid out the group's rows yet.
+        .onChange(of: hub.groupNameToFocus, initial: true) {
+          guard let id = hub.groupNameToFocus else { return }
+          hub.groupNameToFocus = nil
+          Task {
+            proxy.scrollTo(id, anchor: .top)
+            focusedGroup = id
           }
         }
       }
-      .listStyle(.plain)
-      .scrollContentBackground(.hidden)
-      .padding(.horizontal, 16)
     }
+    .onChange(of: focusedGroup) { hub.commitGroupName() }
     .sheet(item: $hub.editingApp) { item in
       if case .app(let app) = item.kind {
         AppItemSheet(app: app) { updated in
@@ -62,8 +60,139 @@ struct WorkspaceEditor: View {
         }
       }
     }
-    .sheet(isPresented: $hub.isAddingTab) {
-      TabSheet { workspace.groups[0].items.append(Item(kind: .tab($0))) }
+    .sheet(
+      isPresented: Binding(
+        get: { hub.addingTabTo != nil }, set: { if !$0 { hub.addingTabTo = nil } })
+    ) {
+      if let group = hub.addingTabTo {
+        TabSheet { workspace.add([Item(kind: .tab($0))], to: group) }
+      }
+    }
+    .confirmationDialog(
+      // Verbatim: a group name never goes through a localized string, which reads Markdown.
+      Text(verbatim: "Delete “\(hub.pendingGroupDeletion?.name ?? "")”?"),
+      isPresented: Binding(
+        get: { hub.pendingGroupDeletion != nil },
+        set: { if !$0 { hub.pendingGroupDeletion = nil } }),
+      presenting: hub.pendingGroupDeletion
+    ) { group in
+      Button("Delete Group", role: .destructive) { hub.deleteGroup(group.id) }
+    } message: { group in
+      Text(verbatim: "Its items move to “\(workspace.heir(of: group.id)?.name ?? "")”.")
+    }
+  }
+
+  @ViewBuilder private func groupSections(_ group: LaunchGroup) -> some View {
+    Section {
+      appsGrid(group)
+        .listRowSeparator(.hidden)
+        .movesDroppedItems(to: group.id, in: $workspace)
+        .id(group.id)
+    } header: {
+      VStack(alignment: .leading, spacing: 0) {
+        if isGrouped { groupHeader(group) }
+        sectionHeader("Native macOS Apps", symbol: "square.grid.2x2", count: group.apps.count) {
+          Button("Add App", systemImage: "plus") { hub.addApps(to: group.id) }
+        }
+      }
+      .movesDroppedItems(to: group.id, in: $workspace)
+    }
+
+    Section {
+      if group.tabs.isEmpty {
+        Text("No tabs yet. Add the pages this workspace opens.")
+          .font(.bodySm)
+          .foregroundStyle(Color(.onSurfaceVariant))
+          .listRowSeparator(.hidden)
+          .movesDroppedItems(to: group.id, in: $workspace)
+      }
+      ForEach(group.tabs, id: \.item.id) { item, tab in
+        TabRow(
+          tab: tab, isEnabled: enabledBinding(item), problem: hub.openFailures[item.id],
+          remove: { remove(item) }
+        )
+        .listRowSeparatorTint(Color(.outlineVariant))
+        .contextMenu { moveToGroupMenu(item, from: group) }
+        // A drag that leaves this group's tabs carries the item's id to the group it lands on.
+        .itemProvider { NSItemProvider(object: item.id.uuidString as NSString) }
+      }
+      .onMove { source, destination in
+        workspace.updateGroup(group.id) { $0.moveTabs(fromOffsets: source, toOffset: destination) }
+      }
+      .onInsert(of: [.plainText]) { _, providers in
+        moveDroppedItems(providers, to: group.id)
+      }
+    } header: {
+      sectionHeader("Tabs", symbol: "globe", count: group.tabs.count) {
+        Button("Add Tab", systemImage: "plus") { hub.addingTabTo = group.id }
+      }
+      .movesDroppedItems(to: group.id, in: $workspace)
+    }
+  }
+
+  private func groupHeader(_ group: LaunchGroup) -> some View {
+    HStack(alignment: .firstTextBaseline, spacing: 8) {
+      // As wide as the name, so the count follows it; a hidden Text sizes it, since a field's
+      // own ideal width ignores its text. The Text truncates where the pane runs out, and the
+      // field scrolls its text inside that width.
+      Text(shownName(group).isEmpty ? "Group Name" : shownName(group))
+        .font(.titleLg)
+        .lineLimit(1)
+        .padding(.trailing, 4)
+        .hidden()
+        .overlay {
+          TextField(
+            "Group Name",
+            text: Binding(get: { shownName(group) }, set: { hub.groupNameDraft = (group.id, $0) })
+          )
+          .textFieldStyle(.plain)
+          .font(.titleLg)
+          .foregroundStyle(Color(.neutralText))
+          .focused($focusedGroup, equals: group.id)
+          .onSubmit(hub.commitGroupName)
+          .onExitCommand { hub.groupNameDraft = nil }
+        }
+      Group {
+        if group.items.isEmpty {
+          Text("No items")
+        } else {
+          Text("^[\(group.items.count) item](inflect: true)")
+        }
+      }
+      .font(.monoSm)
+      .foregroundStyle(Color(.onSurfaceVariant))
+      .fixedSize()
+      Spacer()
+    }
+    .padding(.top, group.id == workspace.groups.first?.id ? 8 : 24)
+    .padding(.bottom, 4)
+    .overlay(alignment: .bottom) { Color(.outlineVariant).frame(height: 1) }
+    .contentShape(.rect)
+    .contextMenu { GroupCommands(group: group, workspace: workspace, hub: hub) }
+  }
+
+  /// The name as typed while the field holds a draft, otherwise the saved one.
+  private func shownName(_ group: LaunchGroup) -> String {
+    if let draft = hub.groupNameDraft, draft.group == group.id { return draft.name }
+    return group.name
+  }
+
+  @ViewBuilder private func moveToGroupMenu(_ item: Item, from group: LaunchGroup) -> some View {
+    if isGrouped {
+      Menu("Move to Group") {
+        ForEach(workspace.groups.filter { $0.id != group.id }) { other in
+          Button(other.name) { workspace.moveItem(item.id, to: other.id) }
+        }
+      }
+    }
+  }
+
+  private func moveDroppedItems(_ providers: [NSItemProvider], to group: LaunchGroup.ID) {
+    for provider in providers {
+      _ = provider.loadObject(ofClass: NSString.self) { string, _ in
+        guard let string = string as? String, let id = UUID(uuidString: string) else { return }
+        Task { @MainActor in workspace.moveItem(id, to: group) }
+      }
     }
   }
 
@@ -111,9 +240,9 @@ struct WorkspaceEditor: View {
     )
   }
 
-  private var appsGrid: some View {
+  private func appsGrid(_ group: LaunchGroup) -> some View {
     Group {
-      if workspace.apps.isEmpty {
+      if group.apps.isEmpty {
         Text("No apps yet. Add the apps this workspace opens.")
           .font(.bodySm)
           .foregroundStyle(Color(.onSurfaceVariant))
@@ -124,10 +253,13 @@ struct WorkspaceEditor: View {
             GridItem(.flexible(), alignment: .top),
           ], spacing: 12
         ) {
-          ForEach(workspace.apps, id: \.item.id) { item, app in
+          ForEach(group.apps, id: \.item.id) { item, app in
             AppCard(
               app: app, isEnabled: enabledBinding(item), problem: hub.openFailures[item.id],
-              edit: { hub.editingApp = item }, remove: { remove(item) })
+              edit: { hub.editingApp = item }, remove: { remove(item) }
+            )
+            .contextMenu { moveToGroupMenu(item, from: group) }
+            .draggable(item.id.uuidString)
           }
         }
       }
@@ -198,5 +330,36 @@ private struct TabRow: View {
         .help("Remove")
     }
     .padding(.vertical, 6)
+  }
+}
+
+/// A group's Rename, Move Up, Move Down and Delete Group…, for its header's context menu and the
+/// Workspace menu.
+struct GroupCommands: View {
+  let group: LaunchGroup
+  let workspace: Workspace
+  let hub: Hub
+
+  var body: some View {
+    Button("Rename") { hub.groupNameToFocus = group.id }
+    Button("Move Up") { hub.moveGroup(group.id, by: -1) }
+      .disabled(group.id == workspace.groups.first?.id)
+    Button("Move Down") { hub.moveGroup(group.id, by: 1) }
+      .disabled(group.id == workspace.groups.last?.id)
+    Button("Delete Group…", role: .destructive) { hub.requestGroupDeletion(group) }
+  }
+}
+
+extension View {
+  /// Takes an app card or tab row dragged from another group, moving it to the end of `group`.
+  fileprivate func movesDroppedItems(
+    to group: LaunchGroup.ID, in workspace: Binding<Workspace>
+  ) -> some View {
+    dropDestination(for: String.self) { ids, _ in
+      for id in ids.compactMap(UUID.init(uuidString:)) {
+        workspace.wrappedValue.moveItem(id, to: group)
+      }
+      return true
+    }
   }
 }

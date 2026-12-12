@@ -252,6 +252,45 @@ import Testing
     #expect(hub.selectedWorkspace?.name == "Hooli")
   }
 
+  @Test func `deleting a group asks first only when it has items`() throws {
+    hub.addGroup()
+    hub.addGroup()
+    let groups = try #require(hub.selectedWorkspace?.groups)
+    #expect(hub.groupNameToFocus == groups[2].id)
+    hub.binding(for: try #require(hub.selectedWorkspace)).wrappedValue.add(
+      [Item(kind: .app(AppItem(url: URL(filePath: "/Applications/Notes.app"), name: "Notes")))],
+      to: groups[1].id)
+
+    hub.requestGroupDeletion(groups[2])
+    hub.requestGroupDeletion(try #require(hub.selectedWorkspace?.groups[1]))
+
+    #expect(hub.selectedWorkspace?.groups.map(\.name) == ["Main", "Group 2"])
+    #expect(hub.pendingGroupDeletion?.id == groups[1].id)
+  }
+
+  @Test func `a typed group name is saved only once committed, tidied`() throws {
+    let initech = try #require(hub.selectedWorkspace)
+    hub.addGroup()
+    hub.groupNameDraft = (try #require(hub.selectedWorkspace?.groups[1].id), " Morning\nOps ")
+
+    #expect(hub.selectedWorkspace?.groups.map(\.name) == ["Main", "Group 2"])
+    hub.select(try #require(hub.store.workspaces.first).id)
+
+    #expect(
+      hub.store.workspaces.first { $0.id == initech.id }?.groups.map(\.name) == [
+        "Main", "Morning Ops",
+      ])
+  }
+
+  @Test func `a duplicate carries the group name being typed`() throws {
+    hub.addGroup()
+    hub.groupNameDraft = (try #require(hub.selectedWorkspace?.groups[1].id), "Dup draft")
+
+    hub.duplicate(try #require(hub.selectedWorkspace))
+
+    #expect(hub.selectedWorkspace?.groups.map(\.name) == ["Main", "Dup draft"])
+  }
+
   @Test(arguments: [
     ([], "Opening \u{2068}*Draft* Plan_v2 [beta]\u{2069} · 1 app, 2 tabs"),
     (["tab"], "Opening \u{2068}*Draft* Plan_v2 [beta]\u{2069} · 1 app, 1 tab · 1 item failed"),

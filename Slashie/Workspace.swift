@@ -37,17 +37,80 @@ struct Workspace: Codable, Identifiable, Hashable {
     }
   }
 
-  /// Reorders tabs among the positions tabs already hold, across groups, leaving apps where they
-  /// are: the offsets count every group's tabs as one list, as the editor shows them.
-  mutating func moveTabs(fromOffsets source: IndexSet, toOffset destination: Int) {
-    let slots = groups.indices.flatMap { group in
-      groups[group].items.indices
-        .filter { if case .tab = groups[group].items[$0].kind { true } else { false } }
-        .map { (group: group, index: $0) }
+  /// Changes the group with `id`, if there is one.
+  mutating func updateGroup(_ id: LaunchGroup.ID, _ change: (inout LaunchGroup) -> Void) {
+    guard let index = groups.firstIndex(where: { $0.id == id }) else { return }
+    change(&groups[index])
+  }
+
+  mutating func add(_ items: [Item], to group: LaunchGroup.ID) {
+    updateGroup(group) { $0.items += items }
+  }
+
+  /// Moves the item with `id` to the end of the group `target`; nothing when it is already there.
+  mutating func moveItem(_ id: Item.ID, to target: LaunchGroup.ID) {
+    guard let target = groups.firstIndex(where: { $0.id == target }) else { return }
+    for source in groups.indices where source != target {
+      if let index = groups[source].items.firstIndex(where: { $0.id == id }) {
+        return groups[target].items.append(groups[source].items.remove(at: index))
+      }
     }
-    var reordered = slots.map { groups[$0.group].items[$0.index] }
-    reordered.move(fromOffsets: source, toOffset: destination)
-    for (slot, tab) in zip(slots, reordered) { groups[slot.group].items[slot.index] = tab }
+  }
+
+  /// "Group 2", "Group 3" and so on: the first number no group in this workspace uses.
+  var nextGroupName: String {
+    let names = Set(groups.map(\.name))
+    return (2...).lazy.map { "Group \($0)" }.first { !names.contains($0) }!
+  }
+
+  /// Renames a group to `name` on one line and trimmed, or to the next free group name when
+  /// nothing visible is left.
+  mutating func renameGroup(_ id: LaunchGroup.ID, to name: String) {
+    guard let index = groups.firstIndex(where: { $0.id == id }) else { return }
+    // Cleared first, so the old name doesn't hold the number an empty name falls back to.
+    groups[index].name = ""
+    groups[index].name =
+      switch Self.validatedName(name, excluding: nil, among: []) {
+      case .success(let name): name
+      case .failure: nextGroupName
+      }
+  }
+
+  /// Adds an empty group at the end and returns its id.
+  mutating func addGroup() -> LaunchGroup.ID {
+    let group = LaunchGroup(name: nextGroupName)
+    groups.append(group)
+    return group.id
+  }
+
+  /// The group that takes a deleted group's items: the one above, or for the first, the one below.
+  func heir(of id: LaunchGroup.ID) -> LaunchGroup? {
+    guard let index = groups.firstIndex(where: { $0.id == id }), groups.count > 1 else {
+      return nil
+    }
+    return groups[index == 0 ? 1 : index - 1]
+  }
+
+  /// Deletes a group, moving its items to the end of the group above, or to the start of the
+  /// group below for the first. The last group left loses its target display: with no group
+  /// header, nothing would show or change it.
+  mutating func deleteGroup(_ id: LaunchGroup.ID) {
+    guard let index = groups.firstIndex(where: { $0.id == id }), groups.count > 1 else { return }
+    let items = groups.remove(at: index).items
+    if index == 0 {
+      groups[0].items.insert(contentsOf: items, at: 0)
+    } else {
+      groups[index - 1].items += items
+    }
+    if groups.count == 1 { groups[0].display = nil }
+  }
+
+  /// Swaps a group with the one `offset` places away; past either end nothing moves.
+  mutating func moveGroup(_ id: LaunchGroup.ID, by offset: Int) {
+    guard let index = groups.firstIndex(where: { $0.id == id }),
+      groups.indices.contains(index + offset)
+    else { return }
+    groups.swapAt(index, index + offset)
   }
 
   /// A copy with fresh ids, named so it doesn't clash with `existing`.
@@ -122,6 +185,15 @@ struct LaunchGroup: Codable, Identifiable, Hashable {
   }
   var tabs: [(item: Item, tab: TabItem)] {
     items.compactMap { if case .tab(let tab) = $0.kind { ($0, tab) } else { nil } }
+  }
+
+  /// Reorders tabs among the positions tabs already hold, leaving apps where they are: the
+  /// offsets count this group's tabs, as the editor lists them.
+  mutating func moveTabs(fromOffsets source: IndexSet, toOffset destination: Int) {
+    let slots = items.indices.filter { if case .tab = items[$0].kind { true } else { false } }
+    var reordered = slots.map { items[$0] }
+    reordered.move(fromOffsets: source, toOffset: destination)
+    for (slot, tab) in zip(slots, reordered) { items[slot] = tab }
   }
 }
 
