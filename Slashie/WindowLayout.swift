@@ -138,8 +138,7 @@ enum WindowLayout {
   private static func move(
     _ window: AXUIElement, saved: WindowFrame?, target: TargetDisplay?, displays: [Display]
   ) {
-    guard attribute(window, "AXFullScreen") != true,
-      attribute(window, kAXMinimizedAttribute) != true, let current = frame(of: window),
+    guard !isFullScreen(window), !isMinimized(window), let current = frame(of: window),
       let placed = placement(
         saved: saved, currentSize: current.size, target: target, displays: displays)
     else { return }
@@ -152,18 +151,50 @@ enum WindowLayout {
       window, kAXSizeAttribute as CFString, AXValueCreate(.cgSize, &size)!)
   }
 
-  /// The app's front window as a frame to save, on the display holding most of it; nil when the
-  /// app has no window.
-  static func savedFrame(pid: pid_t, displays: [Display]) async -> WindowFrame? {
-    guard let window = frontWindow(of: pid), let frame = frame(of: window),
+  /// What Save Window Layout reads from an app's front window.
+  enum FrontWindow: Equatable {
+    case frame(WindowFrame)
+    /// Opening leaves such a window alone, so its frame isn't one to restore.
+    case skipped(Skip)
+  }
+
+  enum Skip: Equatable {
+    case fullScreen
+    case minimized
+  }
+
+  /// Nil when the app has no window.
+  static func savedFrame(pid: pid_t, displays: [Display]) async -> FrontWindow? {
+    guard let window = frontWindow(of: pid) else { return nil }
+    return savedFrame(
+      fullScreen: isFullScreen(window), minimized: isMinimized(window), frame: frame(of: window),
+      displays: displays)
+  }
+
+  /// The frame is saved on the display holding most of it.
+  static func savedFrame(
+    fullScreen: Bool, minimized: Bool, frame: CGRect?, displays: [Display]
+  ) -> FrontWindow? {
+    if fullScreen { return .skipped(.fullScreen) }
+    if minimized { return .skipped(.minimized) }
+    guard let frame,
       let screen = PermissionHelper.screenFrame(for: frame, among: displays.map(\.frame)),
       let display = displays.first(where: { $0.frame == screen })
     else { return nil }
-    return WindowFrame(
-      display: TargetDisplay(id: display.id, name: display.name),
-      displaySize: .init(width: display.frame.width, height: display.frame.height),
-      x: frame.minX - display.frame.minX, y: frame.minY - display.frame.minY,
-      width: frame.width, height: frame.height)
+    return .frame(
+      WindowFrame(
+        display: TargetDisplay(id: display.id, name: display.name),
+        displaySize: .init(width: display.frame.width, height: display.frame.height),
+        x: frame.minX - display.frame.minX, y: frame.minY - display.frame.minY,
+        width: frame.width, height: frame.height))
+  }
+
+  private static func isFullScreen(_ window: AXUIElement) -> Bool {
+    attribute(window, "AXFullScreen") == true
+  }
+
+  private static func isMinimized(_ window: AXUIElement) -> Bool {
+    attribute(window, kAXMinimizedAttribute) == true
   }
 
   /// The main window, else the focused window, else the first.
