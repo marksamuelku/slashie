@@ -121,6 +121,27 @@ import Testing
     #expect(hub.selectedWorkspace?.name == "Initech")
   }
 
+  @Test(
+    arguments: [
+      ("acme", "Acme", nil), ("acme", "Globex", .duplicate), ("", "Acme", .empty),
+    ] as [(String, String, Workspace.NameError?)])
+  func `a refused name's error stays only while the name is still refused`(
+    typed: String, deleted: String, error: Workspace.NameError?
+  ) throws {
+    hub.nameDraft = typed
+    hub.commitName()
+
+    hub.delete(try #require(hub.store.workspaces.first { $0.name == deleted }))
+
+    #expect(hub.nameError == error)
+  }
+
+  @Test func `a clashing name shows no error until it is saved`() {
+    hub.nameDraft = "acme"
+
+    #expect(hub.nameError == nil)
+  }
+
   @Test func `asking to delete saves a typed name first`() throws {
     let initech = try #require(hub.selectedWorkspace)
     hub.nameDraft = "Hooli"

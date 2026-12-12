@@ -74,7 +74,7 @@ struct WorkspaceEditor: View {
           .focused($isNameFocused)
           .onSubmit { hub.commitName() }
           .onChange(of: isNameFocused) { if !isNameFocused { hub.commitName() } }
-          .onChange(of: hub.nameDraft) { hub.nameError = nil }
+          .onChange(of: hub.nameDraft) { hub.isNameRefused = false }
         if let nameError = hub.nameError {
           Label(nameError.message, systemImage: "exclamationmark.circle")
             .font(.bodySm)
