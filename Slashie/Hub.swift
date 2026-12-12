@@ -29,6 +29,36 @@ final class Hub {
   var isAddingTab = false
   var editingApp: Item?
   var pendingDeletion: Workspace?
+  /// Why each item didn't open, from the last workspace opened.
+  var openFailures: [Item.ID: String] = [:]
+  var toast: OpenToast?
+
+  struct OpenToast: Equatable {
+    let id = UUID()
+    let workspace: String
+    let apps: Set<Item.ID>
+    let tabs: Set<Item.ID>
+    var failed: Set<Item.ID> = []
+
+    var openingApps: Int { apps.subtracting(failed).count }
+    var openingTabs: Int { tabs.subtracting(failed).count }
+
+    // The name goes in as plain text: interpolated into a localized string, it is read as Markdown.
+    var message: AttributedString {
+      if openingApps + openingTabs == 0 {
+        return AttributedString("Couldn’t open \(workspace) · ")
+          + AttributedString(localized: "^[\(failed.count) item](inflect: true) failed")
+      }
+      var message =
+        AttributedString("Opening \(workspace) · ")
+        + AttributedString(
+          localized: "^[\(openingApps) app](inflect: true), ^[\(openingTabs) tab](inflect: true)")
+      if !failed.isEmpty {
+        message += AttributedString(localized: " · ^[\(failed.count) item](inflect: true) failed")
+      }
+      return message
+    }
+  }
 
   /// A sheet or the delete confirmation is up. The menu bar commands stay enabled behind it, and
   /// one fired there would act on the window behind or pop its sheet up once this one closes.
@@ -95,6 +125,25 @@ final class Hub {
     store.workspaces[index].items += AppItem.chooseFromApplications(
       excluding: store.workspaces[index].apps.map(\.app)
     ).map { Item(kind: .app($0)) }
+  }
+
+  func open(_ workspace: Workspace) {
+    commitName()
+    let workspace = store.workspaces.first { $0.id == workspace.id } ?? workspace
+    let plan = LaunchPlan(
+      workspace,
+      installed: Set(ChromiumBrowser.allCases.filter(\.isInstalled)),
+      browsers: ChromiumBrowser.detectInstalled())
+    let toast = OpenToast(
+      workspace: workspace.name,
+      apps: Set(workspace.apps.map(\.item).filter(\.isEnabled).map(\.id)),
+      tabs: Set(workspace.tabs.map(\.item).filter(\.isEnabled).map(\.id)))
+    self.toast = toast
+    openFailures = [:]
+    plan.run { item, message in
+      self.openFailures[item] = message
+      if self.toast?.id == toast.id { self.toast?.failed.insert(item) }
+    }
   }
 
   /// Selects the workspace `offset` rows away in the sidebar; past either end the selection stays.

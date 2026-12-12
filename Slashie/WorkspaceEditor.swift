@@ -33,7 +33,7 @@ struct WorkspaceEditor: View {
           }
           ForEach(workspace.tabs, id: \.item.id) { item, tab in
             TabRow(
-              tab: tab, isEnabled: enabledBinding(item),
+              tab: tab, isEnabled: enabledBinding(item), problem: hub.openFailures[item.id],
               remove: { remove(item) }
             )
             .listRowSeparatorTint(Color(.outlineVariant))
@@ -87,6 +87,13 @@ struct WorkspaceEditor: View {
       }
       Spacer()
       Button("Duplicate") { hub.duplicate(workspace) }
+      Button("Open Workspace", systemImage: "arrow.up.forward.app") { hub.open(workspace) }
+        .buttonStyle(PrimaryButtonStyle())
+        .fixedSize()
+        .disabled(!workspace.items.contains(where: \.isEnabled))
+        .help(
+          workspace.items.contains(where: \.isEnabled)
+            ? "Open this workspace’s apps and tabs (⌘O)" : "Turn on an app or tab to open")
     }
   }
 
@@ -105,11 +112,14 @@ struct WorkspaceEditor: View {
           .foregroundStyle(Color(.onSurfaceVariant))
       } else {
         LazyVGrid(
-          columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 12
+          columns: [
+            GridItem(.flexible(), spacing: 12, alignment: .top),
+            GridItem(.flexible(), alignment: .top),
+          ], spacing: 12
         ) {
           ForEach(workspace.apps, id: \.item.id) { item, app in
             AppCard(
-              app: app, isEnabled: enabledBinding(item),
+              app: app, isEnabled: enabledBinding(item), problem: hub.openFailures[item.id],
               edit: { hub.editingApp = item }, remove: { remove(item) })
           }
         }
@@ -151,6 +161,7 @@ struct WorkspaceEditor: View {
 private struct TabRow: View {
   let tab: TabItem
   @Binding var isEnabled: Bool
+  let problem: String?
   let remove: () -> Void
 
   var body: some View {
@@ -160,8 +171,12 @@ private struct TabRow: View {
         .help("Drag to reorder")
       VStack(alignment: .leading, spacing: 2) {
         Text(tab.title).font(.titleMd).foregroundStyle(Color(.neutralText))
-        Text(tab.url.displayAddress).font(.monoSm).foregroundStyle(Color(.onSurfaceVariant))
-          .truncationMode(.middle)
+        if let problem {
+          OpenProblem(message: problem)
+        } else {
+          Text(tab.url.displayAddress).font(.monoSm).foregroundStyle(Color(.onSurfaceVariant))
+            .truncationMode(.middle)
+        }
       }
       .lineLimit(1)
       .opacity(isEnabled ? 1 : 0.5)

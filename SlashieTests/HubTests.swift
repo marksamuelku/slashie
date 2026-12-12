@@ -150,4 +150,18 @@ import Testing
 
     #expect(hub.pendingDeletion?.name == "Hooli")
   }
+
+  @Test(arguments: [
+    ([], "Opening *Draft* Plan_v2 [beta] · 1 app, 2 tabs"),
+    (["tab"], "Opening *Draft* Plan_v2 [beta] · 1 app, 1 tab · 1 item failed"),
+    (["app", "tab", "tab2"], "Couldn’t open *Draft* Plan_v2 [beta] · 3 items failed"),
+  ])
+  func `the open toast shows the workspace name as typed`(failed: [String], expected: String) {
+    let ids = ["app": UUID(), "tab": UUID(), "tab2": UUID()]
+    let toast = Hub.OpenToast(
+      workspace: "*Draft* Plan_v2 [beta]", apps: [ids["app"]!], tabs: [ids["tab"]!, ids["tab2"]!],
+      failed: Set(failed.map { ids[$0]! }))
+
+    #expect(String(toast.message.characters) == expected)
+  }
 }

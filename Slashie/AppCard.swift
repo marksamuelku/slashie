@@ -4,12 +4,28 @@ import SwiftUI
 struct AppCard: View {
   let app: AppItem
   @Binding var isEnabled: Bool
+  let problem: String?
   let edit: () -> Void
   let remove: () -> Void
 
   @State private var isHovered = false
 
   var body: some View {
+    // The reason sits under the row, across the card: the text column beside the icon is too
+    // narrow to show a path.
+    VStack(alignment: .leading, spacing: 8) {
+      row
+      if let problem { OpenProblem(message: problem) }
+    }
+    .padding(12)
+    .background(
+      Color(isHovered ? .surfaceContainer : .surfaceContainerLowest), in: .rect(cornerRadius: 8)
+    )
+    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color(.outlineVariant)))
+    .onHover { isHovered = $0 }
+  }
+
+  private var row: some View {
     HStack(spacing: 12) {
       Button(action: edit) {
         HStack(spacing: 12) {
@@ -37,18 +53,26 @@ struct AppCard: View {
         .buttonStyle(IconButtonStyle())
         .help("Remove")
     }
-    .padding(12)
-    .background(
-      Color(isHovered ? .surfaceContainer : .surfaceContainerLowest), in: .rect(cornerRadius: 8)
-    )
-    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color(.outlineVariant)))
-    .onHover { isHovered = $0 }
   }
 
   private var detail: String {
     if !app.opens.isEmpty { return app.opens.map(\.displayName).joined(separator: ", ") }
     let note = app.note.trimmingCharacters(in: .whitespacesAndNewlines)
     return note.isEmpty ? "Opens on its own" : note
+  }
+}
+
+/// Why an item didn't open when its workspace last did.
+struct OpenProblem: View {
+  let message: String
+
+  var body: some View {
+    Label(message, systemImage: "exclamationmark.triangle")
+      .font(.bodySm)
+      .foregroundStyle(Color(.error))
+      // A tab row clips its lines to one; the reason shows whole.
+      .lineLimit(nil)
+      .fixedSize(horizontal: false, vertical: true)
   }
 }
 

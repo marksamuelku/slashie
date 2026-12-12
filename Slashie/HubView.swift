@@ -4,6 +4,8 @@ struct HubView: View {
   @Bindable var hub: Hub
   @FocusState private var isSidebarFocused: Bool
 
+  @State private var isInspectorPresented = true
+
   var body: some View {
     NavigationSplitView {
       sidebar
@@ -17,18 +19,41 @@ struct HubView: View {
             ProblemBanner(problem: problem) { hub.store.problem = nil }
           }
         }
+        .inspector(isPresented: $isInspectorPresented) {
+          inspector
+            .inspectorColumnWidth(288)
+        }
     }
     .toolbar {
       ToolbarItem(placement: .primaryAction) {
         Button("New Workspace", systemImage: "plus") { hub.isCreatingWorkspace = true }
           .help("New Workspace (⌘N)")
       }
+      ToolbarItem(placement: .primaryAction) {
+        Button(
+          isInspectorPresented ? "Hide Inspector" : "Show Inspector", systemImage: "sidebar.right"
+        ) { isInspectorPresented.toggle() }
+        .help(isInspectorPresented ? "Hide Inspector" : "Show Inspector")
+      }
     }
+    .overlay(alignment: .bottomTrailing) {
+      if let toast = hub.toast {
+        OpenToastView(toast: toast)
+          .padding(24)
+          .transition(.move(edge: .bottom).combined(with: .opacity))
+          .task(id: toast.id) {
+            // A newer toast cancels this wait; only an uncancelled one dismisses.
+            if (try? await Task.sleep(for: .seconds(3))) != nil { hub.toast = nil }
+          }
+      }
+    }
+    .animation(.easeOut(duration: 0.18), value: hub.toast?.id)
     .sheet(isPresented: $hub.isCreatingWorkspace) {
       NewWorkspaceSheet(hub: hub)
     }
     .confirmationDialog(
-      "Delete “\(hub.pendingDeletion?.name ?? "")”?",
+      // Verbatim: a workspace name never goes through a localized string, which reads Markdown.
+      Text(verbatim: "Delete “\(hub.pendingDeletion?.name ?? "")”?"),
       isPresented: Binding(
         get: { hub.pendingDeletion != nil }, set: { if !$0 { hub.pendingDeletion = nil } }),
       presenting: hub.pendingDeletion
@@ -37,12 +62,26 @@ struct HubView: View {
     } message: { _ in
       Text("Its apps and tabs are removed from Slashie. The apps stay installed.")
     }
-    .frame(minWidth: 800, minHeight: 520)
+    // The editor's header needs about 640 for the name field to keep about 200 beside Duplicate
+    // and Open Workspace; the inspector adds its 288.
+    .frame(minWidth: isInspectorPresented ? 1184 : 896, minHeight: 520)
     // AppKit focuses the name field when the window opens, with its text selected: a stray key
     // would replace the name, and quitting saves it. The window isn't key yet when the app opens
     // in the background, so it's found by the Window scene's id, not as the key window.
     .onAppear {
       NSApp.windows.first { $0.identifier?.rawValue == "hub" }?.makeFirstResponder(nil)
+    }
+  }
+
+  @ViewBuilder private var inspector: some View {
+    if let workspace = hub.selectedWorkspace {
+      ScrollView {
+        BrowserProfileCard(browserProfile: hub.binding(for: workspace).browserProfile)
+          .padding(16)
+      }
+      .background(Color(.surfaceContainerLow))
+    } else {
+      Color(.surfaceContainerLow)
     }
   }
 
@@ -170,6 +209,27 @@ private struct SidebarRow: View {
     .buttonStyle(.plain)
     .onHover { isHovered = $0 }
     .accessibilityAddTraits(isSelected ? .isSelected : [])
+  }
+}
+
+private struct OpenToastView: View {
+  let toast: Hub.OpenToast
+
+  var body: some View {
+    // Inverse surface: the window's text and background colours swapped.
+    Label {
+      Text(toast.message)
+    } icon: {
+      Image(systemName: toast.failed.isEmpty ? "arrow.up.forward.app" : "exclamationmark.triangle")
+    }
+    .font(.bodySm)
+    .foregroundStyle(Color(.neutralBg))
+    .padding(.horizontal, 16)
+    .padding(.vertical, 12)
+    .background(Color(.neutralText), in: .rect(cornerRadius: 6))
+    .onAppear { AccessibilityNotification.Announcement(toast.message).post() }
+    // Failures arrive after the toast appears and change what it says.
+    .onChange(of: toast.message) { AccessibilityNotification.Announcement(toast.message).post() }
   }
 }
 
