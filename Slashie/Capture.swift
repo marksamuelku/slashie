@@ -12,9 +12,13 @@ struct CapturedApp: Hashable {
   /// Every listed app starts checked except Finder, which runs whether or not a job needs it.
   var isCheckedByDefault: Bool { bundleIdentifier != "com.apple.finder" }
 
-  /// Whether the sheet lists an app that shows in the Dock: not Slashie itself, and no browser,
-  /// whose windows a capture reads as tabs instead.
-  static func isListed(bundleIdentifier: String?, ownBundleIdentifier: String?) -> Bool {
+  /// Whether the sheet lists an app that shows in the Dock: an `.app` bundle, since a process
+  /// with a Dock icon and no bundle (an emulator's binary) can't be opened again; not Slashie
+  /// itself; and no browser, whose windows a capture reads as tabs instead.
+  static func isListed(bundle: URL?, bundleIdentifier: String?, ownBundleIdentifier: String?)
+    -> Bool
+  {
+    guard bundle?.pathExtension == "app" else { return false }
     guard let bundleIdentifier else { return true }
     return bundleIdentifier != ownBundleIdentifier
       && bundleIdentifier != BrowserTarget.safariBundleIdentifier
@@ -29,16 +33,15 @@ struct CapturedApp: Hashable {
       .filter {
         $0.activationPolicy == .regular
           && isListed(
-            bundleIdentifier: $0.bundleIdentifier, ownBundleIdentifier: Bundle.main.bundleIdentifier
-          )
+            bundle: $0.bundleURL, bundleIdentifier: $0.bundleIdentifier,
+            ownBundleIdentifier: Bundle.main.bundleIdentifier)
       }
       .sorted { ($0.launchDate ?? .distantPast) < ($1.launchDate ?? .distantPast) }
     var apps: [CapturedApp] = []
     // One app at a time: a hung app delays the list by its Accessibility timeout. A task group
     // if that shows up.
     for app in running {
-      // A process with a Dock icon but no .app bundle (an emulator's binary) can't be opened again.
-      guard let url = app.bundleURL, url.pathExtension == "app" else { continue }
+      guard let url = app.bundleURL else { continue }
       let pid = app.processIdentifier
       apps.append(
         CapturedApp(

@@ -21,7 +21,7 @@ struct CaptureTests {
   }
 
   private static func appItem(_ name: String, frame: WindowFrame? = nil) -> Item {
-    // Saved with the trailing slash an open panel gives, unlike a running app's bundle URL.
+    // Saved with a trailing slash, unlike the bundle URLs `captured` makes.
     Item(
       kind: .app(
         AppItem(url: URL(filePath: "/Applications/\(name).app/"), name: name, frame: frame)))
@@ -30,19 +30,20 @@ struct CaptureTests {
   private static func apps(_ group: LaunchGroup) -> [AppItem] { group.apps.map(\.app) }
 
   @Test(arguments: [
-    (nil as String?, true),
-    ("com.apple.Notes", true),
-    ("com.example.Slashie", false),
-    ("com.google.Chrome", false),
-    ("com.apple.Safari", false),
+    ("/Applications/Tool.app/", nil as String?, true),
+    ("/Applications/Notes.app/", "com.apple.Notes", true),
+    ("/opt/emulator/qemu-system-aarch64/", nil, false),
+    ("/Applications/Slashie.app/", "com.example.Slashie", false),
+    ("/Applications/Google Chrome.app/", "com.google.Chrome", false),
+    ("/Applications/Safari.app/", "com.apple.Safari", false),
   ])
-  func `every Dock app is listed but Slashie and the browsers`(
-    bundleIdentifier: String?, isListed: Bool
+  func `every Dock app is listed but bare binaries, Slashie and the browsers`(
+    bundle: String, bundleIdentifier: String?, isListed: Bool
   ) {
     #expect(
       CapturedApp.isListed(
-        bundleIdentifier: bundleIdentifier, ownBundleIdentifier: "com.example.Slashie")
-        == isListed)
+        bundle: URL(filePath: bundle), bundleIdentifier: bundleIdentifier,
+        ownBundleIdentifier: "com.example.Slashie") == isListed)
   }
 
   @Test(arguments: [("com.apple.finder", false), ("com.apple.Notes", true)])

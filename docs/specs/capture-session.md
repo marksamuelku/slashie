@@ -95,8 +95,10 @@ A sheet at most 672 pt wide, titled "Capture Current Session" (`headline-md`) wi
 
 ### What is listed
 
-- Apps: running apps that show in the Dock (regular activation policy), except Slashie and every
-  browser (Chrome, Brave, Edge, Safari), in the order they were launched.
+- Apps: running apps that show in the Dock (regular activation policy) and run from an `.app`
+  bundle, except Slashie and every browser (Chrome, Brave, Edge, Safari), in the order they were
+  launched. A process with a Dock icon and no bundle, such as an emulator's binary, can't be
+  opened again, so it isn't listed.
 - Tabs: Chromium browsers only. Safari's tabs aren't captured (`PRODUCT.md` names Chromium profile
   windows).
 

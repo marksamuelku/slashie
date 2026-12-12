@@ -173,6 +173,7 @@ struct CaptureSheet: View {
 
   /// Reads the session again, every checkbox back at its default.
   private func scan() async {
+    savesFrames = true
     rows = nil
     rows = await CapturedApp.readSession().map { Row(app: $0, isChecked: $0.isCheckedByDefault) }
   }
