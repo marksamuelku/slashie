@@ -115,11 +115,12 @@ active until another opens. With "Show Active Workspace in Menu Bar" on, the men
 that workspace's name beside the icon, cut in the middle past 20 characters, and only the icon
 once the workspace is deleted.
 
-Window layout: with Accessibility granted, each opened app that has a saved frame is waited on,
-off the main actor, for up to 10 s until it has a front window (main, else focused, else first);
-that window, unless full screen or minimized, gets the frame the placement function returns for
-the connected displays (`NSScreen` frames flipped once into Accessibility's top-left
-coordinates), its position and size set apart so a fixed-size window still moves. Without the
+Window layout: with Accessibility granted, each opened app that has a saved frame, or whose
+launch group targets a display, is waited on, off the main actor, for up to 10 s until it has a
+front window (main, else focused, else first); that window, unless full screen or minimized, gets
+the frame the placement function returns for its group's target display and the connected
+displays (`NSScreen` frames flipped once into Accessibility's top-left coordinates), its position
+and size set apart so a fixed-size window still moves. Without the
 grant nothing is placed. "Save Window Layout" reads the front window of each of the workspace's
 apps that is running, matched by bundle path, and saves it against the display holding most of
 it. The hub reads the Accessibility grant again whenever Slashie becomes active.
@@ -130,5 +131,5 @@ fails, and that workspace shows it as taken, tried again every 10 s; a new combo
 the old one. A new workspace takes the first ⌃⌥⌘1…9 no workspace holds. One recorder listens at a
 time: it reads keys from the app's events, and a combo Slashie holds arrives as a hotkey press
 that goes to it instead of opening a workspace. The app stays running with its window
-closed, so the hotkeys and the menu bar item keep working. Planned: a group's windows placed
-on its target display, the other workspaces kept, hidden or quit.
+closed, so the hotkeys and the menu bar item keep working. Planned: a group's tabs window
+moved to its target display, the other workspaces kept, hidden or quit.
