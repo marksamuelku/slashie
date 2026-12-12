@@ -1,0 +1,127 @@
+import Foundation
+import Testing
+
+@testable import Slashie
+
+struct CaptureTests {
+  private static let studio = TargetDisplay(id: UUID(), name: "Studio Display")
+
+  private static func frame(x: Double) -> WindowFrame {
+    WindowFrame(
+      display: studio, displaySize: .init(width: 2560, height: 1440), x: x, y: 25, width: 1280,
+      height: 1390)
+  }
+
+  private static func captured(
+    _ name: String, _ window: CapturedWindow = .none, bundleIdentifier: String? = nil
+  ) -> CapturedApp {
+    CapturedApp(
+      url: URL(filePath: "/Applications/\(name).app"), name: name,
+      bundleIdentifier: bundleIdentifier, window: window)
+  }
+
+  private static func appItem(_ name: String, frame: WindowFrame? = nil) -> Item {
+    // Saved with the trailing slash an open panel gives, unlike a running app's bundle URL.
+    Item(
+      kind: .app(
+        AppItem(url: URL(filePath: "/Applications/\(name).app/"), name: name, frame: frame)))
+  }
+
+  private static func apps(_ group: LaunchGroup) -> [AppItem] { group.apps.map(\.app) }
+
+  @Test(arguments: [
+    (nil as String?, true),
+    ("com.apple.Notes", true),
+    ("com.example.Slashie", false),
+    ("com.google.Chrome", false),
+    ("com.apple.Safari", false),
+  ])
+  func `every Dock app is listed but Slashie and the browsers`(
+    bundleIdentifier: String?, isListed: Bool
+  ) {
+    #expect(
+      CapturedApp.isListed(
+        bundleIdentifier: bundleIdentifier, ownBundleIdentifier: "com.example.Slashie")
+        == isListed)
+  }
+
+  @Test(arguments: [("com.apple.finder", false), ("com.apple.Notes", true)])
+  func `every app starts checked but Finder`(bundleIdentifier: String, isChecked: Bool) {
+    #expect(
+      Self.captured("App", bundleIdentifier: bundleIdentifier).isCheckedByDefault == isChecked)
+  }
+
+  @Test(arguments: [
+    (CapturedWindow.unread, "Position needs Accessibility", nil as String?),
+    (.none, "No window", nil),
+    (.minimized(title: "Notes"), "Minimized", "Notes"),
+    (.shown(title: "Plan.md", frame: frame(x: 0)), "Studio Display · 1280 × 1390", "Plan.md"),
+  ])
+  func `a row shows the front window's position and title`(
+    window: CapturedWindow, position: String, title: String?
+  ) {
+    #expect(window.position == position)
+    #expect(window.title == title)
+  }
+
+  @Test func `a new workspace holds the checked apps in one group, in order, with their frames`() {
+    let workspace = Workspace(
+      name: "Acme",
+      capturing: [
+        Self.captured("Notes", .shown(title: "", frame: Self.frame(x: 0))),
+        Self.captured("Slack", .unread),
+      ], savesFrames: true)
+
+    #expect(workspace.icon == "briefcase")
+    #expect(workspace.groups.count == 1)
+    #expect(Self.apps(workspace.groups[0]).map(\.name) == ["Notes", "Slack"])
+    #expect(Self.apps(workspace.groups[0]).map(\.frame) == [Self.frame(x: 0), nil])
+  }
+
+  @Test(arguments: [
+    // Read window, Save window positions, the frame the listed app ends with.
+    (CapturedWindow.shown(title: "", frame: frame(x: 640)), true, frame(x: 640)),
+    (.minimized(title: ""), true, frame(x: 0)),
+    (.unread, true, frame(x: 0)),
+    (.shown(title: "", frame: frame(x: 640)), false, frame(x: 0)),
+  ])
+  func `an app the workspace lists keeps its place and takes only a frame read`(
+    window: CapturedWindow, savesFrames: Bool, expected: WindowFrame
+  ) {
+    var notes = Self.appItem("Notes", frame: Self.frame(x: 0))
+    notes.isEnabled = false
+    var workspace = Workspace(name: "Acme", icon: "house")
+    workspace.groups = [
+      LaunchGroup(name: "Main", items: [Self.appItem("Mail"), notes]),
+      LaunchGroup(name: "Writing", items: [Self.appItem("Pages")]),
+    ]
+
+    workspace.addCapture(
+      [Self.captured("Notes", window)], to: workspace.groups[1].id, savesFrames: savesFrames)
+
+    #expect(workspace.groups.map { Self.apps($0).map(\.name) } == [["Mail", "Notes"], ["Pages"]])
+    #expect(workspace.groups[0].items[1].id == notes.id)
+    #expect(workspace.groups[0].items[1].isEnabled == false)
+    #expect(Self.apps(workspace.groups[0])[1].frame == expected)
+  }
+
+  @Test(arguments: [(true, frame(x: 640) as WindowFrame?), (false, nil)])
+  func `a new app goes to the end of the picked group, and nothing is removed`(
+    savesFrames: Bool, frame: WindowFrame?
+  ) {
+    var workspace = Workspace(name: "Acme", icon: "house")
+    workspace.groups = [
+      LaunchGroup(name: "Main", items: [Self.appItem("Mail")]),
+      LaunchGroup(name: "Writing", items: [Self.appItem("Pages")]),
+    ]
+
+    workspace.addCapture(
+      [
+        Self.captured("Notes", .shown(title: "", frame: Self.frame(x: 640))),
+        Self.captured("Notes", .shown(title: "", frame: Self.frame(x: 640))),
+      ], to: workspace.groups[1].id, savesFrames: savesFrames)
+
+    #expect(workspace.groups.map { Self.apps($0).map(\.name) } == [["Mail"], ["Pages", "Notes"]])
+    #expect(Self.apps(workspace.groups[1])[1].frame == frame)
+  }
+}

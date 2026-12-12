@@ -155,7 +155,21 @@ enum WindowLayout {
   /// The app's front window as a frame to save, on the display holding most of it; nil when the
   /// app has no window.
   static func savedFrame(pid: pid_t, displays: [Display]) async -> WindowFrame? {
-    guard let window = frontWindow(of: pid), let frame = frame(of: window),
+    frontWindow(of: pid).flatMap { savedFrame(of: $0, displays: displays) }
+  }
+
+  /// The app's front window as the capture sheet lists it. Needs Accessibility: without it every
+  /// app would read as having no window. A window on no connected display reads as none.
+  static func capturedWindow(pid: pid_t, displays: [Display]) async -> CapturedWindow {
+    guard let window = frontWindow(of: pid) else { return .none }
+    let title: String = attribute(window, kAXTitleAttribute) ?? ""
+    if attribute(window, kAXMinimizedAttribute) == true { return .minimized(title: title) }
+    guard let frame = savedFrame(of: window, displays: displays) else { return .none }
+    return .shown(title: title, frame: frame)
+  }
+
+  private static func savedFrame(of window: AXUIElement, displays: [Display]) -> WindowFrame? {
+    guard let frame = frame(of: window),
       let screen = PermissionHelper.screenFrame(for: frame, among: displays.map(\.frame)),
       let display = displays.first(where: { $0.frame == screen })
     else { return nil }

@@ -27,6 +27,9 @@ struct SlashieApp: App {
         Button("New Workspace") { hub.requestNewWorkspace() }
           .keyboardShortcut("n")
           .disabled(hub.isPresenting)
+        Button("Capture Current Session…") { hub.requestCapture(saveTo: hub.selection) }
+          .keyboardShortcut("n", modifiers: [.command, .option])
+          .disabled(hub.isPresenting)
       }
       CommandGroup(after: .windowArrangement) {
         Button("Quick Switcher", action: hub.toggleQuickSwitcher)

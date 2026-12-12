@@ -314,6 +314,10 @@ private struct QuickSwitcherView: View {
       openWindow(id: "hub")
       NSApp.activate()
       hub.requestNewWorkspace()
+    case .command(.captureSession, _):
+      openWindow(id: "hub")
+      NSApp.activate()
+      hub.requestCapture(saveTo: nil)
     case .command(.openSettings, _):
       openSettings()
       NSApp.activate()

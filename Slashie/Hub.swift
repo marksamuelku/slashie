@@ -28,6 +28,8 @@ final class Hub {
     return error
   }
   var isCreatingWorkspace = false
+  /// The capture sheet is up; nil while it is closed.
+  var capture: CaptureRequest?
   /// The group the tab sheet adds to; nil while the sheet is closed.
   var addingTabTo: LaunchGroup.ID?
   var editingApp: Item?
@@ -78,6 +80,12 @@ final class Hub {
     case usedBy(workspace: String)
     case usedByQuickSwitcher
     case taken
+  }
+
+  struct CaptureRequest: Identifiable {
+    let id = UUID()
+    /// The workspace Save To starts on; nil for New Workspace.
+    let saveTo: Workspace.ID?
   }
 
   struct LayoutSave: Equatable {
@@ -144,7 +152,8 @@ final class Hub {
   /// A sheet or the delete confirmation is up. The menu bar commands stay enabled behind it, and
   /// one fired there would act on the window behind or pop its sheet up once this one closes.
   var isPresenting: Bool {
-    isCreatingWorkspace || addingTabTo != nil || editingApp != nil || pendingDeletion != nil
+    isCreatingWorkspace || capture != nil || addingTabTo != nil || editingApp != nil
+      || pendingDeletion != nil
       || pendingGroupDeletion != nil || pendingLayoutForget != nil
   }
 
@@ -519,6 +528,22 @@ final class Hub {
   func requestNewWorkspace() {
     guard !isPresenting, commitName() else { return }
     isCreatingWorkspace = true
+  }
+
+  /// Opens the capture sheet with Save To on `saveTo`. Does nothing while the name field holds a
+  /// refused name, or while a sheet or confirmation is up, as New Workspace does.
+  func requestCapture(saveTo: Workspace.ID?) {
+    guard !isPresenting, commitName() else { return }
+    capture = CaptureRequest(saveTo: saveTo)
+  }
+
+  /// Merges a capture into the workspace `id` and selects it.
+  func addCapture(
+    _ apps: [CapturedApp], to id: Workspace.ID, group: LaunchGroup.ID, savesFrames: Bool
+  ) {
+    guard let index = store.workspaces.firstIndex(where: { $0.id == id }) else { return }
+    store.workspaces[index].addCapture(apps, to: group, savesFrames: savesFrames)
+    selection = id
   }
 
   /// Does nothing while the name field holds a refused name, so the typed text and its error stay.
