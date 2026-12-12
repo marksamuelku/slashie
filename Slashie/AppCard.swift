@@ -76,9 +76,10 @@ extension URL {
     return address + "/"
   }
 
-  /// A file's name, or a web URL's display address without its scheme.
+  /// A file's name, or a web URL's display address. Only `https://` is dropped, so an http
+  /// address never reads the same as its https twin.
   var displayName: String {
-    isFileURL ? lastPathComponent : displayAddress.replacing(/^https?:\/\//.ignoresCase(), with: "")
+    isFileURL ? lastPathComponent : displayAddress.replacing(/^https:\/\//.ignoresCase(), with: "")
   }
 }
 

@@ -13,4 +13,12 @@ struct AppCardTests {
   func `display name keeps a trailing slash on a path`(url: String, expected: String) throws {
     #expect(try #require(URL(string: url)).displayName == expected)
   }
+
+  @Test(arguments: [
+    ("HTTPS://example.com/board", "example.com/board"),
+    ("http://example.com/board", "http://example.com/board"),
+  ])
+  func `display name drops only an https scheme`(url: String, expected: String) throws {
+    #expect(try #require(URL(string: url)).displayName == expected)
+  }
 }
