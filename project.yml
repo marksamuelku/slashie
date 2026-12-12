@@ -35,14 +35,11 @@ targets:
       properties:
         com.apple.security.automation.apple-events: true
         com.apple.security.cs.disable-library-validation: true
-    # Merged into the generated Info.plist. The versions are spelled out so XcodeGen's defaults
-    # can't shadow the build settings: Sparkle compares CFBundleVersion. SUEnableAutomaticChecks
-    # stays unset, so Sparkle asks on the second launch whether to check automatically.
+    # Merged into the generated Info.plist. SUEnableAutomaticChecks stays unset, so Sparkle
+    # asks on the second launch whether to check automatically.
     info:
       path: Slashie/Info.plist
       properties:
-        CFBundleShortVersionString: $(MARKETING_VERSION)
-        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         SUFeedURL: https://github.com/marksamuelku/slashie/releases/latest/download/appcast.xml
         SUPublicEDKey: QuMOalj9YfpyPk6G6PyV2t3AOJw54wDuaKX53/n+CCk=
     settings:
