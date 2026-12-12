@@ -97,16 +97,30 @@ final class Hub {
     ).map { Item(kind: .app($0)) }
   }
 
+  func revertName() {
+    nameDraft = selectedWorkspace?.name ?? ""
+    isNameRefused = false
+  }
+
+  /// Does nothing while the name field holds a refused name, so the typed text and its error stay.
+  /// Returns false when the name was refused.
+  @discardableResult func select(_ id: Workspace.ID) -> Bool {
+    guard commitName() else { return false }
+    selection = id
+    return true
+  }
+
   /// Selects the workspace `offset` rows away in the sidebar; past either end the selection stays.
   func moveSelection(by offset: Int) {
     guard let index = store.workspaces.firstIndex(where: { $0.id == selection }),
       store.workspaces.indices.contains(index + offset)
     else { return }
-    selection = store.workspaces[index + offset].id
+    select(store.workspaces[index + offset].id)
   }
 
+  /// Does nothing while the name field holds a refused name, so the typed text and its error stay.
   func requestDeletion(of workspace: Workspace) {
-    commitName()
+    guard commitName() else { return }
     pendingDeletion = store.workspaces.first { $0.id == workspace.id }
   }
 

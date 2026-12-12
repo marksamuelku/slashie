@@ -57,8 +57,8 @@ struct HubView: View {
               workspace: workspace, isSelected: hub.selection == workspace.id,
               isFocused: isSidebarFocused
             ) {
-              hub.selection = workspace.id
-              isSidebarFocused = true
+              // A refused name leaves focus where it was, so Esc in the name field still reverts it.
+              if hub.select(workspace.id) { isSidebarFocused = true }
             }
             .listRowInsets(EdgeInsets(top: 2, leading: 8, bottom: 2, trailing: 8))
             .contextMenu {
