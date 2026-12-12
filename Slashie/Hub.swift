@@ -84,7 +84,13 @@ final class Hub {
     let id = UUID()
     let workspace: Workspace.ID
     let saved: Int
+    let skipped: [SkippedApp]
     let notRunning: Int
+  }
+
+  struct SkippedApp: Equatable {
+    let name: String
+    let reason: WindowLayout.Skip
   }
 
   struct OpenToast: Equatable {
@@ -447,13 +453,15 @@ final class Hub {
   }
 
   /// Saves the front-window frame of each of the workspace's apps that is running and has a
-  /// window. The others keep the frame they had, if any.
+  /// window, unless that window is in full screen or minimized. The others keep the frame they
+  /// had, if any.
   func saveWindowLayout(of workspace: Workspace) {
     guard let apps = store.workspaces.first(where: { $0.id == workspace.id })?.apps else { return }
     let displays = Display.connected()
     let running = NSWorkspace.shared.runningApplications
     Task {
       var frames: [Item.ID: WindowFrame] = [:]
+      var skipped: [SkippedApp] = []
       var notRunning = 0
       for (item, app) in apps {
         // By resolved path: a saved bundle URL ends in a slash, and /Applications/Safari.app is a
@@ -467,7 +475,11 @@ final class Hub {
           notRunning += 1
           continue
         }
-        frames[item.id] = await WindowLayout.savedFrame(pid: pid, displays: displays)
+        switch await WindowLayout.savedFrame(pid: pid, displays: displays) {
+        case .frame(let frame): frames[item.id] = frame
+        case .skipped(let reason): skipped.append(SkippedApp(name: app.name, reason: reason))
+        case nil: break
+        }
       }
       // Applied to the workspace as it is now: the person may have edited it while the frames
       // were read.
@@ -482,7 +494,7 @@ final class Hub {
       }
       store.workspaces[index] = updated
       let layoutSave = LayoutSave(
-        workspace: workspace.id, saved: frames.count, notRunning: notRunning)
+        workspace: workspace.id, saved: frames.count, skipped: skipped, notRunning: notRunning)
       self.layoutSave = layoutSave
       try? await Task.sleep(for: .seconds(3))
       if self.layoutSave?.id == layoutSave.id { self.layoutSave = nil }

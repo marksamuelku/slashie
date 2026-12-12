@@ -108,6 +108,24 @@ struct WindowLayoutTests {
         displays: [Self.builtIn, Self.studio]) == nil)
   }
 
+  @Test(arguments: [
+    (true, false, WindowLayout.FrontWindow.skipped(.fullScreen)),
+    (false, true, .skipped(.minimized)),
+    (
+      false, false,
+      .frame(saved(on: studio, CGRect(x: 100, y: 25, width: 1280, height: 1390)))
+    ),
+  ])
+  func `a full-screen or minimized front window is skipped, any other saves its frame`(
+    fullScreen: Bool, minimized: Bool, expected: WindowLayout.FrontWindow
+  ) {
+    #expect(
+      WindowLayout.savedFrame(
+        fullScreen: fullScreen, minimized: minimized,
+        frame: CGRect(x: 1540, y: 25, width: 1280, height: 1390),
+        displays: [Self.builtIn, Self.studio]) == expected)
+  }
+
   @Test func `the picker lists each connected display by name`() {
     let choices = Display.pickerChoices(target: nil, connected: [Self.builtIn, Self.studio])
 
