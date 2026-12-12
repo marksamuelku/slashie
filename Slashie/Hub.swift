@@ -30,6 +30,13 @@ final class Hub {
   var isAddingTab = false
   var editingApp: Item?
   var pendingDeletion: Workspace?
+  /// The workspace whose window layout waits on the Forget confirmation.
+  var pendingLayoutForget: Workspace?
+  /// The last Save Window Layout, which the Window Layout card reports for about 3 s.
+  var layoutSave: LayoutSave?
+  /// Read again whenever Slashie becomes active, so the inspector's note goes once the person
+  /// grants it.
+  var isAccessibilityGranted = Permission.accessibility.isGranted
   /// Why each item didn't open, from the last workspace opened.
   var openFailures: [Item.ID: String] = [:]
   var toast: OpenToast?
@@ -54,6 +61,13 @@ final class Hub {
   enum HotkeyRefusal: Equatable {
     case usedBy(workspace: String)
     case taken
+  }
+
+  struct LayoutSave: Equatable {
+    let id = UUID()
+    let workspace: Workspace.ID
+    let saved: Int
+    let notRunning: Int
   }
 
   struct OpenToast: Equatable {
@@ -114,6 +128,7 @@ final class Hub {
   /// one fired there would act on the window behind or pop its sheet up once this one closes.
   var isPresenting: Bool {
     isCreatingWorkspace || isAddingTab || editingApp != nil || pendingDeletion != nil
+      || pendingLayoutForget != nil
   }
 
   /// The menu bar's commands on the selected workspace can run.
@@ -135,6 +150,13 @@ final class Hub {
       open(workspace)
     }
     hotkeys.sync(store.workspaces)
+    NotificationCenter.default.addObserver(
+      forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
+    ) { [weak self] _ in
+      MainActor.assumeIsolated {
+        self?.isAccessibilityGranted = Permission.accessibility.isGranted
+      }
+    }
   }
 
   var selectedWorkspace: Workspace? {
@@ -279,6 +301,65 @@ final class Hub {
     // Not again while it floats: the panel goes to the main screen, which changes as the opened
     // apps come forward.
     if !wasFloating { floatingToast.show() }
+  }
+
+  /// Saves the front-window frame of each of the workspace's apps that is running and has a
+  /// window. The others keep the frame they had, if any.
+  func saveWindowLayout(of workspace: Workspace) {
+    guard let apps = store.workspaces.first(where: { $0.id == workspace.id })?.apps else { return }
+    let displays = Display.connected()
+    let running = NSWorkspace.shared.runningApplications
+    Task {
+      var frames: [Item.ID: WindowFrame] = [:]
+      var notRunning = 0
+      for (item, app) in apps {
+        // By resolved path: a saved bundle URL ends in a slash, and /Applications/Safari.app is a
+        // link to the copy that runs.
+        guard
+          let pid = running.first(where: {
+            $0.bundleURL?.resolvingSymlinksInPath().path
+              == app.url.resolvingSymlinksInPath().path
+          })?.processIdentifier
+        else {
+          notRunning += 1
+          continue
+        }
+        frames[item.id] = await WindowLayout.savedFrame(pid: pid, displays: displays)
+      }
+      // Applied to the workspace as it is now: the person may have edited it while the frames
+      // were read.
+      guard let index = store.workspaces.firstIndex(where: { $0.id == workspace.id }) else {
+        return
+      }
+      var updated = store.workspaces[index]
+      for (item, var app) in updated.apps {
+        guard let frame = frames[item.id] else { continue }
+        app.frame = frame
+        updated.updateItem(item.id) { $0.kind = .app(app) }
+      }
+      store.workspaces[index] = updated
+      let layoutSave = LayoutSave(
+        workspace: workspace.id, saved: frames.count, notRunning: notRunning)
+      self.layoutSave = layoutSave
+      try? await Task.sleep(for: .seconds(3))
+      if self.layoutSave?.id == layoutSave.id { self.layoutSave = nil }
+    }
+  }
+
+  /// Does nothing while the name field holds a refused name, so the typed text and its error stay.
+  func requestLayoutForget(of workspace: Workspace) {
+    guard commitName() else { return }
+    pendingLayoutForget = store.workspaces.first { $0.id == workspace.id }
+  }
+
+  func forgetWindowLayout(of workspace: Workspace) {
+    guard let index = store.workspaces.firstIndex(where: { $0.id == workspace.id }) else { return }
+    var updated = store.workspaces[index]
+    for (item, var app) in updated.apps {
+      app.frame = nil
+      updated.updateItem(item.id) { $0.kind = .app(app) }
+    }
+    store.workspaces[index] = updated
   }
 
   /// Selects the workspace `offset` rows away in the sidebar; past either end the selection stays.

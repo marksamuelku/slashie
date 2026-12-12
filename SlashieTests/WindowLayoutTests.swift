@@ -1,0 +1,109 @@
+import Foundation
+import Testing
+
+@testable import Slashie
+
+struct WindowLayoutTests {
+  static let builtIn = Display(
+    id: UUID(), name: "Built-in Retina Display",
+    frame: CGRect(x: 0, y: 0, width: 1440, height: 900),
+    visibleFrame: CGRect(x: 0, y: 25, width: 1440, height: 800))
+  static let studio = Display(
+    id: UUID(), name: "Studio Display", frame: CGRect(x: 1440, y: 0, width: 2560, height: 1440),
+    visibleFrame: CGRect(x: 1440, y: 25, width: 2560, height: 1415))
+
+  static func saved(on display: Display, _ frame: CGRect) -> WindowFrame {
+    WindowFrame(
+      display: TargetDisplay(id: display.id, name: display.name),
+      displaySize: .init(width: display.frame.width, height: display.frame.height),
+      x: frame.minX, y: frame.minY, width: frame.width, height: frame.height)
+  }
+
+  static let onStudio = saved(on: studio, CGRect(x: 1280, y: 25, width: 1280, height: 1390))
+
+  @Test(arguments: [
+    // On the saved display: the saved offset, unscaled.
+    (onStudio, nil, [builtIn, studio], CGRect(x: 2720, y: 25, width: 1280, height: 1390)),
+    // The saved display moved in the arrangement keeps the offset.
+    (
+      onStudio, nil,
+      [
+        builtIn,
+        Display(
+          id: studio.id, name: studio.name,
+          frame: CGRect(x: -2560, y: -500, width: 2560, height: 1440),
+          visibleFrame: CGRect(x: -2560, y: -475, width: 2560, height: 1415)),
+      ],
+      CGRect(x: -1280, y: -475, width: 1280, height: 1390)
+    ),
+    // The saved display is missing: the main display, scaled, then kept under the menu bar.
+    (onStudio, nil, [builtIn], CGRect(x: 720, y: 25, width: 720, height: 781.875)),
+    // The group's target display wins over the saved display, scaled the same way.
+    (
+      onStudio, TargetDisplay(id: builtIn.id, name: builtIn.name), [builtIn, studio],
+      CGRect(x: 720, y: 25, width: 720, height: 781.875)
+    ),
+    // A window larger than the visible frame is moved, then shrunk, to lie inside it.
+    (
+      saved(on: builtIn, CGRect(x: 0, y: 0, width: 1440, height: 900)), nil, [builtIn, studio],
+      CGRect(x: 0, y: 25, width: 1440, height: 800)
+    ),
+    // A larger display never scales the window up.
+    (
+      saved(on: builtIn, CGRect(x: 100, y: 50, width: 800, height: 600)), nil, [studio],
+      CGRect(x: 1540, y: 50, width: 800, height: 600)
+    ),
+    // Another display of the saved display's size keeps the size and offset (#137).
+    (
+      saved(
+        on: Display(
+          id: UUID(), name: "Old Studio", frame: CGRect(x: 0, y: 0, width: 2560, height: 1440),
+          visibleFrame: CGRect(x: 0, y: 25, width: 2560, height: 1415)),
+        CGRect(x: 1280, y: 25, width: 1280, height: 1390)),
+      nil, [studio], CGRect(x: 2720, y: 25, width: 1280, height: 1390)
+    ),
+  ])
+  func `a saved frame is placed on its display, or scaled down onto another`(
+    saved: WindowFrame, target: TargetDisplay?, displays: [Display], expected: CGRect
+  ) {
+    #expect(
+      WindowLayout.placement(
+        saved: saved, currentSize: CGSize(width: 500, height: 400), target: target,
+        displays: displays) == expected)
+  }
+
+  @Test(arguments: [
+    (CGSize(width: 1000, height: 700), CGRect(x: 220, y: 75, width: 1000, height: 700)),
+    (CGSize(width: 2000, height: 1000), CGRect(x: 0, y: 65, width: 1440, height: 720)),
+  ])
+  func `with no saved frame, a target display centres the window, scaled down to fit`(
+    size: CGSize, expected: CGRect
+  ) {
+    #expect(
+      WindowLayout.placement(
+        saved: nil, currentSize: size,
+        target: TargetDisplay(id: Self.builtIn.id, name: Self.builtIn.name),
+        displays: [Self.builtIn, Self.studio]) == expected)
+  }
+
+  @Test func `with no saved frame and no target display, nothing is placed`() {
+    #expect(
+      WindowLayout.placement(
+        saved: nil, currentSize: CGSize(width: 1000, height: 700), target: nil,
+        displays: [Self.builtIn, Self.studio]) == nil)
+  }
+
+  @Test(arguments: [
+    (CGRect(x: 0, y: 0, width: 1440, height: 900), CGRect(x: 0, y: 0, width: 1440, height: 900)),
+    (CGRect(x: 0, y: 75, width: 1440, height: 800), CGRect(x: 0, y: 25, width: 1440, height: 800)),
+    (
+      CGRect(x: -1920, y: 900, width: 1920, height: 1080),
+      CGRect(x: -1920, y: -1080, width: 1920, height: 1080)
+    ),
+  ])
+  func `a screen frame flips to top-left coordinates against the primary screen`(
+    appKit: CGRect, expected: CGRect
+  ) {
+    #expect(WindowLayout.flipped(appKit, primaryHeight: 900) == expected)
+  }
+}

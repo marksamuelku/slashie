@@ -52,7 +52,13 @@ struct WorkspaceEditor: View {
     .sheet(item: $hub.editingApp) { item in
       if case .app(let app) = item.kind {
         AppItemSheet(app: app) { updated in
-          workspace.updateItem(item.id) { $0.kind = .app(updated) }
+          // Only what the sheet edits: a frame saved while it was open stays.
+          workspace.updateItem(item.id) {
+            guard case .app(var current) = $0.kind else { return }
+            current.opens = updated.opens
+            current.note = updated.note
+            $0.kind = .app(current)
+          }
         }
       }
     }

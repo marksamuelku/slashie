@@ -295,4 +295,32 @@ struct WorkspaceTests {
     #expect(workspace.groups.first?.display == nil)
     #expect(workspace.items == [item])
   }
+
+  @Test(arguments: [
+    ("", nil),
+    (
+      #", "frame": {"display": {"id": "37D8832A-2D66-02CA-B9F7-8F30A301B230", "name": "Studio Display"}, "displaySize": {"width": 2560, "height": 1440}, "x": 1280, "y": 25, "width": 1280, "height": 1390}"#,
+      WindowFrame(
+        display: TargetDisplay(
+          id: UUID(uuidString: "37D8832A-2D66-02CA-B9F7-8F30A301B230")!, name: "Studio Display"),
+        displaySize: .init(width: 2560, height: 1440), x: 1280, y: 25, width: 1280, height: 1390)
+    ),
+    (#", "frame": {"x": "left"}"#, nil),
+  ])
+  func `an app's frame loads, and one that can't be read is dropped with the item kept`(
+    frame: String, expected: WindowFrame?
+  ) throws {
+    let item = try JSONDecoder().decode(
+      Item.self,
+      from: Data(
+        #"{"id": "\#(UUID())", "isEnabled": true, "kind": {"type": "app", "app": {"url": "file:///Applications/Slack.app/", "name": "Slack", "opens": [], "note": ""\#(frame)}}}"#
+          .utf8))
+
+    guard case .app(let app) = item.kind else {
+      Issue.record("not an app")
+      return
+    }
+    #expect(app.name == "Slack")
+    #expect(app.frame == expected)
+  }
 }

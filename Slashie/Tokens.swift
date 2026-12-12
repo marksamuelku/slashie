@@ -28,6 +28,22 @@ struct PrimaryButtonStyle: ButtonStyle {
   }
 }
 
+/// A button beside or below the primary one, or one of several equal actions.
+struct SecondaryButtonStyle: ButtonStyle {
+  @Environment(\.isEnabled) private var isEnabled
+
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label
+      .font(.labelLg)
+      .foregroundStyle(Color(.neutralText))
+      .padding(.vertical, 8)
+      .padding(.horizontal, 12)
+      .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 6))
+      .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(.outlineVariant)))
+      .opacity(configuration.isPressed || !isEnabled ? 0.7 : 1)
+  }
+}
+
 /// An action chip ("Add App"): a pill with its symbol in `primary`.
 struct ChipButtonStyle: ButtonStyle {
   func makeBody(configuration: Configuration) -> some View {

@@ -103,11 +103,14 @@ visible frames. It returns the frame to set, or nothing.
    it is connected; else the main display.
 2. On the saved frame's own display: the saved offset from the display's top-left corner,
    unscaled. A display moved in the arrangement keeps its windows' offsets.
-3. On any other display: the scale is the smaller of 1, the visible width over the saved display's
-   width, and the visible height over the saved display's height. Size and offset are multiplied
-   by it, and the offset is taken from the visible frame's top-left. A window is never scaled up.
-4. No saved frame, with a target display: the window's current size, scaled as above when larger
-   than the visible frame, centred in the visible frame.
+3. On any other display: the scale is the smaller of 1, the display's full width over the saved
+   display's width, and its full height over the saved display's height. Size and offset are
+   multiplied by it, and the offset is taken from the full frame's top-left, as on the saved
+   display; step 6 then keeps the window off the menu bar and the Dock. Both sides are measured
+   on full frames, so a display of the saved display's size gets the same frame. A window is never
+   scaled up.
+4. No saved frame, with a target display: the window's current size, scaled down to fit the
+   visible frame when larger, keeping its proportions, centred in the visible frame.
 5. No saved frame and no target display: nothing.
 6. In every case, the result is moved, then shrunk if still needed, to lie inside the display's
    visible frame, so a window never lands under the menu bar or the Dock.
@@ -148,8 +151,9 @@ Unit tests over pure code, in the test file named for the source file that holds
 
 - Placement: on the saved display; on the saved display after it moved in the arrangement; display
   missing, so the main display, scaled; the group's target display, scaled; a window larger than
-  the visible frame, shrunk; a smaller display never scales a window up; no saved frame with a
-  target, centred; no saved frame and no target, nothing.
+  the visible frame, shrunk; a smaller display never scales a window up; another display of the
+  saved display's size keeps the size and offset; no saved frame with a target, centred; no saved
+  frame and no target, nothing.
 - Flipping an `NSScreen` frame into top-left coordinates, with a second display above and to the
   left of the main one.
 - Decoding an app item without `frame`, with one, and with a malformed one (dropped, item kept).
