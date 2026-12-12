@@ -12,7 +12,7 @@ docs/decisions/, not here.
 One native macOS app (SwiftUI, with AppKit where SwiftUI falls short), built from `project.yml`
 by XcodeGen. Today it is the hub window, where workspaces are created, edited, saved and opened,
 a Settings window that lists browser profiles and the workspaces using each, turns launch at
-login on and off through `SMAppService` (read from the system, not stored), turns the active workspace's name in the menu bar on and off, and sets the hotkeys, a menu bar item and its popover, and a global hotkey per workspace. The parts listed as planned don't exist yet; a PR
+login on and off through `SMAppService` (read from the system, not stored), turns the active workspace's name in the menu bar on and off, sets the "When opening a workspace" default, and sets the hotkeys, a menu bar item and its popover, and a global hotkey per workspace. The parts listed as planned don't exist yet; a PR
 that adds one moves it from planned to real.
 
 ## Parts
@@ -29,6 +29,7 @@ that adds one moves it from planned to real.
 | Global hotkeys | `Slashie/Hotkey.swift`, `Slashie/GlobalHotkeys.swift`, `Slashie/HotkeyRecorder.swift` | a workspace's key combo and its defaults, registering every combo with Carbon (`docs/decisions/0006-global-hotkeys-with-carbon.md`), and the recorder the inspector and Settings › Shortcuts share |
 | Menu bar popover | `Slashie/MenuBarPopover.swift` | the menu bar item, with the active workspace's name when Settings turns it on, and its window: the workspaces, filtered, each with its Open button |
 | Window layout | `Slashie/WindowLayout.swift`, `Slashie/WindowLayoutCard.swift` | the connected displays, where a saved window frame goes (a pure placement function), reading and setting apps' front windows through Accessibility, and the inspector's Window Layout card |
+| Switch behavior | `Slashie/SwitchBehavior.swift`, `Slashie/SwitchBehaviorCard.swift` | keep, hide or quit others; which running apps opening a workspace hides or quits (a pure function); the inspector's "When Opening This Workspace" card and the Accessibility note it shares with Settings |
 | Permission helper | `Slashie/PermissionHelper.swift` | the panel beside System Settings that Slashie is dragged from into a permission's list, and each permission's pane, copy and grant check |
 | Tests | `SlashieTests/` | Swift Testing tests, hosted in the app |
 | Build | `project.yml`, `Makefile` | the Xcode project spec and the one-word commands |
@@ -54,21 +55,22 @@ can't be read is dropped on load and the app kept) or a tab
 browser profile is optional (absent in files saved before it existed): the browser's bundle id,
 plus the profile directory for a Chromium browser. A workspace's hotkey is its Carbon key code,
 modifier mask and key name, or `null` once cleared; a workspace saved before hotkeys existed has
-no `hotkey` key and gets the first free ⌃⌥⌘1…9 on load, in sidebar order. The whole file is
+no `hotkey` key and gets the first free ⌃⌥⌘1…9 on load, in sidebar order. A workspace's
+`switchBehavior` (`"keep"`, `"hide"` or `"quit"`) overrides the Settings default; absent, or a
+value this build doesn't know, is Default (the Settings default applies), and a duplicate copies it. The whole file is
 rewritten on every change. A file that can't be read is renamed to
 `workspaces-unreadable-<time>.json` beside it, never overwritten, and the hub says so.
 A test run (the app hosting the tests) uses a temporary file instead, never this one.
 
 App-wide settings live in `settings.json` beside it, one JSON object, also written only by the
 app (`docs/decisions/0008-app-settings-in-their-own-file.md`). Today it holds
-`showsActiveWorkspaceInMenuBar` (default `false`). A missing key, or one whose value can't be
+`showsActiveWorkspaceInMenuBar` (default `false`) and `switchBehavior` (default `"keep"`). A missing key, or one whose value can't be
 decoded, takes its default and the others keep theirs; a file that isn't a JSON object is renamed
 to `settings-unreadable-<time>.json` beside it, never overwritten, and every setting takes its
 default. The whole file is rewritten on every change, so a key this build doesn't know is dropped.
 A test run uses a temporary file beside the temporary workspaces file.
 
-Planned in the settings file: the switch behavior default, the quick switcher's hotkey and
-onboarding done. The
+Planned in the settings file: the quick switcher's hotkey and onboarding done. The
 specs for the planned features are in `docs/specs/`.
 
 Browser profiles are read, never written, from each Chromium browser's `Local State` JSON file
@@ -130,5 +132,13 @@ fails, and that workspace shows it as taken, tried again every 10 s; a new combo
 the old one. A new workspace takes the first ⌃⌥⌘1…9 no workspace holds. One recorder listens at a
 time: it reads keys from the app's events, and a combo Slashie holds arrives as a hotkey press
 that goes to it instead of opening a workspace. The app stays running with its window
-closed, so the hotkeys and the menu bar item keep working. Planned: a group's windows placed
-on its target display, the other workspaces kept, hidden or quit.
+closed, so the hotkeys and the menu bar item keep working.
+
+Switch behavior: right after a whole workspace's open starts (the editor, ⌘O, the popover, a
+hotkey), its switch behavior, else the Settings default, decides what happens to the apps of every
+other workspace. A pure function picks the running apps, matched by the bundle identifier read
+from each item's bundle: those an enabled item of another workspace names, minus any the opening
+workspace lists (on or off), every browser, Slashie itself, and Finder when quitting. Hide calls
+the app's hide, only with Accessibility granted (read at the open); Quit asks it to quit normally,
+with or without the grant. Planned: a group's windows placed on its target display, and other
+workspaces' browser profile windows minimized or closed.

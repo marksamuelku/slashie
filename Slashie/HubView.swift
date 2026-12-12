@@ -111,6 +111,8 @@ struct HubView: View {
           .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(.outlineVariant)))
           BrowserProfileCard(browserProfile: hub.binding(for: workspace).browserProfile)
           WindowLayoutCard(workspace: workspace, hub: hub)
+          SwitchBehaviorCard(
+            switchBehavior: hub.binding(for: workspace).switchBehavior, hub: hub)
         }
         .padding(16)
       }

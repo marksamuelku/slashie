@@ -17,18 +17,22 @@ import Testing
     let settings = AppSettings(fileURL: file)
 
     #expect(!settings.showsActiveWorkspaceInMenuBar)
+    #expect(settings.switchBehavior == .keep)
     #expect(!FileManager.default.fileExists(atPath: file.path))
   }
 
-  @Test func `a change saves and loads in new settings`() {
+  @Test func `a change saves and loads in new settings, keeping the others`() {
+    AppSettings(fileURL: file).switchBehavior = .hide
     AppSettings(fileURL: file).showsActiveWorkspaceInMenuBar = true
 
-    #expect(AppSettings(fileURL: file).showsActiveWorkspaceInMenuBar)
+    let settings = AppSettings(fileURL: file)
+    #expect(settings.showsActiveWorkspaceInMenuBar)
+    #expect(settings.switchBehavior == .hide)
   }
 
   @Test(arguments: [
     #"{}"#,
-    #"{"showsActiveWorkspaceInMenuBar": "yes"}"#,
+    #"{"showsActiveWorkspaceInMenuBar": "yes", "switchBehavior": "minimize"}"#,
   ])
   func `a missing key or a bad value takes its default and keeps the file`(text: String) throws {
     try write(text)
@@ -36,6 +40,7 @@ import Testing
     let settings = AppSettings(fileURL: file)
 
     #expect(!settings.showsActiveWorkspaceInMenuBar)
+    #expect(settings.switchBehavior == .keep)
     #expect(try String(contentsOf: file, encoding: .utf8) == text)
   }
 
