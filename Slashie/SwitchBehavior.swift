@@ -44,14 +44,24 @@ enum SwitchBehavior: String, Codable, CaseIterable {
   }
 
   /// The browser profiles whose windows opening workspace `opening` minimizes (hide) or closes
-  /// (quit): every other workspace's, minus its own. None without Accessibility, which finding the
-  /// windows needs.
+  /// (quit): every other workspace's, minus its own and those of a browser it lists as an app (on
+  /// or off), whose windows it keeps as it keeps any app it lists. None without Accessibility,
+  /// which finding the windows needs. `bundleIdentifier` reads an item's bundle.
   func profiles(
-    opening: Workspace.ID, among workspaces: [Workspace], isAccessibilityGranted: Bool
+    opening: Workspace.ID, among workspaces: [Workspace], isAccessibilityGranted: Bool,
+    bundleIdentifier: (URL) -> String?
   ) -> Set<BrowserTarget> {
     guard self != .keep, isAccessibilityGranted else { return [] }
+    let own = workspaces.filter { $0.id == opening }
+    let listed = Set(own.flatMap(\.apps).compactMap { bundleIdentifier($0.app.url) })
     return Set(workspaces.filter { $0.id != opening }.compactMap(\.browserProfile))
-      .subtracting(workspaces.filter { $0.id == opening }.compactMap(\.browserProfile))
+      .subtracting(own.compactMap(\.browserProfile))
+      .filter {
+        switch $0 {
+        case .chromium(let browser, _): !listed.contains(browser.bundleIdentifier)
+        case .safari: !listed.contains(BrowserTarget.safariBundleIdentifier)
+        }
+      }
   }
 
   /// The profile a window belongs to: Safari's one profile; for a Chromium browser, its only

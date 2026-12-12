@@ -402,7 +402,8 @@ final class Hub {
     }
     let profiles = behavior.profiles(
       opening: kept, among: store.workspaces,
-      isAccessibilityGranted: isAccessibilityGranted)
+      isAccessibilityGranted: isAccessibilityGranted,
+      bundleIdentifier: { Bundle(url: $0)?.bundleIdentifier })
     if !profiles.isEmpty {
       behavior.handleWindows(
         of: running, profiles: profiles, browsers: ChromiumBrowser.detectInstalled())

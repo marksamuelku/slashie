@@ -84,18 +84,24 @@ struct SwitchBehaviorWindowTests {
   private static let work = BrowserTarget.chromium(.chrome, profileDirectory: "Profile 1")
   private static let client = BrowserTarget.chromium(.chrome, profileDirectory: "Profile 2")
 
-  /// The profiles `behavior` touches when a workspace on `opening` opens beside workspaces on
-  /// `others`.
+  /// The profiles `behavior` touches when a workspace on `opening`, listing `openingApps`, opens
+  /// beside workspaces on `others`.
   private func profiles(
-    _ behavior: SwitchBehavior, opening: BrowserTarget?, others: [BrowserTarget?],
-    isAccessibilityGranted: Bool = true
+    _ behavior: SwitchBehavior, opening: BrowserTarget?, openingApps: [Item] = [],
+    others: [BrowserTarget?], isAccessibilityGranted: Bool = true
   ) -> Set<BrowserTarget> {
-    let workspaces = ([opening] + others).map {
-      Workspace(name: "", icon: "briefcase", browserProfile: $0)
+    let workspaces = ([opening] + others).enumerated().map {
+      Workspace(
+        name: "", icon: "briefcase", groups: [LaunchGroup(items: $0 == 0 ? openingApps : [])],
+        browserProfile: $1)
     }
     return behavior.profiles(
       opening: workspaces[0].id, among: workspaces,
-      isAccessibilityGranted: isAccessibilityGranted)
+      isAccessibilityGranted: isAccessibilityGranted,
+      bundleIdentifier: {
+        ["Chrome": "com.google.Chrome", "Safari": "com.apple.Safari"][
+          $0.deletingPathExtension().lastPathComponent]
+      })
   }
 
   @Test func `keep others open touches no profile`() {
@@ -111,6 +117,18 @@ struct SwitchBehaviorWindowTests {
 
   @Test func `a profile the opening workspace shares is left alone`() {
     #expect(profiles(.hide, opening: Self.work, others: [Self.work, Self.client]) == [Self.client])
+  }
+
+  @Test(arguments: [("Safari", client), ("Chrome", BrowserTarget.safari)])
+  func `a browser the opening workspace lists as an app, even turned off, keeps its windows`(
+    name: String, expected: BrowserTarget
+  ) {
+    let listed = Item(
+      isEnabled: false,
+      kind: .app(AppItem(url: URL(filePath: "/Applications/\(name).app"), name: name)))
+    #expect(
+      profiles(.quit, opening: nil, openingApps: [listed], others: [Self.client, .safari])
+        == [expected])
   }
 
   @Test func `an opening workspace with no profile counts every other one`() {
