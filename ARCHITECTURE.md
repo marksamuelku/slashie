@@ -131,8 +131,9 @@ the frame the placement function returns for its group's target display and the 
 displays (`NSScreen` frames flipped once into Accessibility's top-left coordinates), its position
 and size set apart so a fixed-size window still moves. A group that targets a display has its
 tabs window moved there the same way. The browser's on-screen window list is read by bundle id
-right before the group's launch, and again once a new window shows (up to 10 s, the last group
-included). Only when exactly one window is new is it moved, found as the one Accessibility window
+right before the group's launch, and again 0.5 s after a new window shows (looked for up to
+10 s, the last group included), so a session restored window by window counts as several. Only
+when exactly one window is new is it moved, found as the one Accessibility window
 of its owning process with the same frame. Without the
 grant nothing is placed. "Save Window Layout" reads the front window of each of the workspace's
 apps that is running, matched by bundle path, and saves it against the display holding most of

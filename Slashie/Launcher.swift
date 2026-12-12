@@ -162,9 +162,14 @@ extension LaunchPlan {
           try? await Task.sleep(for: .milliseconds(100))
           now = Self.windows(of: browser)
         }
-        // Decided on the first new window: a restored session whose windows show one by one can
-        // pass as one. Re-read the list after a pause if that's seen.
-        guard let target, let window = Self.newWindow(shown: shown, now: now) else { continue }
+        guard let target, !now.isSubset(of: shown) else { continue }
+        // A browser restoring its last session can show its windows one by one; reading the list
+        // again after a pause counts them as several, so nothing moves. A restore spread over
+        // more than the pause still passes as one window.
+        try? await Task.sleep(for: .milliseconds(500))
+        guard let window = Self.newWindow(shown: shown, now: Self.windows(of: browser)) else {
+          continue
+        }
         await WindowLayout.place(windowNumber: window, target: target, displays: displays)
       }
     }
