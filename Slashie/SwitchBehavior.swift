@@ -56,20 +56,21 @@ enum SwitchBehavior: String, Codable, CaseIterable {
 
   /// The profile a window belongs to: Safari's one profile; for a Chromium browser, its only
   /// profile, else the one whose display name follows " - <browser> - " at the end of the title
-  /// (record 0007). Nil for a private window (Incognito, InPrivate, Safari Private), which no
-  /// workspace opened and whose tabs can't be reopened, and when the owner can't be told: no such
+  /// (record 0007). Nil for a private or Guest window (Incognito, Guest, InPrivate, Safari
+  /// Private), which no workspace opened and whose tabs can't be reopened, and when the owner can't be told: no such
   /// ending, a name two profiles share, a browser whose profiles couldn't be read, or an app that
   /// isn't a browser.
   static func owner(
     ofWindowTitled title: String, browserBundleIdentifier: String, browsers: [DetectedBrowser]
   ) -> BrowserTarget? {
     // English only: in another UI language a private window still counts as its profile's; match
-    // the localized strings if that matters. Chrome's mark is Chromium's accessible window title;
+    // the localized strings if that matters. Chrome's marks are Chromium's accessible window titles;
     // Edge's, Brave's and Safari's are unverified (the spec's manual checklist).
     guard
-      ![" (Incognito)", " (InPrivate)", " (Private)", ", Private Browsing"].contains(where: {
-        title.contains($0)
-      })
+      ![" (Incognito)", " (Guest)", " (InPrivate)", " (Private)", ", Private Browsing"].contains(
+        where: {
+          title.contains($0)
+        })
     else { return nil }
     if browserBundleIdentifier == BrowserTarget.safariBundleIdentifier { return .safari }
     guard

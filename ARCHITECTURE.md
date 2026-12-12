@@ -152,5 +152,6 @@ through Accessibility, and a window belongs to a Chromium profile when its title
 " - <browser> - <display name>" from `Local State`, to a browser's only profile whatever its title,
 and to nothing when the name is shared or the profiles can't be read
 (`docs/decisions/0007-distribution-spike.md`); every Safari window belongs to Safari. A window
-whose title marks it private (Incognito, InPrivate, Safari Private) belongs to nothing. The
+whose title marks it private or Guest (Incognito, Guest, InPrivate, Safari Private) belongs to
+nothing. The
 browser keeps running. Planned: a group's tabs window moved to its target display.

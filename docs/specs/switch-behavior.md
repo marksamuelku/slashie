@@ -105,11 +105,11 @@ the apps to hide or quit and the windows to minimize or close.
    second profile existed lack the suffix until its page reloaded.
 6. Safari has one profile, Default: a workspace whose browser is Safari owns all Safari's windows.
 7. A private window (Chrome's Incognito, Edge's InPrivate, Brave's Private, Safari's Private
-   Browsing) belongs to no profile, even in a one-profile browser or Safari: no workspace opened
-   it, and its tabs can't be reopened once closed. Hide Others doesn't minimize it and Quit Others
-   doesn't close it. Its title marks it: Chromium's accessible title for an Incognito window ends
-   in " (Incognito)"; " (InPrivate)", " (Private)" and Safari's ", Private Browsing" are
-   unverified. A private window whose title lacks the mark (another UI language) still counts as
+   Browsing), and a Chromium Guest window, belongs to no profile, even in a one-profile browser or
+   Safari: no workspace opened it, and its tabs can't be reopened once closed. Hide Others doesn't
+   minimize it and Quit Others doesn't close it. Its title marks it: Chromium's accessible title
+   for an Incognito window ends in " (Incognito)", for a Guest window in " (Guest)";
+   " (InPrivate)", " (Private)" and Safari's ", Private Browsing" are unverified. A private window whose title lacks the mark (another UI language) still counts as
    its profile's (maintainer, 2026-12-13, in #126's session).
 
 ### Without Accessibility
@@ -166,8 +166,8 @@ Unit tests over the pure function, one case per rule:
   workspace's and an unused profile's windows are left; a window with no suffix in a browser with
   two profiles is left; a one-profile browser's windows all belong to its profile; a shared
   display name matches neither; a page title that ends in " - <name>" without the browser's name
-  before it matches nothing; a private window matches nothing, even in a one-profile browser or
-  Safari.
+  before it matches nothing; a private or Guest window matches nothing, even in a one-profile
+  browser or Safari.
 - Without Accessibility: Hide Others gives nothing; Quit Others gives the apps and no windows.
 - The effective behavior is the override, else the default; an unknown stored value decodes as no
   override.
