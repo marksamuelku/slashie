@@ -56,6 +56,7 @@ struct CaptureTests {
     (CapturedWindow.unread, "Position needs Accessibility", nil as String?),
     (.none, "No window", nil),
     (.minimized(title: "Notes"), "Minimized", "Notes"),
+    (.fullScreen(title: "Notes"), "Full screen", "Notes"),
     (.shown(title: "Plan.md", frame: frame(x: 0)), "Studio Display · 1280 × 1390", "Plan.md"),
   ])
   func `a row shows the front window's position and title`(

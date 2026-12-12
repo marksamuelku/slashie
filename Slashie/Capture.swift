@@ -60,6 +60,8 @@ enum CapturedWindow: Hashable {
   case unread
   case none
   case minimized(title: String)
+  /// Its frame would reopen stretched over the visible frame, so none is saved.
+  case fullScreen(title: String)
   case shown(title: String, frame: WindowFrame)
 
   /// The frame to save; only a shown window has one.
@@ -71,7 +73,7 @@ enum CapturedWindow: Hashable {
   var title: String? {
     switch self {
     case .unread, .none: nil
-    case .minimized(let title), .shown(let title, _): title
+    case .minimized(let title), .fullScreen(let title), .shown(let title, _): title
     }
   }
 
@@ -81,6 +83,7 @@ enum CapturedWindow: Hashable {
     case .unread: "Position needs Accessibility"
     case .none: "No window"
     case .minimized: "Minimized"
+    case .fullScreen: "Full screen"
     case .shown(_, let frame):
       "\(frame.display.name) · \(Int(frame.width.rounded())) × \(Int(frame.height.rounded()))"
     }

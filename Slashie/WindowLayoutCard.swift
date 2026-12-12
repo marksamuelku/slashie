@@ -17,7 +17,10 @@ struct WindowLayoutCard: View {
       if hub.isAccessibilityGranted {
         Group {
           if let layoutSave = hub.layoutSave, layoutSave.workspace == workspace.id {
-            Text(Self.savedMessage(saved: layoutSave.saved, notRunning: layoutSave.notRunning))
+            Text(
+              Self.savedMessage(
+                saved: layoutSave.saved, skipped: layoutSave.skipped,
+                notRunning: layoutSave.notRunning))
           } else {
             Text(Self.status(saved: saved, apps: workspace.apps.count))
           }
@@ -58,12 +61,20 @@ struct WindowLayoutCard: View {
       : "\(saved) of \(apps) \(apps == 1 ? "app" : "apps") \(saved == 1 ? "has" : "have") a saved position"
   }
 
-  static func savedMessage(saved: Int, notRunning: Int) -> String {
-    let message = "Saved \(saved) \(saved == 1 ? "app" : "apps")."
-    return switch notRunning {
-    case 0: message
-    case 1: "\(message) 1 wasn’t running."
-    default: "\(message) \(notRunning) weren’t running."
+  static func savedMessage(saved: Int, skipped: [Hub.SkippedApp], notRunning: Int) -> String {
+    var message = "Saved \(saved) \(saved == 1 ? "app" : "apps")."
+    switch notRunning {
+    case 0: break
+    case 1: message += " 1 wasn’t running."
+    default: message += " \(notRunning) weren’t running."
     }
+    guard !skipped.isEmpty else { return message }
+    let names = skipped.map { app in
+      switch app.reason {
+      case .fullScreen: "\(app.name) (full screen)"
+      case .minimized: "\(app.name) (minimized)"
+      }
+    }
+    return "\(message) Skipped \(names.joined(separator: ", "))."
   }
 }
