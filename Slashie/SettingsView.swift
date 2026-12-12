@@ -269,6 +269,7 @@ private struct GeneralSettings: View {
               Spacer()
               if launchAtLogin == .awaitingApproval {
                 Button("Open Login Items") { SMAppService.openSystemSettingsLoginItems() }
+                  .buttonStyle(SecondaryButtonStyle())
               }
             }
           }
