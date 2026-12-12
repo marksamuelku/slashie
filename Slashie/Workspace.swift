@@ -95,16 +95,64 @@ struct AppItem: Codable, Hashable {
   /// Documents, folders and web URLs the app opens with.
   var opens: [URL] = []
   var note = ""
+
+  /// Appends a web URL unless `opens` already lists the same page: an empty path and "/" are one
+  /// page (`example.com` and `example.com/`), and so are schemes and hosts that differ only in
+  /// case (`HTTPS://EXAMPLE.com`) or by a host's trailing dot (`example.com.`); any other
+  /// difference is another.
+  /// Returns the URL already listed, as `opens` spells it, or nil when `url` was appended.
+  mutating func addWebURL(_ url: URL) -> URL? {
+    func page(_ url: URL) -> URLComponents? {
+      guard var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
+      if parts.path.isEmpty { parts.path = "/" }
+      parts.scheme = parts.scheme?.lowercased()
+      if let host = parts.encodedHost?.lowercased() {
+        parts.encodedHost = host.hasSuffix(".") ? String(host.dropLast()) : host
+      }
+      return parts
+    }
+    if let listed = opens.first(where: { page($0) == page(url) }) { return listed }
+    opens.append(url)
+    return nil
+  }
+
+  /// Appends the files and folders `opens` doesn't list yet, in the order given.
+  /// Returns the last of `urls` when every one was already listed, or nil when any was appended.
+  mutating func addFiles(_ urls: [URL]) -> URL? {
+    let new = urls.filter { !opens.contains($0) }
+    opens += new
+    return new.isEmpty ? urls.last : nil
+  }
 }
 
 struct TabItem: Codable, Hashable {
   var title: String
   var url: URL
 
+  /// The title on one line, each run of line breaks and the spaces or tabs around it made one
+  /// space, so the tab row shows all of it; the site's address when nothing but whitespace is left.
+  static func validatedTitle(_ text: String, for url: URL) -> String {
+    // Split and trim, not a regex: a regex retries from every space in a long run (quadratic),
+    // and it matches a space with a combining mark as one space, which drops the mark.
+    let title = text.split(whereSeparator: \.isNewline)
+      .map { $0.trimmingCharacters(in: .whitespaces) }
+      .filter { !$0.isEmpty }
+      .joined(separator: " ")
+    return title.isEmpty ? url.displayName : title
+  }
+
   /// An http(s) URL with a host; a bare `example.com/path` gets `https://`. A one-word host
-  /// (`http://wiki`) is accepted only with its scheme typed.
+  /// (`http://wiki`) is accepted only with its scheme typed. Whitespace is trimmed from the ends
+  /// and refused inside, as are control and invisible format characters.
   static func validatedURL(_ text: String) -> URL? {
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    // The parser percent-encodes whitespace and invisible characters (a zero-width space from a
+    // paste), so the saved URL would open a different page than the one shown.
+    guard
+      !trimmed.unicodeScalars.contains(where: {
+        $0.properties.isWhitespace || [.control, .format].contains($0.properties.generalCategory)
+      })
+    else { return nil }
     // Only a leading scheme counts: "example.com/?next=http://x" is still bare.
     let isBare = trimmed.prefixMatch(of: /[a-z][a-z0-9+.-]*:\/\//.ignoresCase()) == nil
     // The lenient parse turns an internationalised host into punycode (bücher.de).

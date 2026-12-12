@@ -57,15 +57,6 @@ import Testing
     #expect(hub.selectedWorkspace?.name == selected)
   }
 
-  @Test func `moving the selection saves a typed name first`() {
-    hub.nameDraft = "Hooli"
-
-    hub.moveSelection(by: -1)
-
-    #expect(hub.store.workspaces.map(\.name) == ["Acme", "Globex", "Hooli"])
-    #expect(hub.selectedWorkspace?.name == "Globex")
-  }
-
   @Test func `a typed name is saved before a duplicate and before selecting another workspace`()
     throws
   {
@@ -79,6 +70,29 @@ import Testing
     hub.selection = initech.id
     #expect(hub.store.workspaces.map(\.name) == ["Acme", "Globex", "Hooli", "Pied Piper"])
     #expect(hub.nameDraft == "Hooli")
+  }
+
+  @Test func `a refused typed name stops a duplicate and stays in the name field`() throws {
+    let initech = try #require(hub.selectedWorkspace)
+    hub.nameDraft = "acme"
+
+    hub.duplicate(initech)
+
+    #expect(hub.store.workspaces.map(\.name) == ["Acme", "Globex", "Initech"])
+    #expect(hub.selection == initech.id)
+    #expect(hub.nameDraft == "acme")
+    #expect(hub.nameError == .duplicate)
+  }
+
+  @Test func `a name refused earlier and valid now is saved before a duplicate`() throws {
+    let initech = try #require(hub.selectedWorkspace)
+    hub.nameDraft = "acme"
+    hub.commitName()
+    hub.delete(try #require(hub.store.workspaces.first))
+
+    hub.duplicate(initech)
+
+    #expect(hub.store.workspaces.map(\.name) == ["Globex", "acme", "acme copy"])
   }
 
   @Test func `a duplicate numbers a name only inside its copy series`() throws {
@@ -105,6 +119,27 @@ import Testing
 
     #expect(hub.nameError == .duplicate)
     #expect(hub.selectedWorkspace?.name == "Initech")
+  }
+
+  @Test(
+    arguments: [
+      ("acme", "Acme", nil), ("acme", "Globex", .duplicate), ("", "Acme", .empty),
+    ] as [(String, String, Workspace.NameError?)])
+  func `a refused name's error stays only while the name is still refused`(
+    typed: String, deleted: String, error: Workspace.NameError?
+  ) throws {
+    hub.nameDraft = typed
+    hub.commitName()
+
+    hub.delete(try #require(hub.store.workspaces.first { $0.name == deleted }))
+
+    #expect(hub.nameError == error)
+  }
+
+  @Test func `a clashing name shows no error until it is saved`() {
+    hub.nameDraft = "acme"
+
+    #expect(hub.nameError == nil)
   }
 
   @Test func `asking to delete saves a typed name first`() throws {

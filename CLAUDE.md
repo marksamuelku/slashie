@@ -58,6 +58,10 @@ The one place kit skills and agents read project facts from. Change a fact here,
   - A fresh ad-hoc build has no Accessibility or Full Disk Access grant, and QA can't grant one
     unattended. Test the refused path for real; list the granted path under "not checked" for
     the person.
+  - Never launch anything that raises a system dialog outside the QA PID, such as a damaged or
+    unsigned app fixture: Finder's "may be damaged or incomplete" alert lands on the person's
+    screen, every round (seen on #5's QA). Test a failed app launch with an app path that
+    doesn't exist, and list the damaged-app case under "not checked".
 - **Copy into worktrees:** none (gitignored files a new worktree needs)
 - **Runner:** herdr
   <!-- To switch, edit this line, then commit and push it to the main branch before the next

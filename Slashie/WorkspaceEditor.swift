@@ -72,9 +72,9 @@ struct WorkspaceEditor: View {
           .font(.headlineLg)
           .foregroundStyle(Color(.neutralText))
           .focused($isNameFocused)
-          .onSubmit(hub.commitName)
+          .onSubmit { hub.commitName() }
           .onChange(of: isNameFocused) { if !isNameFocused { hub.commitName() } }
-          .onChange(of: hub.nameDraft) { hub.nameError = nil }
+          .onChange(of: hub.nameDraft) { hub.isNameRefused = false }
         if let nameError = hub.nameError {
           Label(nameError.message, systemImage: "exclamationmark.circle")
             .font(.bodySm)
@@ -175,6 +175,7 @@ private struct TabRow: View {
           OpenProblem(message: problem)
         } else {
           Text(tab.url.displayAddress).font(.monoSm).foregroundStyle(Color(.onSurfaceVariant))
+            .truncationMode(.middle)
         }
       }
       .lineLimit(1)

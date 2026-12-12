@@ -9,13 +9,22 @@ final class Hub {
     willSet { commitName() }
     didSet {
       nameDraft = selectedWorkspace?.name ?? ""
-      nameError = nil
+      isNameRefused = false
     }
   }
   /// The selected workspace's name as typed in the editor. It lives here, not in the editor, so
   /// every action that reads the workspace (duplicate, selecting another) saves it first.
   var nameDraft: String
-  var nameError: Workspace.NameError?
+  /// The last save of `nameDraft` was refused. Editing the name field clears it.
+  var isNameRefused = false
+  /// Re-checked against the current list, so the error goes once the clashing workspace does.
+  var nameError: Workspace.NameError? {
+    guard isNameRefused,
+      case .failure(let error) = Workspace.validatedName(
+        nameDraft, excluding: selection, among: store.workspaces)
+    else { return nil }
+    return error
+  }
   var isCreatingWorkspace = false
   var isAddingTab = false
   var editingApp: Item?
@@ -86,22 +95,26 @@ final class Hub {
     selection = workspace.id
   }
 
-  /// Saves `nameDraft` to the selected workspace, or sets `nameError` and saves nothing.
-  func commitName() {
+  /// Saves `nameDraft` to the selected workspace, or sets `isNameRefused` and saves nothing.
+  /// Returns false when the name was refused.
+  @discardableResult func commitName() -> Bool {
     guard let index = store.workspaces.firstIndex(where: { $0.id == selection }),
       store.workspaces[index].name != nameDraft
-    else { return }
+    else { return true }
     switch Workspace.validatedName(nameDraft, excluding: selection, among: store.workspaces) {
     case .success(let name):
       store.workspaces[index].name = name
       nameDraft = name
-    case .failure(let error):
-      nameError = error
+      return true
+    case .failure:
+      isNameRefused = true
+      return false
     }
   }
 
+  /// Does nothing while the name field holds a refused name, so the typed text and its error stay.
   func duplicate(_ workspace: Workspace) {
-    commitName()
+    guard commitName() else { return }
     let current = store.workspaces.first { $0.id == workspace.id } ?? workspace
     add(current.duplicated(among: store.workspaces))
   }

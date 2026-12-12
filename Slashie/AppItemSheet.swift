@@ -6,8 +6,14 @@ struct AppItemSheet: View {
 
   @State private var app: AppItem
   @State private var urlText = ""
-  @State private var urlIsInvalid = false
+  @State private var addProblem: AddProblem?
+  // Counts adds of something already listed: a repeat add leaves addProblem unchanged, so this is
+  // what scrolls its row back into view.
+  @State private var listedAdds = 0
+  @FocusState private var isNoteFocused: Bool
   @Environment(\.dismiss) private var dismiss
+
+  private var urlIsBlank: Bool { urlText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
   init(app: AppItem, save: @escaping (AppItem) -> Void) {
     self.save = save
@@ -31,8 +37,9 @@ struct AppItemSheet: View {
           } else {
             // Scrolls past about six rows, so a long list can't push Done off the screen.
             ScrollView {
-              VStack(alignment: .leading, spacing: 8) {
+              VStack(alignment: .leading, spacing: 0) {
                 ForEach(app.opens, id: \.self) { url in
+                  let isSelected = addProblem == .alreadyListed(url)
                   HStack(spacing: 8) {
                     if url.isFileURL {
                       AppIcon(url: url, size: 16)
@@ -40,6 +47,7 @@ struct AppItemSheet: View {
                       Image(systemName: "link").frame(width: 16)
                     }
                     Text(url.displayName).lineLimit(1).truncationMode(.middle)
+                      .accessibilityAddTraits(isSelected ? .isSelected : [])
                     Spacer()
                     Button("Remove \(url.displayName)", systemImage: "trash") {
                       app.opens.removeAll { $0 == url }
@@ -49,6 +57,14 @@ struct AppItemSheet: View {
                     .help("Remove")
                   }
                   .font(.bodySm)
+                  .padding(4)
+                  .background(
+                    isSelected ? Color(.surfaceContainerLowest) : .clear, in: .rect(cornerRadius: 6)
+                  )
+                  .overlay(
+                    RoundedRectangle(cornerRadius: 6)
+                      .strokeBorder(isSelected ? Color(.outlineVariant) : .clear)
+                  )
                 }
               }
             }
@@ -58,11 +74,11 @@ struct AppItemSheet: View {
           HStack {
             Button("Add Files or Folders…") { addFiles() }
             TextField("Or a URL, like example.com/board", text: $urlText)
-              .onSubmit { urlText.trimmingCharacters(in: .whitespaces).isEmpty ? done() : addURL() }
-              .onChange(of: urlText) { urlIsInvalid = false }
-            Button("Add URL", action: addURL).disabled(urlText.isEmpty)
+              .onSubmit { urlIsBlank ? done() : addURL() }
+              .onChange(of: urlText) { addProblem = nil }
+            Button("Add URL", action: addURL).disabled(urlIsBlank)
           }
-          if urlIsInvalid {
+          if addProblem == .invalidURL {
             Label(
               "Enter a web address, like example.com/board.", systemImage: "exclamationmark.circle"
             )
@@ -74,12 +90,39 @@ struct AppItemSheet: View {
         .onChange(of: app.opens) { old, new in
           if new.count > old.count, let added = new.last { proxy.scrollTo(added) }
         }
+        .onChange(of: listedAdds) {
+          if case .alreadyListed(let url) = addProblem { proxy.scrollTo(url) }
+        }
       }
 
       VStack(alignment: .leading, spacing: 8) {
         Text("Note").font(.titleMd)
-        TextField("Channels, accounts, anything to remember", text: $app.note, axis: .vertical)
-          .lineLimit(3...6)
+        // A TextEditor, not a vertical TextField: Return in that field runs Done instead of
+        // starting a new line.
+        TextEditor(text: $app.note)
+          .font(.body)
+          .scrollContentBackground(.hidden)
+          .focused($isNoteFocused)
+          .padding(.vertical, 4)
+          // A fixed height: sized to its text, the editor sometimes reported a wrong height on the
+          // sheet's first layout, and the URL field took up the difference.
+          .frame(height: 72)
+          .overlay(alignment: .topLeading) {
+            if app.note.isEmpty {
+              Text("Channels, accounts, anything to remember")
+                .foregroundStyle(Color(nsColor: .placeholderTextColor))
+                .padding(.leading, 5)
+                .padding(.top, 4)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+          }
+          .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 6))
+          .overlay {
+            RoundedRectangle(cornerRadius: 6)
+              .strokeBorder(isNoteFocused ? Color(.accent) : Color(.outlineVariant))
+          }
+          .accessibilityLabel("Note")
       }
 
       HStack {
@@ -97,9 +140,9 @@ struct AppItemSheet: View {
   }
 
   private func done() {
-    if !urlText.trimmingCharacters(in: .whitespaces).isEmpty {
+    if !urlIsBlank {
       addURL()
-      if urlIsInvalid { return }
+      if addProblem == .invalidURL { return }
     }
     save(app)
     dismiss()
@@ -111,15 +154,30 @@ struct AppItemSheet: View {
     panel.allowsMultipleSelection = true
     panel.prompt = "Add"
     guard panel.runModal() == .OK else { return }
-    app.opens += panel.urls.filter { !app.opens.contains($0) }
+    if let listed = app.addFiles(panel.urls) {
+      addProblem = .alreadyListed(listed)
+      listedAdds += 1
+    } else {
+      addProblem = nil
+    }
   }
 
   private func addURL() {
     guard let url = TabItem.validatedURL(urlText) else {
-      urlIsInvalid = true
+      addProblem = .invalidURL
       return
     }
-    if !app.opens.contains(url) { app.opens.append(url) }
-    urlText = ""
+    if let listed = app.addWebURL(url) {
+      addProblem = .alreadyListed(listed)
+      listedAdds += 1
+    } else {
+      urlText = ""
+    }
+  }
+
+  /// Why the last add added nothing. A typed URL stays in the field until it changes.
+  private enum AddProblem: Equatable {
+    case invalidURL
+    case alreadyListed(URL)
   }
 }
