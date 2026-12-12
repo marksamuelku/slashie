@@ -16,9 +16,9 @@ struct AppCardTests {
 
   @Test(arguments: [
     ("HTTPS://example.com/board", "example.com/board"),
-    ("http://example.com/board", "http://example.com/board"),
+    ("HTTP://Example.COM/Board", "http://Example.COM/Board"),
   ])
-  func `display name drops only an https scheme`(url: String, expected: String) throws {
+  func `display name drops https and lowercases http`(url: String, expected: String) throws {
     #expect(try #require(URL(string: url)).displayName == expected)
   }
 }
