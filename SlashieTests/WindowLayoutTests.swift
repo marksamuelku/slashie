@@ -43,6 +43,11 @@ struct WindowLayoutTests {
       onStudio, TargetDisplay(id: builtIn.id, name: builtIn.name), [builtIn, studio],
       CGRect(x: 720, y: 25, width: 720, height: 781.875)
     ),
+    // A target display that isn't connected falls back to the saved display.
+    (
+      onStudio, TargetDisplay(id: UUID(), name: "LG UltraFine"), [builtIn, studio],
+      CGRect(x: 2720, y: 25, width: 1280, height: 1390)
+    ),
     // A window larger than the visible frame is moved, then shrunk, to lie inside it.
     (
       saved(on: builtIn, CGRect(x: 0, y: 0, width: 1440, height: 900)), nil, [builtIn, studio],
@@ -91,6 +96,44 @@ struct WindowLayoutTests {
       WindowLayout.placement(
         saved: nil, currentSize: CGSize(width: 1000, height: 700), target: nil,
         displays: [Self.builtIn, Self.studio]) == nil)
+  }
+
+  @Test func `the picker lists each connected display by name`() {
+    let choices = Display.pickerChoices(target: nil, connected: [Self.builtIn, Self.studio])
+
+    #expect(choices.map(\.label) == ["Built-in Retina Display", "Studio Display"])
+    #expect(choices.map(\.display.id) == [Self.builtIn.id, Self.studio.id])
+  }
+
+  @Test func `two connected displays with one name are numbered in screen order`() {
+    let left = Display(
+      id: UUID(), name: "Studio Display", frame: Self.studio.frame,
+      visibleFrame: Self.studio.visibleFrame)
+
+    let choices = Display.pickerChoices(
+      target: nil, connected: [Self.builtIn, Self.studio, left])
+
+    #expect(
+      choices.map(\.label) == ["Built-in Retina Display", "Studio Display 1", "Studio Display 2"])
+    // The saved name is the display's own, without the number.
+    #expect(choices.map(\.display.name) == [Self.builtIn.name, "Studio Display", "Studio Display"])
+  }
+
+  @Test func `a target that isn't connected is listed last with its saved name`() {
+    let gone = TargetDisplay(id: UUID(), name: "LG UltraFine")
+
+    let choices = Display.pickerChoices(target: gone, connected: [Self.builtIn])
+
+    #expect(choices.map(\.label) == ["Built-in Retina Display", "LG UltraFine (Not Connected)"])
+    #expect(choices.last?.display == gone)
+  }
+
+  @Test func `a connected target is listed once, under its current name`() {
+    let renamed = TargetDisplay(id: Self.studio.id, name: "Old Name")
+
+    let choices = Display.pickerChoices(target: renamed, connected: [Self.builtIn, Self.studio])
+
+    #expect(choices.map(\.label) == ["Built-in Retina Display", "Studio Display"])
   }
 
   @Test(arguments: [

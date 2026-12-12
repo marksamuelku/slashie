@@ -46,9 +46,23 @@ struct LauncherTests {
 
     #expect(
       plan.apps == [
-        .init(item: slack.id, name: "Slack", app: installed, opens: [ledger], frame: frame)
+        .init(
+          item: slack.id, name: "Slack", app: installed, opens: [ledger], frame: frame,
+          display: nil)
       ])
     #expect(plan.failures == [gone.id: "Gone wasn’t found at /nowhere/Gone.app."])
+  }
+
+  @Test func `each app carries its group's target display`() {
+    let studio = TargetDisplay(id: UUID(), name: "Studio Display")
+    let slack = Item(kind: .app(AppItem(url: installed, name: "Slack")))
+    let mail = Item(kind: .app(AppItem(url: installed, name: "Mail")))
+
+    let plan = LaunchPlan(
+      [LaunchGroup(display: studio, items: [slack]), LaunchGroup(items: [mail])],
+      browserProfile: nil, installed: [], browsers: [])
+
+    #expect(plan.apps.map(\.display) == [studio, nil])
   }
 
   @Test func `enabled tabs open in order in a new window of the Chromium profile`() {
