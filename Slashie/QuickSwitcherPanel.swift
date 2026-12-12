@@ -84,6 +84,8 @@ private struct QuickSwitcherView: View {
   @Environment(\.openWindow) private var openWindow
   @Environment(\.openSettings) private var openSettings
 
+  private static let resultsTop = "resultsTop"
+
   private var results: QuickSwitcher.Results {
     QuickSwitcher.results(for: query, workspaces: hub.store.workspaces)
   }
@@ -111,10 +113,20 @@ private struct QuickSwitcherView: View {
                 section("COMMANDS", rows: results.commands.map(QuickSwitcher.Row.command))
               }
             }
+            .id(Self.resultsTop)
           }
           .frame(maxHeight: 400)
           .fixedSize(horizontal: false, vertical: true)
-          .onChange(of: selection) { proxy.scrollTo(selection) }
+          // Scrolling to a row only brings the row into view: the first enabled row, and a new
+          // query, scroll to the top so the section header above shows too.
+          .onChange(of: selection) {
+            if selection == QuickSwitcher.firstSelection(in: results.rows) {
+              proxy.scrollTo(Self.resultsTop, anchor: .top)
+            } else {
+              proxy.scrollTo(selection)
+            }
+          }
+          .onChange(of: query) { proxy.scrollTo(Self.resultsTop, anchor: .top) }
         }
       }
       divider
