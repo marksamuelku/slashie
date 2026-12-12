@@ -71,7 +71,8 @@ A card under the Browser Profile card, in the inspector's card style:
 - Documents handed to an app that is already running: the window placed is one that appears after
   the open, not the app's old front window. Slashie waits up to 10 s for a window the app didn't
   have before, then places the frontmost of those, even when an old window is in front of it. When
-  none appears (the document was already open), nothing is placed.
+  none appears, nothing is placed: the document was already open, or the app showed it in a window
+  it already had (an editor that adds it as a tab).
 - A window in full screen or minimized is left alone.
 - A window that refuses the size (a fixed-size window) still gets the position.
 - The front window is the app's main window, else its focused window, else its first window.

@@ -129,7 +129,11 @@ launch group targets a display, is waited on, off the main actor, for up to 10 s
 front window (main, else focused, else first); that window, unless full screen or minimized, gets
 the frame the placement function returns for its group's target display and the connected
 displays (`NSScreen` frames flipped once into Accessibility's top-left coordinates), its position
-and size set apart so a fixed-size window still moves. A group that targets a display has its
+and size set apart so a fixed-size window still moves. An app handed documents has its
+Accessibility windows read before the open, when it is running, and waits instead for a window
+not among them; it places the frontmost new window, read again 0.5 s after the first shows, and
+nothing when no new window appears (a document already open, or shown in a window the app already
+had). A group that targets a display has its
 tabs window moved there the same way. The browser's on-screen window list is read by bundle id
 right before the group's launch, and again 0.5 s after a new window shows (looked for up to
 10 s, the last group included), so a session restored window by window counts as several. Only
