@@ -22,7 +22,7 @@ Mockup: `docs/design/mockups/capture-session.html`. Builds on `launch-groups.md`
   which macOS asks for the first time; telling one profile's windows from another's needs
   Accessibility. Each missing grant costs only its part of the capture, with a note.
 
-## How tabs are read (unverified)
+## How tabs are read
 
 Record 0007 found that a Chromium window's Accessibility title ends with its profile's
 display name, and that the browsers' AppleScript `window` class has no profile property. So no one
@@ -31,13 +31,12 @@ source gives a window's tabs and its profile:
 - Each window's tabs (title, URL) and bounds come from the browser's AppleScript, which needs the
   Automation permission for that browser.
 - Each window's profile comes from its Accessibility title suffix, as in `switch-behavior.md`.
-- The two are joined by window bounds (AppleScript's `bounds` against Accessibility's position and
-  size), with the active tab's title as the window title's prefix to break ties.
-
-This join hasn't been tried. The first capture ticket checks it on Chrome and Edge with two
-profiles and two windows each, including two windows at the same bounds, and writes a decision
-record with what it found before the sheet is built on it. Brave is the same Chromium code,
-unverified, as in record 0005.
+- The two are joined as record 0010 decides, checked on Chrome and Edge: by window bounds and
+  minimized state, then by the active tab's title as the window title's prefix, then by window
+  order when tied windows still span profiles. Both reads address the browser by process ID.
+  Brave is the same Chromium code, unverified, as in record 0005.
+- Private windows (AppleScript `mode` `incognito`) are skipped. A window the join can't place,
+  such as one on another Space or in full screen, has no profile, and its tabs aren't listed.
 
 ## What the person sees and does
 
@@ -174,8 +173,9 @@ Unit tests over pure code:
   tabs already in the workspace unchecked.
 - The profile picker's default: the workspace's own profile, else the frontmost window's, else
   None; a Safari workspace's is Safari, with no tabs listed.
-- Joining AppleScript windows to Accessibility windows by bounds, with the title tie-break, on
-  recorded inputs.
+- Joining AppleScript windows to Accessibility windows as record 0010 decides, on recorded inputs:
+  a bounds tie broken by title, a tie of the same profile, a mixed-profile tie broken by order, an
+  empty active tab title, a private window, and a window with no Accessibility match.
 
 QA (no grants on a QA build): the sheet opens from the File menu and the quick switcher, lists
 running apps with "Position needs Accessibility", shows "Couldn’t read <browser>’s profiles." in
@@ -192,4 +192,7 @@ With Accessibility granted to the build:
 - The first capture asks for Automation of Chrome; refusing shows the Automation note.
 - Saved frames match where the windows were: open the workspace on another day and they come back
   there.
+- One window of each profile at the same place, showing the same page: click between them, then
+  capture; each profile lists its own window's tabs (record 0010's order key).
+- A window on a second display: its tabs are listed under its profile.
 - Repeat with Edge, and Brave if installed.
