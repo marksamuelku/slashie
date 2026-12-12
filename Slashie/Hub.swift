@@ -329,6 +329,7 @@ final class Hub {
       current.failed.insert(item)
       self.place(current)
     }
+    guard group == nil else { return }
     let behavior = workspace.switchBehavior ?? settings.switchBehavior
     let running = NSWorkspace.shared.runningApplications
     let touched = behavior.apps(
