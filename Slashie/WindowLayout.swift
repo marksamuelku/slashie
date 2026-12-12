@@ -101,17 +101,19 @@ enum WindowLayout {
   }
 
   /// Waits up to 10 s for the app to have a window not in `shown` and places the frontmost
-  /// such window, from `saved` or onto `target`. A window in full screen or minimized is left
-  /// alone, and so is an app that shows no new window: some open with none, and a document
-  /// already open adds none.
+  /// such window, from `saved` or onto `target`. `shown` is nil when the app was handed no
+  /// documents, and the app's windows from before the open when it was. A window in full screen
+  /// or minimized is left alone, and so is an app that shows no new window: some open with none,
+  /// and a document already open adds none.
   static func place(
-    _ saved: WindowFrame?, target: TargetDisplay?, pid: pid_t, shown: Set<AXUIElement>,
+    _ saved: WindowFrame?, target: TargetDisplay?, pid: pid_t, shown: Set<AXUIElement>?,
     displays: [Display]
   ) async {
     let app = AXUIElementCreateApplication(pid)
     let read = {
       newFront(
-        frontWindow(of: pid), windows: attribute(app, kAXWindowsAttribute) ?? [], shown: shown)
+        frontWindow(of: pid), windows: attribute(app, kAXWindowsAttribute) ?? [],
+        shown: shown ?? [])
     }
     let deadline = ContinuousClock.now + .seconds(10)
     var window = read()
@@ -119,7 +121,7 @@ enum WindowLayout {
       try? await Task.sleep(for: .milliseconds(200))
       window = read()
     }
-    if window != nil, !shown.isEmpty {
+    if window != nil, shown != nil {
       // Several documents open one after another; reading again after a pause takes the one left
       // in front. A document that opens later than the pause is left where it opens.
       try? await Task.sleep(for: .milliseconds(500))

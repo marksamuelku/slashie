@@ -122,15 +122,15 @@ extension LaunchPlan {
         let placing = canPlace && (app.frame != nil || app.display != nil)
         // A running app opens the documents in a new window, so the window to place is one it
         // didn't have before. By resolved path: a saved bundle URL ends in a slash.
-        let shown =
-          if placing, !app.opens.isEmpty,
-            let pid = NSWorkspace.shared.runningApplications.first(where: {
-              $0.bundleURL?.resolvingSymlinksInPath().path == app.app.resolvingSymlinksInPath().path
-            })?.processIdentifier
-          {
+        let shown: Set<AXUIElement>? =
+          if !placing || app.opens.isEmpty {
+            nil
+          } else if let pid = NSWorkspace.shared.runningApplications.first(where: {
+            $0.bundleURL?.resolvingSymlinksInPath().path == app.app.resolvingSymlinksInPath().path
+          })?.processIdentifier {
             await WindowLayout.windows(of: pid)
           } else {
-            Set<AXUIElement>()
+            []
           }
         // A running app is brought forward and handed its documents, not launched again.
         let running: NSRunningApplication

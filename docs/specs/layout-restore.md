@@ -123,8 +123,9 @@ visible frames. It returns the frame to set, or nothing.
 
 - Two displays with the same name are told apart by their UUID.
 - An app listed in two groups of one workspace can't happen: an app is one item, in one group.
-- Several documents handed to a running app: only one window is placed, the frontmost of the new
-  windows, read again 0.5 s after the first one shows, so the one left in front wins. A document
+- Several documents handed to an app, running or launched by the open: only one window is placed,
+  the frontmost of the new windows, read again 0.5 s after the first one shows, so the one left in
+  front wins. A document
   whose window shows later than that stays where it opens.
 - An app with several windows: only the front window is placed (`PRODUCT.md`'s "Restore more than
   each app's front window" is under What it won't do).
