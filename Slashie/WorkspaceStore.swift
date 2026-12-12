@@ -50,21 +50,28 @@ final class WorkspaceStore {
     }
   }
 
-  // Renamed rather than left in place, so the next save can't overwrite it.
+  // Renamed rather than left in place, so the next save can't overwrite it. A name already taken
+  // (a second unreadable file in the same second) gets a number.
   // ponytail: if the rename itself fails, the next save overwrites the file; it only logs.
-  private static func keepAside(_ fileURL: URL) -> URL? {
+  static func keepAside(_ fileURL: URL) -> URL? {
     // Local time: the banner shows the name.
     let stamp = Date.now.formatted(
       Date.ISO8601FormatStyle(timeZone: .current).year().month().day()
         .time(includingFractionalSeconds: false).timeSeparator(.omitted))
-    let aside = fileURL.deletingLastPathComponent()
-      .appending(path: "workspaces-unreadable-\(stamp).json")
-    do {
-      try FileManager.default.moveItem(at: fileURL, to: aside)
-      return aside
-    } catch {
-      log.fault("Could not keep the unreadable file aside: \(error)")
-      return nil
+    let base = "\(fileURL.deletingPathExtension().lastPathComponent)-unreadable-\(stamp)"
+    var number = 1
+    while true {
+      let aside = fileURL.deletingLastPathComponent()
+        .appending(path: "\(base)\(number == 1 ? "" : "-\(number)").json")
+      do {
+        try FileManager.default.moveItem(at: fileURL, to: aside)
+        return aside
+      } catch CocoaError.fileWriteFileExists {
+        number += 1
+      } catch {
+        log.fault("Could not keep the unreadable file aside: \(error)")
+        return nil
+      }
     }
   }
 

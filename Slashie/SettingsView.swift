@@ -3,6 +3,7 @@ import SwiftUI
 
 struct SettingsView: View {
   let hub: Hub
+  let settings: AppSettings
 
   var body: some View {
     TabView {
@@ -10,7 +11,7 @@ struct SettingsView: View {
         BrowserProfilesSettings(workspaces: hub.store.workspaces)
       }
       Tab("General", systemImage: "slider.horizontal.3") {
-        GeneralSettings()
+        GeneralSettings(settings: settings)
       }
       Tab("Shortcuts", systemImage: "keyboard") {
         ShortcutsSettings(hub: hub)
@@ -219,6 +220,7 @@ private struct UnreadableRow: View {
 }
 
 private struct GeneralSettings: View {
+  @Bindable var settings: AppSettings
   // Read from the system each time, never stored: the person can also change it in Login Items.
   @State private var launchesAtLogin = false
   @State private var launchAtLoginProblem: String?
@@ -233,34 +235,53 @@ private struct GeneralSettings: View {
           .font(.bodySm)
           .foregroundStyle(Color(.onSurfaceVariant))
       }
-      VStack(alignment: .leading, spacing: 8) {
+      VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 8) {
+          HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+              Text("Launch Slashie at Login")
+                .font(.titleMd)
+                .foregroundStyle(Color(.neutralText))
+              Text("Keep the menu bar switcher ready whenever you start your Mac.")
+                .font(.bodySm)
+                .foregroundStyle(Color(.onSurfaceVariant))
+            }
+            Spacer()
+            // A closure, not the method: CI's Swift 6.3.3 crashes in IRGen on the method reference.
+            Toggle(
+              "Launch Slashie at Login",
+              isOn: Binding(get: { launchesAtLogin }, set: { setLaunchesAtLogin($0) })
+            )
+            .toggleStyle(.switch)
+            .tint(Color(.primary))
+            .labelsHidden()
+          }
+          if let launchAtLoginProblem {
+            Label(launchAtLoginProblem, systemImage: "exclamationmark.triangle")
+              .font(.bodySm)
+              .foregroundStyle(Color(.error))
+              .fixedSize(horizontal: false, vertical: true)
+          }
+        }
+        .padding(16)
+        Divider().overlay(Color(.outlineVariant))
         HStack(spacing: 12) {
           VStack(alignment: .leading, spacing: 4) {
-            Text("Launch Slashie at Login")
+            Text("Show Active Workspace in Menu Bar")
               .font(.titleMd)
               .foregroundStyle(Color(.neutralText))
-            Text("Keep the menu bar switcher ready whenever you start your Mac.")
+            Text("Shows the active workspace’s name beside the Slashie icon.")
               .font(.bodySm)
               .foregroundStyle(Color(.onSurfaceVariant))
           }
           Spacer()
-          // A closure, not the method: CI's Swift 6.3.3 crashes in IRGen on the method reference.
-          Toggle(
-            "Launch Slashie at Login",
-            isOn: Binding(get: { launchesAtLogin }, set: { setLaunchesAtLogin($0) })
-          )
-          .toggleStyle(.switch)
-          .tint(Color(.primary))
-          .labelsHidden()
+          Toggle("Show Active Workspace in Menu Bar", isOn: $settings.showsActiveWorkspaceInMenuBar)
+            .toggleStyle(.switch)
+            .tint(Color(.primary))
+            .labelsHidden()
         }
-        if let launchAtLoginProblem {
-          Label(launchAtLoginProblem, systemImage: "exclamationmark.triangle")
-            .font(.bodySm)
-            .foregroundStyle(Color(.error))
-            .fixedSize(horizontal: false, vertical: true)
-        }
+        .padding(16)
       }
-      .padding(16)
       .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 6))
       .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(.outlineVariant)))
     }

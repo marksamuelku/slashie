@@ -12,7 +12,7 @@ docs/decisions/, not here.
 One native macOS app (SwiftUI, with AppKit where SwiftUI falls short), built from `project.yml`
 by XcodeGen. Today it is the hub window, where workspaces are created, edited, saved and opened,
 a Settings window that lists browser profiles and the workspaces using each, turns launch at
-login on and off through `SMAppService` (read from the system, not stored) and sets the hotkeys, a menu bar popover, and a global hotkey per workspace. The parts listed as planned don't exist yet; a PR
+login on and off through `SMAppService` (read from the system, not stored), turns the active workspace's name in the menu bar on and off, and sets the hotkeys, a menu bar item and its popover, and a global hotkey per workspace. The parts listed as planned don't exist yet; a PR
 that adds one moves it from planned to real.
 
 ## Parts
@@ -21,12 +21,13 @@ that adds one moves it from planned to real.
 |---|---|---|
 | App | `Slashie/` | the app entry and every screen |
 | Workspace store | `Slashie/WorkspaceStore.swift`, `Slashie/Workspace.swift` | the workspace model and the JSON file it is saved to |
+| App settings | `Slashie/AppSettings.swift` | the app-wide settings and their JSON file |
 | Hub | `Slashie/Hub.swift`, `Slashie/HubView.swift`, `Slashie/WorkspaceEditor.swift`, `Slashie/BrowserProfileCard.swift`, `Slashie/FloatingToast.swift` and the sheets | the one window: sidebar, editor, the inspector's browser profile card, selection, the menu bar commands and the "Opening …" toast, which shows in a panel at the screen's bottom-right when the window isn't in view |
 | Launcher | `Slashie/Launcher.swift` | the launch plan (what opens, with which arguments, in which profile, and what can't) as plain data, and running it |
 | Design tokens | `Slashie/Assets.xcassets`, `Slashie/Tokens.swift` | `DESIGN.md`'s colours (one colour set per token, light and dark) and type sizes |
 | Profile detection | `Slashie/BrowserProfiles.swift` | finding installed Chromium browsers (Chrome, Brave, Edge) and reading their profiles |
 | Global hotkeys | `Slashie/Hotkey.swift`, `Slashie/GlobalHotkeys.swift`, `Slashie/HotkeyRecorder.swift` | a workspace's key combo and its defaults, registering every combo with Carbon (`docs/decisions/0006-global-hotkeys-with-carbon.md`), and the recorder the inspector and Settings › Shortcuts share |
-| Menu bar popover | `Slashie/MenuBarPopover.swift` | the menu bar item's window: the workspaces, filtered, each with its Open button |
+| Menu bar popover | `Slashie/MenuBarPopover.swift` | the menu bar item, with the active workspace's name when Settings turns it on, and its window: the workspaces, filtered, each with its Open button |
 | Window layout | `Slashie/WindowLayout.swift`, `Slashie/WindowLayoutCard.swift` | the connected displays, where a saved window frame goes (a pure placement function), reading and setting apps' front windows through Accessibility, and the inspector's Window Layout card |
 | Permission helper | `Slashie/PermissionHelper.swift` | the panel beside System Settings that Slashie is dragged from into a permission's list, and each permission's pane, copy and grant check |
 | Tests | `SlashieTests/` | Swift Testing tests, hosted in the app |
@@ -58,9 +59,16 @@ rewritten on every change. A file that can't be read is renamed to
 `workspaces-unreadable-<time>.json` beside it, never overwritten, and the hub says so.
 A test run (the app hosting the tests) uses a temporary file instead, never this one.
 
-Planned outside it: app-wide settings (the switch behavior default, the quick switcher's hotkey,
-onboarding done) in `settings.json` beside it
-(`docs/decisions/0008-app-settings-in-their-own-file.md`). The
+App-wide settings live in `settings.json` beside it, one JSON object, also written only by the
+app (`docs/decisions/0008-app-settings-in-their-own-file.md`). Today it holds
+`showsActiveWorkspaceInMenuBar` (default `false`). A missing key, or one whose value can't be
+decoded, takes its default and the others keep theirs; a file that isn't a JSON object is renamed
+to `settings-unreadable-<time>.json` beside it, never overwritten, and every setting takes its
+default. The whole file is rewritten on every change, so a key this build doesn't know is dropped.
+A test run uses a temporary file beside the temporary workspaces file.
+
+Planned in the settings file: the switch behavior default, the quick switcher's hotkey and
+onboarding done. The
 specs for the planned features are in `docs/specs/`.
 
 Browser profiles are read, never written, from each Chromium browser's `Local State` JSON file
@@ -103,7 +111,9 @@ screen, or its bottom-right corner is off the screen's visible frame or under an
 This is checked again each time the toast changes, as when a failure is counted, since the apps
 the open brings forward can cover the hub after the toast first shows.
 The menu bar popover's Open and a workspace's hotkey run the same open, and mark that workspace
-active until another opens.
+active until another opens. With "Show Active Workspace in Menu Bar" on, the menu bar item shows
+that workspace's name beside the icon, cut in the middle past 20 characters, and only the icon
+once the workspace is deleted.
 
 Window layout: with Accessibility granted, each opened app that has a saved frame is waited on,
 off the main actor, for up to 10 s until it has a front window (main, else focused, else first);

@@ -8,7 +8,7 @@ meaning changes. Alphabetical.
 
 | Term | Meaning | Avoid |
 |---|---|---|
-| Active workspace | The workspace opened last since Slashie started; the menu bar popover marks it. | current, running workspace |
+| Active workspace | The workspace opened last since Slashie started; the menu bar popover marks it, and the menu bar item can show its name. | current, running workspace |
 | Browser profile | The Chromium profile (Chrome, Brave, Edge) a workspace opens its tabs in. | account, persona |
 | Capture | Saving what is open right now (apps, window frames, profile tabs) into a workspace. | snapshot, import |
 | Focus mode | Hiding the apps of other workspaces; the "Hide others" switch behavior, or a one-off command. | do not disturb |
