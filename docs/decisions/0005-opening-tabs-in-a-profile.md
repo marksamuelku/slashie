@@ -1,4 +1,4 @@
-# 0004. Open tabs in a profile by launch arguments, and in Safari by Apple Events
+# 0005. Open tabs in a profile by launch arguments, and in Safari by Apple Events
 
 - **Date:** 2026-12-12
 - **Status:** accepted

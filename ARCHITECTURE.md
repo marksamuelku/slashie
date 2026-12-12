@@ -79,7 +79,7 @@ profiles again and builds a launch plan. Each enabled app whose bundle exists is
 documents through `NSWorkspace` (a running one is brought forward). The enabled tabs open in one
 new window: a Chromium browser is launched as a new instance with `--profile-directory` and
 `--new-window`, which hands them to the running browser; Safari gets an Apple Events script
-(`docs/decisions/0004-opening-tabs-in-a-profile.md`). An item that can't open (app gone,
+(`docs/decisions/0005-opening-tabs-in-a-profile.md`). An item that can't open (app gone,
 browser not installed, profile gone or unconfirmable, Automation refused) is marked with the
 reason in the editor until the next open, and the toast counts it. Planned: windows placed, the
 other workspaces kept, hidden or quit.
