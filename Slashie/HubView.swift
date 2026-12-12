@@ -57,6 +57,7 @@ struct HubView: View {
     .sheet(isPresented: $hub.isCreatingWorkspace) {
       NewWorkspaceSheet(hub: hub)
     }
+    .sheet(item: $hub.capture) { CaptureSheet(hub: hub, saveTo: $0.saveTo) }
     .confirmationDialog(
       // Verbatim: a workspace name never goes through a localized string, which reads Markdown.
       Text(verbatim: "Delete “\(hub.pendingDeletion?.name ?? "")”?"),

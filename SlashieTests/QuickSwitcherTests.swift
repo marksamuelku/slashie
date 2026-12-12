@@ -38,7 +38,8 @@ struct QuickSwitcherTests {
   }
 
   private static let commands = [
-    "New Workspace", "Focus Mode: Hide Other Workspaces", "Open Settings", "Open Slashie Window",
+    "New Workspace", "Capture Current Session", "Focus Mode: Hide Other Workspaces",
+    "Open Settings", "Open Slashie Window",
   ]
 
   @Test func `an empty query lists every workspace in sidebar order, then the commands`() {
@@ -78,7 +79,7 @@ struct QuickSwitcherTests {
     let results = Self.results(
       "", [Self.workspace("Globex"), Self.workspace("Acme", enabled: false)])
 
-    #expect(results.rows.map(\.isEnabled) == [true, false, true, true, true, true])
+    #expect(results.rows.map(\.isEnabled) == [true, false, true, true, true, true, true])
     #expect(results.rows[1].disabledReason == "Nothing turned on to open")
   }
 

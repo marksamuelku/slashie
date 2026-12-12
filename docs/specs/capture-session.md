@@ -66,8 +66,9 @@ A sheet at most 672 pt wide, titled "Capture Current Session" (`headline-md`) wi
 - **Apps** section, header "Apps" (`title-lg`) with "3 of 4 selected" (`mono-sm`). Each row: the
   app's icon, its name, its front window's title as the secondary line, then its position in
   `mono-sm` on the right ("Studio Display · 1280 × 1390"), then a checkbox.
-  - A minimized front window reads "Minimized", and an app with no window "No window": neither saves
-    a frame.
+  - A minimized front window reads "Minimized", one in full screen "Full screen", and an app with
+    no window "No window": none of them saves a frame. A full-screen frame would reopen stretched
+    over the visible frame, as Save Window Layout skips it (`layout-restore.md`).
   - Without Accessibility, the position reads "Position needs Accessibility" and no window title
     shows.
   - An app the picked workspace already lists says "In workspace" before its position.
@@ -98,8 +99,10 @@ A sheet at most 672 pt wide, titled "Capture Current Session" (`headline-md`) wi
 
 ### What is listed
 
-- Apps: running apps that show in the Dock (regular activation policy), except Slashie and every
-  browser (Chrome, Brave, Edge, Safari), in the order they were launched.
+- Apps: running apps that show in the Dock (regular activation policy) and run from an `.app`
+  bundle, except Slashie and every browser (Chrome, Brave, Edge, Safari), in the order they were
+  launched. A process with a Dock icon and no bundle, such as an emulator's binary, can't be
+  opened again, so it isn't listed.
 - Tabs: Chromium browsers only. Safari's tabs aren't captured (`PRODUCT.md` names Chromium profile
   windows).
 

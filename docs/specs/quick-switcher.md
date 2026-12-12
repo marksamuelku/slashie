@@ -62,7 +62,6 @@ pt". Builds on `launch-groups.md` (groups as results) and `switch-behavior.md` (
 
 - Focus Mode is disabled, dimmed with the secondary line "Open a workspace first", when no
   workspace is active. Without Accessibility it is disabled with "Needs Accessibility".
-- Capture Current Session is listed only once the capture sheet exists.
 
 ### Searching
 
