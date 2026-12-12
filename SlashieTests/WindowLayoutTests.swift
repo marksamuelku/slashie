@@ -45,7 +45,7 @@ struct WindowLayoutTests {
     ),
     // A target display that isn't connected falls back to the saved display.
     (
-      onStudio, TargetDisplay(id: UUID(), name: "LG UltraFine"), [builtIn, studio],
+      onStudio, TargetDisplay(id: UUID(), name: "Acme Monitor"), [builtIn, studio],
       CGRect(x: 2720, y: 25, width: 1280, height: 1390)
     ),
     // A window larger than the visible frame is moved, then shrunk, to lie inside it.
@@ -120,11 +120,11 @@ struct WindowLayoutTests {
   }
 
   @Test func `a target that isn't connected is listed last with its saved name`() {
-    let gone = TargetDisplay(id: UUID(), name: "LG UltraFine")
+    let gone = TargetDisplay(id: UUID(), name: "Acme Monitor")
 
     let choices = Display.pickerChoices(target: gone, connected: [Self.builtIn])
 
-    #expect(choices.map(\.label) == ["Built-in Retina Display", "LG UltraFine (Not Connected)"])
+    #expect(choices.map(\.label) == ["Built-in Retina Display", "Acme Monitor (Not Connected)"])
     #expect(choices.last?.display == gone)
   }
 
