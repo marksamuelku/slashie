@@ -129,7 +129,11 @@ launch group targets a display, is waited on, off the main actor, for up to 10 s
 front window (main, else focused, else first); that window, unless full screen or minimized, gets
 the frame the placement function returns for its group's target display and the connected
 displays (`NSScreen` frames flipped once into Accessibility's top-left coordinates), its position
-and size set apart so a fixed-size window still moves. Without the
+and size set apart so a fixed-size window still moves. A group that targets a display has its
+tabs window moved there the same way. The browser's on-screen window list is read by bundle id
+right before the group's launch, and again once a new window shows (up to 10 s, the last group
+included). Only when exactly one window is new is it moved, found as the one Accessibility window
+of its owning process with the same frame. Without the
 grant nothing is placed. "Save Window Layout" reads the front window of each of the workspace's
 apps that is running, matched by bundle path, and saves it against the display holding most of
 it. The hub reads the Accessibility grant again whenever Slashie becomes active.
@@ -148,5 +152,4 @@ other workspace. A pure function picks the running apps, matched by the bundle i
 from each item's bundle: those an enabled item of another workspace names, minus any the opening
 workspace lists (on or off), every browser, Slashie itself, and Finder when quitting. Hide calls
 the app's hide, only with Accessibility granted (read at the open); Quit asks it to quit normally,
-with or without the grant. Planned: a group's tabs window moved to its target display, and other
-workspaces' browser profile windows minimized or closed.
+with or without the grant. Planned: other workspaces' browser profile windows minimized or closed.

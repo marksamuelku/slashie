@@ -91,6 +91,15 @@ struct WindowLayoutTests {
         displays: [Self.builtIn, Self.studio]) == expected)
   }
 
+  @Test func `with no saved frame, a target that isn't connected centres on the main display`() {
+    #expect(
+      WindowLayout.placement(
+        saved: nil, currentSize: CGSize(width: 1000, height: 700),
+        target: TargetDisplay(id: UUID(), name: "Acme Monitor"),
+        displays: [Self.builtIn, Self.studio])
+        == CGRect(x: 220, y: 75, width: 1000, height: 700))
+  }
+
   @Test func `with no saved frame and no target display, nothing is placed`() {
     #expect(
       WindowLayout.placement(
