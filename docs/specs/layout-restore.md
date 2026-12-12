@@ -125,8 +125,7 @@ visible frames. It returns the frame to set, or nothing.
 - An app listed in two groups of one workspace can't happen: an app is one item, in one group.
 - Several documents handed to an app, running or launched by the open: only one window is placed,
   the frontmost of the new windows, read again 0.5 s after the first one shows, so the one left in
-  front wins. A document
-  whose window shows later than that stays where it opens.
+  front wins. A document whose window shows later than that stays where it opens.
 - An app with several windows: only the front window is placed (`PRODUCT.md`'s "Restore more than
   each app's front window" is under What it won't do).
 - An app that is already running with its window on the right display at the right frame is set
