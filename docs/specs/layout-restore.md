@@ -66,6 +66,10 @@ A card under the Browser Profile card, in the inspector's card style:
   it to have a front window, then sets that window's position and size.
 - An app that shows no window in 10 s is skipped, with no failure mark: some apps open with no
   window by design.
+- Documents handed to an app that is already running: the window placed is one that appears after
+  the open, not the app's old front window. Slashie waits up to 10 s for the front window to be one
+  the app didn't have before; when none appears (the document was already open, or opened in a
+  tab of an old window), nothing is placed.
 - A window in full screen or minimized is left alone.
 - A window that refuses the size (a fixed-size window) still gets the position.
 - The front window is the app's main window, else its focused window, else its first window.
@@ -119,6 +123,8 @@ visible frames. It returns the frame to set, or nothing.
 
 - Two displays with the same name are told apart by their UUID.
 - An app listed in two groups of one workspace can't happen: an app is one item, in one group.
+- Several documents handed to a running app: only the front window is placed, once it is one of
+  the new windows.
 - An app with several windows: only the front window is placed (`PRODUCT.md`'s "Restore more than
   each app's front window" is under What it won't do).
 - An app that is already running with its window on the right display at the right frame is set
@@ -173,3 +179,6 @@ With Accessibility granted to the build:
   scaled down, inside the visible frame.
 - Set a group's target display and Launch Group: its apps' windows and its tabs window move there.
 - An app that opens with no window (a menu bar app) is skipped without a mark.
+- An app item with a document and a saved frame, its app already running with another window in
+  front: opening the workspace places the document's new window, and the old one stays put. Open it
+  again with the document still open: nothing moves.
