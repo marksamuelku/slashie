@@ -30,7 +30,7 @@ that adds one moves it from planned to real.
 | Quick switcher | `Slashie/QuickSwitcher.swift`, `Slashie/QuickSwitcherPanel.swift` | the results for a query and how the selection moves (pure functions), and the floating panel its hotkey or ⌘K in the hub shows: non-activating, so it takes the keys while the app the person was in stays frontmost |
 | Menu bar popover | `Slashie/MenuBarPopover.swift` | the menu bar item, with the active workspace's name when Settings turns it on, and its window: the workspaces, filtered, each with its Open button |
 | Window layout | `Slashie/WindowLayout.swift`, `Slashie/WindowLayoutCard.swift` | the connected displays, where a saved window frame goes (a pure placement function), reading and setting apps' front windows through Accessibility, and the inspector's Window Layout card |
-| Switch behavior | `Slashie/SwitchBehavior.swift`, `Slashie/SwitchBehaviorCard.swift` | keep, hide or quit others; which running apps opening a workspace hides or quits (a pure function); the inspector's "When Opening This Workspace" card and the Accessibility note it shares with Settings |
+| Switch behavior | `Slashie/SwitchBehavior.swift`, `Slashie/SwitchBehaviorCard.swift` | keep, hide or quit others; which running apps opening a workspace hides or quits, and which browser profile windows it minimizes or closes (pure functions); the inspector's "When Opening This Workspace" card and the Accessibility note it shares with Settings |
 | Permission helper | `Slashie/PermissionHelper.swift` | the panel beside System Settings that Slashie is dragged from into a permission's list, and each permission's pane, copy and grant check |
 | Tests | `SlashieTests/` | Swift Testing tests, hosted in the app |
 | Build | `project.yml`, `Makefile` | the Xcode project spec and the one-word commands |
@@ -152,4 +152,13 @@ other workspace. A pure function picks the running apps, matched by the bundle i
 from each item's bundle: those an enabled item of another workspace names, minus any the opening
 workspace lists (on or off), every browser, Slashie itself, and Finder when quitting. Hide calls
 the app's hide, only with Accessibility granted (read at the open); Quit asks it to quit normally,
-with or without the grant. Planned: other workspaces' browser profile windows minimized or closed.
+with or without the grant. Browsers are handled per profile window instead: the profiles of every
+other workspace, minus the opening one's, have their windows minimized (hide) or closed by their
+close button (quit), only with Accessibility granted. Each running browser's windows are read
+through Accessibility, and a window belongs to a Chromium profile when its title ends with
+" - <browser> - <display name>" from `Local State`, to a browser's only profile whatever its title,
+and to nothing when the name is shared or the profiles can't be read
+(`docs/decisions/0007-distribution-spike.md`); every Safari window belongs to Safari. A window
+whose title marks it private or Guest (Incognito, Guest, InPrivate, Safari Private) belongs to
+nothing. The
+browser keeps running.
