@@ -76,6 +76,9 @@ A sheet at most 672 pt wide, titled "Capture Current Session" (`headline-md`) wi
   - When the picked workspace already has a profile, the picker is fixed to it: a workspace has one
     profile, and changing it would move its saved tabs to another. With no window of that profile
     open, the section says "No window of Chrome · Acme Work is open."
+  - A workspace on Safari fixes the picker to "Safari · Default", lists no tabs, whether or not a
+    Safari window is open, and says only "Slashie can’t read Safari’s tabs. Add them in the
+    workspace editor."
   - A tab whose address Add Tab would refuse (`TabItem.validatedURL`: not an http or https page,
     such as a new tab page or `chrome://settings`, or one carrying a user name or password) is
     listed dimmed, unchecked and disabled, with "Not a web page".
@@ -170,7 +173,7 @@ Unit tests over pure code:
 - Default checks: Finder unchecked; non-web tabs and tabs with a user name or password disabled;
   tabs already in the workspace unchecked.
 - The profile picker's default: the workspace's own profile, else the frontmost window's, else
-  None.
+  None; a Safari workspace's is Safari, with no tabs listed.
 - Joining AppleScript windows to Accessibility windows by bounds, with the title tie-break, on
   recorded inputs.
 
