@@ -1,0 +1,40 @@
+{
+  "brand": "Slashie",
+  "tagline": "One click to switch between jobs",
+  "brief": "A native macOS launcher for slashies, people who work several jobs or clients on one Mac. Each job is a workspace: its apps, its browser profile and tabs, its window layout, opened in one click. The mark has to live in the menu bar at 16 px and in the Dock, next to Apple's own apps.",
+  "adjectives": [
+    "quiet",
+    "native",
+    "quick",
+    "dependable"
+  ],
+  "criteria": "Success: reads at 16 px as a one-colour template glyph, sits beside system icons without shouting, and owns no category cliché (rockets, bolts, magnifiers, command keys).",
+  "mockups": [
+    "app-icon",
+    "readme",
+    "sticker",
+    "tshirt",
+    "tote",
+    "signage"
+  ],
+  "brand_color": "#60A5FA",
+  "tile_color": "#1D4ED8",
+  "greyscale": false,
+  "final": true,
+  "designer": "Slashie",
+  "concepts": [
+    {
+      "name": "Slide",
+      "symbol": "../slashie-symbol.svg",
+      "symbol_on_tile": "../slashie-symbol-white.svg",
+      "symbol_on_dark": "../slashie-symbol-mono-60a5fa.svg",
+      "idea": "A disc cut in two and slid apart: the instant one job shifts to the next.",
+      "rationale": [
+        "Two halves, one whole: a slashie is one person split across several jobs",
+        "Every edge sits on a 16-unit grid, so the glyph renders crisp at 16 and 32 px",
+        "Two solid shapes: holds up in one colour, reversed, and as a macOS template image"
+      ]
+    }
+  ],
+  "recommendation": "Slide, on a primary-blue tile (#60A5FA to #1D4ED8) with a white glass mark. The Dark appearance switches the halves to #60A5FA; macOS draws the Clear and Tinted ones from the same Icon Composer file."
+}

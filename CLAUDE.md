@@ -42,9 +42,17 @@ The one place kit skills and agents read project facts from. Change a fact here,
   and no browser surface. Everything else in the skill (rounds, fixes, verdict, PR body) holds.
   - Preflight's browser check and step 1's dev server don't apply. Instead, in the worktree, run
     `make build`, make a throwaway home (`mktemp -d`), and launch that build with it:
-    `open -n --env CFFIXED_USER_HOME=<tmp> .build/DerivedData/Build/Products/Debug/Slashie.app`
-    (light appearance: add `--args -NSRequiresAquaSystemAppearance YES`). Note the new PID; quit
-    only that PID when QA ends.
+    `open -n -g --env CFFIXED_USER_HOME=<tmp> .build/DerivedData/Build/Products/Debug/Slashie.app`
+    (light appearance: add `--args -NSRequiresAquaSystemAppearance YES`). `-g` keeps it behind the
+    person's own apps. Note the new PID; quit only that PID when QA ends.
+  - QA runs in the background: the person is using the computer. Never activate the test app,
+    raise its window (`AXRaise`, `AXFrontmost`, `NSRunningApplication.activate`) or open it
+    without `-g`. Clicks, reads and field values go through Accessibility (`AXPress`, setting
+    `AXValue`), which works on a window behind others, and `screencapture -l` captures a covered
+    window. Steps that only work with the app frontmost (typed keys, Tab and arrow focus, focus
+    rings, key-window behaviour, opening a workspace, which brings its apps forward) wait for
+    one batch at the end of the round: run them all in a single pass, then put the person's
+    previous frontmost app back (read it first with `NSWorkspace.shared.frontmostApplication`).
   - The tester drives that process only through Accessibility bound to its PID: a small Swift
     helper with `AXUIElementCreateApplication(<pid>)` for reads and clicks and `CGEvent.postToPid`
     for keys. Never `osascript` or System Events, even with `first process whose unix id is
