@@ -10,15 +10,14 @@ struct SwitchBehaviorCard: View {
       Text("When Opening This Workspace").font(.titleMd).foregroundStyle(Color(.neutralText))
       // Tags typed as the optional selection, or the picker shows no choice as selected.
       Picker("When Opening This Workspace", selection: $switchBehavior) {
-        Text("Use Default (\(hub.settings.switchBehavior.title))").tag(SwitchBehavior?.none)
+        Text("Default (\(defaultName))").tag(SwitchBehavior?.none)
         Divider()
         ForEach(SwitchBehavior.allCases, id: \.self) {
           Text($0.title).tag(SwitchBehavior?.some($0))
         }
       }
       .labelsHidden()
-      // Up to the card's full width: sized to its widest choice, "Use Default (Keep Others Open)"
-      // is cut off. A pop-up never grows past that choice, so it keeps to the leading edge.
+      // A pop-up is as wide as its widest choice; it keeps to the leading edge, under the title.
       .frame(maxWidth: .infinity, alignment: .leading)
       if (switchBehavior ?? hub.settings.switchBehavior) != .keep, !hub.isAccessibilityGranted {
         SwitchAccessibilityNote()
@@ -28,6 +27,15 @@ struct SwitchBehaviorCard: View {
     .padding(12)
     .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 6))
     .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(.outlineVariant)))
+  }
+
+  // Short, so "Default (…)" fits the 288 pt inspector with every default.
+  private var defaultName: String {
+    switch hub.settings.switchBehavior {
+    case .keep: "Keep Open"
+    case .hide: "Hide"
+    case .quit: "Quit"
+    }
   }
 }
 

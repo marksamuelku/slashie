@@ -12,7 +12,7 @@ struct Workspace: Codable, Identifiable, Hashable {
   var browserProfile: BrowserTarget?
   /// Opens the workspace from any app; nil when none is set or it was cleared.
   var hotkey: Hotkey?
-  /// Overrides the Settings default; nil is Use Default.
+  /// Overrides the Settings default; nil is Default, which follows it.
   var switchBehavior: SwitchBehavior?
 
   /// The SF Symbols a workspace can use, with the name VoiceOver reads for each.

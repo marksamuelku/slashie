@@ -22,7 +22,7 @@ inspector's "Focus Mode on Launch"). Builds on the stored shape in `launch-group
 
 - Settings › General has a "When opening a workspace" picker: Keep Others Open (the default),
   Hide Others, Quit Others.
-- Each workspace's inspector has the same choice with a fourth option, "Use Default", which is
+- Each workspace's inspector has the same choice with a fourth option, "Default", which is
   what every workspace starts with.
 - Opening a whole workspace applies its behavior: its own override, else the global default.
 - "Others" are the apps and browser profile windows of every other workspace, not every running
@@ -56,9 +56,10 @@ inspector's "Focus Mode on Launch"). Builds on the stored shape in `launch-group
 
 ### The inspector
 
-- A card titled "When Opening This Workspace", with a pop-up picker: "Use Default (Keep Others
-  Open)", where the parenthesis names the current global default, then a divider, then "Keep
-  Others Open", "Hide Others", "Quit Others".
+- A card titled "When Opening This Workspace", with a pop-up picker: "Default (Keep Open)",
+  where the parenthesis names the current global default in short ("Keep Open", "Hide" or
+  "Quit") so the label fits the 288 pt inspector, then a divider, then "Keep Others Open", "Hide
+  Others", "Quit Others".
 - The same Accessibility note as in Settings shows under it when the effective behavior is Hide
   Others or Quit Others and the grant is missing.
 
@@ -114,7 +115,7 @@ the apps to hide or quit and the windows to minimize or close.
 ## Data
 
 - A workspace gains an optional `switchBehavior`: `"keep"`, `"hide"` or `"quit"`. Absent means
-  Use Default. A value the build doesn't know loads as Use Default.
+  Default. A value the build doesn't know loads as Default.
 - The global default is `switchBehavior` in `settings.json`, with the same values, `"keep"` when
   absent (record 0008).
 - Duplicating a workspace copies its `switchBehavior`.

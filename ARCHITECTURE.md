@@ -57,7 +57,7 @@ plus the profile directory for a Chromium browser. A workspace's hotkey is its C
 modifier mask and key name, or `null` once cleared; a workspace saved before hotkeys existed has
 no `hotkey` key and gets the first free ⌃⌥⌘1…9 on load, in sidebar order. A workspace's
 `switchBehavior` (`"keep"`, `"hide"` or `"quit"`) overrides the Settings default; absent, or a
-value this build doesn't know, is Use Default, and a duplicate copies it. The whole file is
+value this build doesn't know, is Default (the Settings default applies), and a duplicate copies it. The whole file is
 rewritten on every change. A file that can't be read is renamed to
 `workspaces-unreadable-<time>.json` beside it, never overwritten, and the hub says so.
 A test run (the app hosting the tests) uses a temporary file instead, never this one.

@@ -194,7 +194,7 @@ struct WorkspaceTests {
     (#", "switchBehavior": "hide""#, SwitchBehavior.hide), ("", nil),
     (#", "switchBehavior": "minimize""#, nil),
   ])
-  func `a switch behavior saves and loads, and a missing or unknown one is Use Default`(
+  func `a switch behavior saves and loads, and a missing or unknown one is Default`(
     saved: String, expected: SwitchBehavior?
   ) throws {
     let workspace = try #require(
