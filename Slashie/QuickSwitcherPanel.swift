@@ -103,9 +103,11 @@ private struct QuickSwitcherView: View {
             VStack(spacing: 0) {
               if !results.workspaces.isEmpty {
                 section("WORKSPACES", rows: results.workspaces.map(QuickSwitcher.Row.workspace))
-                divider
               }
-              section("COMMANDS", rows: results.commands.map(QuickSwitcher.Row.command))
+              if !results.workspaces.isEmpty && !results.commands.isEmpty { divider }
+              if !results.commands.isEmpty {
+                section("COMMANDS", rows: results.commands.map(QuickSwitcher.Row.command))
+              }
             }
           }
           .frame(maxHeight: 400)
@@ -226,8 +228,11 @@ private struct QuickSwitcherView: View {
     .buttonStyle(.plain)
     .disabled(!row.isEnabled)
     .opacity(row.isEnabled ? 1 : 0.5)
-    .onHover { isIn in
-      if isIn && row.isEnabled && NSEvent.mouseLocation != keyedPointer { selection = row.id }
+    // Continuous, so a pointer resting on a row when the panel opens selects it once it moves.
+    .onContinuousHover { phase in
+      if case .active = phase, row.isEnabled, NSEvent.mouseLocation != keyedPointer {
+        selection = row.id
+      }
     }
     .accessibilityAddTraits(isSelected ? .isSelected : [])
     .id(row.id)
