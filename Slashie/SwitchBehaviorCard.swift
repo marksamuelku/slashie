@@ -17,8 +17,9 @@ struct SwitchBehaviorCard: View {
         }
       }
       .labelsHidden()
-      // The card's full width: sized to its choice, "Use Default (Keep Others Open)" is cut off.
-      .frame(maxWidth: .infinity)
+      // Up to the card's full width: sized to its widest choice, "Use Default (Keep Others Open)"
+      // is cut off. A pop-up never grows past that choice, so it keeps to the leading edge.
+      .frame(maxWidth: .infinity, alignment: .leading)
       if (switchBehavior ?? hub.settings.switchBehavior) != .keep, !hub.isAccessibilityGranted {
         SwitchAccessibilityNote()
       }
