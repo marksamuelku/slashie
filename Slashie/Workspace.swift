@@ -191,8 +191,8 @@ struct TabItem: Codable, Hashable {
 }
 
 extension Workspace {
-  // An unknown browser (from a newer build, or a hand edit) costs only that workspace its
-  // profile: throwing would set the whole file aside.
+  // An unknown browser or a malformed hotkey (from a newer build, or a hand edit) costs only that
+  // workspace its profile or hotkey: throwing would set the whole file aside.
   init(from decoder: any Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     id = try container.decode(UUID.self, forKey: .id)
@@ -200,7 +200,7 @@ extension Workspace {
     icon = try container.decode(String.self, forKey: .icon)
     items = try container.decode([Item].self, forKey: .items)
     browserProfile = try? container.decodeIfPresent(BrowserTarget.self, forKey: .browserProfile)
-    hotkey = try container.decodeIfPresent(Hotkey.self, forKey: .hotkey)
+    hotkey = try? container.decodeIfPresent(Hotkey.self, forKey: .hotkey)
   }
 
   private enum CodingKeys: String, CodingKey {

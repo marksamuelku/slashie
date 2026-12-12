@@ -239,7 +239,7 @@ private struct ShortcutsSettings: View {
               Divider().overlay(Color(.outlineVariant))
             }
             HStack {
-              Text(verbatim: "Open \(workspace.name)")
+              Text(verbatim: "Launch \(workspace.name)")
                 .font(.system(size: 14))
                 .foregroundStyle(Color(.neutralText))
                 .lineLimit(1)

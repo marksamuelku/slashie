@@ -50,8 +50,7 @@ struct SlashieApp: App {
     MenuBarExtra {
       MenuBarPopover(hub: hub)
     } label: {
-      // A placeholder until the app's own menu bar glyph is in the asset catalog.
-      Image(systemName: "square.stack.3d.up")
+      Image(systemName: AppInfo.menuBarSymbol)
     }
     .menuBarExtraStyle(.window)
   }
@@ -59,4 +58,6 @@ struct SlashieApp: App {
 
 enum AppInfo {
   static let name = "Slashie"
+  // A placeholder until the app's own menu bar glyph is in the asset catalog.
+  static let menuBarSymbol = "square.stack.3d.up"
 }
