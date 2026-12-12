@@ -160,6 +160,8 @@ struct WorkspaceEditor: View {
           .onSubmit(hub.commitGroupName)
           .onExitCommand { hub.groupNameDraft = nil }
         }
+        // Ahead of the target display picker, which truncates a long display name instead.
+        .layoutPriority(1)
       Group {
         if group.items.isEmpty {
           Text("No items")
@@ -203,10 +205,9 @@ struct WorkspaceEditor: View {
         }
       }
       .labelsHidden()
+      // Room for "Any Display" when a long group name takes the rest of the row.
+      .frame(minWidth: 160)
     }
-    // A pop-up button is as wide as its longest item; a long display name would push the
-    // header past the row and squeeze the group's name away.
-    .frame(maxWidth: 260, alignment: .trailing)
   }
 
   /// The name as typed while the field holds a draft, otherwise the saved one.
