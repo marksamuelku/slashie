@@ -17,6 +17,7 @@ struct LaunchPlan {
     let name: String
     let app: URL
     let opens: [URL]
+    let frame: WindowFrame?
   }
 
   enum TabLaunch: Equatable {
@@ -39,7 +40,9 @@ struct LaunchPlan {
   ) {
     for (item, app) in groups.flatMap(\.apps) where item.isEnabled {
       if FileManager.default.fileExists(atPath: app.url.path) {
-        apps.append(AppLaunch(item: item.id, name: app.name, app: app.url, opens: app.opens))
+        apps.append(
+          AppLaunch(item: item.id, name: app.name, app: app.url, opens: app.opens, frame: app.frame)
+        )
       } else {
         failures[item.id] =
           "\(app.name) wasn’t found at \((app.url.path as NSString).abbreviatingWithTildeInPath)."
@@ -94,14 +97,29 @@ struct LaunchPlan {
 
 extension LaunchPlan {
   /// Starts everything at once and returns. `failed` gets each item that doesn't open: the
-  /// planned failures right away, the rest as macOS reports them.
+  /// planned failures right away, the rest as macOS reports them. Without Accessibility no
+  /// window is placed, and nothing says so here: the inspector does.
   @MainActor func run(failed: @escaping @MainActor (Item.ID, String) -> Void) {
     for (item, message) in failures { failed(item, message) }
+    let displays = Display.connected()
+    let canPlace = Permission.accessibility.isGranted
     for app in apps {
       Task {
-        guard let message = await Self.open(app) else { return }
-        log.error("\(message, privacy: .public)")
-        failed(app.item, message)
+        // A running app is brought forward and handed its documents, not launched again.
+        let running: NSRunningApplication
+        do {
+          running =
+            app.opens.isEmpty
+            ? try await NSWorkspace.shared.openApplication(at: app.app, configuration: .init())
+            : try await NSWorkspace.shared.open(
+              app.opens, withApplicationAt: app.app, configuration: .init())
+        } catch {
+          let message = "\(app.name) couldn’t open: \(error.localizedDescription)"
+          log.error("\(message, privacy: .public)")
+          return failed(app.item, message)
+        }
+        guard let frame = app.frame, canPlace else { return }
+        await WindowLayout.place(frame, pid: running.processIdentifier, displays: displays)
       }
     }
     for tabs in tabs {
@@ -110,21 +128,6 @@ extension LaunchPlan {
         log.error("\(message, privacy: .public)")
         for item in tabs.items { failed(item, message) }
       }
-    }
-  }
-
-  /// A running app is brought forward and handed its documents, not launched again.
-  @MainActor private static func open(_ app: AppLaunch) async -> String? {
-    do {
-      if app.opens.isEmpty {
-        try await NSWorkspace.shared.openApplication(at: app.app, configuration: .init())
-      } else {
-        try await NSWorkspace.shared.open(
-          app.opens, withApplicationAt: app.app, configuration: .init())
-      }
-      return nil
-    } catch {
-      return "\(app.name) couldn’t open: \(error.localizedDescription)"
     }
   }
 

@@ -68,6 +68,17 @@ struct HubView: View {
     } message: { _ in
       Text("Its apps and tabs are removed from Slashie. The apps stay installed.")
     }
+    .confirmationDialog(
+      Text(verbatim: "Forget the window layout of “\(hub.pendingLayoutForget?.name ?? "")”?"),
+      isPresented: Binding(
+        get: { hub.pendingLayoutForget != nil },
+        set: { if !$0 { hub.pendingLayoutForget = nil } }),
+      presenting: hub.pendingLayoutForget
+    ) { workspace in
+      Button("Forget Layout", role: .destructive) { hub.forgetWindowLayout(of: workspace) }
+    } message: { _ in
+      Text("Its apps will open wherever they open on their own.")
+    }
     // The editor's header needs about 640 for the name field to keep about 200 beside Duplicate
     // and Open Workspace; the inspector adds its 288.
     .frame(minWidth: isInspectorPresented ? 1184 : 896, minHeight: 520)
@@ -99,6 +110,7 @@ struct HubView: View {
           .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 6))
           .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(.outlineVariant)))
           BrowserProfileCard(browserProfile: hub.binding(for: workspace).browserProfile)
+          WindowLayoutCard(workspace: workspace, hub: hub)
         }
         .padding(16)
       }

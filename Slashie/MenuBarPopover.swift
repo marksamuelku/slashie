@@ -139,3 +139,23 @@ struct MenuBarPopover: View {
     )
   }
 }
+
+/// The menu bar item: the icon, and the active workspace's name when Settings asks for it.
+struct MenuBarLabel: View {
+  let hub: Hub
+  let settings: AppSettings
+
+  var body: some View {
+    Image(.menuBarIcon)
+    // Looked up by id on each render, so a rename shows and a deleted workspace leaves the icon.
+    if settings.showsActiveWorkspaceInMenuBar,
+      let name = hub.store.workspaces.first(where: { $0.id == hub.activeWorkspace })?.name
+    {
+      Text(Self.title(name))
+    }
+  }
+
+  static func title(_ name: String) -> String {
+    name.count <= 20 ? name : "\(name.prefix(10))…\(name.suffix(9))"
+  }
+}

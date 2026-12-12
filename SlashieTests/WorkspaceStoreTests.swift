@@ -92,11 +92,24 @@ import Testing
       Issue.record("expected .unreadable, got \(String(describing: store.problem))")
       return
     }
+    #expect(aside.lastPathComponent.hasPrefix("workspaces-unreadable-"))
     #expect(try Data(contentsOf: aside) == garbage)
 
     store.workspaces.append(Workspace(name: "Acme", icon: "briefcase"))
     #expect(try Data(contentsOf: aside) == garbage)
     #expect(WorkspaceStore(fileURL: file).workspaces == store.workspaces)
+  }
+
+  @Test func `a second unreadable file in the same second is kept beside the first`() throws {
+    try FileManager.default.createDirectory(
+      at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try Data("first".utf8).write(to: file)
+    let first = try #require(WorkspaceStore.keepAside(file))
+    try Data("second".utf8).write(to: file)
+    let second = try #require(WorkspaceStore.keepAside(file))
+
+    #expect(try String(contentsOf: first, encoding: .utf8) == "first")
+    #expect(try String(contentsOf: second, encoding: .utf8) == "second")
   }
 
   @Test func `a test run keeps off the real file`() {

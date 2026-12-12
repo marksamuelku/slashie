@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct SlashieApp: App {
   @State private var hub = Hub(store: WorkspaceStore())
+  @State private var settings = AppSettings()
 
   var body: some Scene {
     Window(AppInfo.name, id: "hub") {
@@ -50,6 +51,16 @@ struct SlashieApp: App {
           }
           .disabled(!hub.canEditSelection)
         }
+        Button("Save Window Layout") {
+          if let workspace = hub.selectedWorkspace { hub.saveWindowLayout(of: workspace) }
+        }
+        .disabled(!hub.canEditSelection || !hub.isAccessibilityGranted)
+        Button("Forget Window Layout…") {
+          if let workspace = hub.selectedWorkspace { hub.requestLayoutForget(of: workspace) }
+        }
+        .disabled(
+          !hub.canEditSelection
+            || hub.selectedWorkspace?.apps.contains(where: { $0.app.frame != nil }) != true)
         // No ⌘⌫: it would take the shortcut away from text fields, where it deletes a line.
         Button("Delete Workspace…") {
           if let workspace = hub.selectedWorkspace { hub.requestDeletion(of: workspace) }
@@ -58,12 +69,12 @@ struct SlashieApp: App {
       }
     }
     Settings {
-      SettingsView(hub: hub)
+      SettingsView(hub: hub, settings: settings)
     }
     MenuBarExtra {
       MenuBarPopover(hub: hub)
     } label: {
-      Image(.menuBarIcon)
+      MenuBarLabel(hub: hub, settings: settings)
     }
     .menuBarExtraStyle(.window)
   }

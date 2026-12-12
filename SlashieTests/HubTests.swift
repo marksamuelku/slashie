@@ -215,6 +215,31 @@ import Testing
     #expect(hub.pendingDeletion?.name == "Hooli")
   }
 
+  @Test func `forgetting a layout clears every app's frame in every group and keeps the items`()
+    throws
+  {
+    let frame = WindowFrame(
+      display: TargetDisplay(id: UUID(), name: "Studio Display"),
+      displaySize: .init(width: 2560, height: 1440), x: 0, y: 25, width: 1280, height: 1390)
+    let app = { (name: String) in
+      Item(
+        kind: .app(
+          AppItem(url: URL(filePath: "/Applications/\(name).app"), name: name, frame: frame)))
+    }
+    var initech = try #require(hub.selectedWorkspace)
+    initech.groups = [
+      LaunchGroup(items: [app("Slack")]), LaunchGroup(name: "Evening", items: [app("Notes")]),
+    ]
+    hub.binding(for: initech).wrappedValue = initech
+
+    hub.requestLayoutForget(of: initech)
+    hub.forgetWindowLayout(of: try #require(hub.pendingLayoutForget))
+
+    let apps = try #require(hub.selectedWorkspace).apps
+    #expect(apps.map(\.app.name) == ["Slack", "Notes"])
+    #expect(apps.allSatisfy { $0.app.frame == nil })
+  }
+
   @Test func `asking for a new workspace saves a typed name first`() {
     hub.nameDraft = "Hooli"
 
