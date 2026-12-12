@@ -114,7 +114,8 @@ pt". Builds on `launch-groups.md` (groups as results) and `switch-behavior.md` (
 ## Edge cases
 
 - No workspaces: the Workspaces section is left out and the commands show.
-- A workspace with no browser profile and no apps still lists, with "0 apps · 0 tabs", disabled.
+- A workspace with no browser profile and no apps still lists, disabled, with "Nothing turned on
+  to open" in place of its secondary line.
 - A query matching a workspace's name and one of its groups' names lists both.
 - A workspace deleted while the panel is open is gone the next time the results update.
 - Two launch groups with one name in two workspaces each show their own workspace.

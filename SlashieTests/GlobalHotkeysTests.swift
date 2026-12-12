@@ -9,7 +9,7 @@ import Testing
     pasted.hotkey = Hotkey.defaults[1]
     let hotkeys = GlobalHotkeys()
 
-    hotkeys.sync([acme, pasted])
+    hotkeys.sync([acme, pasted], quickSwitcher: .quickSwitcherDefault)
 
     #expect(hotkeys.taken.isEmpty)
   }

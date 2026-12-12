@@ -103,8 +103,11 @@ struct HubView: View {
             Spacer()
             // One per workspace: selecting another while it listens ends the recording, which
             // would otherwise land on the workspace it started for.
-            HotkeyRecorder(workspace: workspace, hub: hub)
-              .id(workspace.id)
+            HotkeyRecorder(
+              owner: .workspace(workspace.id), name: workspace.name, hotkey: workspace.hotkey,
+              hub: hub
+            )
+            .id(workspace.id)
           }
           .padding(12)
           .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 6))

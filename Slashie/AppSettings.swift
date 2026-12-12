@@ -16,6 +16,10 @@ final class AppSettings {
   var switchBehavior: SwitchBehavior {
     didSet { save() }
   }
+  /// Nil once cleared.
+  var quickSwitcherHotkey: Hotkey? {
+    didSet { save() }
+  }
 
   @ObservationIgnored private let fileURL: URL
 
@@ -26,13 +30,27 @@ final class AppSettings {
   fileprivate struct File: Codable {
     var showsActiveWorkspaceInMenuBar = false
     var switchBehavior = SwitchBehavior.keep
+    /// nil when the file has none, or one that can't be decoded; `.some(nil)` once cleared.
+    var quickSwitcherHotkey: Hotkey??
   }
 
-  init(fileURL: URL = defaultFileURL) {
+  /// `workspaces` are the ones loaded: with no quick switcher hotkey saved, a workspace holding
+  /// ⌃⌥Space keeps it.
+  init(fileURL: URL = defaultFileURL, workspaces: [Workspace]) {
     self.fileURL = fileURL
     let file = Self.load(fileURL)
+    // Set before the switcher existed: saved cleared, so the switcher doesn't take the combo
+    // later, once the workspace lets it go.
+    let takenByWorkspace =
+      file.quickSwitcherHotkey == nil
+      && workspaces.contains { $0.hotkey == .quickSwitcherDefault }
+    // Before the non-optional settings: once they are set, initialization is complete and an
+    // assignment runs didSet, which saves.
+    quickSwitcherHotkey =
+      file.quickSwitcherHotkey ?? (takenByWorkspace ? nil : .quickSwitcherDefault)
     showsActiveWorkspaceInMenuBar = file.showsActiveWorkspaceInMenuBar
     switchBehavior = file.switchBehavior
+    if takenByWorkspace { save() }
   }
 
   // Static so the initial assignment skips didSet: loading never writes the file.
@@ -58,7 +76,8 @@ final class AppSettings {
       try encoder.encode(
         File(
           showsActiveWorkspaceInMenuBar: showsActiveWorkspaceInMenuBar,
-          switchBehavior: switchBehavior)
+          switchBehavior: switchBehavior,
+          quickSwitcherHotkey: .some(quickSwitcherHotkey))
       )
       .write(to: fileURL, options: .atomic)
     } catch {
@@ -78,6 +97,11 @@ extension AppSettings.File {
     }
     if let behavior = try? container.decode(SwitchBehavior.self, forKey: .switchBehavior) {
       switchBehavior = behavior
+    }
+    if (try? container.decodeNil(forKey: .quickSwitcherHotkey)) == true {
+      quickSwitcherHotkey = .some(nil)
+    } else if let hotkey = try? container.decode(Hotkey.self, forKey: .quickSwitcherHotkey) {
+      quickSwitcherHotkey = hotkey
     }
   }
 }

@@ -374,7 +374,8 @@ extension Workspace {
     var workspaces = try JSONDecoder().decode([Workspace].self, from: data)
     let saved = try JSONDecoder().decode([HotkeyPresence].self, from: data)
     for (index, presence) in zip(workspaces.indices, saved) where !presence.isSaved {
-      workspaces[index].hotkey = Hotkey.firstFreeDefault(among: workspaces)
+      // Settings aren't loaded yet; a file this old predates the quick switcher's hotkey.
+      workspaces[index].hotkey = Hotkey.firstFreeDefault(among: workspaces, quickSwitcher: nil)
     }
     return workspaces
   }

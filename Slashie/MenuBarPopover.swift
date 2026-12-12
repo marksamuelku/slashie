@@ -107,7 +107,7 @@ struct MenuBarPopover: View {
             }
           }
         }
-        summary(workspace)
+        Self.summary(workspace)
           .font(.bodySm)
           .foregroundStyle(Color(.onSurfaceVariant))
           .lineLimit(1)
@@ -127,7 +127,8 @@ struct MenuBarPopover: View {
     .padding(12)
   }
 
-  private func summary(_ workspace: Workspace) -> Text {
+  /// "<browser> · <n> apps · <n> tabs", the browser left out with no browser profile.
+  static func summary(_ workspace: Workspace) -> Text {
     let browser =
       switch workspace.browserProfile {
       case .chromium(let browser, _): "\(browser.rawValue) · "
