@@ -185,6 +185,7 @@ struct WorkspaceEditor: View {
     return HStack(spacing: 4) {
       Image(systemName: "display")
         .foregroundStyle(Color(.onSurfaceVariant))
+        .accessibilityHidden(true)
       // Tagged by UUID: two displays can share a name, and a saved name can be out of date.
       Picker(
         "Target Display",
@@ -202,8 +203,10 @@ struct WorkspaceEditor: View {
         }
       }
       .labelsHidden()
-      .fixedSize()
     }
+    // A pop-up button is as wide as its longest item; a long display name would push the
+    // header past the row and squeeze the group's name away.
+    .frame(maxWidth: 260, alignment: .trailing)
   }
 
   /// The name as typed while the field holds a draft, otherwise the saved one.
