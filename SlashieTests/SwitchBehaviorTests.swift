@@ -145,6 +145,7 @@ struct SwitchBehaviorWindowTests {
       ("Notes - Contoso Client", "com.google.Chrome", recorded, nil),
       // The ending of Chrome, in Edge.
       ("Beta page - Google Chrome - Contoso Client", "com.microsoft.edgemac", recorded, nil),
+      // One-profile titles, as scratch instances showed them (#165).
       ("Beta page - Google Chrome", "com.google.Chrome", [recorded[0]], "Profile 1"),
       ("Beta page - Microsoft Edge", "com.microsoft.edgemac", [recorded[0]], "Profile 1"),
       // An installed web app's window, which lacks the browser's name.
