@@ -44,7 +44,9 @@ final class Hub {
     var openingTabs: Int { tabs.subtracting(failed).count }
 
     // The name goes in as plain text: interpolated into a localized string, it is read as Markdown.
+    // The isolates keep a right-to-left name from pulling the counts after it into its run.
     var message: AttributedString {
+      let workspace = "\u{2068}\(workspace)\u{2069}"
       if openingApps + openingTabs == 0 {
         return AttributedString("Couldn’t open \(workspace) · ")
           + AttributedString(localized: "^[\(failed.count) item](inflect: true) failed")
