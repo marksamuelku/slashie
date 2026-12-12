@@ -376,6 +376,46 @@ import Testing
     #expect(hub.openFailures.keys.sorted() == [first.id, second.id].sorted())
   }
 
+  @Test(
+    arguments: [
+      (nil, nil, ["First", "Second"]),
+      ("Hooli", nil, []),
+      ("Hooli", "Morning Ops", ["First"]),
+      ("Acme", nil, []),
+    ] as [(String?, String?, [String])])
+  func `a late failure marks its item unless a newer open cleared that item's mark`(
+    newer: String?, group: String?, marked: [String]
+  ) throws {
+    // Disabled, so nothing launches and only the failures the test reports land.
+    func disabled(_ name: String) -> Item {
+      var item = Item(kind: .app(AppItem(url: URL(filePath: "/nowhere/\(name).app"), name: name)))
+      item.isEnabled = false
+      return item
+    }
+    let first = disabled("First")
+    let second = disabled("Second")
+    hub.add(
+      Workspace(
+        name: "Hooli", icon: "briefcase",
+        groups: [
+          LaunchGroup(name: "Main", items: [first]),
+          LaunchGroup(name: "Morning Ops", items: [second]),
+        ]))
+    hub.open(try #require(hub.selectedWorkspace))
+    let older = try #require(hub.toast).id
+    // Tab failures arrive up to 10 s per group late, long after the 3 s toast is gone.
+    hub.toast = nil
+    if let newer {
+      let workspace = try #require(hub.store.workspaces.first { $0.name == newer })
+      hub.open(workspace, group: workspace.groups.first { $0.name == group }?.id)
+    }
+
+    for item in [first, second] { hub.recordOpenFailure(item.id, "late", from: older) }
+
+    let ids = ["First": first.id, "Second": second.id]
+    #expect(Set(hub.openFailures.keys) == Set(marked.compactMap { ids[$0] }))
+  }
+
   @Test func `new workspaces take ⌃⌥⌘1 to ⌃⌥⌘9 in order, and the tenth none`() {
     for number in 4...10 { hub.add(Workspace(name: "Workspace \(number)", icon: "briefcase")) }
 

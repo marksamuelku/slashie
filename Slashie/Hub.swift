@@ -49,6 +49,10 @@ final class Hub {
   var isAccessibilityGranted = Permission.accessibility.isGranted
   /// Why each item didn't open, from the last workspace opened.
   var openFailures: [Item.ID: String] = [:]
+  /// The open, by its toast's id, that last cleared each item's mark: only its failures mark the
+  /// item, as a group launch or another open can clear the mark before an earlier open's late
+  /// failure arrives.
+  @ObservationIgnored private var markingOpens: [Item.ID: UUID] = [:]
   var toast: OpenToast?
   /// Made the first time a toast floats.
   @ObservationIgnored private var floatingToast: FloatingToast?
@@ -320,15 +324,13 @@ final class Hub {
     activeWorkspace = workspace.id
     if group == nil {
       openFailures = [:]
-    } else {
-      for item in groups[0].items { openFailures[item.id] = nil }
+      markingOpens = [:]
     }
-    plan.run { item, message in
-      self.openFailures[item] = message
-      guard var current = self.toast, current.id == toast.id else { return }
-      current.failed.insert(item)
-      self.place(current)
+    for item in groups.flatMap(\.items) {
+      openFailures[item.id] = nil
+      markingOpens[item.id] = toast.id
     }
+    plan.run { self.recordOpenFailure($0, $1, from: toast.id) }
     guard group == nil else { return }
     let behavior = workspace.switchBehavior ?? settings.switchBehavior
     let running = NSWorkspace.shared.runningApplications
@@ -347,6 +349,16 @@ final class Hub {
       // A normal quit, as the Dock's: an app with unsaved work asks, and Slashie doesn't wait.
       _ = behavior == .hide ? app.hide() : app.terminate()
     }
+  }
+
+  /// Marks `item` with why it didn't open, unless a newer open cleared its mark since. Tab
+  /// failures arrive up to 10 s per group after the open, long after its toast is gone.
+  func recordOpenFailure(_ item: Item.ID, _ message: String, from open: UUID) {
+    guard markingOpens[item] == open else { return }
+    openFailures[item] = message
+    guard var current = toast, current.id == open else { return }
+    current.failed.insert(item)
+    place(current)
   }
 
   /// Shows `toast` in the hub, or in the floating panel when the hub's toast corner isn't in view.
