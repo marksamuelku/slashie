@@ -17,7 +17,7 @@ struct MenuBarPopover: View {
   var body: some View {
     VStack(spacing: 0) {
       HStack(spacing: 8) {
-        Image(systemName: AppInfo.menuBarSymbol).foregroundStyle(Color(.primary))
+        Image(.menuBarIcon).foregroundStyle(Color(.primary))
         Text(AppInfo.name).font(.titleMd).foregroundStyle(Color(.neutralText))
         Spacer()
         Text("^[\(hub.store.workspaces.count) workspace](inflect: true)")
