@@ -33,10 +33,14 @@ source gives a window's tabs and its profile:
 - Each window's profile comes from its Accessibility title suffix, as in `switch-behavior.md`.
 - The two are joined as record 0010 decides, checked on Chrome and Edge: by window bounds and
   minimized state, then by the active tab's title as the window title's prefix, then by window
-  order when tied windows still span profiles. Both reads address the browser by process ID.
-  Brave is the same Chromium code, unverified, as in record 0005.
-- Private windows (AppleScript `mode` `incognito`) are skipped. A window the join can't place,
-  such as one on another Space or in full screen, has no profile, and its tabs aren't listed.
+  order when tied windows still span profiles. Both reads address the browser by process ID, and
+  only the process that uses the browser's default data folder is read: one started with
+  `--user-data-dir`, such as an automation browser, is skipped. Brave is the same Chromium code,
+  unverified, as in record 0005.
+- Private windows are dropped from both sides: AppleScript `mode` `incognito`, and an Accessibility
+  title ending in a private or Guest mark. A window the join can't place, such as one on another
+  Space or in full screen, belongs to the browser's profile when it knows one; otherwise it has no
+  profile, and its tabs aren't listed.
 
 ## What the person sees and does
 
@@ -175,7 +179,8 @@ Unit tests over pure code:
   None; a Safari workspace's is Safari, with no tabs listed.
 - Joining AppleScript windows to Accessibility windows as record 0010 decides, on recorded inputs:
   a bounds tie broken by title, a tie of the same profile, a mixed-profile tie broken by order, an
-  empty active tab title, a private window, and a window with no Accessibility match.
+  empty active tab title, a private window on either side, a window with no Accessibility match in
+  a browser of one profile and of two, and a process started with `--user-data-dir`.
 
 QA (no grants on a QA build): the sheet opens from the File menu and the quick switcher, lists
 running apps with "Position needs Accessibility", shows "Couldn’t read <browser>’s profiles." in

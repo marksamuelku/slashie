@@ -71,24 +71,34 @@ Chrome and Edge behaved the same in every check below unless one is named.
 
 ## Decision
 
-Capture reads a Chromium browser's tabs per profile with this join, per running browser process:
+Capture reads a Chromium browser's tabs per profile with this join:
 
-1. Read the process's Accessibility windows of subrole `AXStandardWindow`, and its AppleScript
-   windows. Address both by the same process ID. A bundle ID isn't enough: the probe's machine
-   ran three Chrome processes under one bundle ID (the person's own and two automation
-   browsers), and an event sent by bundle ID can reach a different process than the one
-   Accessibility read.
-2. Skip AppleScript windows whose `mode` is `incognito`: no workspace opens a private window.
-3. For each remaining AppleScript window, the candidates are the Accessibility windows with the
+1. Read only the browser process that uses the browser's default data folder: one whose arguments
+   carry no `--user-data-dir`. A process started with its own data folder, such as an automation
+   browser, has profiles that the default `Local State` doesn't list, so its windows would be read
+   against the person's profile names; in a one-profile browser its tabs would land under that
+   profile. The probe's machine ran two such Chrome processes beside the person's own, and `ps`
+   showed the flag in their arguments. How Slashie reads another process's arguments is untried.
+2. Read that process's Accessibility windows of subrole `AXStandardWindow`, and its AppleScript
+   windows. Address both by the same process ID. A bundle ID isn't enough: an event sent by bundle
+   ID can reach a different process than the one Accessibility read.
+3. Drop private windows from both sides: AppleScript windows whose `mode` is `incognito`, and
+   Accessibility windows whose title ends in a private or Guest mark (the marks
+   `SwitchBehavior.owner` checks). No workspace opens a private window, and a private window left
+   on one side could tie with a profile window at the same bounds and page and leave it with no
+   profile.
+4. For each remaining AppleScript window, the candidates are the Accessibility windows with the
    same frame and the same minimized state whose title starts with the active tab's title and
    " - ". When the active tab's title is empty, use the window's `name` in its place.
-4. When every candidate's title gives the same profile (record 0007's ending rule, as
+5. When every candidate's title gives the same profile (record 0007's ending rule, as
    `SwitchBehavior.owner` reads it), the window belongs to that profile.
-5. When the candidates span profiles, pair by order: the window's rank among the AppleScript
+6. When the candidates span profiles, pair by order: the window's rank among the AppleScript
    windows with the same key against the candidate of the same rank. This holds only when the two
    groups are the same size; otherwise the window has no profile.
-6. A window with no candidate has no profile: it is on another Space, in full screen, or its
-   title changed between the two reads. Its tabs aren't listed.
+7. A window with no candidate is on another Space, in full screen, or its title changed between
+   the two reads. In a browser that knows one profile it still belongs to that profile, as the
+   spec's path without Accessibility treats every window of such a browser. In a browser that
+   knows more than one, it has no profile, and its tabs aren't listed.
 
 Rejected:
 
@@ -104,8 +114,11 @@ Rejected:
 
 ## Consequences
 
-- A window on another Space, a full-screen one included, isn't captured. Neither is a window whose
-  title changes between the two reads.
+- In a browser that knows more than one profile, a window on another Space, a full-screen one
+  included, isn't captured. Neither is a window whose title changes between the two reads.
+- In a one-profile browser, a Guest window on another Space would be listed under the profile:
+  its AppleScript `mode` wasn't checked, so only its title marks it.
+- A browser running only from its own data folder, such as an automation browser, isn't read.
 - Order as the last key rests on the readings here: one display, windows reordered only by scripts
   and an Accessibility raise. The join's table tests should cover it on recorded inputs. Whether a
   person's clicks keep the two orders in step, and whether bounds still match on a second display,

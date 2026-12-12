@@ -113,12 +113,13 @@ the apps to hide or quit and the windows to minimize or close.
    Browsing), and a Chromium Guest window, belongs to no profile, even in a one-profile browser or
    Safari: no workspace opened it, and its tabs can't be reopened once closed. Hide Others doesn't
    minimize it and Quit Others doesn't close it. Its title marks it: Chromium's accessible title
-   for an Incognito window ends in " (Incognito)", for a Guest window in " (Guest)";
-   " (InPrivate)", " (Private)" and Safari's ", Private Browsing" are unverified. A private window whose title lacks the mark (another UI language) still counts as
-   its profile's (maintainer, 2026-12-13, in #126's session). A mark counts only at the end of the
-   title: a page whose own title holds " (Private)" or " (Guest)" still belongs to its profile
-   (maintainer, 2026-12-12, on #164). Safari's window title is the bare page title, so only
-   Safari's own mark counts there.
+   for an Incognito window ends in " (Incognito)", for a Guest window in " (Guest)"; Edge's
+   InPrivate window ends in " (InPrivate)" (record 0010); " (Private)" and Safari's
+   ", Private Browsing" are unverified. A private window whose title lacks the mark (another UI
+   language) still counts as its profile's (maintainer, 2026-12-13, in #126's session). A mark
+   counts only at the end of the title: a page whose own title holds " (Private)" or " (Guest)"
+   still belongs to its profile (maintainer, 2026-12-12, on #164). Safari's window title is the
+   bare page title, so only Safari's own mark counts there.
 8. An installed web app's window (a Meet call in Chrome, an app added to the Dock from Safari)
    belongs to no profile either: people treat it as its own app, and closing it can end a call
    (maintainer, 2026-12-12, on #165). Hide Others doesn't minimize it and Quit Others doesn't close
@@ -214,7 +215,8 @@ With Accessibility granted to the build, two workspaces on two Chrome profiles:
 - Private windows: with Chrome on one profile, an Incognito window stays open through Quit Others
   and unminimized through Hide Others. Repeat with an Edge InPrivate window, a Brave Private window
   if installed, and a Safari Private Browsing window, on a Safari workspace's other side. Each
-  mark but Chrome's is unverified: a private window that closes means its title's mark differs.
+  mark but Chrome's and Edge's (record 0010) is unverified: a private window that closes means
+  its title's mark differs.
 - Web apps: with Chrome on one profile, an installed web app's window (Meet, say) stays open
   through Quit Others and unminimized through Hide Others. Repeat with an Edge app, and a Safari
   web app added to the Dock, on a Safari workspace's other side.
