@@ -4,6 +4,7 @@ import SwiftUI
 @Observable @MainActor
 final class Hub {
   let store: WorkspaceStore
+  let settings: AppSettings
   /// Changing it saves the typed name of the workspace being left.
   var selection: Workspace.ID? {
     willSet { commitName() }
@@ -135,10 +136,11 @@ final class Hub {
   var canEditSelection: Bool { selection != nil && !isPresenting }
 
   init(
-    store: WorkspaceStore,
+    store: WorkspaceStore, settings: AppSettings,
     toastFloats: @escaping @MainActor (FloatingToast?) -> Bool = FloatingToast.floats(panel:)
   ) {
     self.store = store
+    self.settings = settings
     self.toastFloats = toastFloats
     selection = store.workspaces.first?.id
     nameDraft = store.workspaces.first?.name ?? ""
@@ -274,6 +276,28 @@ final class Hub {
       guard var current = self.toast, current.id == toast.id else { return }
       current.failed.insert(item)
       self.place(current)
+    }
+    switchFrom(workspace)
+  }
+
+  /// Hides or quits the other workspaces' apps, as `opening`'s switch behavior says.
+  private func switchFrom(_ opening: Workspace) {
+    let behavior = opening.switchBehavior ?? settings.switchBehavior
+    let running = NSWorkspace.shared.runningApplications
+    let touched = behavior.apps(
+      opening: opening.id, among: store.workspaces,
+      running: running.compactMap { app in
+        app.bundleIdentifier.map {
+          SwitchBehavior.RunningApp(bundleIdentifier: $0, processIdentifier: app.processIdentifier)
+        }
+      },
+      // Read now, not the cached grant: a hotkey opens a workspace with Slashie in the background.
+      isAccessibilityGranted: Permission.accessibility.isGranted,
+      ownBundleIdentifier: Bundle.main.bundleIdentifier,
+      bundleIdentifier: { Bundle(url: $0)?.bundleIdentifier })
+    for app in running where touched.contains(app.processIdentifier) {
+      // A normal quit, as the Dock's: an app with unsaved work asks, and Slashie doesn't wait.
+      _ = behavior == .hide ? app.hide() : app.terminate()
     }
   }
 

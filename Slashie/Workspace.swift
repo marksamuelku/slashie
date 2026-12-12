@@ -12,6 +12,8 @@ struct Workspace: Codable, Identifiable, Hashable {
   var browserProfile: BrowserTarget?
   /// Opens the workspace from any app; nil when none is set or it was cleared.
   var hotkey: Hotkey?
+  /// Overrides the Settings default; nil is Use Default.
+  var switchBehavior: SwitchBehavior?
 
   /// The SF Symbols a workspace can use, with the name VoiceOver reads for each.
   static let icons: [(symbol: String, label: String)] = [
@@ -63,7 +65,8 @@ struct Workspace: Codable, Identifiable, Hashable {
       number += 1
     }
     var copy = Workspace(
-      name: copyName, icon: icon, groups: groups, browserProfile: browserProfile)
+      name: copyName, icon: icon, groups: groups, browserProfile: browserProfile,
+      switchBehavior: switchBehavior)
     for group in copy.groups.indices {
       copy.groups[group].id = UUID()
       for index in copy.groups[group].items.indices { copy.groups[group].items[index].id = UUID() }
@@ -258,8 +261,8 @@ struct TabItem: Codable, Hashable {
 }
 
 extension Workspace {
-  // An unknown browser or a malformed hotkey (from a newer build, or a hand edit) costs only that
-  // workspace its profile or hotkey: throwing would set the whole file aside.
+  // An unknown browser, a malformed hotkey or an unknown switch behavior (from a newer build, or
+  // a hand edit) costs only that workspace that value: throwing would set the whole file aside.
   init(from decoder: any Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     id = try container.decode(UUID.self, forKey: .id)
@@ -274,10 +277,11 @@ extension Workspace {
     }
     browserProfile = try? container.decodeIfPresent(BrowserTarget.self, forKey: .browserProfile)
     hotkey = try? container.decodeIfPresent(Hotkey.self, forKey: .hotkey)
+    switchBehavior = try? container.decodeIfPresent(SwitchBehavior.self, forKey: .switchBehavior)
   }
 
   private enum CodingKeys: String, CodingKey {
-    case id, name, icon, groups, items, browserProfile, hotkey
+    case id, name, icon, groups, items, browserProfile, hotkey, switchBehavior
   }
 
   // A cleared hotkey is saved as null, not left out: a missing one gets a default on load.
@@ -289,6 +293,7 @@ extension Workspace {
     try container.encode(groups, forKey: .groups)
     try container.encodeIfPresent(browserProfile, forKey: .browserProfile)
     try container.encode(hotkey, forKey: .hotkey)
+    try container.encodeIfPresent(switchBehavior, forKey: .switchBehavior)
   }
 
   /// Decodes the workspaces file. A workspace saved before hotkeys existed gets the first free

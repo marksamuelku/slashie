@@ -7,7 +7,10 @@ import Testing
   let hub = Hub(
     store: WorkspaceStore(
       fileURL: FileManager.default.temporaryDirectory
-        .appending(path: UUID().uuidString).appending(path: "workspaces.json")))
+        .appending(path: UUID().uuidString).appending(path: "workspaces.json")),
+    settings: AppSettings(
+      fileURL: FileManager.default.temporaryDirectory
+        .appending(path: UUID().uuidString).appending(path: "settings.json")))
 
   init() {
     for name in ["Acme", "Globex", "Initech"] {
@@ -278,6 +281,9 @@ import Testing
       store: WorkspaceStore(
         fileURL: FileManager.default.temporaryDirectory
           .appending(path: UUID().uuidString).appending(path: "workspaces.json")),
+      settings: AppSettings(
+        fileURL: FileManager.default.temporaryDirectory
+          .appending(path: UUID().uuidString).appending(path: "settings.json")),
       toastFloats: { _ in
         shown = opened?.toast
         return shown != nil

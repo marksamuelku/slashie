@@ -12,6 +12,10 @@ final class AppSettings {
   var showsActiveWorkspaceInMenuBar: Bool {
     didSet { save() }
   }
+  /// What opening a workspace does to the others, unless the workspace overrides it.
+  var switchBehavior: SwitchBehavior {
+    didSet { save() }
+  }
 
   @ObservationIgnored private let fileURL: URL
 
@@ -21,11 +25,14 @@ final class AppSettings {
 
   fileprivate struct File: Codable {
     var showsActiveWorkspaceInMenuBar = false
+    var switchBehavior = SwitchBehavior.keep
   }
 
   init(fileURL: URL = defaultFileURL) {
     self.fileURL = fileURL
-    showsActiveWorkspaceInMenuBar = Self.load(fileURL).showsActiveWorkspaceInMenuBar
+    let file = Self.load(fileURL)
+    showsActiveWorkspaceInMenuBar = file.showsActiveWorkspaceInMenuBar
+    switchBehavior = file.switchBehavior
   }
 
   // Static so the initial assignment skips didSet: loading never writes the file.
@@ -48,8 +55,12 @@ final class AppSettings {
         at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
       let encoder = JSONEncoder()
       encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-      try encoder.encode(File(showsActiveWorkspaceInMenuBar: showsActiveWorkspaceInMenuBar))
-        .write(to: fileURL, options: .atomic)
+      try encoder.encode(
+        File(
+          showsActiveWorkspaceInMenuBar: showsActiveWorkspaceInMenuBar,
+          switchBehavior: switchBehavior)
+      )
+      .write(to: fileURL, options: .atomic)
     } catch {
       log.error("Could not save settings: \(error)")
     }
@@ -64,6 +75,9 @@ extension AppSettings.File {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     if let shows = try? container.decode(Bool.self, forKey: .showsActiveWorkspaceInMenuBar) {
       showsActiveWorkspaceInMenuBar = shows
+    }
+    if let behavior = try? container.decode(SwitchBehavior.self, forKey: .switchBehavior) {
+      switchBehavior = behavior
     }
   }
 }
