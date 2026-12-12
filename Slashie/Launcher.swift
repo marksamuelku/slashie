@@ -18,6 +18,8 @@ struct LaunchPlan {
     let app: URL
     let opens: [URL]
     let frame: WindowFrame?
+    /// The group's target display.
+    let display: TargetDisplay?
   }
 
   enum TabLaunch: Equatable {
@@ -38,14 +40,17 @@ struct LaunchPlan {
     _ groups: [LaunchGroup], browserProfile: BrowserTarget?, installed: Set<ChromiumBrowser>,
     browsers: [DetectedBrowser]
   ) {
-    for (item, app) in groups.flatMap(\.apps) where item.isEnabled {
-      if FileManager.default.fileExists(atPath: app.url.path) {
-        apps.append(
-          AppLaunch(item: item.id, name: app.name, app: app.url, opens: app.opens, frame: app.frame)
-        )
-      } else {
-        failures[item.id] =
-          "\(app.name) wasn’t found at \((app.url.path as NSString).abbreviatingWithTildeInPath)."
+    for group in groups {
+      for (item, app) in group.apps where item.isEnabled {
+        if FileManager.default.fileExists(atPath: app.url.path) {
+          apps.append(
+            AppLaunch(
+              item: item.id, name: app.name, app: app.url, opens: app.opens, frame: app.frame,
+              display: group.display))
+        } else {
+          failures[item.id] =
+            "\(app.name) wasn’t found at \((app.url.path as NSString).abbreviatingWithTildeInPath)."
+        }
       }
     }
 
@@ -118,8 +123,9 @@ extension LaunchPlan {
           log.error("\(message, privacy: .public)")
           return failed(app.item, message)
         }
-        guard let frame = app.frame, canPlace else { return }
-        await WindowLayout.place(frame, pid: running.processIdentifier, displays: displays)
+        guard canPlace, app.frame != nil || app.display != nil else { return }
+        await WindowLayout.place(
+          app.frame, target: app.display, pid: running.processIdentifier, displays: displays)
       }
     }
     Task {

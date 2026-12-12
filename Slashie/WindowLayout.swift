@@ -29,6 +29,26 @@ extension Display {
           screen.visibleFrame, primaryHeight: primary.frame.height))
     }
   }
+
+  /// The target display picker's choices after "Any Display": each connected display, with " 1"
+  /// and " 2" after a name two of them share, then `target` with " (Not Connected)" when it
+  /// isn't connected. Each choice saves the display's own name, never the number.
+  static func pickerChoices(target: TargetDisplay?, connected: [Display]) -> [(
+    display: TargetDisplay, label: String
+  )] {
+    var choices = connected.map { display in
+      let namesakes = connected.filter { $0.name == display.name }
+      return (
+        display: TargetDisplay(id: display.id, name: display.name),
+        label: namesakes.count > 1
+          ? "\(display.name) \(namesakes.firstIndex(of: display)! + 1)" : display.name
+      )
+    }
+    if let target, !connected.contains(where: { $0.id == target.id }) {
+      choices.append((target, "\(target.name) (Not Connected)"))
+    }
+    return choices
+  }
 }
 
 /// Where saved windows go, and reading and moving apps' front windows through Accessibility.
@@ -80,9 +100,12 @@ enum WindowLayout {
     return frame
   }
 
-  /// Waits up to 10 s for the app's front window and gives it `saved`. A window in full screen
-  /// or minimized is left alone, and so is an app that shows no window: some open with none.
-  static func place(_ saved: WindowFrame, pid: pid_t, displays: [Display]) async {
+  /// Waits up to 10 s for the app's front window and places it, from `saved` or onto `target`.
+  /// A window in full screen or minimized is left alone, and so is an app that shows no window:
+  /// some open with none.
+  static func place(
+    _ saved: WindowFrame?, target: TargetDisplay?, pid: pid_t, displays: [Display]
+  ) async {
     let deadline = ContinuousClock.now + .seconds(10)
     var window = frontWindow(of: pid)
     while window == nil, ContinuousClock.now < deadline {
@@ -92,7 +115,7 @@ enum WindowLayout {
     guard let window, attribute(window, "AXFullScreen") != true,
       attribute(window, kAXMinimizedAttribute) != true, let current = frame(of: window),
       let placed = placement(
-        saved: saved, currentSize: current.size, target: nil, displays: displays)
+        saved: saved, currentSize: current.size, target: target, displays: displays)
     else { return }
     var origin = placed.origin
     var size = placed.size

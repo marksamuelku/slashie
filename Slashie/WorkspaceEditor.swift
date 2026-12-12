@@ -7,6 +7,7 @@ struct WorkspaceEditor: View {
 
   @FocusState private var isNameFocused: Bool
   @FocusState private var focusedGroup: LaunchGroup.ID?
+  @State private var displays = Display.connected()
 
   /// With one group the editor shows no group UI.
   private var isGrouped: Bool { workspace.groups.count > 1 }
@@ -47,6 +48,13 @@ struct WorkspaceEditor: View {
       }
     }
     .onChange(of: focusedGroup) { hub.commitGroupName() }
+    // A display plugged in or out shows in the target display pickers.
+    .onReceive(
+      NotificationCenter.default.publisher(
+        for: NSApplication.didChangeScreenParametersNotification)
+    ) { _ in
+      displays = Display.connected()
+    }
     .sheet(item: $hub.editingApp) { item in
       if case .app(let app) = item.kind {
         AppItemSheet(app: app) { updated in
@@ -152,6 +160,8 @@ struct WorkspaceEditor: View {
           .onSubmit(hub.commitGroupName)
           .onExitCommand { hub.groupNameDraft = nil }
         }
+        // Ahead of the target display picker, which truncates a long display name instead.
+        .layoutPriority(1)
       Group {
         if group.items.isEmpty {
           Text("No items")
@@ -163,6 +173,7 @@ struct WorkspaceEditor: View {
       .foregroundStyle(Color(.onSurfaceVariant))
       .fixedSize()
       Spacer()
+      targetDisplayPicker(group)
       Button("Launch Group") { hub.open(workspace, group: group.id) }
         .buttonStyle(SecondaryButtonStyle())
         .fixedSize()
@@ -176,6 +187,34 @@ struct WorkspaceEditor: View {
     .overlay(alignment: .bottom) { Color(.outlineVariant).frame(height: 1) }
     .contentShape(.rect)
     .contextMenu { GroupCommands(group: group, workspace: workspace, hub: hub) }
+  }
+
+  private func targetDisplayPicker(_ group: LaunchGroup) -> some View {
+    let choices = Display.pickerChoices(target: group.display, connected: displays)
+    return HStack(spacing: 4) {
+      Image(systemName: "display")
+        .foregroundStyle(Color(.onSurfaceVariant))
+        .accessibilityHidden(true)
+      // Tagged by UUID: two displays can share a name, and a saved name can be out of date.
+      Picker(
+        "Target Display",
+        selection: Binding(
+          get: { group.display?.id },
+          set: { id in
+            workspace.updateGroup(group.id) { updated in
+              updated.display = choices.first { $0.display.id == id }?.display
+            }
+          })
+      ) {
+        Text("Any Display").tag(UUID?.none)
+        ForEach(choices, id: \.display.id) { choice in
+          Text(verbatim: choice.label).tag(UUID?.some(choice.display.id))
+        }
+      }
+      .labelsHidden()
+      // Room for "Built-in Retina Display" when a long group name takes the rest of the row.
+      .frame(minWidth: 180)
+    }
   }
 
   /// The name as typed while the field holds a draft, otherwise the saved one.
