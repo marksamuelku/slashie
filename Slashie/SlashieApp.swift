@@ -45,8 +45,15 @@ struct SlashieApp: App {
       }
     }
     Settings {
-      SettingsView(workspaces: hub.store.workspaces)
+      SettingsView(hub: hub)
     }
+    MenuBarExtra {
+      MenuBarPopover(hub: hub)
+    } label: {
+      // A placeholder until the app's own menu bar glyph is in the asset catalog.
+      Image(systemName: "square.stack.3d.up")
+    }
+    .menuBarExtraStyle(.window)
   }
 }
 

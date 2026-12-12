@@ -10,6 +10,8 @@ struct Workspace: Codable, Identifiable, Hashable {
   var items: [Item] = []
   /// Where the tabs open; nil until one is chosen. Optional so files saved before it decode.
   var browserProfile: BrowserTarget?
+  /// Opens the workspace from any app; nil when none is set or it was cleared.
+  var hotkey: Hotkey?
 
   /// The SF Symbols a workspace can use, with the name VoiceOver reads for each.
   static let icons: [(symbol: String, label: String)] = [
@@ -198,6 +200,41 @@ extension Workspace {
     icon = try container.decode(String.self, forKey: .icon)
     items = try container.decode([Item].self, forKey: .items)
     browserProfile = try? container.decodeIfPresent(BrowserTarget.self, forKey: .browserProfile)
+    hotkey = try container.decodeIfPresent(Hotkey.self, forKey: .hotkey)
+  }
+
+  private enum CodingKeys: String, CodingKey {
+    case id, name, icon, items, browserProfile, hotkey
+  }
+
+  // A cleared hotkey is saved as null, not left out: a missing one gets a default on load.
+  func encode(to encoder: any Encoder) throws {
+    var container = encoder.container(keyedBy: CodingKeys.self)
+    try container.encode(id, forKey: .id)
+    try container.encode(name, forKey: .name)
+    try container.encode(icon, forKey: .icon)
+    try container.encode(items, forKey: .items)
+    try container.encodeIfPresent(browserProfile, forKey: .browserProfile)
+    try container.encode(hotkey, forKey: .hotkey)
+  }
+
+  /// Decodes the workspaces file. A workspace saved before hotkeys existed gets the first free
+  /// default, in sidebar order; one saved with its hotkey cleared keeps none.
+  static func decodeFile(_ data: Data) throws -> [Workspace] {
+    var workspaces = try JSONDecoder().decode([Workspace].self, from: data)
+    let saved = try JSONDecoder().decode([HotkeyPresence].self, from: data)
+    for (index, presence) in zip(workspaces.indices, saved) where !presence.isSaved {
+      workspaces[index].hotkey = Hotkey.firstFreeDefault(among: workspaces)
+    }
+    return workspaces
+  }
+
+  private struct HotkeyPresence: Decodable {
+    let isSaved: Bool
+
+    init(from decoder: any Decoder) throws {
+      isSaved = try decoder.container(keyedBy: CodingKeys.self).contains(.hotkey)
+    }
   }
 }
 

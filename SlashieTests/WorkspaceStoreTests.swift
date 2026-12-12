@@ -14,7 +14,8 @@ import Testing
     store.workspaces.append(
       Workspace(
         name: "Acme", icon: "briefcase", items: [Item(kind: .app(slack)), Item(kind: .tab(tab))],
-        browserProfile: .chromium(.brave, profileDirectory: "Profile 2")))
+        browserProfile: .chromium(.brave, profileDirectory: "Profile 2"),
+        hotkey: Hotkey(keyCode: 40, modifiers: 256, key: "K")))
     store.workspaces.append(Workspace(name: "Globex", icon: "house", browserProfile: .safari))
     store.workspaces[0].items[0].isEnabled = false
     store.workspaces[0].items[0].kind = .app(
@@ -43,6 +44,27 @@ import Testing
     #expect(store.problem == nil)
     #expect(store.workspaces.map(\.name) == ["Acme"])
     #expect(store.workspaces.first?.browserProfile == nil)
+  }
+
+  @Test
+  func `workspaces saved before hotkeys get the free defaults in order, and a cleared one none`()
+    throws
+  {
+    let one = #"{"keyCode": 18, "modifiers": 6400, "key": "1"}"#
+    try FileManager.default.createDirectory(
+      at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try Data(
+      """
+      [{"id": "\(UUID())", "name": "Acme", "icon": "briefcase", "items": []},
+       {"id": "\(UUID())", "name": "Globex", "icon": "house", "items": [], "hotkey": \(one)},
+       {"id": "\(UUID())", "name": "Initech", "icon": "house", "items": [], "hotkey": null},
+       {"id": "\(UUID())", "name": "Hooli", "icon": "house", "items": []}]
+      """.utf8
+    ).write(to: file)
+
+    #expect(
+      WorkspaceStore(fileURL: file).workspaces.map(\.hotkey)
+        == [Hotkey.defaults[1], Hotkey.defaults[0], nil, Hotkey.defaults[2]])
   }
 
   @Test func `a missing file starts empty`() {

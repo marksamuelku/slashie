@@ -1,0 +1,93 @@
+import Carbon.HIToolbox
+import SwiftUI
+
+/// Records, changes and clears one workspace's hotkey.
+struct HotkeyRecorder: View {
+  let workspace: Workspace
+  let hub: Hub
+
+  @State private var monitor: Any?
+  @State private var problem: String?
+  @Environment(\.controlActiveState) private var controlActiveState
+
+  var body: some View {
+    VStack(alignment: .trailing, spacing: 4) {
+      HStack(spacing: 4) {
+        Button(action: { monitor == nil ? startRecording() : stopRecording() }) {
+          Text(label)
+            .font(workspace.hotkey == nil || monitor != nil ? .bodySm : .monoSm)
+            .foregroundStyle(
+              Color(workspace.hotkey == nil && monitor == nil ? .onSurfaceVariant : .neutralText)
+            )
+            .padding(.horizontal, 12)
+            .padding(.vertical, 4)
+            .background(Color(.surfaceContainer), in: .rect(cornerRadius: 6))
+            .overlay(
+              RoundedRectangle(cornerRadius: 6)
+                .strokeBorder(Color(monitor == nil ? .outlineVariant : .primary))
+            )
+        }
+        .buttonStyle(.plain)
+        .help(monitor == nil ? "Click to record a new hotkey" : "Press esc to cancel")
+        .accessibilityLabel(
+          Text(verbatim: monitor == nil ? "Hotkey for \(workspace.name): \(label)" : label))
+        if workspace.hotkey != nil && monitor == nil {
+          Button("Clear Hotkey", systemImage: "xmark.circle.fill") {
+            problem = nil
+            _ = hub.setHotkey(nil, for: workspace.id)
+          }
+          .labelStyle(.iconOnly)
+          .buttonStyle(.plain)
+          .foregroundStyle(Color(.onSurfaceVariant))
+          .help("Clear Hotkey")
+        }
+      }
+      if let message = problem ?? (hub.hotkeys.taken.contains(workspace.id) ? takenMessage : nil) {
+        Label(message, systemImage: "exclamationmark.triangle")
+          .font(.bodySm)
+          .foregroundStyle(Color(.warning))
+      }
+    }
+    .onChange(of: controlActiveState) { if controlActiveState != .key { stopRecording() } }
+    .onDisappear(perform: stopRecording)
+  }
+
+  private var label: String {
+    if monitor != nil { return "Type Hotkey…" }
+    return workspace.hotkey?.description ?? "Record Hotkey"
+  }
+
+  private let takenMessage = "Taken by another app"
+
+  private func startRecording() {
+    problem = nil
+    hub.isRecordingHotkey = true
+    monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+      if Int(event.keyCode) == kVK_Escape,
+        event.modifierFlags.isDisjoint(with: [.command, .option, .control])
+      {
+        stopRecording()
+        return nil
+      }
+      guard let hotkey = Hotkey(event) else {
+        problem = "Use ⌘, ⌥ or ⌃ with the key."
+        return nil
+      }
+      problem =
+        switch hub.setHotkey(hotkey, for: workspace.id) {
+        case .usedBy(let name)?: "\(hotkey) is already used by \(name)."
+        case .taken?: "\(hotkey) is \(takenMessage.lowercased())."
+        case nil: nil
+        }
+      stopRecording()
+      return nil
+    }
+  }
+
+  private func stopRecording() {
+    guard let monitor else { return }
+    NSEvent.removeMonitor(monitor)
+    self.monitor = nil
+    hub.isRecordingHotkey = false
+  }
+}

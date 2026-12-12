@@ -32,6 +32,19 @@ final class Hub {
   /// Why each item didn't open, from the last workspace opened.
   var openFailures: [Item.ID: String] = [:]
   var toast: OpenToast?
+  /// The workspace opened last since launch; the menu bar popover marks it.
+  var activeWorkspace: Workspace.ID?
+  let hotkeys = GlobalHotkeys()
+  /// A hotkey recorder is listening. The workspaces' hotkeys are let go meanwhile, so the combo
+  /// it records reaches it instead of opening a workspace.
+  var isRecordingHotkey = false {
+    didSet { hotkeys.sync(isRecordingHotkey ? [] : store.workspaces) }
+  }
+
+  enum HotkeyRefusal: Equatable {
+    case usedBy(workspace: String)
+    case taken
+  }
 
   struct OpenToast: Equatable {
     let id = UUID()
@@ -73,6 +86,13 @@ final class Hub {
     self.store = store
     selection = store.workspaces.first?.id
     nameDraft = store.workspaces.first?.name ?? ""
+    hotkeys.onPress = { [unowned self] id in
+      guard let workspace = store.workspaces.first(where: { $0.id == id }) else { return }
+      // The hub's Open Workspace is disabled for these; a hotkey has no button to grey out.
+      guard workspace.items.contains(where: \.isEnabled) else { return NSSound.beep() }
+      open(workspace)
+    }
+    hotkeys.sync(store.workspaces)
   }
 
   var selectedWorkspace: Workspace? {
@@ -90,9 +110,27 @@ final class Hub {
       })
   }
 
+  /// Adds `workspace` with the first free default hotkey, or none when all nine are held.
   func add(_ workspace: Workspace) {
+    var workspace = workspace
+    workspace.hotkey = Hotkey.firstFreeDefault(among: store.workspaces)
     store.workspaces.append(workspace)
+    hotkeys.sync(store.workspaces)
     selection = workspace.id
+  }
+
+  /// Gives a workspace `hotkey`, or clears it with nil. Returns why it was refused, leaving the
+  /// old binding: another workspace holds the combo, or another app does.
+  func setHotkey(_ hotkey: Hotkey?, for id: Workspace.ID) -> HotkeyRefusal? {
+    guard let index = store.workspaces.firstIndex(where: { $0.id == id }) else { return nil }
+    if let hotkey,
+      let holder = store.workspaces.first(where: { $0.id != id && $0.hotkey == hotkey })
+    {
+      return .usedBy(workspace: holder.name)
+    }
+    guard hotkeys.rebind(id, to: hotkey) else { return .taken }
+    store.workspaces[index].hotkey = hotkey
+    return nil
   }
 
   /// Saves `nameDraft` to the selected workspace, or sets `isNameRefused` and saves nothing.
@@ -152,6 +190,7 @@ final class Hub {
       apps: Set(workspace.apps.map(\.item).filter(\.isEnabled).map(\.id)),
       tabs: Set(workspace.tabs.map(\.item).filter(\.isEnabled).map(\.id)))
     self.toast = toast
+    activeWorkspace = workspace.id
     openFailures = [:]
     plan.run { item, message in
       self.openFailures[item] = message
@@ -175,6 +214,7 @@ final class Hub {
 
   func delete(_ workspace: Workspace) {
     guard let index = store.workspaces.firstIndex(where: { $0.id == workspace.id }) else { return }
+    defer { hotkeys.sync(store.workspaces) }
     guard selection == workspace.id else {
       store.workspaces.remove(at: index)
       return
