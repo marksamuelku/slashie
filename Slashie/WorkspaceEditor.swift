@@ -20,7 +20,7 @@ struct WorkspaceEditor: View {
         .padding(.bottom, 8)
       if isGrouped {
         Button("New Group", systemImage: "folder.badge.plus", action: hub.addGroup)
-          .controlSize(.large)
+          .buttonStyle(SecondaryButtonStyle())
           .frame(maxWidth: .infinity, alignment: .trailing)
           .padding(.horizontal, 24)
       }
