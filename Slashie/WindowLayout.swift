@@ -112,7 +112,33 @@ enum WindowLayout {
       try? await Task.sleep(for: .milliseconds(200))
       window = frontWindow(of: pid)
     }
-    guard let window, attribute(window, "AXFullScreen") != true,
+    guard let window else { return }
+    move(window, saved: saved, target: target, displays: displays)
+  }
+
+  /// Moves the on-screen window numbered `number` onto `target`, as an app's front window with
+  /// no saved frame. No public call maps a window number to its Accessibility window, so this
+  /// takes the owner's one window with the same frame; when two share it, nothing moves.
+  static func place(windowNumber number: Int, target: TargetDisplay, displays: [Display]) async {
+    guard
+      let info =
+        (CGWindowListCopyWindowInfo(.optionIncludingWindow, CGWindowID(number))
+        as? [[String: Any]])?.first,
+      let pid = info[kCGWindowOwnerPID as String] as? pid_t,
+      let bounds = info[kCGWindowBounds as String] as? NSDictionary,
+      let bounds = CGRect(dictionaryRepresentation: bounds as CFDictionary)
+    else { return }
+    let windows: [AXUIElement] =
+      attribute(AXUIElementCreateApplication(pid), kAXWindowsAttribute) ?? []
+    let matches = windows.filter { frame(of: $0) == bounds }
+    guard matches.count == 1 else { return }
+    move(matches[0], saved: nil, target: target, displays: displays)
+  }
+
+  private static func move(
+    _ window: AXUIElement, saved: WindowFrame?, target: TargetDisplay?, displays: [Display]
+  ) {
+    guard attribute(window, "AXFullScreen") != true,
       attribute(window, kAXMinimizedAttribute) != true, let current = frame(of: window),
       let placed = placement(
         saved: saved, currentSize: current.size, target: target, displays: displays)

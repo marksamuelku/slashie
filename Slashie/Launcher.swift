@@ -23,12 +23,20 @@ struct LaunchPlan {
   }
 
   enum TabLaunch: Equatable {
-    case chromium(ChromiumBrowser, arguments: [String], items: [Item.ID])
-    case safari(urls: [URL], items: [Item.ID])
+    case chromium(
+      ChromiumBrowser, arguments: [String], items: [Item.ID], display: TargetDisplay?)
+    case safari(urls: [URL], items: [Item.ID], display: TargetDisplay?)
 
     var items: [Item.ID] {
       switch self {
-      case .chromium(_, _, let items), .safari(_, let items): items
+      case .chromium(_, _, let items, _), .safari(_, let items, _): items
+      }
+    }
+
+    /// The group's target display.
+    var display: TargetDisplay? {
+      switch self {
+      case .chromium(_, _, _, let display), .safari(_, _, let display): display
       }
     }
   }
@@ -63,7 +71,7 @@ struct LaunchPlan {
       case nil:
         fail(items, "Choose a browser profile in the inspector to open tabs.")
       case .safari:
-        self.tabs.append(.safari(urls: urls, items: items))
+        self.tabs.append(.safari(urls: urls, items: items, display: group.display))
       case .chromium(let browser, let directory):
         guard installed.contains(browser) else {
           fail(items, "\(browser.rawValue) isn’t installed.")
@@ -90,7 +98,7 @@ struct LaunchPlan {
             browser,
             arguments: ["--profile-directory=\(directory)", "--new-window"]
               + urls.map(\.absoluteString),
-            items: items))
+            items: items, display: group.display))
       }
     }
   }
@@ -103,7 +111,8 @@ struct LaunchPlan {
 extension LaunchPlan {
   /// Starts the apps at once and the tab windows one after another, and returns. `failed` gets
   /// each item that doesn't open: the planned failures right away, the rest as macOS reports them.
-  /// Without Accessibility no window is placed, and nothing says so here: the inspector does.
+  /// A group's tabs window goes to its target display. Without Accessibility no window is placed,
+  /// and nothing says so here: the inspector does.
   @MainActor func run(failed: @escaping @MainActor (Item.ID, String) -> Void) {
     for (item, message) in failures { failed(item, message) }
     let displays = Display.connected()
@@ -132,7 +141,7 @@ extension LaunchPlan {
       for (index, launch) in tabs.enumerated() {
         let browser =
           switch launch {
-          case .chromium(let browser, _, _): browser.bundleIdentifier
+          case .chromium(let browser, _, _, _): browser.bundleIdentifier
           case .safari: BrowserTarget.safariBundleIdentifier
           }
         let shown = Self.windows(of: browser)
@@ -141,16 +150,36 @@ extension LaunchPlan {
           for item in launch.items { failed(item, message) }
           continue
         }
-        guard index < tabs.count - 1 else { break }
+        let target = canPlace ? launch.display : nil
+        guard index < tabs.count - 1 || target != nil else { break }
         // A Chromium launch returns once its helper instance starts, before the browser draws
-        // the window; overlapping launches were never checked to give one window each. A launch
-        // that adds no window holds the next one for the full 10 s.
+        // the window; overlapping launches were never checked to give one window each, and
+        // waiting is also what tells this group's window from the next one's. A launch that adds
+        // no window holds the next one for the full 10 s.
         let deadline = ContinuousClock.now + .seconds(10)
-        while Self.windows(of: browser).isSubset(of: shown), ContinuousClock.now < deadline {
+        var now = Self.windows(of: browser)
+        while now.isSubset(of: shown), ContinuousClock.now < deadline {
           try? await Task.sleep(for: .milliseconds(100))
+          now = Self.windows(of: browser)
         }
+        guard let target, !now.isSubset(of: shown) else { continue }
+        // A browser restoring its last session can show its windows one by one; reading the list
+        // again after a pause counts them as several, so nothing moves. A restore spread over
+        // more than the pause still passes as one window.
+        try? await Task.sleep(for: .milliseconds(500))
+        guard let window = Self.newWindow(shown: shown, now: Self.windows(of: browser)) else {
+          continue
+        }
+        await WindowLayout.place(windowNumber: window, target: target, displays: displays)
       }
     }
+  }
+
+  /// The one window in `now` that isn't in `shown`. Nil when there are none, or several (a
+  /// browser restoring its last session): then which one is the group's can't be told.
+  static func newWindow(shown: Set<Int>, now: Set<Int>) -> Int? {
+    let added = now.subtracting(shown)
+    return added.count == 1 ? added.first : nil
   }
 
   /// The numbers of the browser's on-screen normal windows, across all its processes. Reading
@@ -173,7 +202,7 @@ extension LaunchPlan {
 
   @MainActor private static func open(_ tabs: TabLaunch) async -> String? {
     switch tabs {
-    case .chromium(let browser, let arguments, _):
+    case .chromium(let browser, let arguments, _, _):
       guard
         let url = NSWorkspace.shared.urlForApplication(
           withBundleIdentifier: browser.bundleIdentifier)
@@ -189,7 +218,7 @@ extension LaunchPlan {
       } catch {
         return "\(browser.rawValue) couldn’t open: \(error.localizedDescription)"
       }
-    case .safari(let urls, _):
+    case .safari(let urls, _, _):
       return openInSafari(urls)
     }
   }

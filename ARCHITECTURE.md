@@ -129,7 +129,12 @@ launch group targets a display, is waited on, off the main actor, for up to 10 s
 front window (main, else focused, else first); that window, unless full screen or minimized, gets
 the frame the placement function returns for its group's target display and the connected
 displays (`NSScreen` frames flipped once into Accessibility's top-left coordinates), its position
-and size set apart so a fixed-size window still moves. Without the
+and size set apart so a fixed-size window still moves. A group that targets a display has its
+tabs window moved there the same way. The browser's on-screen window list is read by bundle id
+right before the group's launch, and again 0.5 s after a new window shows (looked for up to
+10 s, the last group included), so a session restored window by window counts as several. Only
+when exactly one window is new is it moved, found as the one Accessibility window
+of its owning process with the same frame. Without the
 grant nothing is placed. "Save Window Layout" reads the front window of each of the workspace's
 apps that is running, matched by bundle path, and saves it against the display holding most of
 it. The hub reads the Accessibility grant again whenever Slashie becomes active.
@@ -157,4 +162,4 @@ and to nothing when the name is shared or the profiles can't be read
 (`docs/decisions/0007-distribution-spike.md`); every Safari window belongs to Safari. A window
 whose title marks it private or Guest (Incognito, Guest, InPrivate, Safari Private) belongs to
 nothing. The
-browser keeps running. Planned: a group's tabs window moved to its target display.
+browser keeps running.

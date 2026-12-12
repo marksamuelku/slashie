@@ -82,7 +82,7 @@ struct LauncherTests {
               "--profile-directory=Profile 2", "--new-window", "https://e.com/one",
               "https://e.com/three",
             ],
-            items: [tabs[0].id, tabs[2].id])
+            items: [tabs[0].id, tabs[2].id], display: nil)
         ])
     #expect(plan.failures.isEmpty)
   }
@@ -90,7 +90,7 @@ struct LauncherTests {
   @Test func `Safari gets the tab URLs`() {
     let plan = launchPlan(tabs, .safari)
 
-    #expect(plan.tabs == [.safari(urls: tabs.map(\.tabURL), items: tabs.map(\.id))])
+    #expect(plan.tabs == [.safari(urls: tabs.map(\.tabURL), items: tabs.map(\.id), display: nil)])
   }
 
   @Test(
@@ -132,7 +132,8 @@ struct LauncherTests {
     #expect(plan.failures.isEmpty)
   }
 
-  @Test func `each group with enabled tabs gets its own tab launch`() {
+  @Test func `each group with enabled tabs gets its own tab launch, with its target display`() {
+    let studio = TargetDisplay(id: UUID(), name: "Studio Display")
     let slack = Item(kind: .app(AppItem(url: installed, name: "Slack")))
     var off = tabs[1]
     off.isEnabled = false
@@ -140,15 +141,31 @@ struct LauncherTests {
     let plan = LaunchPlan(
       [
         LaunchGroup(items: [tabs[0]]), LaunchGroup(items: [slack, off]),
-        LaunchGroup(items: [tabs[2]]),
+        LaunchGroup(display: studio, items: [tabs[2]]),
       ], browserProfile: .safari, installed: [], browsers: [])
 
     #expect(
       plan.tabs == [
-        .safari(urls: [tabs[0].tabURL], items: [tabs[0].id]),
-        .safari(urls: [tabs[2].tabURL], items: [tabs[2].id]),
+        .safari(urls: [tabs[0].tabURL], items: [tabs[0].id], display: nil),
+        .safari(urls: [tabs[2].tabURL], items: [tabs[2].id], display: studio),
       ])
     #expect(plan.apps.map(\.item) == [slack.id])
+  }
+
+  @Test(
+    arguments: [
+      // The launch added no window.
+      ([1, 2], [1, 2], nil),
+      ([1, 2], [1, 2, 3], 3),
+      // A browser restoring its last session: no window is the group's.
+      ([1, 2], [1, 2, 3, 4], nil),
+      // A window closed meanwhile doesn't hide the new one.
+      ([1, 2], [2, 3], 3),
+    ] as [(Set<Int>, Set<Int>, Int?)])
+  func `a group's tabs window is the browser's one new window`(
+    shown: Set<Int>, now: Set<Int>, expected: Int?
+  ) {
+    #expect(LaunchPlan.newWindow(shown: shown, now: now) == expected)
   }
 }
 
