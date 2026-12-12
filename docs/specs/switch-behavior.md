@@ -34,6 +34,7 @@ inspector's "Focus Mode on Launch"). Builds on the stored shape in `launch-group
 - Quit Others quits the other workspaces' apps with a normal quit, never forced, and closes the
   windows of the browser profiles other workspaces use.
 - A browser is never hidden or quit as an app: it is handled per profile window.
+- An installed web app's window is never minimized or closed.
 - Launch Group never hides or quits anything.
 - Without Accessibility, Hide Others hides nothing, and Quit Others quits apps but leaves browser
   windows open. Settings and the inspector say so.
@@ -97,8 +98,9 @@ the apps to hide or quit and the windows to minimize or close.
    title ends with the whole ending the browser adds: " - ", the browser's name, " - ", then that
    profile's display name, the name `Local State` gives the profile directory. Record 0007 saw
    " - Google Chrome - <name>" and " - Microsoft Edge - <name>"; Brave's ending is unverified.
-3. A Chromium browser that knows only one profile adds no suffix: all its windows belong to that
-   profile.
+3. A Chromium browser that knows only one profile adds no profile name: a window belongs to that
+   profile when its title ends with " - " and the browser's name. Scratch one-profile instances
+   showed " - Google Chrome" and " - Microsoft Edge" (#165); Brave's " - Brave" is unverified.
 4. A display name two of the browser's profiles share matches neither: their windows are left
    alone.
 5. A window whose title matches no profile is left alone. Record 0007 saw a window opened before a
@@ -111,6 +113,14 @@ the apps to hide or quit and the windows to minimize or close.
    for an Incognito window ends in " (Incognito)", for a Guest window in " (Guest)";
    " (InPrivate)", " (Private)" and Safari's ", Private Browsing" are unverified. A private window whose title lacks the mark (another UI language) still counts as
    its profile's (maintainer, 2026-12-13, in #126's session).
+8. An installed web app's window (a Meet call in Chrome, an app added to the Dock from Safari)
+   belongs to no profile either: people treat it as its own app, and closing it can end a call
+   (maintainer, 2026-12-12, on #165). Hide Others doesn't minimize it and Quit Others doesn't close
+   it. Chromium leaves the browser's name out of an app window's title (scratch Chrome and Edge
+   showed "Meet call" for an `--app=` window, "Normal page - Google Chrome" for a normal one), so
+   rules 2 and 3 match it to no profile. An installed Chromium app and a Safari web app run as
+   their own apps, with their own bundle identifiers, so switch behavior may never see their
+   windows at all; both are unverified.
 
 ### Without Accessibility
 
@@ -164,10 +174,11 @@ Unit tests over the pure function, one case per rule:
 - Finder is hidden but never quit.
 - Profile windows: another workspace's profile is minimized (hide) or closed (quit); the opening
   workspace's and an unused profile's windows are left; a window with no suffix in a browser with
-  two profiles is left; a one-profile browser's windows all belong to its profile; a shared
-  display name matches neither; a page title that ends in " - <name>" without the browser's name
-  before it matches nothing; a private or Guest window matches nothing, even in a one-profile
-  browser or Safari.
+  two profiles is left; a one-profile browser's windows that end in its name belong to its
+  profile; a shared display name matches neither; a page title that ends in " - <name>" without
+  the browser's name before it matches nothing; a private or Guest window matches nothing, even in
+  a one-profile browser or Safari; a web app's window, without the browser's name, matches nothing
+  in a one-profile browser.
 - Without Accessibility: Hide Others gives nothing; Quit Others gives the apps and no windows.
 - The effective behavior is the override, else the default; an unknown stored value decodes as no
   override.
@@ -194,3 +205,8 @@ With Accessibility granted to the build, two workspaces on two Chrome profiles:
   and unminimized through Hide Others. Repeat with an Edge InPrivate window, a Brave Private window
   if installed, and a Safari Private Browsing window, on a Safari workspace's other side. Each
   mark but Chrome's is unverified: a private window that closes means its title's mark differs.
+- Web apps: with Chrome on one profile, an installed web app's window (Meet, say) stays open
+  through Quit Others and unminimized through Hide Others. Repeat with an Edge app, and a Safari
+  web app added to the Dock, on a Safari workspace's other side.
+- Brave on one profile, if installed: a normal window still minimizes and closes. One that stays
+  means its title doesn't end in " - Brave".

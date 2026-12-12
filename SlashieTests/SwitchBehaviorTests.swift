@@ -145,8 +145,12 @@ struct SwitchBehaviorWindowTests {
       ("Notes - Contoso Client", "com.google.Chrome", recorded, nil),
       // The ending of Chrome, in Edge.
       ("Beta page - Google Chrome - Contoso Client", "com.microsoft.edgemac", recorded, nil),
-      ("Beta page", "com.google.Chrome", [recorded[0]], "Profile 1"),
-      ("Beta page", "com.google.Chrome", [], nil),
+      // One-profile titles, as scratch instances showed them (#165).
+      ("Beta page - Google Chrome", "com.google.Chrome", [recorded[0]], "Profile 1"),
+      ("Beta page - Microsoft Edge", "com.microsoft.edgemac", [recorded[0]], "Profile 1"),
+      // An installed web app's window, which lacks the browser's name.
+      ("Meet call", "com.google.Chrome", [recorded[0]], nil),
+      ("Beta page - Google Chrome", "com.google.Chrome", [], nil),
       (
         "Beta page - Google Chrome - Work", "com.google.Chrome",
         recorded + [BrowserProfile(directory: "Profile 4", name: "Work", account: nil)], nil
@@ -166,7 +170,7 @@ struct SwitchBehaviorWindowTests {
   @Test func `a browser whose profiles can't be read owns no window, even with one profile`() {
     #expect(
       SwitchBehavior.owner(
-        ofWindowTitled: "Beta page", browserBundleIdentifier: "com.google.Chrome",
+        ofWindowTitled: "Beta page - Google Chrome", browserBundleIdentifier: "com.google.Chrome",
         browsers: [
           DetectedBrowser(browser: .chrome, profiles: .failure(CocoaError(.fileReadNoPermission)))
         ])
