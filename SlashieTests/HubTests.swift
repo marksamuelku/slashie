@@ -244,6 +244,14 @@ import Testing
     #expect(apps.allSatisfy { $0.app.frame == nil })
   }
 
+  @Test func `asking for a new workspace while a sheet is up does nothing`() {
+    hub.addingTabTo = UUID()
+
+    hub.requestNewWorkspace()
+
+    #expect(!hub.isCreatingWorkspace)
+  }
+
   @Test func `asking for a new workspace saves a typed name first`() {
     hub.nameDraft = "Hooli"
 

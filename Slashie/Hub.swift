@@ -471,9 +471,11 @@ final class Hub {
     select(store.workspaces[index + offset].id)
   }
 
-  /// Does nothing while the name field holds a refused name, so the typed text and its error stay.
+  /// Does nothing while the name field holds a refused name, so the typed text and its error stay,
+  /// or while a sheet or confirmation is up: the quick switcher, which its hotkey shows over one,
+  /// would queue the sheet to pop up once that one closes.
   func requestNewWorkspace() {
-    guard commitName() else { return }
+    guard !isPresenting, commitName() else { return }
     isCreatingWorkspace = true
   }
 
