@@ -44,7 +44,23 @@ final class Hub {
     var openingTabs: Int { tabs.subtracting(failed).count }
 
     // The name goes in as plain text: interpolated into a localized string, it is read as Markdown.
+    // The isolates keep a right-to-left name from pulling the counts after it into its run. The
+    // name's own isolate marks must balance, or they end that run early or carry it past the
+    // name: an unmatched closing mark goes, and each initiator left open is closed.
     var message: AttributedString {
+      var name = String.UnicodeScalarView()
+      var openIsolates = 0
+      for scalar in workspace.unicodeScalars {
+        switch scalar.value {
+        case 0x2066...0x2068: openIsolates += 1
+        case 0x2069 where openIsolates == 0: continue
+        case 0x2069: openIsolates -= 1
+        default: break
+        }
+        name.append(scalar)
+      }
+      let workspace =
+        "\u{2068}\(String(name))\(String(repeating: "\u{2069}", count: openIsolates + 1))"
       if openingApps + openingTabs == 0 {
         return AttributedString("Couldn’t open \(workspace) · ")
           + AttributedString(localized: "^[\(failed.count) item](inflect: true) failed")

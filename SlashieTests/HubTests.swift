@@ -183,9 +183,12 @@ import Testing
   }
 
   @Test(arguments: [
-    ([], "Opening *Draft* Plan_v2 [beta] · 1 app, 2 tabs"),
-    (["tab"], "Opening *Draft* Plan_v2 [beta] · 1 app, 1 tab · 1 item failed"),
-    (["app", "tab", "tab2"], "Couldn’t open *Draft* Plan_v2 [beta] · 3 items failed"),
+    ([], "Opening \u{2068}*Draft* Plan_v2 [beta]\u{2069} · 1 app, 2 tabs"),
+    (["tab"], "Opening \u{2068}*Draft* Plan_v2 [beta]\u{2069} · 1 app, 1 tab · 1 item failed"),
+    (
+      ["app", "tab", "tab2"],
+      "Couldn’t open \u{2068}*Draft* Plan_v2 [beta]\u{2069} · 3 items failed"
+    ),
   ])
   func `the open toast shows the workspace name as typed`(failed: [String], expected: String) {
     let ids = ["app": UUID(), "tab": UUID(), "tab2": UUID()]
@@ -194,5 +197,26 @@ import Testing
       failed: Set(failed.map { ids[$0]! }))
 
     #expect(String(toast.message.characters) == expected)
+  }
+
+  // Without the isolates, the bidi algorithm pulls " · 1" into the name's right-to-left run.
+  @Test func `the open toast isolates a right-to-left name from the counts`() {
+    let toast = Hub.OpenToast(workspace: "🚀 Launch שלום עולם مرحبا 👩‍💻", apps: [UUID()], tabs: [])
+
+    #expect(
+      String(toast.message.characters)
+        == "Opening \u{2068}🚀 Launch שלום עולם مرحبا 👩‍💻\u{2069} · 1 app, 0 tabs")
+  }
+
+  @Test(arguments: [
+    ("\u{2069}שלום 9\u{2066}", "\u{2068}שלום 9\u{2066}\u{2069}\u{2069}"),
+    ("שלום \u{2066}C++\u{2069} עולם", "\u{2068}שלום \u{2066}C++\u{2069} עולם\u{2069}"),
+  ])
+  func `the open toast balances a name's own isolate marks, so they can't end its run early`(
+    name: String, isolated: String
+  ) {
+    let toast = Hub.OpenToast(workspace: name, apps: [UUID()], tabs: [])
+
+    #expect(String(toast.message.characters) == "Opening \(isolated) · 1 app, 0 tabs")
   }
 }
