@@ -117,7 +117,8 @@ the apps to hide or quit and the windows to minimize or close.
    " (InPrivate)", " (Private)" and Safari's ", Private Browsing" are unverified. A private window whose title lacks the mark (another UI language) still counts as
    its profile's (maintainer, 2026-12-13, in #126's session). A mark counts only at the end of the
    title: a page whose own title holds " (Private)" or " (Guest)" still belongs to its profile
-   (maintainer, 2026-12-12, on #164).
+   (maintainer, 2026-12-12, on #164). Safari's window title is the bare page title, so only
+   Safari's own mark counts there.
 8. An installed web app's window (a Meet call in Chrome, an app added to the Dock from Safari)
    belongs to no profile either: people treat it as its own app, and closing it can end a call
    (maintainer, 2026-12-12, on #165). Hide Others doesn't minimize it and Quit Others doesn't close
@@ -185,7 +186,8 @@ Unit tests over the pure function, one case per rule:
   profile; a shared display name matches neither; a page title that ends in " - <name>" without
   the browser's name before it matches nothing; a private or Guest window matches nothing, even in
   a one-profile browser or Safari; a page title that holds a private mark before the browser's
-  name belongs to its profile; a web app's window, without the browser's name, matches nothing
+  name belongs to its profile, and in Safari a page title that ends in a Chromium mark belongs to
+  Safari; a web app's window, without the browser's name, matches nothing
   in a one-profile browser.
 - Without Accessibility: Hide Others gives nothing; Quit Others gives the apps and no windows.
 - The effective behavior is the override, else the default; an unknown stored value decodes as no

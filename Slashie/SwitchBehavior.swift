@@ -77,14 +77,16 @@ enum SwitchBehavior: String, Codable, CaseIterable {
   ) -> BrowserTarget? {
     // English only: in another UI language a private window still counts as its profile's; match
     // the localized strings if that matters. Chrome's marks are Chromium's accessible window titles;
-    // Edge's, Brave's and Safari's are unverified (the spec's manual checklist).
+    // Edge's, Brave's and Safari's are unverified (the spec's manual checklist). Safari's title is
+    // the bare page title, so only Safari's own mark counts there.
+    if browserBundleIdentifier == BrowserTarget.safariBundleIdentifier {
+      return title.hasSuffix(", Private Browsing") ? nil : .safari
+    }
     guard
-      ![" (Incognito)", " (Guest)", " (InPrivate)", " (Private)", ", Private Browsing"].contains(
-        where: {
-          title.hasSuffix($0)
-        })
+      ![" (Incognito)", " (Guest)", " (InPrivate)", " (Private)"].contains(where: {
+        title.hasSuffix($0)
+      })
     else { return nil }
-    if browserBundleIdentifier == BrowserTarget.safariBundleIdentifier { return .safari }
     guard
       let detected = browsers.first(where: {
         $0.browser.bundleIdentifier == browserBundleIdentifier

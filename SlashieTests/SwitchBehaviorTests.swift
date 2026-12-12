@@ -202,6 +202,12 @@ struct SwitchBehaviorWindowTests {
       SwitchBehavior.owner(
         ofWindowTitled: "Beta page", browserBundleIdentifier: "com.apple.Safari", browsers: [])
         == .safari)
+    // Safari's title is the bare page title, so a Chromium mark there is the page's own text.
+    #expect(
+      SwitchBehavior.owner(
+        ofWindowTitled: "Notes (Private)", browserBundleIdentifier: "com.apple.Safari",
+        browsers: [])
+        == .safari)
     #expect(
       SwitchBehavior.owner(
         ofWindowTitled: "Beta page - Google Chrome - Work",
