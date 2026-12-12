@@ -176,4 +176,10 @@ import Testing
       String(toast.message.characters)
         == "Opening \u{2068}🚀 Launch שלום עולם مرحبا 👩‍💻\u{2069} · 1 app, 0 tabs")
   }
+
+  @Test func `the open toast drops a name's own isolate marks, which would end its run early`() {
+    let toast = Hub.OpenToast(workspace: "\u{2069}שלום 9\u{2066}", apps: [UUID()], tabs: [])
+
+    #expect(String(toast.message.characters) == "Opening \u{2068}שלום 9\u{2069} · 1 app, 0 tabs")
+  }
 }
