@@ -55,11 +55,12 @@ enum SwitchBehavior: String, Codable, CaseIterable {
   }
 
   /// The profile a window belongs to: Safari's one profile; for a Chromium browser, its only
-  /// profile, else the one whose display name follows " - <browser> - " at the end of the title
-  /// (record 0007). Nil for a private or Guest window (Incognito, Guest, InPrivate, Safari
-  /// Private), which no workspace opened and whose tabs can't be reopened, and when the owner can't be told: no such
-  /// ending, a name two profiles share, a browser whose profiles couldn't be read, or an app that
-  /// isn't a browser.
+  /// profile when the title ends with " - <browser>", else the one whose display name follows
+  /// " - <browser> - " at the end of the title (record 0007). Nil for a private or Guest window
+  /// (Incognito, Guest, InPrivate, Safari Private), which no workspace opened and whose tabs can't
+  /// be reopened; for an installed web app's window, whose title lacks the browser's name and
+  /// which people treat as its own app; and when the owner can't be told: a name two profiles
+  /// share, a browser whose profiles couldn't be read, or an app that isn't a browser.
   static func owner(
     ofWindowTitled title: String, browserBundleIdentifier: String, browsers: [DetectedBrowser]
   ) -> BrowserTarget? {
@@ -79,10 +80,11 @@ enum SwitchBehavior: String, Codable, CaseIterable {
       }),
       case .success(let profiles) = detected.profiles
     else { return nil }
+    let ending = " - \(detected.browser.rawValue)"
     let owners =
       profiles.count == 1
-      ? profiles
-      : profiles.filter { title.hasSuffix(" - \(detected.browser.rawValue) - \($0.name)") }
+      ? profiles.filter { _ in title.hasSuffix(ending) }
+      : profiles.filter { title.hasSuffix("\(ending) - \($0.name)") }
     guard owners.count == 1 else { return nil }
     return .chromium(detected.browser, profileDirectory: owners[0].directory)
   }
