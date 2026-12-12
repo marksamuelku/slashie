@@ -369,12 +369,25 @@ final class Hub {
     }
     plan.run { self.recordOpenFailure($0, $1, from: toast.id) }
     guard group == nil else { return }
-    let behavior = workspace.switchBehavior ?? settings.switchBehavior
+    leaveOthers(workspace.switchBehavior ?? settings.switchBehavior, keeping: workspace.id)
+  }
+
+  /// Focus Mode: hides the other workspaces' apps and minimizes their profile windows as Hide
+  /// Others does, keeping the active workspace's. An active id no longer listed keeps nothing and
+  /// hides every workspace's, so it runs only while the active workspace is listed.
+  func hideOthersOfActiveWorkspace() {
+    guard let activeWorkspace else { return }
+    leaveOthers(.hide, keeping: activeWorkspace)
+  }
+
+  /// Hides or quits the apps of every workspace but `kept`, and minimizes or closes their profile
+  /// windows, as `behavior` says.
+  private func leaveOthers(_ behavior: SwitchBehavior, keeping kept: Workspace.ID) {
     let running = NSWorkspace.shared.runningApplications
     // Read now, not the cached grant: a hotkey opens a workspace with Slashie in the background.
     let isAccessibilityGranted = Permission.accessibility.isGranted
     let touched = behavior.apps(
-      opening: workspace.id, among: store.workspaces,
+      opening: kept, among: store.workspaces,
       running: running.compactMap { app in
         app.bundleIdentifier.map {
           SwitchBehavior.RunningApp(bundleIdentifier: $0, processIdentifier: app.processIdentifier)
@@ -388,10 +401,11 @@ final class Hub {
       _ = behavior == .hide ? app.hide() : app.terminate()
     }
     let profiles = behavior.profiles(
-      opening: workspace.id, among: store.workspaces,
+      opening: kept, among: store.workspaces,
       isAccessibilityGranted: isAccessibilityGranted)
     if !profiles.isEmpty {
-      behavior.handleWindows(of: running, profiles: profiles, browsers: browsers)
+      behavior.handleWindows(
+        of: running, profiles: profiles, browsers: ChromiumBrowser.detectInstalled())
     }
   }
 

@@ -81,6 +81,9 @@ private struct QuickSwitcherView: View {
   /// The pointer when the panel opened or an arrow key last moved the selection. A row that
   /// shows or scrolls under a still pointer reports a hover, which mustn't take the selection.
   @State private var keyedPointer = NSEvent.mouseLocation
+  /// Read when the panel shows, not the hub's copy: the panel doesn't make Slashie active, which is
+  /// when the hub reads it again.
+  @State private var isAccessibilityGranted = Permission.accessibility.isGranted
   @FocusState private var isSearchFocused: Bool
   @Environment(\.openWindow) private var openWindow
   @Environment(\.openSettings) private var openSettings
@@ -88,7 +91,9 @@ private struct QuickSwitcherView: View {
   private static let resultsTop = "resultsTop"
 
   private var results: QuickSwitcher.Results {
-    QuickSwitcher.results(for: query, workspaces: hub.store.workspaces)
+    QuickSwitcher.results(
+      for: query, workspaces: hub.store.workspaces, active: hub.activeWorkspace,
+      isAccessibilityGranted: isAccessibilityGranted)
   }
 
   var body: some View {
@@ -106,12 +111,13 @@ private struct QuickSwitcherView: View {
         ScrollViewReader { proxy in
           ScrollView {
             VStack(spacing: 0) {
-              if !results.workspaces.isEmpty {
-                section("WORKSPACES", rows: results.workspaces.map(QuickSwitcher.Row.workspace))
-              }
-              if !results.workspaces.isEmpty && !results.commands.isEmpty { divider }
-              if !results.commands.isEmpty {
-                section("COMMANDS", rows: results.commands.map(QuickSwitcher.Row.command))
+              let sections = [
+                ("WORKSPACES", results.workspaces), ("LAUNCH GROUPS", results.groups),
+                ("COMMANDS", results.commands),
+              ].filter { !$0.1.isEmpty }
+              ForEach(sections, id: \.0) { title, rows in
+                if title != sections[0].0 { divider }
+                section(title, rows: rows)
               }
             }
             .id(Self.resultsTop)
@@ -191,17 +197,26 @@ private struct QuickSwitcherView: View {
 
   private func row(_ row: QuickSwitcher.Row) -> some View {
     let isSelected = row.id == selection
-    let (name, symbol, detail, shortcut, action): (String, String, Text?, String?, String) =
+    let (name, symbol, summary, shortcut, action): (String, String, Text?, String?, String) =
       switch row {
       case .workspace(let workspace):
         (
-          workspace.name, workspace.icon,
-          row.isEnabled
-            ? MenuBarPopover.summary(workspace) : Text("Nothing turned on to open"),
+          workspace.name, workspace.icon, MenuBarPopover.summary(workspace),
           workspace.hotkey?.description, "Open"
         )
-      case .command(let command): (command.name, command.symbol, nil, command.shortcut, "Run")
+      case .group(let group, let workspace):
+        (
+          group.name, "display",
+          // The name as plain text: interpolated into a localized string, it is read as Markdown.
+          Text(
+            AttributedString("\(workspace.name) · ")
+              + AttributedString(localized: "^[\(group.items.count) item](inflect: true)")),
+          nil, "Open"
+        )
+      case .command(let command, _):
+        (command.name, command.symbol, nil, command.shortcut, "Run")
       }
+    let detail = row.disabledReason.map { Text($0) } ?? summary
     return Button {
       run(row)
     } label: {
@@ -291,14 +306,18 @@ private struct QuickSwitcherView: View {
     switch row {
     case .workspace(let workspace):
       hub.open(workspace)
-    case .command(.newWorkspace):
+    case .group(let group, let workspace):
+      hub.open(workspace, group: group.id)
+    case .command(.focusMode, _):
+      hub.hideOthersOfActiveWorkspace()
+    case .command(.newWorkspace, _):
       openWindow(id: "hub")
       NSApp.activate()
       hub.requestNewWorkspace()
-    case .command(.openSettings):
+    case .command(.openSettings, _):
       openSettings()
       NSApp.activate()
-    case .command(.openSlashieWindow):
+    case .command(.openSlashieWindow, _):
       openWindow(id: "hub")
       NSApp.activate()
     }
