@@ -14,7 +14,9 @@ struct HotkeyRecorder: View {
   var body: some View {
     VStack(alignment: .trailing, spacing: 4) {
       HStack(spacing: 4) {
-        Button(action: { monitor == nil ? startRecording() : stopRecording() }) {
+        // Clicking it again while it listens keeps it listening: the click's mouse-down ends the
+        // recording and its release starts a new one. Esc cancels.
+        Button(action: startRecording) {
           Text(label)
             .font(workspace.hotkey == nil || monitor != nil ? .bodySm : .monoSm)
             .foregroundStyle(
@@ -68,7 +70,13 @@ struct HotkeyRecorder: View {
   private func startRecording() {
     problem = nil
     hub.hotkeyListener = Hub.HotkeyListener(id: id, record: record)
-    monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+    monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .leftMouseDown]) { event in
+      // A click anywhere ends the recording and goes through, so the person can type in the
+      // field they clicked instead of every key being taken for a combo.
+      if event.type == .leftMouseDown {
+        stopRecording()
+        return event
+      }
       if Int(event.keyCode) == kVK_Escape,
         event.modifierFlags.isDisjoint(with: [.command, .option, .control])
       {
