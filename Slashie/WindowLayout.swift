@@ -1,0 +1,149 @@
+import AppKit
+
+/// A connected display, in the top-left, y-down points Accessibility uses.
+struct Display: Hashable {
+  /// From `CGDisplayCreateUUIDFromDisplayID`, as a `TargetDisplay` stores it.
+  var id: UUID
+  var name: String
+  var frame: CGRect
+  /// The frame without the menu bar and the Dock.
+  var visibleFrame: CGRect
+}
+
+extension Display {
+  /// The main display first. AppKit lists the primary screen, the one holding the menu bar's
+  /// origin, first; `NSScreen.main` would follow the key window instead.
+  @MainActor static func connected() -> [Display] {
+    guard let primary = NSScreen.screens.first else { return [] }
+    return NSScreen.screens.compactMap { screen in
+      guard
+        let number = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")]
+          as? CGDirectDisplayID,
+        let uuid = CGDisplayCreateUUIDFromDisplayID(number)?.takeRetainedValue(),
+        let id = UUID(uuidString: CFUUIDCreateString(nil, uuid) as String)
+      else { return nil }
+      return Display(
+        id: id, name: screen.localizedName,
+        frame: WindowLayout.flipped(screen.frame, primaryHeight: primary.frame.height),
+        visibleFrame: WindowLayout.flipped(
+          screen.visibleFrame, primaryHeight: primary.frame.height))
+    }
+  }
+}
+
+/// Where saved windows go, and reading and moving apps' front windows through Accessibility.
+/// Accessibility calls wait on the app they ask, which may still be launching or be hung, so
+/// the async ones run off the main actor.
+enum WindowLayout {
+  /// An AppKit screen rectangle (origin at the primary screen's bottom-left, y up) in
+  /// Accessibility's coordinates (origin at its top-left, y down).
+  static func flipped(_ rect: CGRect, primaryHeight: CGFloat) -> CGRect {
+    CGRect(x: rect.minX, y: primaryHeight - rect.maxY, width: rect.width, height: rect.height)
+  }
+
+  /// The frame to give a window, or nil to leave it: on the target display, else the saved
+  /// display, else the main one, always inside its visible frame. `displays` lists the main
+  /// display first; `currentSize` is used only when there is no saved frame.
+  static func placement(
+    saved: WindowFrame?, currentSize: CGSize, target: TargetDisplay?, displays: [Display]
+  ) -> CGRect? {
+    guard let main = displays.first else { return nil }
+    let connected = { (id: UUID?) in displays.first { $0.id == id } }
+    let display = connected(target?.id) ?? connected(saved?.display.id) ?? main
+    let visible = display.visibleFrame
+    var frame: CGRect
+    if let saved {
+      // Full size over full size, offset from the full frame: a display of the saved one's size
+      // gets the same frame. Step 6 then keeps it off the menu bar and the Dock.
+      let scale =
+        display.id == saved.display.id
+        ? 1
+        : min(
+          1, display.frame.width / saved.displaySize.width,
+          display.frame.height / saved.displaySize.height)
+      frame = CGRect(
+        x: display.frame.minX + saved.x * scale, y: display.frame.minY + saved.y * scale,
+        width: saved.width * scale, height: saved.height * scale)
+    } else if target != nil {
+      let scale = min(1, visible.width / currentSize.width, visible.height / currentSize.height)
+      let size = CGSize(width: currentSize.width * scale, height: currentSize.height * scale)
+      frame = CGRect(
+        origin: CGPoint(
+          x: visible.midX - size.width / 2, y: visible.midY - size.height / 2), size: size)
+    } else {
+      return nil
+    }
+    frame.origin.x = max(visible.minX, min(frame.minX, visible.maxX - frame.width))
+    frame.origin.y = max(visible.minY, min(frame.minY, visible.maxY - frame.height))
+    frame.size.width = min(frame.width, visible.maxX - frame.minX)
+    frame.size.height = min(frame.height, visible.maxY - frame.minY)
+    return frame
+  }
+
+  /// Waits up to 10 s for the app's front window and gives it `saved`. A window in full screen
+  /// or minimized is left alone, and so is an app that shows no window: some open with none.
+  static func place(_ saved: WindowFrame, pid: pid_t, displays: [Display]) async {
+    let deadline = ContinuousClock.now + .seconds(10)
+    var window = frontWindow(of: pid)
+    while window == nil, ContinuousClock.now < deadline {
+      try? await Task.sleep(for: .milliseconds(200))
+      window = frontWindow(of: pid)
+    }
+    guard let window, attribute(window, "AXFullScreen") != true,
+      attribute(window, kAXMinimizedAttribute) != true, let current = frame(of: window),
+      let placed = placement(
+        saved: saved, currentSize: current.size, target: nil, displays: displays)
+    else { return }
+    var origin = placed.origin
+    var size = placed.size
+    // Two calls, so a fixed-size window that refuses the size still moves.
+    AXUIElementSetAttributeValue(
+      window, kAXPositionAttribute as CFString, AXValueCreate(.cgPoint, &origin)!)
+    AXUIElementSetAttributeValue(
+      window, kAXSizeAttribute as CFString, AXValueCreate(.cgSize, &size)!)
+  }
+
+  /// The app's front window as a frame to save, on the display holding most of it; nil when the
+  /// app has no window.
+  static func savedFrame(pid: pid_t, displays: [Display]) async -> WindowFrame? {
+    guard let window = frontWindow(of: pid), let frame = frame(of: window),
+      let screen = PermissionHelper.screenFrame(for: frame, among: displays.map(\.frame)),
+      let display = displays.first(where: { $0.frame == screen })
+    else { return nil }
+    return WindowFrame(
+      display: TargetDisplay(id: display.id, name: display.name),
+      displaySize: .init(width: display.frame.width, height: display.frame.height),
+      x: frame.minX - display.frame.minX, y: frame.minY - display.frame.minY,
+      width: frame.width, height: frame.height)
+  }
+
+  /// The main window, else the focused window, else the first.
+  private static func frontWindow(of pid: pid_t) -> AXUIElement? {
+    let app = AXUIElementCreateApplication(pid)
+    if let window: AXUIElement = attribute(app, kAXMainWindowAttribute)
+      ?? attribute(app, kAXFocusedWindowAttribute)
+    {
+      return window
+    }
+    let windows: [AXUIElement]? = attribute(app, kAXWindowsAttribute)
+    return windows?.first
+  }
+
+  private static func frame(of window: AXUIElement) -> CGRect? {
+    var origin = CGPoint.zero
+    var size = CGSize.zero
+    guard let position: AXValue = attribute(window, kAXPositionAttribute),
+      let extent: AXValue = attribute(window, kAXSizeAttribute),
+      AXValueGetValue(position, .cgPoint, &origin), AXValueGetValue(extent, .cgSize, &size)
+    else { return nil }
+    return CGRect(origin: origin, size: size)
+  }
+
+  private static func attribute<Value>(_ element: AXUIElement, _ name: String) -> Value? {
+    var value: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(element, name as CFString, &value) == .success else {
+      return nil
+    }
+    return value as? Value
+  }
+}

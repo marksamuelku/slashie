@@ -147,6 +147,8 @@ struct AppItem: Codable, Hashable {
   /// Documents, folders and web URLs the app opens with.
   var opens: [URL] = []
   var note = ""
+  /// The front window's saved frame; nil until a layout is saved.
+  var frame: WindowFrame?
 
   /// Appends a web URL unless `opens` already lists the same page: an empty path and "/" are one
   /// page (`example.com` and `example.com/`), and so are schemes and hosts that differ only in
@@ -174,6 +176,24 @@ struct AppItem: Codable, Hashable {
     let new = urls.filter { !opens.contains($0) }
     opens += new
     return new.isEmpty ? urls.last : nil
+  }
+}
+
+/// An app's front window, in the top-left, y-down points Accessibility uses.
+struct WindowFrame: Codable, Hashable {
+  var display: TargetDisplay
+  /// The display's full size when the frame was saved.
+  var displaySize: Size
+  /// The window's top-left corner, from the top-left corner of its display's full frame.
+  var x: Double
+  var y: Double
+  var width: Double
+  var height: Double
+
+  /// Not `CGSize`, which saves as an array.
+  struct Size: Codable, Hashable {
+    var width: Double
+    var height: Double
   }
 }
 
@@ -302,6 +322,20 @@ extension LaunchGroup {
   }
 
   private enum CodingKeys: String, CodingKey { case id, name, display, items }
+}
+
+extension AppItem {
+  // A frame from a newer build or a hand edit costs only this app its saved position.
+  init(from decoder: any Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    url = try container.decode(URL.self, forKey: .url)
+    name = try container.decode(String.self, forKey: .name)
+    opens = try container.decode([URL].self, forKey: .opens)
+    note = try container.decode(String.self, forKey: .note)
+    frame = try? container.decodeIfPresent(WindowFrame.self, forKey: .frame)
+  }
+
+  private enum CodingKeys: String, CodingKey { case url, name, opens, note, frame }
 }
 
 /// The browser a workspace opens its tabs in. Safari has no profiles Slashie can open.

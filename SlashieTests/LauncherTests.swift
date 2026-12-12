@@ -33,7 +33,11 @@ struct LauncherTests {
 
   @Test func `enabled apps open with their documents; missing ones fail`() {
     let ledger = URL(filePath: "/tmp/Ledger.xlsx")
-    let slack = Item(kind: .app(AppItem(url: installed, name: "Slack", opens: [ledger])))
+    let frame = WindowFrame(
+      display: TargetDisplay(id: UUID(), name: "Studio Display"),
+      displaySize: .init(width: 2560, height: 1440), x: 0, y: 25, width: 1280, height: 1390)
+    let slack = Item(
+      kind: .app(AppItem(url: installed, name: "Slack", opens: [ledger], frame: frame)))
     let gone = Item(kind: .app(AppItem(url: URL(filePath: "/nowhere/Gone.app"), name: "Gone")))
     var off = Item(kind: .app(AppItem(url: installed, name: "Off")))
     off.isEnabled = false
@@ -41,7 +45,9 @@ struct LauncherTests {
     let plan = launchPlan([slack, gone, off], nil)
 
     #expect(
-      plan.apps == [.init(item: slack.id, name: "Slack", app: installed, opens: [ledger])])
+      plan.apps == [
+        .init(item: slack.id, name: "Slack", app: installed, opens: [ledger], frame: frame)
+      ])
     #expect(plan.failures == [gone.id: "Gone wasn’t found at /nowhere/Gone.app."])
   }
 

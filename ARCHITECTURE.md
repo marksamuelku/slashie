@@ -27,13 +27,13 @@ that adds one moves it from planned to real.
 | Profile detection | `Slashie/BrowserProfiles.swift` | finding installed Chromium browsers (Chrome, Brave, Edge) and reading their profiles |
 | Global hotkeys | `Slashie/Hotkey.swift`, `Slashie/GlobalHotkeys.swift`, `Slashie/HotkeyRecorder.swift` | a workspace's key combo and its defaults, registering every combo with Carbon (`docs/decisions/0006-global-hotkeys-with-carbon.md`), and the recorder the inspector and Settings › Shortcuts share |
 | Menu bar popover | `Slashie/MenuBarPopover.swift` | the menu bar item's window: the workspaces, filtered, each with its Open button |
+| Window layout | `Slashie/WindowLayout.swift`, `Slashie/WindowLayoutCard.swift` | the connected displays, where a saved window frame goes (a pure placement function), reading and setting apps' front windows through Accessibility, and the inspector's Window Layout card |
 | Permission helper | `Slashie/PermissionHelper.swift` | the panel beside System Settings that Slashie is dragged from into a permission's list, and each permission's pane, copy and grant check |
 | Tests | `SlashieTests/` | Swift Testing tests, hosted in the app |
 | Build | `project.yml`, `Makefile` | the Xcode project spec and the one-word commands |
 | Mockups | `docs/design/mockups/` | HTML prototypes of the eight v1 screens (reference only) |
 
-Planned: a window-layout
-module (Accessibility), a session capture and the quick switcher.
+Planned: a session capture and the quick switcher.
 
 ## Data
 
@@ -45,7 +45,10 @@ an item is in exactly one group (`docs/decisions/0009-items-nested-in-launch-gro
 workspace saved before groups has an `items` list and no `groups`: it loads as one group named
 "Main" holding those items, and the next save writes `groups` only. An empty `groups` loads as one
 empty "Main" group, and a target display that can't be read costs only that group its target.
-An item is an app (its bundle, the documents, folders and URLs it opens with, a note) or a tab
+An item is an app (its bundle, the documents, folders and URLs it opens with, a note, and an
+optional saved frame of its front window: the display's UUID and name, the display's full size,
+and the window's top-left offset and size in Accessibility's top-left, y-down points; a frame that
+can't be read is dropped on load and the app kept) or a tab
 (title and URL), tagged by a `type` field, and can be turned off without being removed. A workspace's
 browser profile is optional (absent in files saved before it existed): the browser's bundle id,
 plus the profile directory for a Chromium browser. A workspace's hotkey is its Carbon key code,
@@ -55,8 +58,7 @@ rewritten on every change. A file that can't be read is renamed to
 `workspaces-unreadable-<time>.json` beside it, never overwritten, and the hub says so.
 A test run (the app hosting the tests) uses a temporary file instead, never this one.
 
-Planned in the same file: saved window frames. Planned
-outside it: app-wide settings (the switch behavior default, the quick switcher's hotkey,
+Planned outside it: app-wide settings (the switch behavior default, the quick switcher's hotkey,
 onboarding done) in `settings.json` beside it
 (`docs/decisions/0008-app-settings-in-their-own-file.md`). The
 specs for the planned features are in `docs/specs/`.
@@ -103,11 +105,20 @@ the open brings forward can cover the hub after the toast first shows.
 The menu bar popover's Open and a workspace's hotkey run the same open, and mark that workspace
 active until another opens.
 
+Window layout: with Accessibility granted, each opened app that has a saved frame is waited on,
+off the main actor, for up to 10 s until it has a front window (main, else focused, else first);
+that window, unless full screen or minimized, gets the frame the placement function returns for
+the connected displays (`NSScreen` frames flipped once into Accessibility's top-left
+coordinates), its position and size set apart so a fixed-size window still moves. Without the
+grant nothing is placed. "Save Window Layout" reads the front window of each of the workspace's
+apps that is running, matched by bundle path, and saves it against the display holding most of
+it. The hub reads the Accessibility grant again whenever Slashie becomes active.
+
 Hotkeys: at launch, and after every add, delete and rebind, each workspace's combo is registered
 with Carbon as exclusive, which needs no permission. A combo another app registered exclusively
 fails, and that workspace shows it as taken, tried again every 10 s; a new combo that fails keeps
 the old one. A new workspace takes the first ⌃⌥⌘1…9 no workspace holds. One recorder listens at a
 time: it reads keys from the app's events, and a combo Slashie holds arrives as a hotkey press
 that goes to it instead of opening a workspace. The app stays running with its window
-closed, so the hotkeys and the menu bar item keep working. Planned: windows placed, the
-other workspaces kept, hidden or quit.
+closed, so the hotkeys and the menu bar item keep working. Planned: a group's windows placed
+on its target display, the other workspaces kept, hidden or quit.
