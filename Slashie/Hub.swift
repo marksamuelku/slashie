@@ -369,10 +369,22 @@ final class Hub {
     }
     plan.run { self.recordOpenFailure($0, $1, from: toast.id) }
     guard group == nil else { return }
-    let behavior = workspace.switchBehavior ?? settings.switchBehavior
+    leaveOthers(workspace.switchBehavior ?? settings.switchBehavior, keeping: workspace.id)
+  }
+
+  /// Focus Mode: hides the other workspaces' apps as Hide Others does, keeping the active
+  /// workspace's. An active id no longer listed keeps nothing and hides every workspace's apps, so
+  /// it runs only while the active workspace is listed.
+  func hideOthersOfActiveWorkspace() {
+    guard let activeWorkspace else { return }
+    leaveOthers(.hide, keeping: activeWorkspace)
+  }
+
+  /// Hides or quits the apps of every workspace but `kept`, as `behavior` says.
+  private func leaveOthers(_ behavior: SwitchBehavior, keeping kept: Workspace.ID) {
     let running = NSWorkspace.shared.runningApplications
     let touched = behavior.apps(
-      opening: workspace.id, among: store.workspaces,
+      opening: kept, among: store.workspaces,
       running: running.compactMap { app in
         app.bundleIdentifier.map {
           SwitchBehavior.RunningApp(bundleIdentifier: $0, processIdentifier: app.processIdentifier)

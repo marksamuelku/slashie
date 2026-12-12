@@ -3,11 +3,12 @@ import Foundation
 /// What the quick switcher lists for a query, and how its selection moves.
 enum QuickSwitcher {
   enum Command: CaseIterable {
-    case newWorkspace, openSettings, openSlashieWindow
+    case newWorkspace, focusMode, openSettings, openSlashieWindow
 
     var name: String {
       switch self {
       case .newWorkspace: "New Workspace"
+      case .focusMode: "Focus Mode: Hide Other Workspaces"
       case .openSettings: "Open Settings"
       case .openSlashieWindow: "Open Slashie Window"
       }
@@ -16,6 +17,7 @@ enum QuickSwitcher {
     var symbol: String {
       switch self {
       case .newWorkspace: "plus.square"
+      case .focusMode: "eye.slash"
       case .openSettings: "gearshape"
       case .openSlashieWindow: "macwindow"
       }
@@ -26,61 +28,92 @@ enum QuickSwitcher {
       switch self {
       case .newWorkspace: "⌘N"
       case .openSettings: "⌘,"
-      case .openSlashieWindow: nil
+      case .focusMode, .openSlashieWindow: nil
       }
     }
   }
 
   enum Row: Identifiable {
     case workspace(Workspace)
-    case command(Command)
+    case group(LaunchGroup, in: Workspace)
+    /// A command that can't run carries why, in place of its secondary line.
+    case command(Command, disabledReason: String?)
 
     enum ID: Hashable {
       case workspace(Workspace.ID)
+      case group(LaunchGroup.ID)
       case command(Command)
     }
 
     var id: ID {
       switch self {
       case .workspace(let workspace): .workspace(workspace.id)
-      case .command(let command): .command(command)
+      case .group(let group, _): .group(group.id)
+      case .command(let command, _): .command(command)
       }
     }
 
-    /// A workspace opens only with an item turned on.
-    var isEnabled: Bool {
+    /// Why the row can't run, shown in place of its secondary line; nil when it can. A workspace
+    /// or group opens only with an item turned on.
+    var disabledReason: String? {
       switch self {
-      case .workspace(let workspace): workspace.items.contains(where: \.isEnabled)
-      case .command: true
+      case .workspace(let workspace):
+        workspace.items.contains(where: \.isEnabled) ? nil : "Nothing turned on to open"
+      case .group(let group, _):
+        group.items.contains(where: \.isEnabled) ? nil : "Nothing turned on to open"
+      case .command(_, let reason): reason
       }
     }
+
+    var isEnabled: Bool { disabledReason == nil }
   }
 
+  /// Each section's rows, in the order the panel lists them.
   struct Results {
-    var workspaces: [Workspace]
-    var commands: [Command]
+    var workspaces: [Row]
+    var groups: [Row]
+    var commands: [Row]
 
-    /// In the order the panel lists them.
-    var rows: [Row] { workspaces.map(Row.workspace) + commands.map(Row.command) }
+    var rows: [Row] { workspaces + groups + commands }
   }
 
-  /// `workspaces` in sidebar order. An empty query lists everything.
-  static func results(for query: String, workspaces: [Workspace]) -> Results {
+  /// `workspaces` in sidebar order. An empty query lists everything but the launch groups. Focus
+  /// Mode keeps workspace `active`, so it needs one still listed, and Accessibility to hide.
+  static func results(
+    for query: String, workspaces: [Workspace], active: Workspace.ID?,
+    isAccessibilityGranted: Bool
+  ) -> Results {
     let query = query.trimmingCharacters(in: .whitespaces)
+    let focusModeReason: String? =
+      if !workspaces.contains(where: { $0.id == active }) {
+        "Open a workspace first"
+      } else if !isAccessibilityGranted {
+        "Needs Accessibility"
+      } else {
+        nil
+      }
+    let groups = workspaces.filter { $0.groups.count >= 2 }
+      .flatMap { workspace in workspace.groups.map { (group: $0, workspace: workspace) } }
     return Results(
-      workspaces: ranked(workspaces, query, name: \.name),
-      commands: ranked(Command.allCases, query, name: \.name))
+      workspaces: ranked(workspaces, query) { [$0.name] }.map(Row.workspace),
+      groups: query.isEmpty
+        ? []
+        : ranked(groups, query) { [$0.group.name, $0.workspace.name] }
+          .map { .group($0.group, in: $0.workspace) },
+      commands: ranked(Command.allCases, query) { [$0.name] }
+        .map { .command($0, disabledReason: $0 == .focusMode ? focusModeReason : nil) })
   }
 
-  /// The items whose name matches `query`: names starting with it, then names with a word
-  /// starting with it, then names containing it, each in the order given.
-  private static func ranked<Item>(_ items: [Item], _ query: String, name: (Item) -> String)
+  /// The items with a name matching `query`: names starting with it, then names with a word
+  /// starting with it, then names containing it, each in the order given. An item with several
+  /// names ranks by its best.
+  private static func ranked<Item>(_ items: [Item], _ query: String, names: (Item) -> [String])
     -> [Item]
   {
     guard !query.isEmpty else { return items }
     return items.enumerated()
       .compactMap { offset, item -> (rank: Int, offset: Int, item: Item)? in
-        rank(name(item), query).map { ($0, offset, item) }
+        names(item).compactMap { rank($0, query) }.min().map { ($0, offset, item) }
       }
       .sorted { ($0.rank, $0.offset) < ($1.rank, $1.offset) }
       .map(\.item)
