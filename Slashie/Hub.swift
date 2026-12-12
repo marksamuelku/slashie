@@ -458,8 +458,11 @@ final class Hub {
   /// window, unless that window is in full screen or minimized. The others keep the frame they
   /// had, if any.
   func saveWindowLayout(of workspace: Workspace) {
-    guard let apps = store.workspaces.first(where: { $0.id == workspace.id })?.apps else { return }
-    savingLayouts.insert(workspace.id)
+    // The Workspace menu item stays enabled for up to a second after a save starts, so the
+    // disabled controls alone don't stop a second save.
+    guard let apps = store.workspaces.first(where: { $0.id == workspace.id })?.apps,
+      savingLayouts.insert(workspace.id).inserted
+    else { return }
     let displays = Display.connected()
     let running = NSWorkspace.shared.runningApplications
     Task {
