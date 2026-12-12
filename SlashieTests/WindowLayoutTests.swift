@@ -1,3 +1,4 @@
+import ApplicationServices
 import Foundation
 import Testing
 
@@ -175,5 +176,20 @@ struct WindowLayoutTests {
     appKit: CGRect, expected: CGRect
   ) {
     #expect(WindowLayout.flipped(appKit, primaryHeight: 900) == expected)
+  }
+
+  @Test func `only a window the app didn't have before the open is placed`() {
+    // Elements made apart for one process are equal: the set read before the open finds the same
+    // window read after it.
+    let old = AXUIElementCreateApplication(1)
+    let new = AXUIElementCreateApplication(2)
+    let newer = AXUIElementCreateApplication(3)
+    let shown: Set = [AXUIElementCreateApplication(1)]
+    #expect(WindowLayout.newFront(nil, windows: [], shown: shown) == nil)
+    #expect(WindowLayout.newFront(old, windows: [old], shown: shown) == nil)
+    #expect(WindowLayout.newFront(new, windows: [new, old], shown: shown) == new)
+    // A document already open came to the front after the new one opened.
+    #expect(WindowLayout.newFront(old, windows: [old, newer, new], shown: shown) == newer)
+    #expect(WindowLayout.newFront(old, windows: [old], shown: []) == old)
   }
 }
