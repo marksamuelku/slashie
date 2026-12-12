@@ -17,6 +17,8 @@ struct SwitchBehaviorCard: View {
         }
       }
       .labelsHidden()
+      // The card's full width: sized to its choice, "Use Default (Keep Others Open)" is cut off.
+      .frame(maxWidth: .infinity)
       if (switchBehavior ?? hub.settings.switchBehavior) != .keep, !hub.isAccessibilityGranted {
         SwitchAccessibilityNote()
       }
