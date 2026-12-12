@@ -43,7 +43,9 @@ import SwiftUI
     let content = NSHostingView(
       rootView: QuickSwitcherView(
         hub: hub, close: { [weak self] in self?.close() },
-        fit: { [weak self] in self?.fit(height: $0) }))
+        // On the next turn: the height arrives during the panel's layout, and resizing the
+        // window inside that pass makes AppKit lay it out again, recursively.
+        fit: { height in DispatchQueue.main.async { [weak self] in self?.fit(height: height) } }))
     panel.contentView = content
     content.layoutSubtreeIfNeeded()
     fit(height: content.fittingSize.height)
