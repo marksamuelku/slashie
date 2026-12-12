@@ -10,7 +10,7 @@ struct BrowserProfileCard: View {
     VStack(alignment: .leading, spacing: 12) {
       VStack(alignment: .leading, spacing: 4) {
         Text("Browser Profile").font(.titleMd).foregroundStyle(Color(.neutralText))
-        Text("Opens the workspace’s tabs in one new window of this profile.")
+        Text("Opens each launch group’s tabs in one new window of this profile.")
           .font(.bodySm)
           .foregroundStyle(Color(.onSurfaceVariant))
       }

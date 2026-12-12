@@ -96,9 +96,9 @@ struct LaunchPlan {
 }
 
 extension LaunchPlan {
-  /// Starts everything at once and returns. `failed` gets each item that doesn't open: the
-  /// planned failures right away, the rest as macOS reports them. Without Accessibility no
-  /// window is placed, and nothing says so here: the inspector does.
+  /// Starts the apps at once and the tab windows one after another, and returns. `failed` gets
+  /// each item that doesn't open: the planned failures right away, the rest as macOS reports them.
+  /// Without Accessibility no window is placed, and nothing says so here: the inspector does.
   @MainActor func run(failed: @escaping @MainActor (Item.ID, String) -> Void) {
     for (item, message) in failures { failed(item, message) }
     let displays = Display.connected()
@@ -122,13 +122,47 @@ extension LaunchPlan {
         await WindowLayout.place(frame, pid: running.processIdentifier, displays: displays)
       }
     }
-    for tabs in tabs {
-      Task {
-        guard let message = await Self.open(tabs) else { return }
-        log.error("\(message, privacy: .public)")
-        for item in tabs.items { failed(item, message) }
+    Task {
+      for (index, launch) in tabs.enumerated() {
+        let browser =
+          switch launch {
+          case .chromium(let browser, _, _): browser.bundleIdentifier
+          case .safari: BrowserTarget.safariBundleIdentifier
+          }
+        let shown = Self.windows(of: browser)
+        if let message = await Self.open(launch) {
+          log.error("\(message, privacy: .public)")
+          for item in launch.items { failed(item, message) }
+          continue
+        }
+        guard index < tabs.count - 1 else { break }
+        // A Chromium launch returns once its helper instance starts, before the browser draws
+        // the window; overlapping launches were never checked to give one window each. A launch
+        // that adds no window holds the next one for the full 10 s.
+        let deadline = ContinuousClock.now + .seconds(10)
+        while Self.windows(of: browser).isSubset(of: shown), ContinuousClock.now < deadline {
+          try? await Task.sleep(for: .milliseconds(100))
+        }
       }
     }
+  }
+
+  /// The numbers of the browser's on-screen normal windows, across all its processes. Reading
+  /// them needs no Screen Recording grant; titles would.
+  private static func windows(of bundleIdentifier: String) -> Set<Int> {
+    let pids = Set(
+      NSRunningApplication.runningApplications(withBundleIdentifier: bundleIdentifier)
+        .map(\.processIdentifier))
+    let windows =
+      CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+      as? [[String: Any]] ?? []
+    return Set(
+      windows.compactMap {
+        guard let pid = $0[kCGWindowOwnerPID as String] as? pid_t, pids.contains(pid),
+          $0[kCGWindowLayer as String] as? Int == 0
+        else { return nil }
+        return $0[kCGWindowNumber as String] as? Int
+      })
   }
 
   @MainActor private static func open(_ tabs: TabLaunch) async -> String? {
