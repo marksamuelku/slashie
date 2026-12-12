@@ -20,7 +20,9 @@ macOS 27.2 with two processes registering the same combo through `RegisterEventH
   `kEventHotKeyPressed` on the application target. Any failure counts as taken.
 - The hotkey is saved in the workspace (key code, modifier mask, key name), not in user
   defaults, so it moves with the workspaces file.
-- A combo must include ⌘, ⌥ or ⌃.
+- A combo needs two of ⌃, ⌥ and ⌘: one alone is an app's own command (⌘Q), an accented letter
+  (⌥E) or a text editing key (⌃A).
+- A taken combo is tried again every 10 s: Carbon says nothing when the holder lets it go.
 
 Rejected:
 - **A `CGEventTap` or an `NSEvent` global monitor**: both need Input Monitoring or Accessibility,

@@ -35,10 +35,15 @@ final class Hub {
   /// The workspace opened last since launch; the menu bar popover marks it.
   var activeWorkspace: Workspace.ID?
   let hotkeys = GlobalHotkeys()
-  /// A hotkey recorder is listening. The workspaces' hotkeys are let go meanwhile, so the combo
-  /// it records reaches it instead of opening a workspace.
-  var isRecordingHotkey = false {
-    didSet { hotkeys.sync(isRecordingHotkey ? [] : store.workspaces) }
+  /// The one hotkey recorder listening, across the hub and Settings. A combo Slashie registered
+  /// reaches the app as a hotkey press, not a key event, so a press goes to it instead of opening
+  /// a workspace; the combos stay registered, where letting them go would let another app take
+  /// them.
+  var hotkeyListener: HotkeyListener?
+
+  struct HotkeyListener {
+    let id: UUID
+    let record: (Hotkey) -> Void
   }
 
   enum HotkeyRefusal: Equatable {
@@ -88,6 +93,7 @@ final class Hub {
     nameDraft = store.workspaces.first?.name ?? ""
     hotkeys.onPress = { [unowned self] id in
       guard let workspace = store.workspaces.first(where: { $0.id == id }) else { return }
+      if let hotkeyListener, let hotkey = workspace.hotkey { return hotkeyListener.record(hotkey) }
       // The hub's Open Workspace is disabled for these; a hotkey has no button to grey out.
       guard workspace.items.contains(where: \.isEnabled) else { return NSSound.beep() }
       open(workspace)

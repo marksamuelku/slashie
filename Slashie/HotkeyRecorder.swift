@@ -6,6 +6,7 @@ struct HotkeyRecorder: View {
   let workspace: Workspace
   let hub: Hub
 
+  @State private var id = UUID()
   @State private var monitor: Any?
   @State private var problem: String?
   @Environment(\.controlActiveState) private var controlActiveState
@@ -30,7 +31,9 @@ struct HotkeyRecorder: View {
         .buttonStyle(.plain)
         .help(monitor == nil ? "Click to record a new hotkey" : "Press esc to cancel")
         .accessibilityLabel(
-          Text(verbatim: monitor == nil ? "Hotkey for \(workspace.name): \(label)" : label))
+          Text(
+            verbatim: monitor == nil
+              ? "Hotkey for \(workspace.name): \(label)" : "Type hotkey for \(workspace.name)"))
         if workspace.hotkey != nil && monitor == nil {
           Button("Clear Hotkey", systemImage: "xmark.circle.fill") {
             problem = nil
@@ -40,6 +43,7 @@ struct HotkeyRecorder: View {
           .buttonStyle(.plain)
           .foregroundStyle(Color(.onSurfaceVariant))
           .help("Clear Hotkey")
+          .accessibilityLabel(Text(verbatim: "Clear hotkey for \(workspace.name)"))
         }
       }
       if let message = problem ?? (hub.hotkeys.taken.contains(workspace.id) ? takenMessage : nil) {
@@ -49,6 +53,8 @@ struct HotkeyRecorder: View {
       }
     }
     .onChange(of: controlActiveState) { if controlActiveState != .key { stopRecording() } }
+    // Another recorder started listening: this one stops, so one combo lands in one place.
+    .onChange(of: hub.hotkeyListener?.id) { if hub.hotkeyListener?.id != id { stopRecording() } }
     .onDisappear(perform: stopRecording)
   }
 
@@ -61,7 +67,7 @@ struct HotkeyRecorder: View {
 
   private func startRecording() {
     problem = nil
-    hub.isRecordingHotkey = true
+    hub.hotkeyListener = Hub.HotkeyListener(id: id, record: record)
     monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
       if Int(event.keyCode) == kVK_Escape,
         event.modifierFlags.isDisjoint(with: [.command, .option, .control])
@@ -70,24 +76,28 @@ struct HotkeyRecorder: View {
         return nil
       }
       guard let hotkey = Hotkey(event) else {
-        problem = "Use ⌘, ⌥ or ⌃ with the key."
+        problem = "Use at least two of ⌃, ⌥ and ⌘."
         return nil
       }
-      problem =
-        switch hub.setHotkey(hotkey, for: workspace.id) {
-        case .usedBy(let name)?: "\(hotkey) is already used by \(name)."
-        case .taken?: "\(hotkey) is \(takenMessage.lowercased())."
-        case nil: nil
-        }
-      stopRecording()
+      record(hotkey)
       return nil
     }
+  }
+
+  private func record(_ hotkey: Hotkey) {
+    problem =
+      switch hub.setHotkey(hotkey, for: workspace.id) {
+      case .usedBy(let name)?: "\(hotkey) is already used by \(name)."
+      case .taken?: "\(hotkey) is \(takenMessage.lowercased())."
+      case nil: nil
+      }
+    stopRecording()
   }
 
   private func stopRecording() {
     guard let monitor else { return }
     NSEvent.removeMonitor(monitor)
     self.monitor = nil
-    hub.isRecordingHotkey = false
+    if hub.hotkeyListener?.id == id { hub.hotkeyListener = nil }
   }
 }

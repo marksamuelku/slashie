@@ -90,8 +90,9 @@ and a workspace's hotkey run the same open, and mark that workspace active until
 
 Hotkeys: at launch, and after every add, delete and rebind, each workspace's combo is registered
 with Carbon as exclusive, which needs no permission. A combo another app registered exclusively
-fails, and that workspace shows it as taken; a new combo that fails keeps the old one. A new
-workspace takes the first ⌃⌥⌘1…9 no workspace holds. While a recorder listens, every combo is let
-go, so the keys reach it instead of opening a workspace. The app stays running with its window
+fails, and that workspace shows it as taken, tried again every 10 s; a new combo that fails keeps
+the old one. A new workspace takes the first ⌃⌥⌘1…9 no workspace holds. One recorder listens at a
+time: it reads keys from the app's events, and a combo Slashie holds arrives as a hotkey press
+that goes to it instead of opening a workspace. The app stays running with its window
 closed, so the hotkeys and the menu bar item keep working. Planned: windows placed, the
 other workspaces kept, hidden or quit.

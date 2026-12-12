@@ -15,6 +15,8 @@ final class GlobalHotkeys {
   @ObservationIgnored private var registered:
     [Workspace.ID: (hotkey: Hotkey, number: UInt32, ref: EventHotKeyRef)] = [:]
   @ObservationIgnored private var nextNumber: UInt32 = 1
+  @ObservationIgnored private var wanted: [Workspace.ID: Hotkey] = [:]
+  @ObservationIgnored private var retry: Task<Void, Never>?
 
   // Tests run hosted in the app and build hubs of their own: they never take a combo
   // system-wide, so registering always succeeds there without reaching Carbon.
@@ -44,16 +46,28 @@ final class GlobalHotkeys {
   /// Registers each workspace's hotkey that isn't registered yet, retrying taken ones, and lets
   /// go of every combo no workspace in `workspaces` holds.
   func sync(_ workspaces: [Workspace]) {
-    let wanted = Dictionary(
+    wanted = Dictionary(
       uniqueKeysWithValues: workspaces.compactMap { workspace in
         workspace.hotkey.map { (workspace.id, $0) }
       })
     for (id, registration) in registered where wanted[id] != registration.hotkey {
       unregister(id)
     }
+    registerWanted()
+  }
+
+  private func registerWanted() {
     taken = []
     for (id, hotkey) in wanted where registered[id] == nil {
       if !register(hotkey, for: id) { taken.insert(id) }
+    }
+    retry?.cancel()
+    guard !taken.isEmpty else { return }
+    // Carbon says nothing when the app holding a combo quits or lets it go, so a taken combo is
+    // tried again on a timer. ponytail: polls every 10 s while any is taken.
+    retry = Task { [weak self] in
+      guard (try? await Task.sleep(for: .seconds(10))) != nil else { return }
+      self?.registerWanted()
     }
   }
 
@@ -70,6 +84,7 @@ final class GlobalHotkeys {
     } else if hotkey == nil {
       unregister(id)
     }
+    wanted[id] = hotkey
     taken.remove(id)
     return true
   }
