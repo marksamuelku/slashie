@@ -205,8 +205,8 @@ struct WorkspaceEditor: View {
         }
       }
       .labelsHidden()
-      // Room for "Any Display" when a long group name takes the rest of the row.
-      .frame(minWidth: 160)
+      // Room for "Built-in Retina Display" when a long group name takes the rest of the row.
+      .frame(minWidth: 180)
     }
   }
 
