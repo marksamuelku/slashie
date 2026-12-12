@@ -194,7 +194,7 @@ struct WorkspaceTests {
     (#", "switchBehavior": "hide""#, SwitchBehavior.hide), ("", nil),
     (#", "switchBehavior": "minimize""#, nil),
   ])
-  func `a switch behavior loads, and a missing or unknown one is Use Default`(
+  func `a switch behavior saves and loads, and a missing or unknown one is Use Default`(
     saved: String, expected: SwitchBehavior?
   ) throws {
     let workspace = try #require(
@@ -205,6 +205,9 @@ struct WorkspaceTests {
       ).first)
 
     #expect(workspace.switchBehavior == expected)
+    #expect(
+      try JSONDecoder().decode(Workspace.self, from: JSONEncoder().encode(workspace))
+        .switchBehavior == expected)
   }
 
   @Test func `a duplicate of a copy numbers the copy`() {

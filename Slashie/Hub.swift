@@ -277,15 +277,10 @@ final class Hub {
       current.failed.insert(item)
       self.place(current)
     }
-    switchFrom(workspace)
-  }
-
-  /// Hides or quits the other workspaces' apps, as `opening`'s switch behavior says.
-  private func switchFrom(_ opening: Workspace) {
-    let behavior = opening.switchBehavior ?? settings.switchBehavior
+    let behavior = workspace.switchBehavior ?? settings.switchBehavior
     let running = NSWorkspace.shared.runningApplications
     let touched = behavior.apps(
-      opening: opening.id, among: store.workspaces,
+      opening: workspace.id, among: store.workspaces,
       running: running.compactMap { app in
         app.bundleIdentifier.map {
           SwitchBehavior.RunningApp(bundleIdentifier: $0, processIdentifier: app.processIdentifier)
