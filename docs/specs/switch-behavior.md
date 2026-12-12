@@ -127,6 +127,10 @@ the apps to hide or quit and the windows to minimize or close.
    rules 2 and 3 match it to no profile. An installed Chromium app and a Safari web app run as
    their own apps, with their own bundle identifiers, so switch behavior may never see their
    windows at all; both are unverified.
+9. A Chromium browser whose `Local State` can't be read (no Full Disk Access) gives no profile
+   names, so rules 2 to 4 can't tell its windows apart: it keeps all its windows, even when it
+   has only one profile. Hide Others doesn't minimize them and Quit Others doesn't close them
+   (maintainer, 2026-12-12, on #140).
 
 ### Without Accessibility
 
@@ -188,7 +192,8 @@ Unit tests over the pure function, one case per rule:
   a one-profile browser or Safari; a page title that holds a private mark before the browser's
   name belongs to its profile, and in Safari a page title that ends in a Chromium mark belongs to
   Safari; a web app's window, without the browser's name, matches nothing
-  in a one-profile browser.
+  in a one-profile browser; a browser whose `Local State` can't be read owns no window, even with
+  one profile.
 - Without Accessibility: Hide Others gives nothing; Quit Others gives the apps and no windows.
 - The effective behavior is the override, else the default; an unknown stored value decodes as no
   override.
