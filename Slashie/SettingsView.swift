@@ -3,6 +3,8 @@ import SwiftUI
 
 struct SettingsView: View {
   let hub: Hub
+  // Held above the tabs: a tab switch rebuilds GeneralSettings and would lose a pending approval.
+  @State private var launchAtLogin = LaunchAtLogin.off
 
   var body: some View {
     TabView {
@@ -10,7 +12,9 @@ struct SettingsView: View {
         BrowserProfilesSettings(workspaces: hub.store.workspaces)
       }
       Tab("General", systemImage: "slider.horizontal.3") {
-        GeneralSettings(settings: hub.settings, isAccessibilityGranted: hub.isAccessibilityGranted)
+        GeneralSettings(
+          settings: hub.settings, isAccessibilityGranted: hub.isAccessibilityGranted,
+          launchAtLogin: $launchAtLogin)
       }
       Tab("Shortcuts", systemImage: "keyboard") {
         ShortcutsSettings(hub: hub)
@@ -222,7 +226,7 @@ private struct GeneralSettings: View {
   @Bindable var settings: AppSettings
   let isAccessibilityGranted: Bool
   // Read from the system each time, never stored: the person can also change it in Login Items.
-  @State private var launchAtLogin = LaunchAtLogin.off
+  @Binding var launchAtLogin: LaunchAtLogin
   @State private var launchAtLoginProblem: String?
 
   var body: some View {
