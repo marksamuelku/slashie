@@ -34,7 +34,8 @@ import SwiftUI
   func show() {
     let mouse = NSEvent.mouseLocation
     guard
-      let screen = NSScreen.screens.first(where: { $0.frame.contains(mouse) }) ?? NSScreen.main
+      let screen = NSScreen.screens.first(where: { NSMouseInRect(mouse, $0.frame, false) })
+        ?? NSScreen.main
     else { return }
     let visible = screen.visibleFrame
     topLeft = CGPoint(
