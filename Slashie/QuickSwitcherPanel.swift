@@ -75,6 +75,9 @@ private struct QuickSwitcherView: View {
 
   @State private var query = ""
   @State private var selection: QuickSwitcher.Row.ID?
+  /// The pointer when the panel opened or an arrow key last moved the selection. A row that
+  /// shows or scrolls under a still pointer reports a hover, which mustn't take the selection.
+  @State private var keyedPointer = NSEvent.mouseLocation
   @FocusState private var isSearchFocused: Bool
   @Environment(\.openWindow) private var openWindow
   @Environment(\.openSettings) private var openSettings
@@ -139,6 +142,7 @@ private struct QuickSwitcherView: View {
         .onKeyPress(keys: [.upArrow, .downArrow]) { press in
           selection = QuickSwitcher.move(
             selection, by: press.key == .upArrow ? -1 : 1, in: results.rows)
+          keyedPointer = NSEvent.mouseLocation
           return .handled
         }
         .onKeyPress(.escape) {
@@ -222,7 +226,9 @@ private struct QuickSwitcherView: View {
     .buttonStyle(.plain)
     .disabled(!row.isEnabled)
     .opacity(row.isEnabled ? 1 : 0.5)
-    .onHover { if $0 && row.isEnabled { selection = row.id } }
+    .onHover { isIn in
+      if isIn && row.isEnabled && NSEvent.mouseLocation != keyedPointer { selection = row.id }
+    }
     .accessibilityAddTraits(isSelected ? .isSelected : [])
     .id(row.id)
   }
