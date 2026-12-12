@@ -78,6 +78,11 @@ A test run uses a temporary file beside the temporary workspaces file.
 Planned in the settings file: onboarding done. The
 specs for the planned features are in `docs/specs/`.
 
+Sparkle keeps its own state (`SUHasLaunchedBefore`, `SUEnableAutomaticChecks`,
+`SULastCheckTime`) in user defaults, under the bundle ID. User defaults ignore a throwaway home,
+so Debug builds use their own bundle ID, `dev.marksamuelku.Slashie.debug`, and never read or
+change the installed app's update settings.
+
 Browser profiles are read, never written, from each Chromium browser's `Local State` JSON file
 under `~/Library/Application Support/` (`profile.info_cache` maps each profile directory to its
 name and signed-in account). A profile is identified by its directory (`Default`, `Profile 2`),
@@ -88,7 +93,8 @@ asks for it, not an ordinary file-mode one (`docs/decisions/0003-full-disk-acces
 ## External services
 
 Sparkle 2 (Swift Package Manager, pinned in `project.yml`) checks for updates against
-`appcast.xml` on the latest GitHub release of `marksamuelku/slashie`, and downloads the update it
+`appcast.xml` on the latest GitHub release of `marksamuelku/slashie`
+(`docs/decisions/0011-appcast-on-github-releases.md`), and downloads the update it
 names from that release. Until a release has uploaded `appcast.xml`, a check ends in Sparkle's
 own error. Sparkle installs an update only if its EdDSA signature matches `SUPublicEDKey`.
 Planned: a Homebrew tap for installs. Nothing else leaves the Mac.

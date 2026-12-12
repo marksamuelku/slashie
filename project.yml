@@ -55,6 +55,11 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: accent
         ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOLS: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: Slashie
+      # User defaults follow the bundle ID and ignore a throwaway home (record 0008), so a Debug
+      # build that shared it would read and change the installed app's Sparkle settings.
+      configs:
+        Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: dev.marksamuelku.Slashie.debug
   SlashieTests:
     type: bundle.unit-test
     platform: macOS
