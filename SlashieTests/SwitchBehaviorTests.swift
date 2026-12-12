@@ -185,4 +185,23 @@ struct SwitchBehaviorWindowTests {
         browsers: [])
         == nil)
   }
+
+  @Test(arguments: [
+    // Chromium's accessible title for an Incognito window.
+    ("Beta page - Google Chrome (Incognito)", "com.google.Chrome"),
+    ("Beta page - Microsoft Edge (InPrivate)", "com.microsoft.edgemac"),
+    ("Beta page - Brave (Private)", "com.brave.Browser"),
+    ("Beta page, Private Browsing", "com.apple.Safari"),
+  ])
+  func `a private window belongs to no profile, even in a one-profile browser`(
+    title: String, bundleIdentifier: String
+  ) {
+    #expect(
+      SwitchBehavior.owner(
+        ofWindowTitled: title, browserBundleIdentifier: bundleIdentifier,
+        browsers: ChromiumBrowser.allCases.map {
+          DetectedBrowser(browser: $0, profiles: .success([Self.recorded[0]]))
+        })
+        == nil)
+  }
 }
