@@ -385,6 +385,16 @@ import Testing
     #expect(hub.settings.quickSwitcherHotkey == .quickSwitcherDefault)
   }
 
+  @Test func `a new workspace skips a default the quick switcher holds`() throws {
+    let acme = try #require(hub.store.workspaces.first)
+    #expect(hub.setHotkey(nil, for: .workspace(acme.id)) == nil)
+    #expect(hub.setHotkey(Hotkey.defaults[0], for: .quickSwitcher) == nil)
+
+    hub.add(Workspace(name: "Hooli", icon: "briefcase"))
+
+    #expect(hub.selectedWorkspace?.hotkey == Hotkey.defaults[3])
+  }
+
   @Test func `a cleared quick switcher hotkey frees its combo for a workspace`() throws {
     let acme = try #require(hub.store.workspaces.first)
 

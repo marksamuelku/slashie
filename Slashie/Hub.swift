@@ -201,7 +201,8 @@ final class Hub {
   /// Adds `workspace` with the first free default hotkey, or none when all nine are held.
   func add(_ workspace: Workspace) {
     var workspace = workspace
-    workspace.hotkey = Hotkey.firstFreeDefault(among: store.workspaces)
+    workspace.hotkey = Hotkey.firstFreeDefault(
+      among: store.workspaces, quickSwitcher: settings.quickSwitcherHotkey)
     store.workspaces.append(workspace)
     syncHotkeys()
     selection = workspace.id
