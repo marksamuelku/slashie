@@ -47,7 +47,7 @@ final class Hub {
   /// Read again whenever Slashie becomes active, so the inspector's note goes once the person
   /// grants it.
   var isAccessibilityGranted = Permission.accessibility.isGranted
-  /// Why each item didn't open, from the last workspace opened.
+  /// Why each item didn't open, from the last open that included it.
   var openFailures: [Item.ID: String] = [:]
   /// The open, by its toast's id, that last cleared each item's mark: only its failures mark the
   /// item, as a group launch or another open can clear the mark before an earlier open's late
