@@ -53,8 +53,13 @@ import Testing
       try String(contentsOf: file, encoding: .utf8).contains(#""quickSwitcherHotkey" : null"#))
   }
 
-  @Test func `a workspace already holding ⌃⌥Space keeps it and the switcher starts cleared`() throws
-  {
+  // Every fallback to the default checks the workspaces: no file, no key, a value that can't be
+  // decoded, a file that isn't a JSON object.
+  @Test(arguments: [nil, #"{}"#, #"{"quickSwitcherHotkey": 49}"#, "not json"])
+  func `a workspace already holding ⌃⌥Space keeps it and the switcher starts cleared`(
+    text: String?
+  ) throws {
+    if let text { try write(text) }
     let workspace = Workspace(name: "Acme", icon: "briefcase", hotkey: .quickSwitcherDefault)
 
     #expect(AppSettings(fileURL: file, workspaces: [workspace]).quickSwitcherHotkey == nil)
