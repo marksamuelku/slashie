@@ -1,12 +1,15 @@
 import SwiftUI
 
 struct SettingsView: View {
-  let workspaces: [Workspace]
+  let hub: Hub
 
   var body: some View {
     TabView {
       Tab("Browser Profiles", systemImage: "globe") {
-        BrowserProfilesSettings(workspaces: workspaces)
+        BrowserProfilesSettings(workspaces: hub.store.workspaces)
+      }
+      Tab("Shortcuts", systemImage: "keyboard") {
+        ShortcutsSettings(hub: hub)
       }
     }
     .frame(width: 896)
@@ -206,5 +209,52 @@ private struct UnreadableRow: View {
       }
     }
     .padding(16)
+  }
+}
+
+private struct ShortcutsSettings: View {
+  let hub: Hub
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 24) {
+      VStack(alignment: .leading, spacing: 4) {
+        Text("Keyboard Shortcuts")
+          .font(.headlineMd)
+          .foregroundStyle(Color(.neutralText))
+        Text("Global hotkeys work from any macOS app.")
+          .font(.bodySm)
+          .foregroundStyle(Color(.onSurfaceVariant))
+      }
+      ScrollView {
+        VStack(spacing: 0) {
+          if hub.store.workspaces.isEmpty {
+            Text("No workspaces yet. Each workspace you create gets a hotkey here.")
+              .font(.bodySm)
+              .foregroundStyle(Color(.onSurfaceVariant))
+              .frame(maxWidth: .infinity, alignment: .leading)
+              .padding(16)
+          }
+          ForEach(hub.store.workspaces) { workspace in
+            if workspace.id != hub.store.workspaces.first?.id {
+              Divider().overlay(Color(.outlineVariant))
+            }
+            HStack {
+              Text(verbatim: "Launch \(workspace.name)")
+                .font(.system(size: 14))
+                .foregroundStyle(Color(.neutralText))
+                .lineLimit(1)
+              Spacer()
+              HotkeyRecorder(workspace: workspace, hub: hub)
+            }
+            .padding(16)
+          }
+        }
+        .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 6))
+        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(.outlineVariant)))
+      }
+    }
+    .padding(24)
+    .frame(minHeight: 600, alignment: .top)
+    .background(Color(.neutralBg))
   }
 }

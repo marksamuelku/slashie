@@ -47,6 +47,8 @@ struct BrowserProfileCard: View {
         }
       }
     }
+    // The full inspector width, like the Hotkey card above it, whatever its text needs.
+    .frame(maxWidth: .infinity, alignment: .leading)
     .padding(12)
     .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 6))
     .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(.outlineVariant)))

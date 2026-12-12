@@ -199,6 +199,39 @@ import Testing
     #expect(String(toast.message.characters) == expected)
   }
 
+  @Test func `new workspaces take ⌃⌥⌘1 to ⌃⌥⌘9 in order, and the tenth none`() {
+    for number in 4...10 { hub.add(Workspace(name: "Workspace \(number)", icon: "briefcase")) }
+
+    #expect(
+      hub.store.workspaces.map { $0.hotkey?.description }
+        == (1...9).map { "⌃⌥⌘\($0)" } + [nil])
+  }
+
+  @Test func `a new workspace takes the lowest default no workspace holds`() throws {
+    hub.delete(try #require(hub.store.workspaces.first { $0.name == "Globex" }))
+
+    hub.add(Workspace(name: "Hooli", icon: "briefcase"))
+
+    #expect(hub.selectedWorkspace?.hotkey == Hotkey.defaults[1])
+  }
+
+  @Test func `a combo another workspace holds is refused and the old binding stays`() throws {
+    let globex = try #require(hub.store.workspaces.first { $0.name == "Globex" })
+
+    #expect(hub.setHotkey(Hotkey.defaults[0], for: globex.id) == .usedBy(workspace: "Acme"))
+    #expect(hub.store.workspaces.map(\.hotkey) == Array(Hotkey.defaults.prefix(3)))
+  }
+
+  @Test func `a cleared hotkey frees its combo for another workspace`() throws {
+    let acme = try #require(hub.store.workspaces.first)
+    let globex = try #require(hub.store.workspaces.first { $0.name == "Globex" })
+
+    #expect(hub.setHotkey(nil, for: acme.id) == nil)
+    #expect(hub.setHotkey(Hotkey.defaults[0], for: globex.id) == nil)
+
+    #expect(hub.store.workspaces.map(\.hotkey) == [nil, Hotkey.defaults[0], Hotkey.defaults[2]])
+  }
+
   // Without the isolates, the bidi algorithm pulls " · 1" into the name's right-to-left run.
   @Test func `the open toast isolates a right-to-left name from the counts`() {
     let toast = Hub.OpenToast(workspace: "🚀 Launch שלום עולם مرحبا 👩‍💻", apps: [UUID()], tabs: [])

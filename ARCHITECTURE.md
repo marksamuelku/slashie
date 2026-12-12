@@ -11,7 +11,8 @@ docs/decisions/, not here.
 
 One native macOS app (SwiftUI, with AppKit where SwiftUI falls short), built from `project.yml`
 by XcodeGen. Today it is the hub window, where workspaces are created, edited, saved and opened,
-and a Settings window that lists browser profiles and the workspaces using each. The parts listed as planned don't exist yet; a PR
+a Settings window that lists browser profiles and the workspaces using each and sets the
+hotkeys, a menu bar popover, and a global hotkey per workspace. The parts listed as planned don't exist yet; a PR
 that adds one moves it from planned to real.
 
 ## Parts
@@ -24,14 +25,15 @@ that adds one moves it from planned to real.
 | Launcher | `Slashie/Launcher.swift` | the launch plan (what opens, with which arguments, in which profile, and what can't) as plain data, and running it |
 | Design tokens | `Slashie/Assets.xcassets`, `Slashie/Tokens.swift` | `DESIGN.md`'s colours (one colour set per token, light and dark) and type sizes |
 | Profile detection | `Slashie/BrowserProfiles.swift` | finding installed Chromium browsers (Chrome, Brave, Edge) and reading their profiles |
+| Global hotkeys | `Slashie/Hotkey.swift`, `Slashie/GlobalHotkeys.swift`, `Slashie/HotkeyRecorder.swift` | a workspace's key combo and its defaults, registering every combo with Carbon (`docs/decisions/0006-global-hotkeys-with-carbon.md`), and the recorder the inspector and Settings › Shortcuts share |
+| Menu bar popover | `Slashie/MenuBarPopover.swift` | the menu bar item's window: the workspaces, filtered, each with its Open button |
 | Permission helper | `Slashie/PermissionHelper.swift` | the panel beside System Settings that Slashie is dragged from into a permission's list, and each permission's pane, copy and grant check |
 | Tests | `SlashieTests/` | Swift Testing tests, hosted in the app |
 | Build | `project.yml`, `Makefile` | the Xcode project spec and the one-word commands |
 | Mockups | `docs/design/mockups/` | HTML prototypes of the eight v1 screens (reference only) |
 
 Planned: a window-layout
-module (Accessibility), a session capture, global hotkeys, the menu bar popover and the quick
-switcher.
+module (Accessibility), a session capture and the quick switcher.
 
 ## Data
 
@@ -40,12 +42,14 @@ the app: an array of workspaces, each with its name, icon and one ordered list o
 is an app (its bundle, the documents, folders and URLs it opens with, a note) or a tab (title and
 URL), tagged by a `type` field, and can be turned off without being removed. A workspace's
 browser profile is optional (absent in files saved before it existed): the browser's bundle id,
-plus the profile directory for a Chromium browser. The whole file is
+plus the profile directory for a Chromium browser. A workspace's hotkey is its Carbon key code,
+modifier mask and key name, or `null` once cleared; a workspace saved before hotkeys existed has
+no `hotkey` key and gets the first free ⌃⌥⌘1…9 on load, in sidebar order. The whole file is
 rewritten on every change. A file that can't be read is renamed to
 `workspaces-unreadable-<time>.json` beside it, never overwritten, and the hub says so.
 A test run (the app hosting the tests) uses a temporary file instead, never this one.
 
-Planned in the same file: launch groups, saved window frames and hotkeys.
+Planned in the same file: launch groups and saved window frames.
 
 Browser profiles are read, never written, from each Chromium browser's `Local State` JSON file
 under `~/Library/Application Support/` (`profile.info_cache` maps each profile directory to its
@@ -81,5 +85,14 @@ new window: a Chromium browser is launched as a new instance with `--profile-dir
 `--new-window`, which hands them to the running browser; Safari gets an Apple Events script
 (`docs/decisions/0005-opening-tabs-in-a-profile.md`). An item that can't open (app gone,
 browser not installed, profile gone or unconfirmable, Automation refused) is marked with the
-reason in the editor until the next open, and the toast counts it. Planned: windows placed, the
+reason in the editor until the next open, and the toast counts it. The menu bar popover's Open
+and a workspace's hotkey run the same open, and mark that workspace active until another opens.
+
+Hotkeys: at launch, and after every add, delete and rebind, each workspace's combo is registered
+with Carbon as exclusive, which needs no permission. A combo another app registered exclusively
+fails, and that workspace shows it as taken, tried again every 10 s; a new combo that fails keeps
+the old one. A new workspace takes the first ⌃⌥⌘1…9 no workspace holds. One recorder listens at a
+time: it reads keys from the app's events, and a combo Slashie holds arrives as a hotkey press
+that goes to it instead of opening a workspace. The app stays running with its window
+closed, so the hotkeys and the menu bar item keep working. Planned: windows placed, the
 other workspaces kept, hidden or quit.

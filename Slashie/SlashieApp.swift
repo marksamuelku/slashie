@@ -45,8 +45,14 @@ struct SlashieApp: App {
       }
     }
     Settings {
-      SettingsView(workspaces: hub.store.workspaces)
+      SettingsView(hub: hub)
     }
+    MenuBarExtra {
+      MenuBarPopover(hub: hub)
+    } label: {
+      Image(.menuBarIcon)
+    }
+    .menuBarExtraStyle(.window)
   }
 }
 

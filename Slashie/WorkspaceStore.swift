@@ -41,7 +41,7 @@ final class WorkspaceStore {
   private static func load(_ fileURL: URL) -> (workspaces: [Workspace], problem: Problem?) {
     do {
       let data = try Data(contentsOf: fileURL)
-      return (try JSONDecoder().decode([Workspace].self, from: data), nil)
+      return (try Workspace.decodeFile(data), nil)
     } catch let error as CocoaError where error.code == .fileReadNoSuchFile {
       return ([], nil)
     } catch {
