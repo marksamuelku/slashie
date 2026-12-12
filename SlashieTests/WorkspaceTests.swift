@@ -63,6 +63,9 @@ struct WorkspaceTests {
     ("\nBoard\r\n", "Board"),
     ("example.com/\nboard", "example.com/ board"),
     ("Sprint\n\nboard", "Sprint board"),
+    ("Sprint \t\n \n board", "Sprint board"),
+    ("Sprint\u{00A0}\n\u{3000}board", "Sprint board"),
+    ("a \u{0301}\nb", "a \u{0301} b"),
     (" \n\t ", "example.com/board"),
   ])
   func `tab title is one trimmed line, or the site's address`(text: String, expected: String)
