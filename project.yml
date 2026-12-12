@@ -5,6 +5,10 @@ options:
   deploymentTarget:
     macOS: "15.0"
   createIntermediateGroups: true
+packages:
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: 2.10.1
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -20,12 +24,27 @@ targets:
     type: application
     platform: macOS
     sources: [Slashie]
-    # The hardened runtime refuses to send Apple Events without this entitlement: opening a
-    # workspace's tabs in a new Safari window needs them.
+    dependencies:
+      - package: Sparkle
+    # The hardened runtime refuses to send Apple Events without the first entitlement: opening
+    # a workspace's tabs in a new Safari window needs them. A self-signed release has no Team
+    # ID, so without the second it refuses to load Sparkle's framework
+    # (docs/decisions/0007-distribution-spike.md).
     entitlements:
       path: Slashie/Slashie.entitlements
       properties:
         com.apple.security.automation.apple-events: true
+        com.apple.security.cs.disable-library-validation: true
+    # Merged into the generated Info.plist. The versions are spelled out so XcodeGen's defaults
+    # can't shadow the build settings: Sparkle compares CFBundleVersion. SUEnableAutomaticChecks
+    # stays unset, so Sparkle asks on the second launch whether to check automatically.
+    info:
+      path: Slashie/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        SUFeedURL: https://github.com/marksamuelku/slashie/releases/latest/download/appcast.xml
+        SUPublicEDKey: QuMOalj9YfpyPk6G6PyV2t3AOJw54wDuaKX53/n+CCk=
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.marksamuelku.Slashie

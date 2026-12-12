@@ -31,6 +31,7 @@ that adds one moves it from planned to real.
 | Menu bar popover | `Slashie/MenuBarPopover.swift` | the menu bar item, with the active workspace's name when Settings turns it on, and its window: the workspaces, filtered, each with its Open button |
 | Window layout | `Slashie/WindowLayout.swift`, `Slashie/WindowLayoutCard.swift` | the connected displays, where a saved window frame goes (a pure placement function), reading and setting apps' front windows through Accessibility, and the inspector's Window Layout card |
 | Switch behavior | `Slashie/SwitchBehavior.swift`, `Slashie/SwitchBehaviorCard.swift` | keep, hide or quit others; which running apps opening a workspace hides or quits, and which browser profile windows it minimizes or closes (pure functions); the inspector's "When Opening This Workspace" card and the Accessibility note it shares with Settings |
+| Updates | `Slashie/SlashieApp.swift`, `project.yml` | Sparkle 2's updater, started at launch except in a test run, the app menu's "Check for Updates…", and the feed URL and public EdDSA key in `Info.plist` |
 | Permission helper | `Slashie/PermissionHelper.swift` | the panel beside System Settings that Slashie is dragged from into a permission's list, and each permission's pane, copy and grant check |
 | Tests | `SlashieTests/` | Swift Testing tests, hosted in the app |
 | Build | `project.yml`, `Makefile` | the Xcode project spec and the one-word commands |
@@ -85,8 +86,11 @@ asks for it, not an ordinary file-mode one (`docs/decisions/0003-full-disk-acces
 
 ## External services
 
-None. Planned: Sparkle's appcast on GitHub Pages and release downloads from GitHub Releases, for
-in-app updates; a Homebrew tap for installs. Nothing else leaves the Mac.
+Sparkle 2 (Swift Package Manager, pinned in `project.yml`) checks for updates against
+`appcast.xml` on the latest GitHub release of `marksamuelku/slashie`, and downloads the update it
+names from that release. Until a release has uploaded `appcast.xml`, a check ends in Sparkle's
+own error. Sparkle installs an update only if its EdDSA signature matches `SUPublicEDKey`.
+Planned: a Homebrew tap for installs. Nothing else leaves the Mac.
 
 ## Flows
 

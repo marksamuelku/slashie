@@ -1,9 +1,15 @@
+import Sparkle
 import SwiftUI
 
 @main
 struct SlashieApp: App {
   @State private var hub: Hub
   @FocusedValue(\.isHubWindow) private var isHubWindow
+  // A test run hosts the tests in the app: it never checks for updates or asks to.
+  private let updaterController = SPUStandardUpdaterController(
+    startingUpdater: ProcessInfo.processInfo.environment["XCTestBundlePath"] == nil,
+    updaterDelegate: nil, userDriverDelegate: nil
+  )
 
   init() {
     let store = WorkspaceStore()
@@ -23,6 +29,9 @@ struct SlashieApp: App {
         .focusedSceneValue(\.isHubWindow, true)
     }
     .commands {
+      CommandGroup(after: .appInfo) {
+        CheckForUpdatesButton(updater: updaterController.updater)
+      }
       CommandGroup(replacing: .newItem) {
         Button("New Workspace") { hub.requestNewWorkspace() }
           .keyboardShortcut("n")
@@ -93,6 +102,17 @@ struct SlashieApp: App {
       MenuBarLabel(hub: hub, settings: hub.settings)
     }
     .menuBarExtraStyle(.window)
+  }
+}
+
+private struct CheckForUpdatesButton: View {
+  let updater: SPUUpdater
+  @State private var canCheckForUpdates = false
+
+  var body: some View {
+    Button("Check for Updates…", action: updater.checkForUpdates)
+      .disabled(!canCheckForUpdates)
+      .onReceive(updater.publisher(for: \.canCheckForUpdates)) { canCheckForUpdates = $0 }
   }
 }
 
