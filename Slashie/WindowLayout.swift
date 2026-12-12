@@ -100,18 +100,30 @@ enum WindowLayout {
     return frame
   }
 
-  /// Waits up to 10 s for the app's front window to be one not in `shown` and places it, from
-  /// `saved` or onto `target`. A window in full screen or minimized is left alone, and so is an
-  /// app that shows no new window: some open with none, and a document already open adds none.
+  /// Waits up to 10 s for the app to have a window not in `shown` and places the frontmost
+  /// such window, from `saved` or onto `target`. A window in full screen or minimized is left
+  /// alone, and so is an app that shows no new window: some open with none, and a document
+  /// already open adds none.
   static func place(
     _ saved: WindowFrame?, target: TargetDisplay?, pid: pid_t, shown: Set<AXUIElement>,
     displays: [Display]
   ) async {
+    let app = AXUIElementCreateApplication(pid)
+    let read = {
+      newFront(
+        frontWindow(of: pid), windows: attribute(app, kAXWindowsAttribute) ?? [], shown: shown)
+    }
     let deadline = ContinuousClock.now + .seconds(10)
-    var window = newFront(frontWindow(of: pid), shown: shown)
+    var window = read()
     while window == nil, ContinuousClock.now < deadline {
       try? await Task.sleep(for: .milliseconds(200))
-      window = newFront(frontWindow(of: pid), shown: shown)
+      window = read()
+    }
+    if window != nil, !shown.isEmpty {
+      // Several documents open one after another; reading again after a pause takes the one left
+      // in front. A document that opens later than the pause is left where it opens.
+      try? await Task.sleep(for: .milliseconds(500))
+      window = read() ?? window
     }
     guard let window else { return }
     move(window, saved: saved, target: target, displays: displays)
@@ -167,8 +179,13 @@ enum WindowLayout {
       width: frame.width, height: frame.height)
   }
 
-  static func newFront(_ front: AXUIElement?, shown: Set<AXUIElement>) -> AXUIElement? {
-    front.flatMap { shown.contains($0) ? nil : $0 }
+  /// `front` when it is new, else the first new window of `windows`, which Accessibility lists
+  /// front to back. New means not in `shown`.
+  static func newFront(
+    _ front: AXUIElement?, windows: [AXUIElement], shown: Set<AXUIElement>
+  ) -> AXUIElement? {
+    if let front, !shown.contains(front) { return front }
+    return windows.first { !shown.contains($0) }
   }
 
   static func windows(of pid: pid_t) async -> Set<AXUIElement> {

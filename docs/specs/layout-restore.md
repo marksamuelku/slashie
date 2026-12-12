@@ -67,9 +67,9 @@ A card under the Browser Profile card, in the inspector's card style:
 - An app that shows no window in 10 s is skipped, with no failure mark: some apps open with no
   window by design.
 - Documents handed to an app that is already running: the window placed is one that appears after
-  the open, not the app's old front window. Slashie waits up to 10 s for the front window to be one
-  the app didn't have before; when none appears (the document was already open), nothing is
-  placed.
+  the open, not the app's old front window. Slashie waits up to 10 s for a window the app didn't
+  have before, then places the frontmost of those, even when an old window is in front of it. When
+  none appears (the document was already open), nothing is placed.
 - A window in full screen or minimized is left alone.
 - A window that refuses the size (a fixed-size window) still gets the position.
 - The front window is the app's main window, else its focused window, else its first window.
@@ -123,8 +123,9 @@ visible frames. It returns the frame to set, or nothing.
 
 - Two displays with the same name are told apart by their UUID.
 - An app listed in two groups of one workspace can't happen: an app is one item, in one group.
-- Several documents handed to a running app: only the front window is placed, once it is one of
-  the new windows.
+- Several documents handed to a running app: only one window is placed, the frontmost of the new
+  windows, read again 0.5 s after the first one shows, so the one left in front wins. A document
+  whose window shows later than that stays where it opens.
 - An app with several windows: only the front window is placed (`PRODUCT.md`'s "Restore more than
   each app's front window" is under What it won't do).
 - An app that is already running with its window on the right display at the right frame is set
@@ -161,8 +162,8 @@ Unit tests over pure code, in the test file named for the source file that holds
   saved display's size keeps the size and offset; no saved frame with a target, centred; no saved
   frame and no target, nothing.
 - The window to place after documents are handed to a running app: none yet, the old front
-  window, a new one, and the front window when nothing was read before (a launch, or no
-  documents).
+  window alone, a new one in front, a new one behind an old one in front, and the front window
+  when nothing was read before (a launch, or no documents).
 - Flipping an `NSScreen` frame into top-left coordinates, with a second display above and to the
   left of the main one.
 - Decoding an app item without `frame`, with one, and with a malformed one (dropped, item kept).
