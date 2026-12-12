@@ -123,7 +123,7 @@ struct TabItem: Codable, Hashable {
   /// space, so the tab row shows all of it; the site's address when nothing but whitespace is left.
   static func validatedTitle(_ text: String, for url: URL) -> String {
     let title = text.trimmingCharacters(in: .whitespacesAndNewlines)
-      .replacing(/[ \t]*(?:\R[ \t]*)+/, with: " ")
+      .replacing(/\h*(?:\R\h*)+/, with: " ")
     return title.isEmpty ? url.displayName : title
   }
 
