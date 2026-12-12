@@ -231,9 +231,11 @@ private struct OpenToastView: View {
     .padding(.horizontal, 16)
     .padding(.vertical, 12)
     .background(Color(.neutralText), in: .rect(cornerRadius: 6))
-    .onAppear { AccessibilityNotification.Announcement(toast.message).post() }
-    // Failures arrive after the toast appears and change what it says.
-    .onChange(of: toast.message) { AccessibilityNotification.Announcement(toast.message).post() }
+    // Keyed on the whole toast, not its text: a second Open of the same workspace keeps this view
+    // and its text, and only the toast's id changes. Failures arrive later and change the text.
+    .onChange(of: toast, initial: true) {
+      AccessibilityNotification.Announcement(toast.message).post()
+    }
   }
 }
 
