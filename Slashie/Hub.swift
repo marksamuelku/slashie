@@ -340,10 +340,10 @@ final class Hub {
     commitName()
     let workspace = store.workspaces.first { $0.id == workspace.id } ?? workspace
     let groups = workspace.groups.filter { group == nil || $0.id == group }
+    let browsers = ChromiumBrowser.detectInstalled()
     let plan = LaunchPlan(
       groups, browserProfile: workspace.browserProfile,
-      installed: Set(ChromiumBrowser.allCases.filter(\.isInstalled)),
-      browsers: ChromiumBrowser.detectInstalled())
+      installed: Set(ChromiumBrowser.allCases.filter(\.isInstalled)), browsers: browsers)
     let toast = OpenToast(
       workspace: group == nil ? workspace.name : "\(workspace.name) › \(groups[0].name)",
       apps: Set(groups.flatMap(\.apps).map(\.item).filter(\.isEnabled).map(\.id)),
@@ -371,6 +371,8 @@ final class Hub {
     guard group == nil else { return }
     let behavior = workspace.switchBehavior ?? settings.switchBehavior
     let running = NSWorkspace.shared.runningApplications
+    // Read now, not the cached grant: a hotkey opens a workspace with Slashie in the background.
+    let isAccessibilityGranted = Permission.accessibility.isGranted
     let touched = behavior.apps(
       opening: workspace.id, among: store.workspaces,
       running: running.compactMap { app in
@@ -378,13 +380,18 @@ final class Hub {
           SwitchBehavior.RunningApp(bundleIdentifier: $0, processIdentifier: app.processIdentifier)
         }
       },
-      // Read now, not the cached grant: a hotkey opens a workspace with Slashie in the background.
-      isAccessibilityGranted: Permission.accessibility.isGranted,
+      isAccessibilityGranted: isAccessibilityGranted,
       ownBundleIdentifier: Bundle.main.bundleIdentifier,
       bundleIdentifier: { Bundle(url: $0)?.bundleIdentifier })
     for app in running where touched.contains(app.processIdentifier) {
       // A normal quit, as the Dock's: an app with unsaved work asks, and Slashie doesn't wait.
       _ = behavior == .hide ? app.hide() : app.terminate()
+    }
+    let profiles = behavior.profiles(
+      opening: workspace.id, among: store.workspaces,
+      isAccessibilityGranted: isAccessibilityGranted)
+    if !profiles.isEmpty {
+      behavior.handleWindows(of: running, profiles: profiles, browsers: browsers)
     }
   }
 

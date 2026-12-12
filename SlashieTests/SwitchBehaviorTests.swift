@@ -79,3 +79,130 @@ struct SwitchBehaviorTests {
       touched(behavior, other: [app("Notes")], isAccessibilityGranted: false) == Set(expected))
   }
 }
+
+struct SwitchBehaviorWindowTests {
+  private static let work = BrowserTarget.chromium(.chrome, profileDirectory: "Profile 1")
+  private static let client = BrowserTarget.chromium(.chrome, profileDirectory: "Profile 2")
+
+  /// The profiles `behavior` touches when a workspace on `opening` opens beside workspaces on
+  /// `others`.
+  private func profiles(
+    _ behavior: SwitchBehavior, opening: BrowserTarget?, others: [BrowserTarget?],
+    isAccessibilityGranted: Bool = true
+  ) -> Set<BrowserTarget> {
+    let workspaces = ([opening] + others).map {
+      Workspace(name: "", icon: "briefcase", browserProfile: $0)
+    }
+    return behavior.profiles(
+      opening: workspaces[0].id, among: workspaces,
+      isAccessibilityGranted: isAccessibilityGranted)
+  }
+
+  @Test func `keep others open touches no profile`() {
+    #expect(profiles(.keep, opening: Self.work, others: [Self.client]).isEmpty)
+  }
+
+  @Test(arguments: [SwitchBehavior.hide, .quit])
+  func `another workspace's profile is touched, the opening one's isn't`(
+    behavior: SwitchBehavior
+  ) {
+    #expect(profiles(behavior, opening: Self.work, others: [Self.client, nil]) == [Self.client])
+  }
+
+  @Test func `a profile the opening workspace shares is left alone`() {
+    #expect(profiles(.hide, opening: Self.work, others: [Self.work, Self.client]) == [Self.client])
+  }
+
+  @Test func `an opening workspace with no profile counts every other one`() {
+    #expect(profiles(.quit, opening: nil, others: [Self.work, .safari]) == [Self.work, .safari])
+  }
+
+  @Test(arguments: [SwitchBehavior.hide, .quit])
+  func `without Accessibility no window is touched`(behavior: SwitchBehavior) {
+    #expect(
+      profiles(behavior, opening: nil, others: [Self.work], isAccessibilityGranted: false)
+        .isEmpty)
+  }
+
+  private static let recorded = [
+    BrowserProfile(directory: "Profile 1", name: "Northwind Work", account: nil),
+    BrowserProfile(directory: "Profile 2", name: "Contoso Client", account: nil),
+    BrowserProfile(directory: "Profile 3", name: "Work", account: nil),
+  ]
+
+  // Titles as record 0007 recorded them.
+  @Test(
+    arguments: [
+      ("Beta page - Google Chrome - Contoso Client", "com.google.Chrome", recorded, "Profile 2"),
+      (
+        "Beta page - Microsoft Edge - Contoso Client", "com.microsoft.edgemac", recorded,
+        "Profile 2"
+      ),
+      ("Beta page - Google Chrome - Work", "com.google.Chrome", recorded, "Profile 3"),
+      // Opened before a second profile existed: no suffix until the page reloads.
+      ("Beta page - Google Chrome", "com.google.Chrome", recorded, nil),
+      // A page title that ends in a profile name, without the browser's name before it.
+      ("Notes - Contoso Client", "com.google.Chrome", recorded, nil),
+      // The ending of Chrome, in Edge.
+      ("Beta page - Google Chrome - Contoso Client", "com.microsoft.edgemac", recorded, nil),
+      ("Beta page", "com.google.Chrome", [recorded[0]], "Profile 1"),
+      ("Beta page", "com.google.Chrome", [], nil),
+      (
+        "Beta page - Google Chrome - Work", "com.google.Chrome",
+        recorded + [BrowserProfile(directory: "Profile 4", name: "Work", account: nil)], nil
+      ),
+    ] as [(String, String, [BrowserProfile], String?)])
+  func `a Chromium window belongs to the profile its title ends with`(
+    title: String, bundleIdentifier: String, profiles: [BrowserProfile], expected: String?
+  ) {
+    let browser = ChromiumBrowser.allCases.first { $0.bundleIdentifier == bundleIdentifier }!
+    #expect(
+      SwitchBehavior.owner(
+        ofWindowTitled: title, browserBundleIdentifier: bundleIdentifier,
+        browsers: [DetectedBrowser(browser: browser, profiles: .success(profiles))])
+        == expected.map { .chromium(browser, profileDirectory: $0) })
+  }
+
+  @Test func `a browser whose profiles can't be read owns no window, even with one profile`() {
+    #expect(
+      SwitchBehavior.owner(
+        ofWindowTitled: "Beta page", browserBundleIdentifier: "com.google.Chrome",
+        browsers: [
+          DetectedBrowser(browser: .chrome, profiles: .failure(CocoaError(.fileReadNoPermission)))
+        ])
+        == nil)
+  }
+
+  @Test func `Safari owns all its windows, and other apps own none`() {
+    #expect(
+      SwitchBehavior.owner(
+        ofWindowTitled: "Beta page", browserBundleIdentifier: "com.apple.Safari", browsers: [])
+        == .safari)
+    #expect(
+      SwitchBehavior.owner(
+        ofWindowTitled: "Beta page - Google Chrome - Work",
+        browserBundleIdentifier: "com.apple.Notes",
+        browsers: [])
+        == nil)
+  }
+
+  @Test(arguments: [
+    // Chromium's accessible title for an Incognito window.
+    ("Beta page - Google Chrome (Incognito)", "com.google.Chrome"),
+    ("Beta page - Google Chrome (Guest)", "com.google.Chrome"),
+    ("Beta page - Microsoft Edge (InPrivate)", "com.microsoft.edgemac"),
+    ("Beta page - Brave (Private)", "com.brave.Browser"),
+    ("Beta page, Private Browsing", "com.apple.Safari"),
+  ])
+  func `a private or Guest window belongs to no profile, even in a one-profile browser`(
+    title: String, bundleIdentifier: String
+  ) {
+    #expect(
+      SwitchBehavior.owner(
+        ofWindowTitled: title, browserBundleIdentifier: bundleIdentifier,
+        browsers: ChromiumBrowser.allCases.map {
+          DetectedBrowser(browser: $0, profiles: .success([Self.recorded[0]]))
+        })
+        == nil)
+  }
+}
