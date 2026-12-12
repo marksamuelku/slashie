@@ -68,8 +68,8 @@ A card under the Browser Profile card, in the inspector's card style:
   window by design.
 - Documents handed to an app that is already running: the window placed is one that appears after
   the open, not the app's old front window. Slashie waits up to 10 s for the front window to be one
-  the app didn't have before; when none appears (the document was already open, or opened in a
-  tab of an old window), nothing is placed.
+  the app didn't have before; when none appears (the document was already open), nothing is
+  placed.
 - A window in full screen or minimized is left alone.
 - A window that refuses the size (a fixed-size window) still gets the position.
 - The front window is the app's main window, else its focused window, else its first window.
@@ -160,6 +160,9 @@ Unit tests over pure code, in the test file named for the source file that holds
   the visible frame, shrunk; a smaller display never scales a window up; another display of the
   saved display's size keeps the size and offset; no saved frame with a target, centred; no saved
   frame and no target, nothing.
+- The window to place after documents are handed to a running app: none yet, the old front
+  window, a new one, and the front window when nothing was read before (a launch, or no
+  documents).
 - Flipping an `NSScreen` frame into top-left coordinates, with a second display above and to the
   left of the main one.
 - Decoding an app item without `frame`, with one, and with a malformed one (dropped, item kept).

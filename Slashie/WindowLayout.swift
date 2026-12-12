@@ -102,19 +102,18 @@ enum WindowLayout {
 
   /// Waits up to 10 s for the app's front window to be one not in `shown` and places it, from
   /// `saved` or onto `target`. A window in full screen or minimized is left alone, and so is an
-  /// app that shows no new window: some open with none, and a document already open, or opened
-  /// in a tab, adds none.
+  /// app that shows no new window: some open with none, and a document already open adds none.
   static func place(
     _ saved: WindowFrame?, target: TargetDisplay?, pid: pid_t, shown: Set<AXUIElement>,
     displays: [Display]
   ) async {
     let deadline = ContinuousClock.now + .seconds(10)
-    var window = frontWindow(of: pid)
-    while window.map(shown.contains) ?? true, ContinuousClock.now < deadline {
+    var window = newFront(frontWindow(of: pid), shown: shown)
+    while window == nil, ContinuousClock.now < deadline {
       try? await Task.sleep(for: .milliseconds(200))
-      window = frontWindow(of: pid)
+      window = newFront(frontWindow(of: pid), shown: shown)
     }
-    guard let window, !shown.contains(window) else { return }
+    guard let window else { return }
     move(window, saved: saved, target: target, displays: displays)
   }
 
@@ -166,6 +165,10 @@ enum WindowLayout {
       displaySize: .init(width: display.frame.width, height: display.frame.height),
       x: frame.minX - display.frame.minX, y: frame.minY - display.frame.minY,
       width: frame.width, height: frame.height)
+  }
+
+  static func newFront(_ front: AXUIElement?, shown: Set<AXUIElement>) -> AXUIElement? {
+    front.flatMap { shown.contains($0) ? nil : $0 }
   }
 
   static func windows(of pid: pid_t) async -> Set<AXUIElement> {
