@@ -161,6 +161,7 @@ private struct TabRow: View {
       VStack(alignment: .leading, spacing: 2) {
         Text(tab.title).font(.titleMd).foregroundStyle(Color(.neutralText))
         Text(tab.url.displayAddress).font(.monoSm).foregroundStyle(Color(.onSurfaceVariant))
+          .truncationMode(.middle)
       }
       .lineLimit(1)
       .opacity(isEnabled ? 1 : 0.5)
