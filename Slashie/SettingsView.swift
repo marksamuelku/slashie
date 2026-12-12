@@ -340,6 +340,17 @@ private struct ShortcutsSettings: View {
       }
       ScrollView {
         VStack(spacing: 0) {
+          HStack {
+            Text("Open Quick Switcher")
+              .font(.system(size: 14))
+              .foregroundStyle(Color(.neutralText))
+            Spacer()
+            HotkeyRecorder(
+              owner: .quickSwitcher, name: "Quick Switcher",
+              hotkey: hub.settings.quickSwitcherHotkey, hub: hub)
+          }
+          .padding(16)
+          Divider().overlay(Color(.outlineVariant))
           if hub.store.workspaces.isEmpty {
             Text("No workspaces yet. Each workspace you create gets a hotkey here.")
               .font(.bodySm)
@@ -357,7 +368,9 @@ private struct ShortcutsSettings: View {
                 .foregroundStyle(Color(.neutralText))
                 .lineLimit(1)
               Spacer()
-              HotkeyRecorder(workspace: workspace, hub: hub)
+              HotkeyRecorder(
+                owner: .workspace(workspace.id), name: workspace.name, hotkey: workspace.hotkey,
+                hub: hub)
             }
             .padding(16)
           }

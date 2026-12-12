@@ -14,36 +14,68 @@ import Testing
   }
 
   @Test func `with no file every setting takes its default, and loading writes nothing`() {
-    let settings = AppSettings(fileURL: file)
+    let settings = AppSettings(fileURL: file, workspaces: [])
 
     #expect(!settings.showsActiveWorkspaceInMenuBar)
+    #expect(settings.quickSwitcherHotkey == .quickSwitcherDefault)
     #expect(!FileManager.default.fileExists(atPath: file.path))
   }
 
   @Test func `a change saves and loads in new settings`() {
-    AppSettings(fileURL: file).showsActiveWorkspaceInMenuBar = true
+    AppSettings(fileURL: file, workspaces: []).showsActiveWorkspaceInMenuBar = true
 
-    #expect(AppSettings(fileURL: file).showsActiveWorkspaceInMenuBar)
+    #expect(AppSettings(fileURL: file, workspaces: []).showsActiveWorkspaceInMenuBar)
   }
 
   @Test(arguments: [
     #"{}"#,
-    #"{"showsActiveWorkspaceInMenuBar": "yes"}"#,
+    #"{"showsActiveWorkspaceInMenuBar": "yes", "quickSwitcherHotkey": 49}"#,
   ])
   func `a missing key or a bad value takes its default and keeps the file`(text: String) throws {
     try write(text)
 
-    let settings = AppSettings(fileURL: file)
+    let settings = AppSettings(fileURL: file, workspaces: [])
 
     #expect(!settings.showsActiveWorkspaceInMenuBar)
+    #expect(settings.quickSwitcherHotkey == .quickSwitcherDefault)
     #expect(try String(contentsOf: file, encoding: .utf8) == text)
+  }
+
+  @Test func `a rebound or cleared quick switcher hotkey survives a reload`() throws {
+    let settings = AppSettings(fileURL: file, workspaces: [])
+    settings.quickSwitcherHotkey = Hotkey.defaults[0]
+    #expect(AppSettings(fileURL: file, workspaces: []).quickSwitcherHotkey == Hotkey.defaults[0])
+
+    settings.quickSwitcherHotkey = nil
+
+    #expect(AppSettings(fileURL: file, workspaces: []).quickSwitcherHotkey == nil)
+    #expect(
+      try String(contentsOf: file, encoding: .utf8).contains(#""quickSwitcherHotkey" : null"#))
+  }
+
+  @Test func `a workspace already holding ⌃⌥Space keeps it and the switcher starts cleared`() throws
+  {
+    let workspace = Workspace(name: "Acme", icon: "briefcase", hotkey: .quickSwitcherDefault)
+
+    #expect(AppSettings(fileURL: file, workspaces: [workspace]).quickSwitcherHotkey == nil)
+    // Saved cleared, so the switcher doesn't take the combo once the workspace lets it go.
+    #expect(AppSettings(fileURL: file, workspaces: []).quickSwitcherHotkey == nil)
+  }
+
+  @Test func `a saved quick switcher hotkey stays even when a workspace holds it`() throws {
+    try write(#"{"quickSwitcherHotkey": {"keyCode": 49, "modifiers": 6144, "key": "Space"}}"#)
+    let workspace = Workspace(name: "Acme", icon: "briefcase", hotkey: .quickSwitcherDefault)
+
+    #expect(
+      AppSettings(fileURL: file, workspaces: [workspace]).quickSwitcherHotkey
+        == .quickSwitcherDefault)
   }
 
   @Test(arguments: ["not json", "[]"])
   func `a file that isn't a JSON object is kept aside and never overwritten`(text: String) throws {
     try write(text)
 
-    let settings = AppSettings(fileURL: file)
+    let settings = AppSettings(fileURL: file, workspaces: [])
     settings.showsActiveWorkspaceInMenuBar = true
 
     let folder = file.deletingLastPathComponent()
@@ -53,7 +85,7 @@ import Testing
     #expect(
       try String(contentsOf: folder.appending(path: try #require(aside.first)), encoding: .utf8)
         == text)
-    #expect(AppSettings(fileURL: file).showsActiveWorkspaceInMenuBar)
+    #expect(AppSettings(fileURL: file, workspaces: []).showsActiveWorkspaceInMenuBar)
   }
 
   @Test func `a test run keeps off the real file`() {

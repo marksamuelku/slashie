@@ -7,7 +7,11 @@ import Testing
   let hub = Hub(
     store: WorkspaceStore(
       fileURL: FileManager.default.temporaryDirectory
-        .appending(path: UUID().uuidString).appending(path: "workspaces.json")))
+        .appending(path: UUID().uuidString).appending(path: "workspaces.json")),
+    settings: AppSettings(
+      fileURL: FileManager.default.temporaryDirectory
+        .appending(path: UUID().uuidString).appending(path: "settings.json"),
+      workspaces: []))
 
   init() {
     for name in ["Acme", "Globex", "Initech"] {
@@ -278,6 +282,10 @@ import Testing
       store: WorkspaceStore(
         fileURL: FileManager.default.temporaryDirectory
           .appending(path: UUID().uuidString).appending(path: "workspaces.json")),
+      settings: AppSettings(
+        fileURL: FileManager.default.temporaryDirectory
+          .appending(path: UUID().uuidString).appending(path: "settings.json"),
+        workspaces: []),
       toastFloats: { _ in
         shown = opened?.toast
         return shown != nil
@@ -313,7 +321,8 @@ import Testing
   @Test func `a combo another workspace holds is refused and the old binding stays`() throws {
     let globex = try #require(hub.store.workspaces.first { $0.name == "Globex" })
 
-    #expect(hub.setHotkey(Hotkey.defaults[0], for: globex.id) == .usedBy(workspace: "Acme"))
+    #expect(
+      hub.setHotkey(Hotkey.defaults[0], for: .workspace(globex.id)) == .usedBy(workspace: "Acme"))
     #expect(hub.store.workspaces.map(\.hotkey) == Array(Hotkey.defaults.prefix(3)))
   }
 
@@ -321,10 +330,30 @@ import Testing
     let acme = try #require(hub.store.workspaces.first)
     let globex = try #require(hub.store.workspaces.first { $0.name == "Globex" })
 
-    #expect(hub.setHotkey(nil, for: acme.id) == nil)
-    #expect(hub.setHotkey(Hotkey.defaults[0], for: globex.id) == nil)
+    #expect(hub.setHotkey(nil, for: .workspace(acme.id)) == nil)
+    #expect(hub.setHotkey(Hotkey.defaults[0], for: .workspace(globex.id)) == nil)
 
     #expect(hub.store.workspaces.map(\.hotkey) == [nil, Hotkey.defaults[0], Hotkey.defaults[2]])
+  }
+
+  @Test func `a workspace and the quick switcher refuse each other's combo`() throws {
+    let acme = try #require(hub.store.workspaces.first)
+
+    #expect(hub.setHotkey(.quickSwitcherDefault, for: .workspace(acme.id)) == .usedByQuickSwitcher)
+    #expect(hub.setHotkey(Hotkey.defaults[0], for: .quickSwitcher) == .usedBy(workspace: "Acme"))
+
+    #expect(hub.store.workspaces.first?.hotkey == Hotkey.defaults[0])
+    #expect(hub.settings.quickSwitcherHotkey == .quickSwitcherDefault)
+  }
+
+  @Test func `a cleared quick switcher hotkey frees its combo for a workspace`() throws {
+    let acme = try #require(hub.store.workspaces.first)
+
+    #expect(hub.setHotkey(nil, for: .quickSwitcher) == nil)
+    #expect(hub.setHotkey(.quickSwitcherDefault, for: .workspace(acme.id)) == nil)
+
+    #expect(hub.settings.quickSwitcherHotkey == nil)
+    #expect(hub.store.workspaces.first?.hotkey == .quickSwitcherDefault)
   }
 
   // Without the isolates, the bidi algorithm pulls " · 1" into the name's right-to-left run.

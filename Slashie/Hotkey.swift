@@ -22,6 +22,10 @@ struct Hotkey: Codable, Hashable, CustomStringConvertible {
       keyCode: UInt32($0), modifiers: UInt32(controlKey | optionKey | cmdKey), key: "\($1)")
   }
 
+  /// ⌃⌥Space, the quick switcher's hotkey until it is rebound or cleared.
+  static let quickSwitcherDefault = Hotkey(
+    keyCode: UInt32(kVK_Space), modifiers: UInt32(controlKey | optionKey), key: "Space")
+
   /// The first default that no workspace in `workspaces` holds.
   static func firstFreeDefault(among workspaces: [Workspace]) -> Hotkey? {
     defaults.first { hotkey in !workspaces.contains { $0.hotkey == hotkey } }

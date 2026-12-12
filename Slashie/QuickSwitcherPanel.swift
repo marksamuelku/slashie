@@ -1,0 +1,280 @@
+import SwiftUI
+
+/// The quick switcher's floating panel. Non-activating: it takes the keys without bringing Slashie
+/// or its windows forward, so the app the person was in stays frontmost.
+@MainActor final class QuickSwitcherPanel {
+  private static let width: CGFloat = 672
+
+  private let panel = KeyPanel(
+    contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered,
+    defer: true)
+  private let hub: Hub
+  /// Where the panel's top-left corner stays while the results change its height.
+  private var topLeft = CGPoint.zero
+
+  init(hub: Hub) {
+    self.hub = hub
+    panel.level = .floating
+    panel.isOpaque = false
+    panel.backgroundColor = .clear
+    panel.hasShadow = true
+    panel.hidesOnDeactivate = false
+    // On the Space the person is on, over a full-screen app too.
+    panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+    // A click in another app or another Slashie window closes it, running nothing.
+    NotificationCenter.default.addObserver(
+      forName: NSWindow.didResignKeyNotification, object: panel, queue: .main
+    ) { [weak self] _ in
+      MainActor.assumeIsolated { self?.close() }
+    }
+  }
+
+  var isVisible: Bool { panel.isVisible }
+
+  func show() {
+    let mouse = NSEvent.mouseLocation
+    guard
+      let screen = NSScreen.screens.first(where: { $0.frame.contains(mouse) }) ?? NSScreen.main
+    else { return }
+    let visible = screen.visibleFrame
+    topLeft = CGPoint(
+      x: visible.midX - Self.width / 2, y: visible.maxY - visible.height / 5)
+    // New each time, so the field opens empty with the first result selected.
+    let content = NSHostingView(
+      rootView: QuickSwitcherView(
+        hub: hub, close: { [weak self] in self?.close() },
+        fit: { [weak self] in self?.fit(height: $0) }))
+    panel.contentView = content
+    content.layoutSubtreeIfNeeded()
+    fit(height: content.fittingSize.height)
+    panel.makeKeyAndOrderFront(nil)
+  }
+
+  func close() {
+    panel.orderOut(nil)
+  }
+
+  private func fit(height: CGFloat) {
+    panel.setFrame(
+      CGRect(x: topLeft.x, y: topLeft.y - height, width: Self.width, height: height),
+      display: true)
+    // The shadow follows the content's rounded corners, drawn at the last size.
+    panel.invalidateShadow()
+  }
+
+  private final class KeyPanel: NSPanel {
+    // A borderless panel refuses key status by default, and with it the search field's keys.
+    override var canBecomeKey: Bool { true }
+  }
+}
+
+private struct QuickSwitcherView: View {
+  let hub: Hub
+  let close: () -> Void
+  let fit: (CGFloat) -> Void
+
+  @State private var query = ""
+  @State private var selection: QuickSwitcher.Row.ID?
+  @FocusState private var isSearchFocused: Bool
+  @Environment(\.openWindow) private var openWindow
+  @Environment(\.openSettings) private var openSettings
+
+  private var results: QuickSwitcher.Results {
+    QuickSwitcher.results(for: query, workspaces: hub.store.workspaces)
+  }
+
+  var body: some View {
+    let results = results
+    VStack(spacing: 0) {
+      searchField
+      divider
+      if results.rows.isEmpty {
+        Text(verbatim: "No results for “\(query)”")
+          .font(.bodySm)
+          .foregroundStyle(Color(.onSurfaceVariant))
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .padding(16)
+      } else {
+        ScrollViewReader { proxy in
+          ScrollView {
+            VStack(spacing: 0) {
+              if !results.workspaces.isEmpty {
+                section("WORKSPACES", rows: results.workspaces.map(QuickSwitcher.Row.workspace))
+                divider
+              }
+              section("COMMANDS", rows: results.commands.map(QuickSwitcher.Row.command))
+            }
+          }
+          .frame(maxHeight: 400)
+          .fixedSize(horizontal: false, vertical: true)
+          .onChange(of: selection) { proxy.scrollTo(selection) }
+        }
+      }
+      divider
+      footer
+    }
+    .frame(width: 672)
+    .background(Color(.neutralBg))
+    .clipShape(.rect(cornerRadius: 12))
+    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(.outlineVariant)))
+    .fixedSize(horizontal: false, vertical: true)
+    .onGeometryChange(for: CGFloat.self, of: \.size.height, action: fit)
+    .onAppear {
+      selection = QuickSwitcher.firstSelection(in: results.rows)
+      isSearchFocused = true
+    }
+    .onChange(of: query) { selection = QuickSwitcher.firstSelection(in: self.results.rows) }
+  }
+
+  private var searchField: some View {
+    HStack(spacing: 12) {
+      Image(systemName: "magnifyingglass")
+        .font(.system(size: 18))
+        .foregroundStyle(Color(.primary))
+      TextField("Search workspaces, groups and commands", text: $query)
+        .textFieldStyle(.plain)
+        .font(.titleLg)
+        .foregroundStyle(Color(.neutralText))
+        .focused($isSearchFocused)
+        .onKeyPress(keys: [.upArrow, .downArrow]) { press in
+          selection = QuickSwitcher.move(
+            selection, by: press.key == .upArrow ? -1 : 1, in: results.rows)
+          return .handled
+        }
+        .onKeyPress(.escape) {
+          close()
+          return .handled
+        }
+        .onSubmit { run(results.rows.first { $0.id == selection }) }
+      keyCap("esc")
+    }
+    .padding(.horizontal, 16)
+    .padding(.vertical, 12)
+    .background(Color(.surfaceContainerLowest))
+  }
+
+  private func section(_ title: String, rows: [QuickSwitcher.Row]) -> some View {
+    VStack(spacing: 4) {
+      HStack {
+        Text(verbatim: title).font(.labelSm)
+        Spacer()
+        Text(verbatim: "\(rows.count)").font(.monoSm)
+      }
+      .foregroundStyle(Color(.onSurfaceVariant))
+      .padding(.horizontal, 12)
+      .padding(.vertical, 4)
+      ForEach(rows) { row($0) }
+    }
+    .padding(8)
+  }
+
+  private func row(_ row: QuickSwitcher.Row) -> some View {
+    let isSelected = row.id == selection
+    let (name, symbol, detail, shortcut, action): (String, String, Text?, String?, String) =
+      switch row {
+      case .workspace(let workspace):
+        (
+          workspace.name, workspace.icon,
+          row.isEnabled
+            ? MenuBarPopover.summary(workspace) : Text("Nothing turned on to open"),
+          workspace.hotkey?.description, "Open"
+        )
+      case .command(let command): (command.name, command.symbol, nil, command.shortcut, "Run")
+      }
+    return Button {
+      run(row)
+    } label: {
+      HStack(spacing: 12) {
+        Image(systemName: symbol)
+          .font(.system(size: 16))
+          .foregroundStyle(Color(.primary))
+          .frame(width: 32, height: 32)
+          .background(Color(.surfaceContainer), in: .rect(cornerRadius: 4))
+        VStack(alignment: .leading, spacing: 2) {
+          Text(verbatim: name)
+            .font(.titleMd)
+            .foregroundStyle(Color(.neutralText))
+            .lineLimit(1)
+          if let detail {
+            detail
+              .font(.bodySm)
+              .foregroundStyle(Color(.onSurfaceVariant))
+              .lineLimit(1)
+          }
+        }
+        Spacer(minLength: 0)
+        if let shortcut { keyCap(shortcut) }
+        if isSelected {
+          Text(verbatim: action).font(.labelLg).foregroundStyle(Color(.primary))
+        }
+      }
+      .padding(.horizontal, 12)
+      .padding(.vertical, 8)
+      .background(
+        isSelected ? Color(.surfaceContainerLowest) : .clear, in: .rect(cornerRadius: 6)
+      )
+      .overlay(
+        RoundedRectangle(cornerRadius: 6)
+          .strokeBorder(isSelected ? Color(.outlineVariant) : .clear)
+      )
+      .contentShape(.rect)
+    }
+    .buttonStyle(.plain)
+    .disabled(!row.isEnabled)
+    .opacity(row.isEnabled ? 1 : 0.5)
+    .onHover { if $0 && row.isEnabled { selection = row.id } }
+    .accessibilityAddTraits(isSelected ? .isSelected : [])
+    .id(row.id)
+  }
+
+  private var footer: some View {
+    HStack(spacing: 16) {
+      ForEach([("↑↓", "Navigate"), ("↵", "Open"), ("esc", "Close")], id: \.0) { key, label in
+        HStack(spacing: 4) {
+          keyCap(key)
+          Text(verbatim: label).font(.bodySm).foregroundStyle(Color(.onSurfaceVariant))
+        }
+      }
+      Spacer()
+    }
+    .padding(.horizontal, 16)
+    .padding(.vertical, 8)
+    .background(Color(.surfaceContainerLow))
+  }
+
+  private var divider: some View {
+    Color(.outlineVariant).frame(height: 1)
+  }
+
+  private func keyCap(_ key: String) -> some View {
+    Text(verbatim: key)
+      .font(.monoSm)
+      .foregroundStyle(Color(.onSurfaceVariant))
+      .padding(.horizontal, 6)
+      .padding(.vertical, 2)
+      .background(Color(.surfaceContainer), in: .rect(cornerRadius: 4))
+      .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Color(.outlineVariant)))
+  }
+
+  /// Beeps for a disabled row, or with nothing selected.
+  private func run(_ row: QuickSwitcher.Row?) {
+    guard let row, row.isEnabled else { return NSSound.beep() }
+    // Closed first: the person's app gets the keys back before an open brings apps forward, and
+    // the toast's check for a covered hub corner would count the panel.
+    close()
+    switch row {
+    case .workspace(let workspace):
+      hub.open(workspace)
+    case .command(.newWorkspace):
+      openWindow(id: "hub")
+      NSApp.activate()
+      hub.requestNewWorkspace()
+    case .command(.openSettings):
+      openSettings()
+      NSApp.activate()
+    case .command(.openSlashieWindow):
+      openWindow(id: "hub")
+      NSApp.activate()
+    }
+  }
+}

@@ -12,6 +12,10 @@ final class AppSettings {
   var showsActiveWorkspaceInMenuBar: Bool {
     didSet { save() }
   }
+  /// Nil once cleared.
+  var quickSwitcherHotkey: Hotkey? {
+    didSet { save() }
+  }
 
   @ObservationIgnored private let fileURL: URL
 
@@ -21,11 +25,26 @@ final class AppSettings {
 
   fileprivate struct File: Codable {
     var showsActiveWorkspaceInMenuBar = false
+    /// nil when the file has none, or one that can't be decoded; `.some(nil)` once cleared.
+    var quickSwitcherHotkey: Hotkey??
   }
 
-  init(fileURL: URL = defaultFileURL) {
+  /// `workspaces` are the ones loaded: with no quick switcher hotkey saved, a workspace holding
+  /// ⌃⌥Space keeps it.
+  init(fileURL: URL = defaultFileURL, workspaces: [Workspace]) {
     self.fileURL = fileURL
-    showsActiveWorkspaceInMenuBar = Self.load(fileURL).showsActiveWorkspaceInMenuBar
+    let file = Self.load(fileURL)
+    // Set before the switcher existed: saved cleared, so the switcher doesn't take the combo
+    // later, once the workspace lets it go.
+    let takenByWorkspace =
+      file.quickSwitcherHotkey == nil
+      && workspaces.contains { $0.hotkey == .quickSwitcherDefault }
+    // Before the non-optional setting: once that is set, initialization is complete and an
+    // assignment runs didSet, which saves.
+    quickSwitcherHotkey =
+      file.quickSwitcherHotkey ?? (takenByWorkspace ? nil : .quickSwitcherDefault)
+    showsActiveWorkspaceInMenuBar = file.showsActiveWorkspaceInMenuBar
+    if takenByWorkspace { save() }
   }
 
   // Static so the initial assignment skips didSet: loading never writes the file.
@@ -48,8 +67,12 @@ final class AppSettings {
         at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
       let encoder = JSONEncoder()
       encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-      try encoder.encode(File(showsActiveWorkspaceInMenuBar: showsActiveWorkspaceInMenuBar))
-        .write(to: fileURL, options: .atomic)
+      try encoder.encode(
+        File(
+          showsActiveWorkspaceInMenuBar: showsActiveWorkspaceInMenuBar,
+          quickSwitcherHotkey: .some(quickSwitcherHotkey))
+      )
+      .write(to: fileURL, options: .atomic)
     } catch {
       log.error("Could not save settings: \(error)")
     }
@@ -64,6 +87,11 @@ extension AppSettings.File {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     if let shows = try? container.decode(Bool.self, forKey: .showsActiveWorkspaceInMenuBar) {
       showsActiveWorkspaceInMenuBar = shows
+    }
+    if (try? container.decodeNil(forKey: .quickSwitcherHotkey)) == true {
+      quickSwitcherHotkey = .some(nil)
+    } else if let hotkey = try? container.decode(Hotkey.self, forKey: .quickSwitcherHotkey) {
+      quickSwitcherHotkey = hotkey
     }
   }
 }

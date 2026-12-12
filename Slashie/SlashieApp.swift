@@ -2,8 +2,14 @@ import SwiftUI
 
 @main
 struct SlashieApp: App {
-  @State private var hub = Hub(store: WorkspaceStore())
-  @State private var settings = AppSettings()
+  @State private var hub: Hub
+  @FocusedValue(\.isHubWindow) private var isHubWindow
+
+  init() {
+    let store = WorkspaceStore()
+    _hub = State(
+      initialValue: Hub(store: store, settings: AppSettings(workspaces: store.workspaces)))
+  }
 
   var body: some Scene {
     Window(AppInfo.name, id: "hub") {
@@ -14,12 +20,18 @@ struct SlashieApp: App {
         ) {
           _ in hub.commitName()
         }
+        .focusedSceneValue(\.isHubWindow, true)
     }
     .commands {
       CommandGroup(replacing: .newItem) {
         Button("New Workspace") { hub.requestNewWorkspace() }
           .keyboardShortcut("n")
           .disabled(hub.isPresenting)
+      }
+      CommandGroup(after: .windowArrangement) {
+        Button("Quick Switcher", action: hub.toggleQuickSwitcher)
+          .keyboardShortcut("k")
+          .disabled(isHubWindow != true || hub.isPresenting)
       }
       CommandMenu("Workspace") {
         Button("Open Workspace") {
@@ -56,15 +68,20 @@ struct SlashieApp: App {
       }
     }
     Settings {
-      SettingsView(hub: hub, settings: settings)
+      SettingsView(hub: hub, settings: hub.settings)
     }
     MenuBarExtra {
       MenuBarPopover(hub: hub)
     } label: {
-      MenuBarLabel(hub: hub, settings: settings)
+      MenuBarLabel(hub: hub, settings: hub.settings)
     }
     .menuBarExtraStyle(.window)
   }
+}
+
+extension FocusedValues {
+  /// Set while the hub window is key: ⌘K opens the quick switcher only from there.
+  @Entry var isHubWindow: Bool?
 }
 
 enum AppInfo {

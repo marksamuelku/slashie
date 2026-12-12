@@ -4,6 +4,7 @@ import SwiftUI
 @Observable @MainActor
 final class Hub {
   let store: WorkspaceStore
+  let settings: AppSettings
   /// Changing it saves the typed name of the workspace being left.
   var selection: Workspace.ID? {
     willSet { commitName() }
@@ -42,6 +43,8 @@ final class Hub {
   var toast: OpenToast?
   /// Made the first time a toast floats.
   @ObservationIgnored private var floatingToast: FloatingToast?
+  /// Made the first time the quick switcher shows.
+  @ObservationIgnored private var quickSwitcher: QuickSwitcherPanel?
   /// Whether the toast goes to the floating panel, given the panel already made, if any.
   private let toastFloats: @MainActor (FloatingToast?) -> Bool
   /// The workspace opened last since launch; the menu bar popover marks it.
@@ -60,6 +63,7 @@ final class Hub {
 
   enum HotkeyRefusal: Equatable {
     case usedBy(workspace: String)
+    case usedByQuickSwitcher
     case taken
   }
 
@@ -136,20 +140,32 @@ final class Hub {
 
   init(
     store: WorkspaceStore,
+    settings: AppSettings,
     toastFloats: @escaping @MainActor (FloatingToast?) -> Bool = FloatingToast.floats(panel:)
   ) {
     self.store = store
+    self.settings = settings
     self.toastFloats = toastFloats
     selection = store.workspaces.first?.id
     nameDraft = store.workspaces.first?.name ?? ""
-    hotkeys.onPress = { [unowned self] id in
-      guard let workspace = store.workspaces.first(where: { $0.id == id }) else { return }
-      if let hotkeyListener, let hotkey = workspace.hotkey { return hotkeyListener.record(hotkey) }
-      // The hub's Open Workspace is disabled for these; a hotkey has no button to grey out.
-      guard workspace.items.contains(where: \.isEnabled) else { return NSSound.beep() }
-      open(workspace)
+    hotkeys.onPress = { [unowned self] owner in
+      switch owner {
+      case .quickSwitcher:
+        if let hotkeyListener, let hotkey = settings.quickSwitcherHotkey {
+          return hotkeyListener.record(hotkey)
+        }
+        toggleQuickSwitcher()
+      case .workspace(let id):
+        guard let workspace = store.workspaces.first(where: { $0.id == id }) else { return }
+        if let hotkeyListener, let hotkey = workspace.hotkey {
+          return hotkeyListener.record(hotkey)
+        }
+        // The hub's Open Workspace is disabled for these; a hotkey has no button to grey out.
+        guard workspace.items.contains(where: \.isEnabled) else { return NSSound.beep() }
+        open(workspace)
+      }
     }
-    hotkeys.sync(store.workspaces)
+    syncHotkeys()
     NotificationCenter.default.addObserver(
       forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
     ) { [weak self] _ in
@@ -179,22 +195,45 @@ final class Hub {
     var workspace = workspace
     workspace.hotkey = Hotkey.firstFreeDefault(among: store.workspaces)
     store.workspaces.append(workspace)
-    hotkeys.sync(store.workspaces)
+    syncHotkeys()
     selection = workspace.id
   }
 
-  /// Gives a workspace `hotkey`, or clears it with nil. Returns why it was refused, leaving the
-  /// old binding: another workspace holds the combo, or another app does.
-  func setHotkey(_ hotkey: Hotkey?, for id: Workspace.ID) -> HotkeyRefusal? {
-    guard let index = store.workspaces.firstIndex(where: { $0.id == id }) else { return nil }
-    if let hotkey,
-      let holder = store.workspaces.first(where: { $0.id != id && $0.hotkey == hotkey })
-    {
-      return .usedBy(workspace: holder.name)
+  private func syncHotkeys() {
+    hotkeys.sync(store.workspaces, quickSwitcher: settings.quickSwitcherHotkey)
+  }
+
+  /// Gives a workspace or the quick switcher `hotkey`, or clears it with nil. Returns why it was
+  /// refused, leaving the old binding: a workspace or the switcher holds the combo, or another
+  /// app does.
+  func setHotkey(_ hotkey: Hotkey?, for owner: GlobalHotkeys.Owner) -> HotkeyRefusal? {
+    if let hotkey {
+      if let holder = store.workspaces.first(where: {
+        .workspace($0.id) != owner && $0.hotkey == hotkey
+      }) {
+        return .usedBy(workspace: holder.name)
+      }
+      if owner != .quickSwitcher && settings.quickSwitcherHotkey == hotkey {
+        return .usedByQuickSwitcher
+      }
     }
-    guard hotkeys.rebind(id, to: hotkey) else { return .taken }
-    store.workspaces[index].hotkey = hotkey
+    switch owner {
+    case .workspace(let id):
+      guard let index = store.workspaces.firstIndex(where: { $0.id == id }) else { return nil }
+      guard hotkeys.rebind(owner, to: hotkey) else { return .taken }
+      store.workspaces[index].hotkey = hotkey
+    case .quickSwitcher:
+      guard hotkeys.rebind(owner, to: hotkey) else { return .taken }
+      settings.quickSwitcherHotkey = hotkey
+    }
     return nil
+  }
+
+  /// Shows the quick switcher, or closes it when it shows.
+  func toggleQuickSwitcher() {
+    let panel = quickSwitcher ?? QuickSwitcherPanel(hub: self)
+    quickSwitcher = panel
+    panel.isVisible ? panel.close() : panel.show()
   }
 
   /// Saves `nameDraft` to the selected workspace, or sets `refusedName` and saves nothing. Either
@@ -384,7 +423,7 @@ final class Hub {
 
   func delete(_ workspace: Workspace) {
     guard let index = store.workspaces.firstIndex(where: { $0.id == workspace.id }) else { return }
-    defer { hotkeys.sync(store.workspaces) }
+    defer { syncHotkeys() }
     guard selection == workspace.id else {
       store.workspaces.remove(at: index)
       return

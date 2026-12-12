@@ -1,9 +1,12 @@
 import Carbon.HIToolbox
 import SwiftUI
 
-/// Records, changes and clears one workspace's hotkey.
+/// Records, changes and clears one workspace's or the quick switcher's hotkey.
 struct HotkeyRecorder: View {
-  let workspace: Workspace
+  let owner: GlobalHotkeys.Owner
+  /// What the hotkey opens, for VoiceOver.
+  let name: String
+  let hotkey: Hotkey?
   let hub: Hub
 
   @State private var id = UUID()
@@ -19,9 +22,9 @@ struct HotkeyRecorder: View {
         // so startRecording ignores it while a monitor is installed. Esc cancels.
         Button(action: startRecording) {
           Text(label)
-            .font(workspace.hotkey == nil || monitor != nil ? .bodySm : .monoSm)
+            .font(hotkey == nil || monitor != nil ? .bodySm : .monoSm)
             .foregroundStyle(
-              Color(workspace.hotkey == nil && monitor == nil ? .onSurfaceVariant : .neutralText)
+              Color(hotkey == nil && monitor == nil ? .onSurfaceVariant : .neutralText)
             )
             .padding(.horizontal, 12)
             .padding(.vertical, 4)
@@ -36,20 +39,20 @@ struct HotkeyRecorder: View {
         .accessibilityLabel(
           Text(
             verbatim: monitor == nil
-              ? "Hotkey for \(workspace.name): \(label)" : "Type hotkey for \(workspace.name)"))
-        if workspace.hotkey != nil && monitor == nil {
+              ? "Hotkey for \(name): \(label)" : "Type hotkey for \(name)"))
+        if hotkey != nil && monitor == nil {
           Button("Clear Hotkey", systemImage: "xmark.circle.fill") {
             problem = nil
-            _ = hub.setHotkey(nil, for: workspace.id)
+            _ = hub.setHotkey(nil, for: owner)
           }
           .labelStyle(.iconOnly)
           .buttonStyle(.plain)
           .foregroundStyle(Color(.onSurfaceVariant))
           .help("Clear Hotkey")
-          .accessibilityLabel(Text(verbatim: "Clear hotkey for \(workspace.name)"))
+          .accessibilityLabel(Text(verbatim: "Clear hotkey for \(name)"))
         }
       }
-      if let message = problem ?? (hub.hotkeys.taken.contains(workspace.id) ? takenMessage : nil) {
+      if let message = problem ?? (hub.hotkeys.taken.contains(owner) ? takenMessage : nil) {
         Label(message, systemImage: "exclamationmark.triangle")
           .font(.bodySm)
           .foregroundStyle(Color(.warning))
@@ -63,7 +66,7 @@ struct HotkeyRecorder: View {
 
   private var label: String {
     if monitor != nil { return "Type Hotkey…" }
-    return workspace.hotkey?.description ?? "Record Hotkey"
+    return hotkey?.description ?? "Record Hotkey"
   }
 
   private let takenMessage = "Taken by another app"
@@ -97,8 +100,9 @@ struct HotkeyRecorder: View {
 
   private func record(_ hotkey: Hotkey) {
     problem =
-      switch hub.setHotkey(hotkey, for: workspace.id) {
+      switch hub.setHotkey(hotkey, for: owner) {
       case .usedBy(let name)?: "\(hotkey) is already used by \(name)."
+      case .usedByQuickSwitcher?: "\(hotkey) is already used by the quick switcher."
       case .taken?: "\(hotkey) is \(takenMessage.lowercased())."
       case nil: nil
       }
