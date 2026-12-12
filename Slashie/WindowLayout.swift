@@ -162,7 +162,7 @@ enum WindowLayout {
     return CGRect(origin: origin, size: size)
   }
 
-  private static func attribute<Value>(_ element: AXUIElement, _ name: String) -> Value? {
+  static func attribute<Value>(_ element: AXUIElement, _ name: String) -> Value? {
     var value: CFTypeRef?
     guard AXUIElementCopyAttributeValue(element, name as CFString, &value) == .success else {
       return nil
