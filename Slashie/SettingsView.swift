@@ -21,6 +21,15 @@ struct SettingsView: View {
       }
     }
     .frame(width: 896)
+    // Read on every activation, whichever tab is on screen: a pending approval ends only when a
+    // read sees another status, so a change made in Login Items while another tab showed would
+    // otherwise leave General waiting.
+    .onReceive(
+      NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
+    ) { _ in
+      launchAtLogin = LaunchAtLogin(
+        SMAppService.mainApp.status, after: launchAtLogin, turningOn: false)
+    }
   }
 }
 
