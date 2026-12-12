@@ -100,6 +100,23 @@ struct WorkspaceTests {
     #expect(app.opens.count == (isSamePage ? 1 : 2))
   }
 
+  @Test(arguments: [
+    (["/b/", "/a.txt"], ["/a.txt", "/b/"], "/a.txt"),
+    (["/a.txt", "/c.txt", "/d/"], ["/a.txt", "/b/", "/c.txt", "/d/"], nil),
+  ])
+  func `adding files appends the new ones and returns the last listed one only when none was new`(
+    picked: [String], opens: [String], selected: String?
+  ) {
+    var app = AppItem(
+      url: URL(filePath: "/Applications/Notes.app"), name: "Notes",
+      opens: [URL(filePath: "/a.txt"), URL(filePath: "/b/")])
+
+    let alreadyListed = app.addFiles(picked.map { URL(filePath: $0) })
+
+    #expect(alreadyListed == selected.map { URL(filePath: $0) })
+    #expect(app.opens == opens.map { URL(filePath: $0) })
+  }
+
   @Test func `moving tabs leaves apps in place`() throws {
     let app = Item(
       kind: .app(AppItem(url: URL(filePath: "/Applications/Notes.app"), name: "Notes")))

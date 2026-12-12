@@ -113,6 +113,14 @@ struct AppItem: Codable, Hashable {
     opens.append(url)
     return nil
   }
+
+  /// Appends the files and folders `opens` doesn't list yet, in the order given.
+  /// Returns the last of `urls` when every one was already listed, or nil when any was appended.
+  mutating func addFiles(_ urls: [URL]) -> URL? {
+    let new = urls.filter { !opens.contains($0) }
+    opens += new
+    return new.isEmpty ? urls.last : nil
+  }
 }
 
 struct TabItem: Codable, Hashable {
