@@ -46,10 +46,10 @@ final class GlobalHotkeys {
   /// Registers each workspace's hotkey that isn't registered yet, retrying taken ones, and lets
   /// go of every combo no workspace in `workspaces` holds.
   func sync(_ workspaces: [Workspace]) {
+    // Two workspaces with one id (a block copied in a hand edit) keep the first's combo.
     wanted = Dictionary(
-      uniqueKeysWithValues: workspaces.compactMap { workspace in
-        workspace.hotkey.map { (workspace.id, $0) }
-      })
+      workspaces.compactMap { workspace in workspace.hotkey.map { (workspace.id, $0) } },
+      uniquingKeysWith: { first, _ in first })
     for (id, registration) in registered where wanted[id] != registration.hotkey {
       unregister(id)
     }
