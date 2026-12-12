@@ -2,8 +2,7 @@ import SwiftUI
 
 @main
 struct SlashieApp: App {
-  @State private var hub = Hub(store: WorkspaceStore())
-  @State private var settings = AppSettings()
+  @State private var hub = Hub(store: WorkspaceStore(), settings: AppSettings())
 
   var body: some Scene {
     Window(AppInfo.name, id: "hub") {
@@ -73,12 +72,12 @@ struct SlashieApp: App {
       }
     }
     Settings {
-      SettingsView(hub: hub, settings: settings)
+      SettingsView(hub: hub)
     }
     MenuBarExtra {
       MenuBarPopover(hub: hub)
     } label: {
-      MenuBarLabel(hub: hub, settings: settings)
+      MenuBarLabel(hub: hub, settings: hub.settings)
     }
     .menuBarExtraStyle(.window)
   }
