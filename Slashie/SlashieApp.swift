@@ -10,9 +10,8 @@ struct SlashieApp: App {
         // Quitting doesn't take focus from the name field, so a typed name would be lost.
         .onReceive(
           NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)
-        ) { _ in
-          hub.commitName()
-          hub.commitGroupName()
+        ) {
+          _ in hub.commitName()
         }
     }
     .commands {

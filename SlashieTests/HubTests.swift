@@ -254,6 +254,15 @@ import Testing
       ])
   }
 
+  @Test func `a duplicate carries the group name being typed`() throws {
+    hub.addGroup()
+    hub.groupNameDraft = (try #require(hub.selectedWorkspace?.groups[1].id), "Dup draft")
+
+    hub.duplicate(try #require(hub.selectedWorkspace))
+
+    #expect(hub.selectedWorkspace?.groups.map(\.name) == ["Main", "Dup draft"])
+  }
+
   @Test(arguments: [
     ([], "Opening \u{2068}*Draft* Plan_v2 [beta]\u{2069} · 1 app, 2 tabs"),
     (["tab"], "Opening \u{2068}*Draft* Plan_v2 [beta]\u{2069} · 1 app, 1 tab · 1 item failed"),

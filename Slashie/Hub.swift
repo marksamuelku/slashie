@@ -6,10 +6,7 @@ final class Hub {
   let store: WorkspaceStore
   /// Changing it saves the typed names of the workspace being left.
   var selection: Workspace.ID? {
-    willSet {
-      commitName()
-      commitGroupName()
-    }
+    willSet { commitName() }
     didSet {
       nameDraft = selectedWorkspace?.name ?? ""
       refusedName = nil
@@ -189,9 +186,11 @@ final class Hub {
   }
 
   /// Saves `nameDraft` to the selected workspace, or sets `refusedName` and saves nothing. Either
-  /// way the last refusal goes, so a later draft shows no error before its own commit.
+  /// way the last refusal goes, so a later draft shows no error before its own commit. A group
+  /// name being typed is saved too: every action that reads the workspace commits first.
   /// Returns false when the name was refused.
   @discardableResult func commitName() -> Bool {
+    commitGroupName()
     refusedName = nil
     guard let index = store.workspaces.firstIndex(where: { $0.id == selection }),
       store.workspaces[index].name != nameDraft
