@@ -141,13 +141,14 @@ extension LaunchPlan {
         return "\(browser.rawValue) couldn’t open: \(error.localizedDescription)"
       }
     case .safari(let urls, _):
-      return await openInSafari(urls)
+      return openInSafari(urls)
     }
   }
 
   /// Safari takes no arguments, and URLs opened in it the plain way join its front window, so a
-  /// new window needs Apple Events.
-  nonisolated private static func openInSafari(_ urls: [URL]) async -> String? {
+  /// new window needs Apple Events. `NSAppleScript` is main-thread only, so the hub waits while
+  /// Safari launches or macOS asks for Automation.
+  @MainActor private static func openInSafari(_ urls: [URL]) -> String? {
     let quoted = urls.map {
       "\"" + $0.absoluteString.replacing("\\", with: "\\\\").replacing("\"", with: "\\\"") + "\""
     }
