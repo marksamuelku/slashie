@@ -65,6 +65,10 @@ struct HubView: View {
     // The editor's header needs about 640 for the name field to keep about 200 beside Duplicate
     // and Open Workspace; the inspector adds its 288.
     .frame(minWidth: isInspectorPresented ? 1184 : 896, minHeight: 520)
+    // On the window, not the name field: Tab can take focus out with the name still refused, and
+    // the sidebar then refuses every row. Outside the field the draft is saved or refused, so
+    // reverting it is a no-op unless it was refused.
+    .onExitCommand(perform: hub.revertName)
     // AppKit focuses the name field when the window opens, with its text selected: a stray key
     // would replace the name, and quitting saves it. The window isn't key yet when the app opens
     // in the background, so it's found by the Window scene's id, not as the key window.
@@ -96,8 +100,8 @@ struct HubView: View {
               workspace: workspace, isSelected: hub.selection == workspace.id,
               isFocused: isSidebarFocused
             ) {
-              hub.selection = workspace.id
-              isSidebarFocused = true
+              // A refused name leaves focus in the name field, so the person can correct it there.
+              if hub.select(workspace.id) { isSidebarFocused = true }
             }
             .listRowInsets(EdgeInsets(top: 2, leading: 8, bottom: 2, trailing: 8))
             .contextMenu {

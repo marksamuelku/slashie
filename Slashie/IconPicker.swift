@@ -7,6 +7,7 @@ struct IconPicker: View {
 
   @State private var presentation: Presentation?
   @FocusState private var isGridFocused: Bool
+  @State private var escapeMonitor: Any?
 
   /// A text field that loses focus to the picker gets it back with all its text selected, so the
   /// next key would replace the name. The arrows only move its caret, so it keeps the focus.
@@ -40,6 +41,19 @@ struct IconPicker: View {
         grid.onReceive(
           NotificationCenter.default.publisher(for: NSControl.textDidEndEditingNotification)
         ) { _ in self.presentation = nil }
+        // Esc goes to the field, and from there to the hub window, which reverts the name. The
+        // person pressed it for the picker, so the picker takes it.
+        .onAppear {
+          escapeMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            guard event.charactersIgnoringModifiers == "\u{1b}" else { return event }
+            MainActor.assumeIsolated { self.presentation = nil }
+            return nil
+          }
+        }
+        .onDisappear {
+          if let escapeMonitor { NSEvent.removeMonitor(escapeMonitor) }
+          escapeMonitor = nil
+        }
       case .takingFocus:
         // A popover takes no key focus of its own: without it, ↑ and ↓ reach the hub sidebar
         // behind it, which selects another workspace and closes the picker with the editor.

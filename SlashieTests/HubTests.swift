@@ -84,6 +84,37 @@ import Testing
     #expect(hub.nameError == .duplicate)
   }
 
+  @Test func `a refused typed name stops selecting another workspace and asking to delete`() throws
+  {
+    let initech = try #require(hub.selectedWorkspace)
+    let acme = try #require(hub.store.workspaces.first)
+    hub.nameDraft = "acme"
+
+    hub.select(acme.id)
+    hub.moveSelection(by: -1)
+    hub.requestDeletion(of: acme)
+
+    #expect(hub.selection == initech.id)
+    #expect(hub.pendingDeletion == nil)
+    #expect(hub.nameDraft == "acme")
+    #expect(hub.nameError == .duplicate)
+  }
+
+  @Test func `reverting a refused name restores the stored name and lets the selection move`()
+    throws
+  {
+    let acme = try #require(hub.store.workspaces.first)
+    hub.nameDraft = "acme"
+    hub.commitName()
+
+    hub.revertName()
+    #expect(hub.nameDraft == "Initech")
+    #expect(hub.nameError == nil)
+
+    hub.select(acme.id)
+    #expect(hub.selection == acme.id)
+  }
+
   @Test func `a name refused earlier and valid now is saved before a duplicate`() throws {
     let initech = try #require(hub.selectedWorkspace)
     hub.nameDraft = "acme"
