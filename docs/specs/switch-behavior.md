@@ -28,7 +28,7 @@ inspector's "Focus Mode on Launch"). Builds on the stored shape in `launch-group
 - "Others" are the apps and browser profile windows of every other workspace, not every running
   app. An app no workspace lists is never touched.
 - An app the opening workspace lists, turned on or off, is left alone, even when another
-  workspace lists it too.
+  workspace lists it too. A browser it lists keeps all its windows, whatever their profile.
 - Hide Others hides the other workspaces' apps, and minimizes the windows of the browser profiles
   other workspaces use.
 - Quit Others quits the other workspaces' apps with a normal quit, never forced, and closes the
@@ -93,7 +93,10 @@ the apps to hide or quit and the windows to minimize or close.
 ### Browser profile windows
 
 1. Other profiles are the browser profiles of every other workspace, minus the opening
-   workspace's own profile.
+   workspace's own profile, and minus every profile of a browser the opening workspace lists as an
+   app, turned on or off: a workspace on a Chrome profile that lists Safari keeps Safari's windows
+   when another workspace's browser is Safari, as `PRODUCT.md` leaves apps in both workspaces
+   alone (maintainer, 2026-12-12, on #166).
 2. For a Chromium browser that knows more than one profile, a window belongs to a profile when its
    title ends with the whole ending the browser adds: " - ", the browser's name, " - ", then that
    profile's display name, the name `Local State` gives the profile directory. Record 0007 saw
@@ -173,7 +176,8 @@ Unit tests over the pure function, one case per rule:
 - An app no workspace lists, an app not running, Slashie and every browser are never touched.
 - Finder is hidden but never quit.
 - Profile windows: another workspace's profile is minimized (hide) or closed (quit); the opening
-  workspace's and an unused profile's windows are left; a window with no suffix in a browser with
+  workspace's and an unused profile's windows are left; a browser the opening workspace lists as
+  an app, turned off, keeps its windows; a window with no suffix in a browser with
   two profiles is left; a one-profile browser's windows that end in its name belong to its
   profile; a shared display name matches neither; a page title that ends in " - <name>" without
   the browser's name before it matches nothing; a private or Guest window matches nothing, even in
