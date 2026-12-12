@@ -185,11 +185,70 @@ struct WindowLayoutTests {
     let new = AXUIElementCreateApplication(2)
     let newer = AXUIElementCreateApplication(3)
     let shown: Set = [AXUIElementCreateApplication(1)]
-    #expect(WindowLayout.newFront(nil, windows: [], shown: shown) == nil)
-    #expect(WindowLayout.newFront(old, windows: [old], shown: shown) == nil)
-    #expect(WindowLayout.newFront(new, windows: [new, old], shown: shown) == new)
+    let newFront = { (front: AXUIElement?, windows: [AXUIElement], shown: Set<AXUIElement>) in
+      WindowLayout.newFront(
+        front, windows: windows, shown: shown, opens: [], passingOverOtherFiles: true
+      ) { _ in nil }
+    }
+    #expect(newFront(nil, [], shown) == nil)
+    #expect(newFront(old, [old], shown) == nil)
+    #expect(newFront(new, [new, old], shown) == new)
     // A document already open came to the front after the new one opened.
-    #expect(WindowLayout.newFront(old, windows: [old, newer, new], shown: shown) == newer)
-    #expect(WindowLayout.newFront(old, windows: [old], shown: []) == old)
+    #expect(newFront(old, [old, newer, new], shown) == newer)
+    #expect(newFront(old, [old], []) == old)
+  }
+
+  @Test(
+    arguments: [
+      // The document's window behind a window restored from the last session.
+      (["file:///Users/a/Old.txt", "file:///Users/a/Notes.txt"], true, 1),
+      // Only the restored window has shown yet: wait, then place it once the 10 s run out.
+      (["file:///Users/a/Old.txt"], true, nil),
+      (["file:///Users/a/Old.txt"], false, 0),
+      // A window that names no file (empty, as Electron apps give, or none) can't be told apart.
+      (["file:///Users/a/Old.txt", ""], true, 1),
+      (["file:///Users/a/Old.txt", nil], true, 1),
+      // A page is never judged a restored file.
+      (["https://example.com/", "file:///Users/a/Notes.txt"], true, 1),
+      // Decoded, and inside a listed folder.
+      (["file:///Users/a/Report%202.txt"], true, 0),
+      (["file:///Users/a/Project/Sources/main.swift"], true, 0),
+      (["file:///Users/a/Project2/main.swift"], true, nil),
+    ] as [([String?], Bool, Int?)])
+  func `a window showing a file the item doesn't open is passed over until the wait runs out`(
+    documents: [String?], passingOverOtherFiles: Bool, expected: Int?
+  ) {
+    let windows = documents.indices.map { AXUIElementCreateApplication(pid_t($0 + 1)) }
+    let opens = [
+      URL(fileURLWithPath: "/Users/a/Notes.txt"), URL(fileURLWithPath: "/Users/a/Report 2.txt"),
+      URL(fileURLWithPath: "/Users/a/Project/", isDirectory: true),
+      URL(string: "https://example.com/")!,
+    ]
+    let placed = WindowLayout.newFront(
+      windows.first, windows: windows, shown: [], opens: opens,
+      passingOverOtherFiles: passingOverOtherFiles
+    ) { documents[windows.firstIndex(of: $0)!] }
+    #expect(placed == expected.map { windows[$0] })
+  }
+
+  @Test func `an item that opens no file places the front window whatever it shows`() {
+    let window = AXUIElementCreateApplication(1)
+    #expect(
+      WindowLayout.newFront(
+        window, windows: [window], shown: [], opens: [URL(string: "https://example.com/")!],
+        passingOverOtherFiles: true
+      ) { _ in "file:///Users/a/Old.txt" } == window)
+  }
+
+  @Test func `a file is matched through a symlink in its path`() throws {
+    // The temporary directory is under /var, a symlink to /private/var; resolving needs the file.
+    let file = FileManager.default.temporaryDirectory.appending(path: "\(UUID()).txt")
+    try Data().write(to: file)
+    defer { try? FileManager.default.removeItem(at: file) }
+    let window = AXUIElementCreateApplication(1)
+    #expect(
+      WindowLayout.newFront(
+        window, windows: [window], shown: [], opens: [file], passingOverOtherFiles: true
+      ) { _ in "file:///private" + file.path(percentEncoded: true) } == window)
   }
 }

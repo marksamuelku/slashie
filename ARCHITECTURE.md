@@ -133,7 +133,10 @@ and size set apart so a fixed-size window still moves. An app handed documents h
 Accessibility windows read before the open, when it is running, and waits instead for a window
 not among them; it places the frontmost new window, read again 0.5 s after the first shows, and
 nothing when no new window appears (a document already open, or shown in a window the app already
-had). A group that targets a display has its
+had). Among new windows, one whose Accessibility document is a file the item opens (or one inside
+a folder it opens), compared by resolved path, comes first, then one naming no file; one naming
+another file, such as a window the launched app reopened from its last session, is taken only
+when the 10 s run out. A group that targets a display has its
 tabs window moved there the same way. The browser's on-screen window list is read by bundle id
 right before the group's launch, and again 0.5 s after a new window shows (looked for up to
 10 s, the last group included), so a session restored window by window counts as several. Only
