@@ -25,6 +25,11 @@ struct WorkspaceTests {
   @Test(arguments: [
     ("example.com/board", "https://example.com/board"),
     (" http://example.com ", "http://example.com"),
+    ("\nexample.com/board\n", "https://example.com/board"),
+    ("example.com/\nboard", nil),
+    ("example.com/a b", nil),
+    ("example.com/a\u{200B}b", nil),
+    ("example.com/a\u{7}b", nil),
     ("not a url", nil),
     ("ftp://example.com", nil),
     ("https://", nil),
@@ -63,6 +68,9 @@ struct WorkspaceTests {
     ("\nBoard\r\n", "Board"),
     ("example.com/\nboard", "example.com/ board"),
     ("Sprint\n\nboard", "Sprint board"),
+    ("Sprint \t\n \n board", "Sprint board"),
+    ("Sprint\u{00A0}\n\u{3000}board", "Sprint board"),
+    ("a \u{0301}\nb", "a \u{0301} b"),
     (" \n\t ", "example.com/board"),
   ])
   func `tab title is one trimmed line, or the site's address`(text: String, expected: String)

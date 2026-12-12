@@ -8,6 +8,8 @@ struct Workspace: Codable, Identifiable, Hashable {
   var icon: String
   /// Apps and tabs in one ordered list; launch groups will split it later.
   var items: [Item] = []
+  /// Where the tabs open; nil until one is chosen. Optional so files saved before it decode.
+  var browserProfile: BrowserTarget?
 
   /// The SF Symbols a workspace can use, with the name VoiceOver reads for each.
   static let icons: [(symbol: String, label: String)] = [
@@ -46,7 +48,7 @@ struct Workspace: Codable, Identifiable, Hashable {
       copyName = "\(base) copy \(number)"
       number += 1
     }
-    var copy = Workspace(name: copyName, icon: icon, items: items)
+    var copy = Workspace(name: copyName, icon: icon, items: items, browserProfile: browserProfile)
     for index in copy.items.indices { copy.items[index].id = UUID() }
     return copy
   }
@@ -127,18 +129,30 @@ struct TabItem: Codable, Hashable {
   var title: String
   var url: URL
 
-  /// The title on one line, each run of line breaks made one space, so the tab row shows all of
-  /// it; the site's address when nothing but whitespace is left.
+  /// The title on one line, each run of line breaks and the spaces or tabs around it made one
+  /// space, so the tab row shows all of it; the site's address when nothing but whitespace is left.
   static func validatedTitle(_ text: String, for url: URL) -> String {
-    let title = text.trimmingCharacters(in: .whitespacesAndNewlines)
-      .replacing(/\R+/, with: " ")
+    // Split and trim, not a regex: a regex retries from every space in a long run (quadratic),
+    // and it matches a space with a combining mark as one space, which drops the mark.
+    let title = text.split(whereSeparator: \.isNewline)
+      .map { $0.trimmingCharacters(in: .whitespaces) }
+      .filter { !$0.isEmpty }
+      .joined(separator: " ")
     return title.isEmpty ? url.displayName : title
   }
 
   /// An http(s) URL with a host; a bare `example.com/path` gets `https://`. A one-word host
-  /// (`http://wiki`) is accepted only with its scheme typed.
+  /// (`http://wiki`) is accepted only with its scheme typed. Whitespace is trimmed from the ends
+  /// and refused inside, as are control and invisible format characters.
   static func validatedURL(_ text: String) -> URL? {
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    // The parser percent-encodes whitespace and invisible characters (a zero-width space from a
+    // paste), so the saved URL would open a different page than the one shown.
+    guard
+      !trimmed.unicodeScalars.contains(where: {
+        $0.properties.isWhitespace || [.control, .format].contains($0.properties.generalCategory)
+      })
+    else { return nil }
     // Only a leading scheme counts: "example.com/?next=http://x" is still bare.
     let isBare = trimmed.prefixMatch(of: /[a-z][a-z0-9+.-]*:\/\//.ignoresCase()) == nil
     // The lenient parse turns an internationalised host into punycode (bücher.de).
@@ -171,6 +185,60 @@ struct TabItem: Codable, Hashable {
       labels.last!.contains(where: \.isLetter)
     else { return nil }
     return url
+  }
+}
+
+extension Workspace {
+  // An unknown browser (from a newer build, or a hand edit) costs only that workspace its
+  // profile: throwing would set the whole file aside.
+  init(from decoder: any Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    id = try container.decode(UUID.self, forKey: .id)
+    name = try container.decode(String.self, forKey: .name)
+    icon = try container.decode(String.self, forKey: .icon)
+    items = try container.decode([Item].self, forKey: .items)
+    browserProfile = try? container.decodeIfPresent(BrowserTarget.self, forKey: .browserProfile)
+  }
+}
+
+/// The browser a workspace opens its tabs in. Safari has no profiles Slashie can open.
+enum BrowserTarget: Hashable {
+  case chromium(ChromiumBrowser, profileDirectory: String)
+  case safari
+
+  static let safariBundleIdentifier = "com.apple.Safari"
+}
+
+// Saved as `{"browser": "<bundle id>", "profileDirectory": "Profile 2"}`, Safari without the
+// directory: the bundle id stays stable where a display name could change.
+extension BrowserTarget: Codable {
+  private enum CodingKeys: String, CodingKey { case browser, profileDirectory }
+
+  init(from decoder: any Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    let bundleIdentifier = try container.decode(String.self, forKey: .browser)
+    if bundleIdentifier == Self.safariBundleIdentifier {
+      self = .safari
+    } else if let browser = ChromiumBrowser.allCases.first(where: {
+      $0.bundleIdentifier == bundleIdentifier
+    }) {
+      self = .chromium(
+        browser, profileDirectory: try container.decode(String.self, forKey: .profileDirectory))
+    } else {
+      throw DecodingError.dataCorruptedError(
+        forKey: .browser, in: container, debugDescription: "Unknown browser \(bundleIdentifier)")
+    }
+  }
+
+  func encode(to encoder: any Encoder) throws {
+    var container = encoder.container(keyedBy: CodingKeys.self)
+    switch self {
+    case .chromium(let browser, let profileDirectory):
+      try container.encode(browser.bundleIdentifier, forKey: .browser)
+      try container.encode(profileDirectory, forKey: .profileDirectory)
+    case .safari:
+      try container.encode(Self.safariBundleIdentifier, forKey: .browser)
+    }
   }
 }
 
