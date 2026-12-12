@@ -41,7 +41,7 @@ struct WindowLayoutCard: View {
       // Stacked: side by side the two need more than the 288 pt inspector's card has.
       VStack(alignment: .leading, spacing: 8) {
         Button("Save Window Layout") { hub.saveWindowLayout(of: workspace) }
-          .disabled(!hub.isAccessibilityGranted)
+          .disabled(!hub.isAccessibilityGranted || hub.savingLayouts.contains(workspace.id))
           .help(hub.isAccessibilityGranted ? "" : "Needs Accessibility")
         if saved > 0 {
           Button("Forget Layout") { hub.requestLayoutForget(of: workspace) }

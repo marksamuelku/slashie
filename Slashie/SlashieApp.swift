@@ -70,7 +70,9 @@ struct SlashieApp: App {
         Button("Save Window Layout") {
           if let workspace = hub.selectedWorkspace { hub.saveWindowLayout(of: workspace) }
         }
-        .disabled(!hub.canEditSelection || !hub.isAccessibilityGranted)
+        .disabled(
+          !hub.canEditSelection || !hub.isAccessibilityGranted
+            || hub.selection.map(hub.savingLayouts.contains) == true)
         Button("Forget Window Layout…") {
           if let workspace = hub.selectedWorkspace { hub.requestLayoutForget(of: workspace) }
         }

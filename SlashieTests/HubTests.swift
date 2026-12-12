@@ -244,6 +244,23 @@ import Testing
     #expect(apps.allSatisfy { $0.app.frame == nil })
   }
 
+  @Test func `a workspace's layout counts as saving only while its frames are read`() async throws {
+    var initech = try #require(hub.selectedWorkspace)
+    initech.groups = [
+      LaunchGroup(items: [
+        Item(
+          kind: .app(AppItem(url: URL(filePath: "/nonexistent/Missing.app"), name: "Missing")))
+      ])
+    ]
+    hub.binding(for: initech).wrappedValue = initech
+
+    hub.saveWindowLayout(of: initech)
+    #expect(hub.savingLayouts == [initech.id])
+
+    while hub.layoutSave == nil { await Task.yield() }
+    #expect(hub.savingLayouts.isEmpty)
+  }
+
   @Test func `asking for a new workspace while a sheet is up does nothing`() {
     hub.addingTabTo = UUID()
 

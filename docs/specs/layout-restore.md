@@ -40,7 +40,8 @@ A card under the Browser Profile card, in the inspector's card style:
 - "Save Window Layout" (secondary button): reads the front window of each of the workspace's apps
   that is running and has a window, and saves its frame. Apps that aren't running keep the frame
   they had, if any. A front window in full screen or minimized is skipped, as opening leaves it
-  alone: its app keeps the frame it had, if any.
+  alone: its app keeps the frame it had, if any. It is disabled, in the card and the Workspace
+  menu, while it reads the frames.
 - After saving, the status line reads "Saved 3 apps. 1 wasn’t running." for about 3 s, then goes
   back to the count. "Saved 3 apps." when every app was running. Skipped apps follow, by name:
   "Saved 2 apps. 1 wasn’t running. Skipped Safari (full screen), Notes (minimized)."
