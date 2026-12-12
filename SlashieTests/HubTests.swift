@@ -240,17 +240,17 @@ import Testing
     #expect(hub.pendingGroupDeletion?.id == groups[1].id)
   }
 
-  @Test func `a group name left raw is tidied when the selection moves`() throws {
+  @Test func `a typed group name is saved only once committed, tidied`() throws {
     let initech = try #require(hub.selectedWorkspace)
     hub.addGroup()
-    hub.binding(for: initech).wrappedValue.groups[0].name = " \n "
-    hub.binding(for: initech).wrappedValue.groups[1].name = " Morning\nOps "
+    hub.groupNameDraft = (try #require(hub.selectedWorkspace?.groups[1].id), " Morning\nOps ")
 
+    #expect(hub.selectedWorkspace?.groups.map(\.name) == ["Main", "Group 2"])
     hub.select(try #require(hub.store.workspaces.first).id)
 
     #expect(
       hub.store.workspaces.first { $0.id == initech.id }?.groups.map(\.name) == [
-        "Group 2", "Morning Ops",
+        "Main", "Morning Ops",
       ])
   }
 

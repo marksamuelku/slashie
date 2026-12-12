@@ -207,8 +207,17 @@ struct WorkspaceTests {
     #expect(workspace.groups.last?.id == id)
     #expect(workspace.groups.last?.name == "Group 2")
     #expect(workspace.nextGroupName == "Group 4")
-    #expect(workspace.groupName(" \u{200B}\n") == "Group 4")
-    #expect(workspace.groupName(" Morning\nOps ") == "Morning Ops")
+  }
+
+  @Test func `a renamed group is trimmed, and an empty name takes the first free number`() {
+    var workspace = Workspace(
+      name: "Acme", icon: "briefcase",
+      groups: [LaunchGroup(), LaunchGroup(name: "Group 2"), LaunchGroup(name: "Group 4")])
+
+    workspace.renameGroup(workspace.groups[0].id, to: " Morning\nOps ")
+    workspace.renameGroup(workspace.groups[1].id, to: " \u{200B}\n")
+
+    #expect(workspace.groups.map(\.name) == ["Morning Ops", "Group 2", "Group 4"])
   }
 
   @Test func `moving an item to another group puts it at the end`() {

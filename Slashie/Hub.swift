@@ -4,11 +4,11 @@ import SwiftUI
 @Observable @MainActor
 final class Hub {
   let store: WorkspaceStore
-  /// Changing it saves the typed name of the workspace being left, and its group names.
+  /// Changing it saves the typed names of the workspace being left.
   var selection: Workspace.ID? {
     willSet {
       commitName()
-      commitGroupNames()
+      commitGroupName()
     }
     didSet {
       nameDraft = selectedWorkspace?.name ?? ""
@@ -36,6 +36,9 @@ final class Hub {
   var pendingDeletion: Workspace?
   /// The group "Delete Group…" asks about.
   var pendingGroupDeletion: LaunchGroup?
+  /// The group name being typed in the editor. It lives here, like `nameDraft`, so selecting
+  /// another workspace or quitting saves it; until then, menus and dialogs show the saved name.
+  var groupNameDraft: (group: LaunchGroup.ID, name: String)?
   /// The group whose name field the editor focuses next: a new group's, or one picked to rename
   /// from a menu.
   var groupNameToFocus: LaunchGroup.ID?
@@ -227,16 +230,10 @@ final class Hub {
     updateSelection { $0.add(apps.map { Item(kind: .app($0)) }, to: group) }
   }
 
-  /// Puts each group name of the selected workspace on one line, trimmed, and names an empty one
-  /// "Group <n>". The editor writes a group name as it is typed, so a field still focused when the
-  /// selection changes or the app quits leaves the raw text.
-  func commitGroupNames() {
-    guard let index = store.workspaces.firstIndex(where: { $0.id == selection }) else { return }
-    var workspace = store.workspaces[index]
-    for group in workspace.groups.indices {
-      workspace.groups[group].name = workspace.groupName(workspace.groups[group].name)
-    }
-    if workspace != store.workspaces[index] { store.workspaces[index] = workspace }
+  func commitGroupName() {
+    guard let draft = groupNameDraft else { return }
+    groupNameDraft = nil
+    updateSelection { $0.renameGroup(draft.group, to: draft.name) }
   }
 
   /// Adds a group at the end of the selected workspace and asks the editor to focus its name.

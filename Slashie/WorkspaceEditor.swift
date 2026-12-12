@@ -46,7 +46,7 @@ struct WorkspaceEditor: View {
         }
       }
     }
-    .onChange(of: focusedGroup) { hub.commitGroupNames() }
+    .onChange(of: focusedGroup) { hub.commitGroupName() }
     .sheet(item: $hub.editingApp) { item in
       if case .app(let app) = item.kind {
         AppItemSheet(app: app) { updated in
@@ -129,18 +129,22 @@ struct WorkspaceEditor: View {
       // As wide as the name, so the count follows it; a hidden Text sizes it, since a field's
       // own ideal width ignores its text. The Text truncates where the pane runs out, and the
       // field scrolls its text inside that width.
-      Text(group.name.isEmpty ? "Group Name" : group.name)
+      Text(shownName(group).isEmpty ? "Group Name" : shownName(group))
         .font(.titleLg)
         .lineLimit(1)
         .padding(.trailing, 4)
         .hidden()
         .overlay {
-          TextField("Group Name", text: groupNameBinding(group.id))
-            .textFieldStyle(.plain)
-            .font(.titleLg)
-            .foregroundStyle(Color(.neutralText))
-            .focused($focusedGroup, equals: group.id)
-            .onSubmit(hub.commitGroupNames)
+          TextField(
+            "Group Name",
+            text: Binding(get: { shownName(group) }, set: { hub.groupNameDraft = (group.id, $0) })
+          )
+          .textFieldStyle(.plain)
+          .font(.titleLg)
+          .foregroundStyle(Color(.neutralText))
+          .focused($focusedGroup, equals: group.id)
+          .onSubmit(hub.commitGroupName)
+          .onExitCommand { hub.groupNameDraft = nil }
         }
       Group {
         if group.items.isEmpty {
@@ -161,10 +165,10 @@ struct WorkspaceEditor: View {
     .contextMenu { GroupCommands(group: group, workspace: workspace, hub: hub) }
   }
 
-  private func groupNameBinding(_ id: LaunchGroup.ID) -> Binding<String> {
-    Binding(
-      get: { workspace.groups.first { $0.id == id }?.name ?? "" },
-      set: { name in workspace.updateGroup(id) { $0.name = name } })
+  /// The name as typed while the field holds a draft, otherwise the saved one.
+  private func shownName(_ group: LaunchGroup) -> String {
+    if let draft = hub.groupNameDraft, draft.group == group.id { return draft.name }
+    return group.name
   }
 
   @ViewBuilder private func moveToGroupMenu(_ item: Item, from group: LaunchGroup) -> some View {

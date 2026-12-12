@@ -61,12 +61,17 @@ struct Workspace: Codable, Identifiable, Hashable {
     return (2...).lazy.map { "Group \($0)" }.first { !names.contains($0) }!
   }
 
-  /// `name` on one line and trimmed, or the next free group name when nothing visible is left.
-  func groupName(_ name: String) -> String {
-    guard case .success(let name) = Self.validatedName(name, excluding: nil, among: []) else {
-      return nextGroupName
-    }
-    return name
+  /// Renames a group to `name` on one line and trimmed, or to the next free group name when
+  /// nothing visible is left.
+  mutating func renameGroup(_ id: LaunchGroup.ID, to name: String) {
+    guard let index = groups.firstIndex(where: { $0.id == id }) else { return }
+    // Cleared first, so the old name doesn't hold the number an empty name falls back to.
+    groups[index].name = ""
+    groups[index].name =
+      switch Self.validatedName(name, excluding: nil, among: []) {
+      case .success(let name): name
+      case .failure: nextGroupName
+      }
   }
 
   /// Adds an empty group at the end and returns its id.

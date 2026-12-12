@@ -12,7 +12,7 @@ struct SlashieApp: App {
           NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)
         ) { _ in
           hub.commitName()
-          hub.commitGroupNames()
+          hub.commitGroupName()
         }
     }
     .commands {
