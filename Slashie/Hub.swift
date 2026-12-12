@@ -44,6 +44,8 @@ final class Hub {
   var pendingLayoutForget: Workspace?
   /// The last Save Window Layout, which the Window Layout card reports for about 3 s.
   var layoutSave: LayoutSave?
+  /// The workspaces whose Save Window Layout is still reading frames.
+  var savingLayouts: Set<Workspace.ID> = []
   /// Read again whenever Slashie becomes active, so the inspector's note goes once the person
   /// grants it.
   var isAccessibilityGranted = Permission.accessibility.isGranted
@@ -456,7 +458,11 @@ final class Hub {
   /// window, unless that window is in full screen or minimized. The others keep the frame they
   /// had, if any.
   func saveWindowLayout(of workspace: Workspace) {
-    guard let apps = store.workspaces.first(where: { $0.id == workspace.id })?.apps else { return }
+    // The Workspace menu item stays enabled for up to a second after a save starts, so the
+    // disabled controls alone don't stop a second save.
+    guard let apps = store.workspaces.first(where: { $0.id == workspace.id })?.apps,
+      savingLayouts.insert(workspace.id).inserted
+    else { return }
     let displays = Display.connected()
     let running = NSWorkspace.shared.runningApplications
     Task {
@@ -481,6 +487,7 @@ final class Hub {
         case nil: break
         }
       }
+      savingLayouts.remove(workspace.id)
       // Applied to the workspace as it is now: the person may have edited it while the frames
       // were read.
       guard let index = store.workspaces.firstIndex(where: { $0.id == workspace.id }) else {

@@ -244,6 +244,42 @@ import Testing
     #expect(apps.allSatisfy { $0.app.frame == nil })
   }
 
+  @Test func `a workspace's layout counts as saving only while its frames are read`() async throws {
+    var initech = try #require(hub.selectedWorkspace)
+    initech.groups = [
+      LaunchGroup(items: [
+        Item(
+          kind: .app(AppItem(url: URL(filePath: "/nonexistent/Missing.app"), name: "Missing")))
+      ])
+    ]
+    hub.binding(for: initech).wrappedValue = initech
+
+    hub.saveWindowLayout(of: initech)
+    #expect(hub.savingLayouts == [initech.id])
+
+    while hub.layoutSave == nil { await Task.yield() }
+    #expect(hub.savingLayouts.isEmpty)
+  }
+
+  @Test func `a second save while the first reads frames starts no second save`() async throws {
+    let missing = { (name: String) in
+      Item(kind: .app(AppItem(url: URL(filePath: "/nonexistent/\(name).app"), name: name)))
+    }
+    var initech = try #require(hub.selectedWorkspace)
+    initech.groups = [LaunchGroup(items: [missing("One")])]
+    hub.binding(for: initech).wrappedValue = initech
+    hub.saveWindowLayout(of: initech)
+    // A second save would count both missing apps, so its report tells it from the first.
+    initech.groups = [LaunchGroup(items: [missing("One"), missing("Two")])]
+    hub.binding(for: initech).wrappedValue = initech
+
+    hub.saveWindowLayout(of: initech)
+
+    while hub.layoutSave == nil { await Task.yield() }
+    try await Task.sleep(for: .milliseconds(100))
+    #expect(hub.layoutSave?.notRunning == 1)
+  }
+
   @Test func `asking for a new workspace while a sheet is up does nothing`() {
     hub.addingTabTo = UUID()
 
