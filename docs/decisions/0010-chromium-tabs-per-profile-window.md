@@ -54,7 +54,9 @@ Chrome and Edge behaved the same in every check below unless one is named.
 - **Private windows.** AppleScript's `mode` is `incognito` for Chrome's Incognito and for Edge's
   InPrivate windows. Their titles end in a mark and no profile:
   `Alpha page - Google Chrome (Incognito)` and `Alpha page - Microsoft Edge (InPrivate)`.
-  `SwitchBehavior.owner`'s comment calls Edge's mark unverified; this checks it.
+  `SwitchBehavior.owner`'s comment calls Edge's mark unverified; this checks it. Chrome's Guest
+  window is `incognito` too, titled `Beta page - Google Chrome (Guest)`; Edge's Guest window
+  wasn't checked.
 - **Other Spaces.** Accessibility lists only the windows on the current Space, while AppleScript
   lists them all. With one Chrome window in full screen, Accessibility left it out while the
   desktop Space was current. On the full-screen Space, Accessibility listed it plus three windows
@@ -82,8 +84,8 @@ Capture reads a Chromium browser's tabs per profile with this join:
 2. Read that process's Accessibility windows of subrole `AXStandardWindow`, and its AppleScript
    windows. Address both by the same process ID. A bundle ID isn't enough: an event sent by bundle
    ID can reach a different process than the one Accessibility read.
-3. Drop private windows from both sides: AppleScript windows whose `mode` is `incognito`, and
-   Accessibility windows whose title ends in a private or Guest mark (the marks
+3. Drop private and Guest windows from both sides: AppleScript windows whose `mode` is
+   `incognito`, and Accessibility windows whose title ends in a private or Guest mark (the marks
    `SwitchBehavior.owner` checks). No workspace opens a private window, and a private window left
    on one side could tie with a profile window at the same bounds and page and leave it with no
    profile.
@@ -116,8 +118,8 @@ Rejected:
 
 - In a browser that knows more than one profile, a window on another Space, a full-screen one
   included, isn't captured. Neither is a window whose title changes between the two reads.
-- In a one-profile browser, a Guest window on another Space would be listed under the profile:
-  its AppleScript `mode` wasn't checked, so only its title marks it.
+- If a browser's Guest window isn't `incognito` to AppleScript (Edge's wasn't checked), in a
+  one-profile browser step 7 lists it under the profile.
 - A browser running only from its own data folder, such as an automation browser, isn't read.
 - Order as the last key rests on the readings here: one display, windows reordered only by scripts
   and an Accessibility raise. The join's table tests should cover it on recorded inputs. Whether a
