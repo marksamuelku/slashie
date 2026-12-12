@@ -67,23 +67,26 @@ enum SwitchBehavior: String, Codable, CaseIterable {
   /// The profile a window belongs to: Safari's one profile; for a Chromium browser, its only
   /// profile when the title ends with " - <browser>", else the one whose display name follows
   /// " - <browser> - " at the end of the title (record 0007). Nil for a private or Guest window
-  /// (Incognito, Guest, InPrivate, Safari Private), which no workspace opened and whose tabs can't
-  /// be reopened; for an installed web app's window, whose title lacks the browser's name and
-  /// which people treat as its own app; and when the owner can't be told: a name two profiles
-  /// share, a browser whose profiles couldn't be read, or an app that isn't a browser.
+  /// (Incognito, Guest, InPrivate, Safari Private), marked at the end of its title, which no
+  /// workspace opened and whose tabs can't be reopened; for an installed web app's window, whose
+  /// title lacks the browser's name and which people treat as its own app; and when the owner
+  /// can't be told: a name two profiles share, a browser whose profiles couldn't be read, or an
+  /// app that isn't a browser.
   static func owner(
     ofWindowTitled title: String, browserBundleIdentifier: String, browsers: [DetectedBrowser]
   ) -> BrowserTarget? {
     // English only: in another UI language a private window still counts as its profile's; match
     // the localized strings if that matters. Chrome's marks are Chromium's accessible window titles;
-    // Edge's, Brave's and Safari's are unverified (the spec's manual checklist).
+    // Edge's, Brave's and Safari's are unverified (the spec's manual checklist). Safari's title is
+    // the bare page title, so only Safari's own mark counts there.
+    if browserBundleIdentifier == BrowserTarget.safariBundleIdentifier {
+      return title.hasSuffix(", Private Browsing") ? nil : .safari
+    }
     guard
-      ![" (Incognito)", " (Guest)", " (InPrivate)", " (Private)", ", Private Browsing"].contains(
-        where: {
-          title.contains($0)
-        })
+      ![" (Incognito)", " (Guest)", " (InPrivate)", " (Private)"].contains(where: {
+        title.hasSuffix($0)
+      })
     else { return nil }
-    if browserBundleIdentifier == BrowserTarget.safariBundleIdentifier { return .safari }
     guard
       let detected = browsers.first(where: {
         $0.browser.bundleIdentifier == browserBundleIdentifier

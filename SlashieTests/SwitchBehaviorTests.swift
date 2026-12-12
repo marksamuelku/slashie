@@ -166,6 +166,8 @@ struct SwitchBehaviorWindowTests {
       // One-profile titles, as scratch instances showed them (#165).
       ("Beta page - Google Chrome", "com.google.Chrome", [recorded[0]], "Profile 1"),
       ("Beta page - Microsoft Edge", "com.microsoft.edgemac", [recorded[0]], "Profile 1"),
+      // A page whose own title holds a private mark, which counts only at the title's end.
+      ("Notes (Private) - Google Chrome", "com.google.Chrome", [recorded[0]], "Profile 1"),
       // An installed web app's window, which lacks the browser's name.
       ("Meet call", "com.google.Chrome", [recorded[0]], nil),
       ("Beta page - Google Chrome", "com.google.Chrome", [], nil),
@@ -199,6 +201,12 @@ struct SwitchBehaviorWindowTests {
     #expect(
       SwitchBehavior.owner(
         ofWindowTitled: "Beta page", browserBundleIdentifier: "com.apple.Safari", browsers: [])
+        == .safari)
+    // Safari's title is the bare page title, so a Chromium mark there is the page's own text.
+    #expect(
+      SwitchBehavior.owner(
+        ofWindowTitled: "Notes (Private)", browserBundleIdentifier: "com.apple.Safari",
+        browsers: [])
         == .safari)
     #expect(
       SwitchBehavior.owner(
