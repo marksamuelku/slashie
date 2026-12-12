@@ -30,6 +30,7 @@ that adds one moves it from planned to real.
 | Quick switcher | `Slashie/QuickSwitcher.swift`, `Slashie/QuickSwitcherPanel.swift` | the results for a query and how the selection moves (pure functions), and the floating panel its hotkey or ⌘K in the hub shows: non-activating, so it takes the keys while the app the person was in stays frontmost |
 | Menu bar popover | `Slashie/MenuBarPopover.swift` | the menu bar item, with the active workspace's name when Settings turns it on, and its window: the workspaces, filtered, each with its Open button |
 | Window layout | `Slashie/WindowLayout.swift`, `Slashie/WindowLayoutCard.swift` | the connected displays, where a saved window frame goes (a pure placement function), reading and setting apps' front windows through Accessibility, and the inspector's Window Layout card |
+| Session capture | `Slashie/Capture.swift`, `Slashie/CaptureSheet.swift` | reading the running apps and their front windows, which apps are listed and checked and how a capture merges into a workspace (pure functions), and the Capture Current Session sheet |
 | Switch behavior | `Slashie/SwitchBehavior.swift`, `Slashie/SwitchBehaviorCard.swift` | keep, hide or quit others; which running apps opening a workspace hides or quits, and which browser profile windows it minimizes or closes (pure functions); the inspector's "When Opening This Workspace" card and the Accessibility note it shares with Settings |
 | Updates | `Slashie/SlashieApp.swift`, `project.yml` | Sparkle 2's updater, started at launch except in a test run, the app menu's "Check for Updates…", and the feed URL and public EdDSA key in `Info.plist` |
 | Permission helper | `Slashie/PermissionHelper.swift` | the panel beside System Settings that Slashie is dragged from into a permission's list, and each permission's pane, copy and grant check |
@@ -37,7 +38,7 @@ that adds one moves it from planned to real.
 | Build | `project.yml`, `Makefile` | the Xcode project spec and the one-word commands |
 | Mockups | `docs/design/mockups/` | HTML prototypes of the eight v1 screens (reference only) |
 
-Planned: a session capture.
+Planned: capturing browser tabs.
 
 ## Data
 
@@ -133,7 +134,11 @@ launch group targets a display, is waited on, off the main actor, for up to 10 s
 front window (main, else focused, else first); that window, unless full screen or minimized, gets
 the frame the placement function returns for its group's target display and the connected
 displays (`NSScreen` frames flipped once into Accessibility's top-left coordinates), its position
-and size set apart so a fixed-size window still moves. A group that targets a display has its
+and size set apart so a fixed-size window still moves. An app handed documents has its
+Accessibility windows read before the open, when it is running, and waits instead for a window
+not among them; it places the frontmost new window, read again 0.5 s after the first shows, and
+nothing when no new window appears (a document already open, or shown in a window the app already
+had). A group that targets a display has its
 tabs window moved there the same way. The browser's on-screen window list is read by bundle id
 right before the group's launch, and again 0.5 s after a new window shows (looked for up to
 10 s, the last group included), so a session restored window by window counts as several. Only
@@ -141,7 +146,8 @@ when exactly one window is new is it moved, found as the one Accessibility windo
 of its owning process with the same frame. Without the
 grant nothing is placed. "Save Window Layout" reads the front window of each of the workspace's
 apps that is running, matched by bundle path, and saves it against the display holding most of
-it. The hub reads the Accessibility grant again whenever Slashie becomes active.
+it; a full-screen or minimized front window is skipped, and that app keeps its earlier saved
+frame. The hub reads the Accessibility grant again whenever Slashie becomes active.
 
 Hotkeys: at launch, and after every add, delete and rebind, each workspace's combo is registered
 with Carbon as exclusive, which needs no permission. A combo another app registered exclusively

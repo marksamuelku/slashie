@@ -3,11 +3,12 @@ import Foundation
 /// What the quick switcher lists for a query, and how its selection moves.
 enum QuickSwitcher {
   enum Command: CaseIterable {
-    case newWorkspace, focusMode, openSettings, openSlashieWindow
+    case newWorkspace, captureSession, focusMode, openSettings, openSlashieWindow
 
     var name: String {
       switch self {
       case .newWorkspace: "New Workspace"
+      case .captureSession: "Capture Current Session"
       case .focusMode: "Focus Mode: Hide Other Workspaces"
       case .openSettings: "Open Settings"
       case .openSlashieWindow: "Open Slashie Window"
@@ -17,6 +18,7 @@ enum QuickSwitcher {
     var symbol: String {
       switch self {
       case .newWorkspace: "plus.square"
+      case .captureSession: "camera.viewfinder"
       case .focusMode: "eye.slash"
       case .openSettings: "gearshape"
       case .openSlashieWindow: "macwindow"
@@ -27,6 +29,7 @@ enum QuickSwitcher {
     var shortcut: String? {
       switch self {
       case .newWorkspace: "⌘N"
+      case .captureSession: "⌥⌘N"
       case .openSettings: "⌘,"
       case .focusMode, .openSlashieWindow: nil
       }

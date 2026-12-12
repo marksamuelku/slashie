@@ -261,10 +261,17 @@ private struct GeneralSettings: View {
             .labelsHidden()
           }
           if let launchAtLoginProblem {
-            Label(launchAtLoginProblem, systemImage: "exclamationmark.triangle")
-              .font(.bodySm)
-              .foregroundStyle(Color(.error))
-              .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 12) {
+              Label(launchAtLoginProblem, systemImage: "exclamationmark.triangle")
+                .font(.bodySm)
+                .foregroundStyle(Color(.error))
+                .fixedSize(horizontal: false, vertical: true)
+              Spacer()
+              if launchAtLogin == .awaitingApproval {
+                Button("Open Login Items") { SMAppService.openSystemSettingsLoginItems() }
+                  .buttonStyle(SecondaryButtonStyle())
+              }
+            }
           }
         }
         .padding(16)
