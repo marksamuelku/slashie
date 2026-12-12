@@ -4,6 +4,7 @@ import SwiftUI
 @Observable @MainActor
 final class Hub {
   let store: WorkspaceStore
+  let settings: AppSettings
   /// Changing it saves the typed names of the workspace being left.
   var selection: Workspace.ID? {
     willSet { commitName() }
@@ -144,10 +145,11 @@ final class Hub {
   var canEditSelection: Bool { selection != nil && !isPresenting }
 
   init(
-    store: WorkspaceStore,
+    store: WorkspaceStore, settings: AppSettings,
     toastFloats: @escaping @MainActor (FloatingToast?) -> Bool = FloatingToast.floats(panel:)
   ) {
     self.store = store
+    self.settings = settings
     self.toastFloats = toastFloats
     selection = store.workspaces.first?.id
     nameDraft = store.workspaces.first?.name ?? ""
@@ -291,17 +293,20 @@ final class Hub {
     return true
   }
 
-  func open(_ workspace: Workspace) {
+  /// Opens every group of `workspace`, or only `group` ("Launch Group"), which never hides or
+  /// quits anything.
+  func open(_ workspace: Workspace, group: LaunchGroup.ID? = nil) {
     commitName()
     let workspace = store.workspaces.first { $0.id == workspace.id } ?? workspace
+    let groups = workspace.groups.filter { group == nil || $0.id == group }
     let plan = LaunchPlan(
-      workspace.groups, browserProfile: workspace.browserProfile,
+      groups, browserProfile: workspace.browserProfile,
       installed: Set(ChromiumBrowser.allCases.filter(\.isInstalled)),
       browsers: ChromiumBrowser.detectInstalled())
     let toast = OpenToast(
-      workspace: workspace.name,
-      apps: Set(workspace.apps.map(\.item).filter(\.isEnabled).map(\.id)),
-      tabs: Set(workspace.tabs.map(\.item).filter(\.isEnabled).map(\.id)))
+      workspace: group == nil ? workspace.name : "\(workspace.name) › \(groups[0].name)",
+      apps: Set(groups.flatMap(\.apps).map(\.item).filter(\.isEnabled).map(\.id)),
+      tabs: Set(groups.flatMap(\.tabs).map(\.item).filter(\.isEnabled).map(\.id)))
     place(toast)
     // Here, not in a view: with the hub window closed no view is left to dismiss it.
     Task {
@@ -313,12 +318,34 @@ final class Hub {
       if self.toast == nil { floatingToast?.hide() }
     }
     activeWorkspace = workspace.id
-    openFailures = [:]
+    if group == nil {
+      openFailures = [:]
+    } else {
+      for item in groups[0].items { openFailures[item.id] = nil }
+    }
     plan.run { item, message in
       self.openFailures[item] = message
       guard var current = self.toast, current.id == toast.id else { return }
       current.failed.insert(item)
       self.place(current)
+    }
+    guard group == nil else { return }
+    let behavior = workspace.switchBehavior ?? settings.switchBehavior
+    let running = NSWorkspace.shared.runningApplications
+    let touched = behavior.apps(
+      opening: workspace.id, among: store.workspaces,
+      running: running.compactMap { app in
+        app.bundleIdentifier.map {
+          SwitchBehavior.RunningApp(bundleIdentifier: $0, processIdentifier: app.processIdentifier)
+        }
+      },
+      // Read now, not the cached grant: a hotkey opens a workspace with Slashie in the background.
+      isAccessibilityGranted: Permission.accessibility.isGranted,
+      ownBundleIdentifier: Bundle.main.bundleIdentifier,
+      bundleIdentifier: { Bundle(url: $0)?.bundleIdentifier })
+    for app in running where touched.contains(app.processIdentifier) {
+      // A normal quit, as the Dock's: an app with unsaved work asks, and Slashie doesn't wait.
+      _ = behavior == .hide ? app.hide() : app.terminate()
     }
   }
 

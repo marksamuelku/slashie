@@ -7,7 +7,10 @@ import Testing
   let hub = Hub(
     store: WorkspaceStore(
       fileURL: FileManager.default.temporaryDirectory
-        .appending(path: UUID().uuidString).appending(path: "workspaces.json")))
+        .appending(path: UUID().uuidString).appending(path: "workspaces.json")),
+    settings: AppSettings(
+      fileURL: FileManager.default.temporaryDirectory
+        .appending(path: UUID().uuidString).appending(path: "settings.json")))
 
   init() {
     for name in ["Acme", "Globex", "Initech"] {
@@ -317,6 +320,9 @@ import Testing
       store: WorkspaceStore(
         fileURL: FileManager.default.temporaryDirectory
           .appending(path: UUID().uuidString).appending(path: "workspaces.json")),
+      settings: AppSettings(
+        fileURL: FileManager.default.temporaryDirectory
+          .appending(path: UUID().uuidString).appending(path: "settings.json")),
       toastFloats: { _ in
         shown = opened?.toast
         return shown != nil
@@ -331,6 +337,43 @@ import Testing
     #expect(hub.toast?.id == shown?.id)
     #expect(hub.toast?.floats == true)
     #expect(hub.toast?.failed.count == 1)
+  }
+
+  @Test
+  func `launching a group opens only its items and clears only its marks; opening all clears all`()
+    throws
+  {
+    // Apps that aren't there fail while planning, so nothing launches.
+    func gone(_ name: String) -> Item {
+      Item(kind: .app(AppItem(url: URL(filePath: "/nowhere/\(name).app"), name: name)))
+    }
+    let first = gone("First")
+    var fixed = gone("Fixed")
+    fixed.isEnabled = false
+    let second = gone("Second")
+    hub.add(
+      Workspace(
+        name: "Hooli", icon: "briefcase",
+        groups: [
+          LaunchGroup(name: "Main", items: [first]),
+          LaunchGroup(name: "Morning Ops", items: [fixed, second]),
+        ]))
+    let workspace = try #require(hub.selectedWorkspace)
+    hub.openFailures = [first.id: "old", fixed.id: "old"]
+
+    hub.open(workspace, group: workspace.groups[1].id)
+
+    #expect(hub.toast?.workspace == "Hooli › Morning Ops")
+    #expect(hub.toast?.apps == [second.id])
+    #expect(hub.openFailures.keys.sorted() == [first.id, second.id].sorted())
+    #expect(hub.openFailures[first.id] == "old")
+    #expect(hub.activeWorkspace == workspace.id)
+
+    hub.openFailures[fixed.id] = "old"
+    hub.open(workspace)
+
+    #expect(hub.toast?.workspace == "Hooli")
+    #expect(hub.openFailures.keys.sorted() == [first.id, second.id].sorted())
   }
 
   @Test func `new workspaces take ⌃⌥⌘1 to ⌃⌥⌘9 in order, and the tenth none`() {

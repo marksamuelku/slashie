@@ -258,6 +258,32 @@ struct WorkspaceTests {
     #expect(Set(copy.items.map(\.id)).isDisjoint(with: original.items.map(\.id)))
   }
 
+  @Test func `a duplicate keeps the switch behavior`() {
+    let original = Workspace(name: "Acme", icon: "briefcase", switchBehavior: .quit)
+
+    #expect(original.duplicated(among: [original]).switchBehavior == .quit)
+  }
+
+  @Test(arguments: [
+    (#", "switchBehavior": "hide""#, SwitchBehavior.hide), ("", nil),
+    (#", "switchBehavior": "minimize""#, nil),
+  ])
+  func `a switch behavior saves and loads, and a missing or unknown one is Default`(
+    saved: String, expected: SwitchBehavior?
+  ) throws {
+    let workspace = try #require(
+      Workspace.decodeFile(
+        Data(
+          #"[{"id": "\#(UUID())", "name": "Acme", "icon": "briefcase", "groups": []\#(saved)}]"#
+            .utf8)
+      ).first)
+
+    #expect(workspace.switchBehavior == expected)
+    #expect(
+      try JSONDecoder().decode(Workspace.self, from: JSONEncoder().encode(workspace))
+        .switchBehavior == expected)
+  }
+
   @Test func `a duplicate of a copy numbers the copy`() {
     let original = Workspace(name: "Acme", icon: "briefcase")
     let copy = Workspace(name: "Acme copy", icon: "briefcase")
