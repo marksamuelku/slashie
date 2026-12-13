@@ -209,20 +209,22 @@ struct CaptureTabsTests {
   {
     var workspace = Workspace(name: "Acme", icon: "house")
     workspace.groups[0].items = [
-      Item(kind: .tab(TabItem(title: "Plan", url: URL(string: "https://example.com/plan")!)))
+      Item(kind: .tab(TabItem(title: "Plan", url: URL(string: "https://example.com/plan")!))),
+      Item(kind: .tab(TabItem(title: "Home", url: URL(string: "https://example.com")!))),
     ]
     let tabs = [
       "chrome://newtab/", "chrome://settings", "about:blank", "file:///Users/me/a.html",
-      "https://user:secret@example.com/", "https://example.com/plan", "https://example.com/docs",
-      "https://example.com/docs",
+      "https://user:secret@example.com/", "https://example.com/plan", "https://example.com/",
+      "https://example.com/docs", "https://EXAMPLE.com/docs",
     ].map { CapturedTab(title: "", address: $0) }
 
     #expect(
       TabListing.listings(tabs, savingTo: workspace) == [
-        .notWebPage, .notWebPage, .notWebPage, .notWebPage, .notWebPage, .inWorkspace, .new,
-        .repeated,
+        .notWebPage, .notWebPage, .notWebPage, .notWebPage, .notWebPage, .inWorkspace,
+        .inWorkspace, .new, .repeated,
       ])
-    #expect(TabListing.listings(Array(tabs[5...]), savingTo: nil) == [.new, .new, .repeated])
+    #expect(
+      TabListing.listings(Array(tabs[5...]), savingTo: nil) == [.new, .new, .new, .repeated])
   }
 
   @Test(arguments: [

@@ -143,6 +143,10 @@ A sheet at most 672 pt wide, titled "Capture Current Session" (`headline-md`) wi
 - In the Tabs section, the Accessibility and Full Disk Access notes start with the browser's name
   ("Google Chrome: …"), since "this browser" alone doesn't say which.
 - Reading a browser's tabs fails another way: "Couldn’t read <browser>’s tabs: <reason>."
+- A browser has windows open but the join places none of them in a profile (two profiles share a
+  display name, only web app windows, every window on another Space): "Couldn’t tell which of
+  <browser>’s profiles its open windows belong to." Then "No Chrome, Brave or Edge window is
+  open." doesn't show.
 
 ### Saving
 
@@ -153,8 +157,10 @@ A sheet at most 672 pt wide, titled "Capture Current Session" (`headline-md`) wi
   captured.
 - Tabs are added in the order listed; a tab's title is trimmed to one line, as Add Tab does.
 - An existing workspace with no browser profile takes the one picked in the Tabs section, as a
-  new workspace does; one that has a profile keeps it, since the picker is fixed to it
-  (maintainer, 2026-12-13, on #131).
+  new workspace does, when a tab is saved into it; one that has a profile keeps it, since the
+  picker is fixed to it (maintainer, 2026-12-13, on #131). An Update with no tab checked leaves
+  the profile unset: the picker's default is the frontmost window's profile, which the person
+  may never have chosen (review of #205).
 
 ## Data
 
@@ -167,6 +173,12 @@ tab items, and the profile is the workspace's `browserProfile`.
   group's tabs open as one window.
 - A Chromium browser that isn't running isn't asked: no Automation prompt for a browser with no
   window.
+- A browser counts as having a window only when one shows on the current Space: through
+  Accessibility, or without it, on screen and not minimized. So a browser of one profile whose
+  windows are all on another Space or in full screen (with Accessibility), or all minimized
+  (without it), isn't asked, and none of its tabs are listed, though such windows belong to its
+  one profile. Chrome's full window list can't stand in: it holds off-screen 1×1 and 33 pt helper
+  windows beside the real ones.
 - An app that quits while the sheet is open is still saved from what was read.
 - The same URL open in two tabs: the second is listed unchecked.
 - A window frame on a display that is later unplugged saves fine: placement falls back as

@@ -97,24 +97,32 @@ extension Workspace {
     name: String, capturing apps: [CapturedApp], tabs: [CapturedTab], profile: BrowserTarget?,
     savesFrames: Bool
   ) {
-    self.init(name: name, icon: "briefcase")
-    addCapture(apps, tabs: tabs, profile: profile, to: groups[0].id, savesFrames: savesFrames)
+    self.init(name: name, icon: "briefcase", browserProfile: profile)
+    addCapture(apps, tabs: tabs, profile: nil, to: groups[0].id, savesFrames: savesFrames)
   }
 
   func lists(_ url: URL) -> Bool {
     apps.contains { $0.app.isApp(at: url) }
   }
 
+  /// Whether a tab of this workspace shows the same page as `url` (`URL.webPage`): Chrome reports
+  /// `https://github.com/` for a tab saved as `https://github.com`.
+  func hasTab(showing url: URL) -> Bool {
+    tabs.contains { $0.tab.url.webPage == url.webPage }
+  }
+
   /// Adds the apps this workspace doesn't list yet to the end of `group`, with no documents and no
   /// note. An app it already lists keeps its place and gets the frame read, when one was; with
   /// `savesFrames` off no frame is saved or changed. Then the tabs whose URL it doesn't have yet,
   /// titled on one line as Add Tab does; one Add Tab would refuse is skipped. A workspace with no
-  /// profile takes `profile`; one with a profile keeps it. Nothing is removed.
+  /// profile takes `profile` when tabs are added: with none, the picker's profile is only its
+  /// default, which the person may never have chosen. One with a profile keeps it. Nothing is
+  /// removed.
   mutating func addCapture(
     _ captured: [CapturedApp], tabs: [CapturedTab], profile: BrowserTarget?,
     to group: LaunchGroup.ID, savesFrames: Bool
   ) {
-    browserProfile = browserProfile ?? profile
+    if !tabs.isEmpty { browserProfile = browserProfile ?? profile }
     for app in captured {
       let frame = savesFrames ? app.window.frame : nil
       guard lists(app.url) else {
@@ -129,7 +137,7 @@ extension Workspace {
     }
     for tab in tabs {
       guard let url = TabItem.validatedURL(tab.address),
-        !self.tabs.contains(where: { $0.tab.url == url })
+        !hasTab(showing: url)
       else { continue }
       add(
         [Item(kind: .tab(TabItem(title: TabItem.validatedTitle(tab.title, for: url), url: url)))],

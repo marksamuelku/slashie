@@ -181,11 +181,11 @@ enum TabListing: Equatable {
 
   /// Each of `tabs` in order, against the workspace saved into, nil for a new one.
   static func listings(_ tabs: [CapturedTab], savingTo workspace: Workspace?) -> [TabListing] {
-    var seen = Set<URL>()
+    var seen = Set<URLComponents?>()
     return tabs.map { tab in
       guard let url = TabItem.validatedURL(tab.address) else { return .notWebPage }
-      if workspace?.tabs.contains(where: { $0.tab.url == url }) == true { return .inWorkspace }
-      return seen.insert(url).inserted ? .new : .repeated
+      if workspace?.hasTab(showing: url) == true { return .inWorkspace }
+      return seen.insert(url.webPage).inserted ? .new : .repeated
     }
   }
 }
@@ -203,13 +203,15 @@ struct OpenProfile: Hashable {
 /// Why a running browser's tabs aren't listed by profile.
 enum BrowserNote: Hashable {
   case needsAccessibility(ChromiumBrowser)
+  /// It has windows open, and the join placed none of them in a profile.
+  case unplacedWindows(ChromiumBrowser)
   case unreadableProfiles(ChromiumBrowser, needsFullDiskAccess: Bool)
   case unreadableTabs(ChromiumBrowser, reason: String)
 
   var browser: ChromiumBrowser {
     switch self {
-    case .needsAccessibility(let browser), .unreadableProfiles(let browser, _),
-      .unreadableTabs(let browser, _):
+    case .needsAccessibility(let browser), .unplacedWindows(let browser),
+      .unreadableProfiles(let browser, _), .unreadableTabs(let browser, _):
       browser
     }
   }
@@ -219,6 +221,8 @@ enum BrowserNote: Hashable {
     // The spec's copy for these two doesn't name the browser, so the note starts with it.
     case .needsAccessibility(let browser):
       "\(browser.rawValue): Telling profile windows apart needs Accessibility."
+    case .unplacedWindows(let browser):
+      "Couldn’t tell which of \(browser.rawValue)’s profiles its open windows belong to."
     case .unreadableProfiles(let browser, needsFullDiskAccess: true):
       "\(browser.rawValue): Slashie needs Full Disk Access to read this browser’s profiles."
     case .unreadableProfiles(let browser, needsFullDiskAccess: false):
@@ -233,7 +237,7 @@ enum BrowserNote: Hashable {
     switch self {
     case .needsAccessibility: .accessibility
     case .unreadableProfiles(_, needsFullDiskAccess: true): .fullDiskAccess
-    case .unreadableProfiles, .unreadableTabs: nil
+    case .unplacedWindows, .unreadableProfiles, .unreadableTabs: nil
     }
   }
 }
@@ -325,6 +329,8 @@ extension SessionTabs {
         }
         if let front = owners.compactMap(\.self).first {
           frontProfiles[pid] = .chromium(browser, profileDirectory: front)
+        } else if windows.contains(where: { !$0.isPrivate }) {
+          session.notes.append(.unplacedWindows(browser))
         }
       case .refused:
         let open =
@@ -340,6 +346,8 @@ extension SessionTabs {
         // Automation note applies, not to None.
         if let front = open.first {
           frontProfiles[pid] = .chromium(browser, profileDirectory: front)
+        } else {
+          session.notes.append(.unplacedWindows(browser))
         }
       case .failed(let reason):
         session.notes.append(.unreadableTabs(browser, reason: reason))
