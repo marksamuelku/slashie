@@ -41,7 +41,9 @@ The one place kit skills and agents read project facts from. Change a fact here,
 - **Native QA:** `/agent-kit:qa` runs with these replacements, because the app has no dev server
   and no browser surface. Everything else in the skill (rounds, fixes, verdict, PR body) holds.
   - Preflight's browser check and step 1's dev server don't apply. Instead, in the worktree, run
-    `make build`, make a throwaway home (`mktemp -d`), and launch that build with it:
+    `make build`, make a throwaway home (`mktemp -d`), write `{"onboardingCompleted": true}` to
+    its `Library/Application Support/Slashie/settings.json` so onboarding doesn't show (skip
+    that when QA tests onboarding itself), and launch that build with it:
     `open -n -g --env CFFIXED_USER_HOME=<tmp> .build/DerivedData/Build/Products/Debug/Slashie.app`
     (light appearance: add `--args -NSRequiresAquaSystemAppearance YES`). `-g` keeps it behind the
     person's own apps. Note the new PID; quit only that PID when QA ends.
@@ -63,6 +65,15 @@ The one place kit skills and agents read project facts from. Change a fact here,
     `log show --last 5m --predicate 'processIdentifier == <pid>'`.
   - Never read or write the real home's Slashie data, and never drive another Slashie
     instance (the person's own may be running): always target by PID.
+  - User defaults follow the bundle ID and ignore the throwaway home (record 0008). The Debug
+    build's bundle ID is `dev.marksamuelku.Slashie.debug`, so its defaults never reach the
+    person's `dev.marksamuelku.Slashie`: never launch a build with the release bundle ID. Run
+    `defaults delete dev.marksamuelku.Slashie.debug` before and after each round, so a round
+    starts clean and leaves nothing behind.
+  - Never launch a real Chrome or Edge, on any profile: a fresh Edge profile signed itself into
+    the person's Microsoft account through macOS single sign-on (seen on #165's QA). Test browser
+    paths with unit tests and fixture homes (a fixture `Local State`, a stubbed Apple Events
+    reply), and list a step that needs a real browser under "not checked".
   - A fresh ad-hoc build has no Accessibility or Full Disk Access grant, and QA can't grant one
     unattended. Test the refused path for real; list the granted path under "not checked" for
     the person.

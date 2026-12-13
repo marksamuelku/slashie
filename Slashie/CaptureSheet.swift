@@ -106,6 +106,7 @@ struct CaptureSheet: View {
         .labelsHidden()
         .onChange(of: saveTo) {
           group = nil
+          hub.capture?.saveTo = saveTo
           resetTabs()
         }
       }

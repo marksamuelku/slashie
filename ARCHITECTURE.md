@@ -12,7 +12,7 @@ docs/decisions/, not here.
 One native macOS app (SwiftUI, with AppKit where SwiftUI falls short), built from `project.yml`
 by XcodeGen. Today it is the hub window, where workspaces are created, edited, saved and opened,
 a Settings window that lists browser profiles and the workspaces using each, turns launch at
-login on and off through `SMAppService` (read from the system, not stored), turns the active workspace's name in the menu bar on and off, sets the "When opening a workspace" default, and sets the hotkeys, a menu bar item and its popover, a global hotkey per workspace, and the quick switcher. The parts listed as planned don't exist yet; a PR
+login on and off through `SMAppService` (read from the system, not stored), turns the active workspace's name in the menu bar on and off, sets the "When opening a workspace" default, and sets the hotkeys, a Welcome to Slashie window shown in place of the hub on a first launch, a menu bar item and its popover, a global hotkey per workspace, and the quick switcher. The parts listed as planned don't exist yet; a PR
 that adds one moves it from planned to real.
 
 ## Parts
@@ -32,6 +32,8 @@ that adds one moves it from planned to real.
 | Window layout | `Slashie/WindowLayout.swift`, `Slashie/WindowLayoutCard.swift` | the connected displays, where a saved window frame goes (a pure placement function), reading and setting apps' front windows through Accessibility, and the inspector's Window Layout card |
 | Session capture | `Slashie/Capture.swift`, `Slashie/CaptureTabs.swift`, `Slashie/CaptureSheet.swift` | reading the running apps and their front windows, and each running Chromium browser's tabs by profile: its windows over Apple Events (ScriptingBridge, by process ID) joined to its Accessibility windows, whose titles name the profile (`docs/decisions/0010-chromium-tabs-per-profile-window.md`); which apps and tabs are listed and checked, the join, and how a capture merges into a workspace (pure functions); and the Capture Current Session sheet |
 | Switch behavior | `Slashie/SwitchBehavior.swift`, `Slashie/SwitchBehaviorCard.swift` | keep, hide or quit others; which running apps opening a workspace hides or quits, and which browser profile windows it minimizes or closes (pure functions); the inspector's "When Opening This Workspace" card and the Accessibility note it shares with Settings |
+| Onboarding | `Slashie/Onboarding.swift`, `Slashie/OnboardingView.swift` | whether the welcome window shows at launch, the Full Disk Access row's state and the detected profile rows (pure functions), and the three-step window |
+| Updates | `Slashie/SlashieApp.swift`, `project.yml` | Sparkle 2's updater, started at launch except in a test run, the app menu's "Check for Updates…", and the feed URL and public EdDSA key in `Info.plist` |
 | Permission helper | `Slashie/PermissionHelper.swift` | the panel beside System Settings that Slashie is dragged from into a permission's list, and each permission's pane, copy and grant check |
 | Tests | `SlashieTests/` | Swift Testing tests, hosted in the app |
 | Build | `project.yml`, `Makefile` | the Xcode project spec and the one-word commands |
@@ -64,7 +66,8 @@ A test run (the app hosting the tests) uses a temporary file instead, never this
 
 App-wide settings live in `settings.json` beside it, one JSON object, also written only by the
 app (`docs/decisions/0008-app-settings-in-their-own-file.md`). Today it holds
-`showsActiveWorkspaceInMenuBar` (default `false`), `switchBehavior` (default `"keep"`) and
+`showsActiveWorkspaceInMenuBar` (default `false`), `switchBehavior` (default `"keep"`),
+`onboardingCompleted` (default `false`; set once onboarding is finished, skipped or closed, or a launch finds the workspaces file unreadable or holding a workspace) and
 `quickSwitcherHotkey` (a hotkey's JSON shape, `null` once cleared; absent means ⌃⌥Space, unless a
 workspace already holds ⌃⌥Space, when the switcher starts cleared and `null` is saved). A missing key, or one whose value can't be
 decoded, takes its default and the others keep theirs; a file that isn't a JSON object is renamed
@@ -72,8 +75,12 @@ to `settings-unreadable-<time>.json` beside it, never overwritten, and every set
 default. The whole file is rewritten on every change, so a key this build doesn't know is dropped.
 A test run uses a temporary file beside the temporary workspaces file.
 
-Planned in the settings file: onboarding done. The
-specs for the planned features are in `docs/specs/`.
+The specs for the planned features are in `docs/specs/`.
+
+Sparkle keeps its own state (`SUHasLaunchedBefore`, `SUEnableAutomaticChecks`,
+`SULastCheckTime`) in user defaults, under the bundle ID. User defaults ignore a throwaway home,
+so Debug builds use their own bundle ID, `dev.marksamuelku.Slashie.debug`, and never read or
+change the installed app's update settings.
 
 Browser profiles are read, never written, from each Chromium browser's `Local State` JSON file
 under `~/Library/Application Support/` (`profile.info_cache` maps each profile directory to its
@@ -84,8 +91,12 @@ asks for it, not an ordinary file-mode one (`docs/decisions/0003-full-disk-acces
 
 ## External services
 
-None. Planned: Sparkle's appcast on GitHub Pages and release downloads from GitHub Releases, for
-in-app updates; a Homebrew tap for installs. Nothing else leaves the Mac.
+Sparkle 2 (Swift Package Manager, pinned in `project.yml`) checks for updates against
+`appcast.xml` on the latest GitHub release of `marksamuelku/slashie`
+(`docs/decisions/0011-appcast-on-github-releases.md`), and downloads the update it
+names from that release. Until a release has uploaded `appcast.xml`, a check ends in Sparkle's
+own error. Sparkle installs an update only if its EdDSA signature matches `SUPublicEDKey`.
+Planned: a Homebrew tap for installs. Nothing else leaves the Mac.
 
 ## Flows
 
@@ -132,7 +143,10 @@ and size set apart so a fixed-size window still moves. An app handed documents h
 Accessibility windows read before the open, when it is running, and waits instead for a window
 not among them; it places the frontmost new window, read again 0.5 s after the first shows, and
 nothing when no new window appears (a document already open, or shown in a window the app already
-had). A group that targets a display has its
+had). Among new windows, one whose Accessibility document is a file the item opens (or one inside
+a folder it opens), compared by resolved path, comes first, then one naming no file; one naming
+another file, such as a window the launched app reopened from its last session, is taken only
+when the 10 s run out if nothing was read before the open, and at once otherwise. A group that targets a display has its
 tabs window moved there the same way. The browser's on-screen window list is read by bundle id
 right before the group's launch, and again 0.5 s after a new window shows (looked for up to
 10 s, the last group included), so a session restored window by window counts as several. Only

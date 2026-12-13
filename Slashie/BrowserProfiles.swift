@@ -127,4 +127,17 @@ enum LocalStateFailure: Equatable {
       self = .other(reason: sentence.hasSuffix(".") ? String(sentence.dropLast()) : sentence)
     }
   }
+
+  /// What Settings › Browser Profiles says about the browser; onboarding shows it too, so it names
+  /// where its rescan button is.
+  func note(for browser: ChromiumBrowser) -> String {
+    switch self {
+    case .needsFullDiskAccess:
+      "Slashie needs Full Disk Access to read this browser’s profiles."
+    case .unexpectedFormat:
+      "Couldn’t read its profiles: its Local State file isn’t in the expected format."
+    case .other(let reason):
+      "Couldn’t read its Local State file: \(reason). Check it in \((browser.localState.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath), then press Rescan Browsers in Settings › Browser Profiles."
+    }
+  }
 }

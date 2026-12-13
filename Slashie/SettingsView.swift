@@ -21,6 +21,15 @@ struct SettingsView: View {
       }
     }
     .frame(width: 896)
+    // Read on every activation, whichever tab is on screen: a pending approval ends only when a
+    // read sees another status, so a change made in Login Items while another tab showed would
+    // otherwise leave General waiting.
+    .onReceive(
+      NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
+    ) { _ in
+      launchAtLogin = LaunchAtLogin(
+        SMAppService.mainApp.status, after: launchAtLogin, turningOn: false)
+    }
   }
 }
 
@@ -196,26 +205,16 @@ private struct UnreadableRow: View {
           .font(.system(size: 14, weight: .semibold))
           .foregroundStyle(Color(.neutralText))
           .lineLimit(1)
-        Group {
-          switch failure {
-          case .needsFullDiskAccess:
-            Text("Slashie needs Full Disk Access to read this browser’s profiles.")
-          case .unexpectedFormat:
-            Text("Couldn’t read its profiles: its Local State file isn’t in the expected format.")
-          case .other(let reason):
-            Text(
-              "Couldn’t read its Local State file: \(reason). Check it in \((browser.localState.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath), then press Rescan Browsers."
-            )
-          }
-        }
-        .font(.system(size: 12))
-        .foregroundStyle(Color(.onSurfaceVariant))
+        Text(failure.note(for: browser))
+          .font(.system(size: 12))
+          .foregroundStyle(Color(.onSurfaceVariant))
       }
       Spacer()
       if failure == .needsFullDiskAccess {
         Button("Open System Settings") {
           PermissionHelper.open(.fullDiskAccess)
         }
+        .buttonStyle(SecondaryButtonStyle())
       }
     }
     .padding(16)
