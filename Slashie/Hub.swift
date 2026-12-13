@@ -86,8 +86,9 @@ final class Hub {
 
   struct CaptureRequest: Identifiable {
     let id = UUID()
-    /// The workspace Save To starts on; nil for New Workspace.
-    let saveTo: Workspace.ID?
+    /// The workspace Save To is on; nil for New Workspace. The sheet keeps it current as the
+    /// person picks, so onboarding's capture card can tell where the open sheet saves.
+    var saveTo: Workspace.ID?
   }
 
   struct LayoutSave: Equatable {
