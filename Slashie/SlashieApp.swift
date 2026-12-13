@@ -27,9 +27,11 @@ struct SlashieApp: App {
     if showsOnboarding {
       UserDefaults.standard.register(defaults: ["ApplePersistenceIgnoreState": true])
     }
-    // The file is kept aside, so the next launch finds none and would show onboarding to someone
-    // who used Slashie before.
-    if store.problem != nil { settings.onboardingCompleted = true }
+    // An unreadable file is kept aside, and a file with workspaces belongs to someone who used
+    // Slashie before: either way, a later launch with no workspaces mustn't show onboarding.
+    if !settings.onboardingCompleted, store.problem != nil || !store.workspaces.isEmpty {
+      settings.onboardingCompleted = true
+    }
     _hub = State(initialValue: Hub(store: store, settings: settings))
   }
 

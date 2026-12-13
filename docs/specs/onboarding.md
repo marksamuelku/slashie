@@ -108,7 +108,8 @@ A pure function decides it at launch:
   workspaces, and the hub's banner says so. That launch marks onboarding done, since the next one
   finds no workspaces file.
 - It never shows when the workspaces file already holds a workspace, done or not: a person who
-  used Slashie before onboarding existed doesn't see it.
+  used Slashie before onboarding existed doesn't see it. That launch marks onboarding done, so it
+  doesn't show once they delete every workspace.
 - It never shows in a test run (the app hosting the tests).
 - Done is `onboardingCompleted` in `settings.json` (record 0008).
 - A QA build launched with a throwaway home has no settings file and no workspaces, so it shows
@@ -131,7 +132,8 @@ needs them apart.
 ## Data
 
 - `onboardingCompleted` in `settings.json`, a boolean, false when absent, true once onboarding is
-  finished or skipped, or once a launch finds the workspaces file unreadable.
+  finished or skipped, or once a launch finds the workspaces file unreadable or holding a
+  workspace.
 - Nothing in `workspaces.json`.
 
 ## Edge cases
