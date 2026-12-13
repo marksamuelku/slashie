@@ -19,7 +19,8 @@ gh run watch
 - The version is the tag without its `v`. The build number is the tagged commit's commit count
   (`docs/decisions/0012-build-number-from-commit-count.md`), so tag only commits on `main`.
 - A tag with a hyphen (`v0.2.0-rc.1`) makes a pre-release. It never becomes the latest release,
-  so Sparkle never offers it.
+  so Sparkle never offers it. Tag the final release on a later commit than its pre-release, or
+  the two share a build number and a copy on the pre-release is never offered the final.
 - A run that fails publishes nothing. Fix the cause, then move the tag:
   `git push --delete origin v0.2.0 && git tag -d v0.2.0`, and tag again.
 - To take a release back: `gh release delete v0.2.0 --cleanup-tag`.

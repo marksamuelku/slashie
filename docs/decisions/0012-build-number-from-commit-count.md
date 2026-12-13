@@ -19,8 +19,7 @@ last.
 Rejected:
 
 - **The version string itself**: `0.2.0-rc.1` isn't the integers macOS expects in
-  `CFBundleVersion`, and stripping the suffix gives a pre-release and its final release the same
-  number.
+  `CFBundleVersion`.
 - **The workflow's run number**: it counts runs, not releases, and starts again at 1 if the
   workflow is renamed or recreated, which would stop every update.
 
@@ -28,4 +27,8 @@ Rejected:
 
 - A tag on a commit that isn't on `main` can count fewer commits than the last release. Its
   build then never reaches anyone already on that release.
+- A pre-release and its final release tagged on the same commit share a build number, so a copy
+  on the pre-release is never offered that final release. Pre-releases stay off the feed (0011),
+  so only someone who installed one by hand meets this; tagging the final release on a later
+  commit avoids it.
 - A history rewrite on `main` that drops commits lowers the count. Don't.
