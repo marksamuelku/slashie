@@ -48,6 +48,9 @@ jobs:
           security create-keychain -p "$keychain_password" "$keychain"
           security set-keychain-settings -lut 3600 "$keychain"
           security unlock-keychain -p "$keychain_password" "$keychain"
+          # On the runner codesign finds no identity in a keychain outside the search list, even
+          # with --keychain.
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
           echo "$CERTIFICATE_P12" | base64 --decode > "$RUNNER_TEMP/release.p12"
           security import "$RUNNER_TEMP/release.p12" -k "$keychain" -P "$CERTIFICATE_PASSWORD" \
             -T /usr/bin/codesign
