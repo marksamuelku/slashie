@@ -202,6 +202,20 @@ enum WindowLayout {
     }
   }
 
+  /// The app's standard windows, front to back. Accessibility lists only the current Space's.
+  static func standardWindows(of pid: pid_t) -> [AccessibilityWindow] {
+    let windows: [AXUIElement] =
+      attribute(AXUIElementCreateApplication(pid), kAXWindowsAttribute) ?? []
+    return windows.compactMap { window in
+      guard (attribute(window, kAXSubroleAttribute) as String?) == kAXStandardWindowSubrole,
+        let frame = frame(of: window)
+      else { return nil }
+      return AccessibilityWindow(
+        title: attribute(window, kAXTitleAttribute) ?? "", frame: frame,
+        isMinimized: isMinimized(window))
+    }
+  }
+
   /// The frame is saved on the display holding most of it.
   static func savedFrame(
     fullScreen: Bool, minimized: Bool, frame: CGRect?, displays: [Display]
