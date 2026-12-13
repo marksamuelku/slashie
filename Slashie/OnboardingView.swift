@@ -32,7 +32,8 @@ struct OnboardingView: View {
             capture: {
               openWindow(id: "hub")
               hub.requestCapture(saveTo: nil)
-              if hub.capture != nil { close() }
+              // A refused request leaves an earlier capture sheet up, maybe on another workspace.
+              if let capture = hub.capture, capture.saveTo == nil { close() }
             })
         }
       }
