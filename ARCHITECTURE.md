@@ -69,7 +69,7 @@ A test run (the app hosting the tests) uses a temporary file instead, never this
 App-wide settings live in `settings.json` beside it, one JSON object, also written only by the
 app (`docs/decisions/0008-app-settings-in-their-own-file.md`). Today it holds
 `showsActiveWorkspaceInMenuBar` (default `false`), `switchBehavior` (default `"keep"`),
-`onboardingCompleted` (default `false`; set once onboarding is finished, skipped or closed) and
+`onboardingCompleted` (default `false`; set once onboarding is finished, skipped or closed, or a launch finds the workspaces file unreadable) and
 `quickSwitcherHotkey` (a hotkey's JSON shape, `null` once cleared; absent means ⌃⌥Space, unless a
 workspace already holds ⌃⌥Space, when the switcher starts cleared and `null` is saved). A missing key, or one whose value can't be
 decoded, takes its default and the others keep theirs; a file that isn't a JSON object is renamed

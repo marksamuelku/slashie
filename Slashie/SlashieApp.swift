@@ -27,6 +27,9 @@ struct SlashieApp: App {
     if showsOnboarding {
       UserDefaults.standard.register(defaults: ["ApplePersistenceIgnoreState": true])
     }
+    // The file is kept aside, so the next launch finds none and would show onboarding to someone
+    // who used Slashie before.
+    if store.problem != nil { settings.onboardingCompleted = true }
     _hub = State(initialValue: Hub(store: store, settings: settings))
   }
 

@@ -21,15 +21,18 @@ struct OnboardingView: View {
         case .permissions: PermissionsStep(isAccessibilityGranted: hub.isAccessibilityGranted)
         case .firstWorkspace:
           FirstWorkspaceStep(
+            // The hub refuses a request while one of its sheets is up; the window stays then, so
+            // the card isn't spent on nothing.
             newWorkspace: {
               openWindow(id: "hub")
               hub.requestNewWorkspace()
-              close()
+              if hub.isCreatingWorkspace { close() }
             },
+            // Into a new workspace, whatever the hub has selected: the step creates one.
             capture: {
               openWindow(id: "hub")
-              hub.requestCapture(saveTo: hub.selection)
-              close()
+              hub.requestCapture(saveTo: nil)
+              if hub.capture != nil { close() }
             })
         }
       }
@@ -46,6 +49,8 @@ struct OnboardingView: View {
     }
     // Every way out but quitting marks it done: Skip Setup, Finish Setup, a card, the close
     // button and ⌘W all close the window.
+    // The window's state outlives a close: Help › Welcome to Slashie would reopen on the last step.
+    .onAppear { step = .overview }
     .onDisappear {
       guard !isQuitting else { return }
       hub.settings.onboardingCompleted = true
