@@ -5,6 +5,7 @@ struct SettingsView: View {
   let hub: Hub
   // Held above the tabs: a tab switch rebuilds GeneralSettings and would lose a pending approval.
   @State private var launchAtLogin = LaunchAtLogin.off
+  @State private var launchAtLoginError: String?
 
   var body: some View {
     TabView {
@@ -14,7 +15,7 @@ struct SettingsView: View {
       Tab("General", systemImage: "slider.horizontal.3") {
         GeneralSettings(
           settings: hub.settings, isAccessibilityGranted: hub.isAccessibilityGranted,
-          launchAtLogin: $launchAtLogin)
+          launchAtLogin: $launchAtLogin, launchAtLoginError: $launchAtLoginError)
       }
       Tab("Shortcuts", systemImage: "keyboard") {
         ShortcutsSettings(hub: hub)
@@ -23,12 +24,14 @@ struct SettingsView: View {
     .frame(width: 896)
     // Read on every activation, whichever tab is on screen: a pending approval ends only when a
     // read sees another status, so a change made in Login Items while another tab showed would
-    // otherwise leave General waiting.
+    // otherwise leave General waiting. Coming back from System Settings › General › Login Items
+    // also drops an error the change made there may have fixed.
     .onReceive(
       NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
     ) { _ in
       launchAtLogin = LaunchAtLogin(
         SMAppService.mainApp.status, after: launchAtLogin, turningOn: false)
+      launchAtLoginError = nil
     }
   }
 }
@@ -226,7 +229,13 @@ private struct GeneralSettings: View {
   let isAccessibilityGranted: Bool
   // Read from the system each time, never stored: the person can also change it in Login Items.
   @Binding var launchAtLogin: LaunchAtLogin
-  @State private var launchAtLoginProblem: String?
+  @Binding var launchAtLoginError: String?
+
+  private var launchAtLoginProblem: String? {
+    launchAtLoginError
+      ?? (launchAtLogin == .awaitingApproval
+        ? "Turn Slashie on in System Settings › General › Login Items to launch it at login." : nil)
+  }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 24) {
@@ -331,20 +340,12 @@ private struct GeneralSettings: View {
     .frame(maxWidth: .infinity, minHeight: 600, alignment: .topLeading)
     .background(Color(.neutralBg))
     .onAppear { readLaunchAtLogin(turningOn: false) }
-    // Coming back from System Settings › General › Login Items shows what was changed there.
-    .onReceive(
-      NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
-    ) { _ in
-      readLaunchAtLogin(turningOn: false)
-    }
   }
 
   private func readLaunchAtLogin(turningOn: Bool) {
     launchAtLogin = LaunchAtLogin(
       SMAppService.mainApp.status, after: launchAtLogin, turningOn: turningOn)
-    launchAtLoginProblem =
-      launchAtLogin == .awaitingApproval
-      ? "Turn Slashie on in System Settings › General › Login Items to launch it at login." : nil
+    launchAtLoginError = nil
   }
 
   private func setLaunchesAtLogin(_ isOn: Bool) {
@@ -358,8 +359,8 @@ private struct GeneralSettings: View {
     } catch {
       readLaunchAtLogin(turningOn: isOn)
       // Not approved in Login Items: register() throws, and the hint already says what to do.
-      if !isOn || launchAtLoginProblem == nil {
-        launchAtLoginProblem =
+      if !isOn || launchAtLogin != .awaitingApproval {
+        launchAtLoginError =
           "Couldn’t \(isOn ? "turn on" : "turn off") launch at login: \(error.localizedDescription)"
       }
     }
