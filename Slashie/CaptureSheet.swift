@@ -148,7 +148,8 @@ struct CaptureSheet: View {
           .font(.bodySm)
           .foregroundStyle(Color(.onSurfaceVariant))
       } else {
-        list(maxHeight: 320) {
+        // With both lists full, the sheet still fits a 13-inch display's visible frame.
+        list(maxHeight: 240) {
           ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
             if index > 0 { Color(.outlineVariant).frame(height: 1) }
             self.row(row, at: index)
@@ -230,7 +231,7 @@ struct CaptureSheet: View {
         if let open = session.profiles.first(where: { $0.target == profile }) {
           if let tabs = open.tabs {
             let listings = TabListing.listings(tabs, savingTo: picked)
-            list(maxHeight: 240) {
+            list(maxHeight: 200) {
               ForEach(Array(zip(tabs, listings).enumerated()), id: \.offset) { index, tab in
                 if index > 0 { Color(.outlineVariant).frame(height: 1) }
                 tabRow(tab.0, listing: tab.1, at: index)
@@ -254,7 +255,7 @@ struct CaptureSheet: View {
         }
         ForEach(session.notes, id: \.self) { note in
           VStack(alignment: .leading, spacing: 8) {
-            warning("\(note.browser.rawValue): \(note.message)")
+            warning(note.message)
             if let permission = note.permission {
               Button("Open System Settings") { PermissionHelper.open(permission) }
                 .buttonStyle(SecondaryButtonStyle())

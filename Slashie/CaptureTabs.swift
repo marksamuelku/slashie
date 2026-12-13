@@ -55,7 +55,8 @@ enum TabJoin {
   ///    leaves its whole group out.
   /// 4. A window whose active tab has no title is keyed by bounds and minimized state alone,
   ///    after the titled windows, against the candidates they didn't match by title. Its `name`
-  ///    would do as the title, but AppleScript cuts long ones short.
+  ///    would do as the title, but AppleScript cuts long ones short. When a titled window at its
+  ///    place found no candidate, its Accessibility window may be among them, so none pairs.
   /// 5. A window with no match is on another Space, in full screen, or its title changed between
   ///    the reads. In a browser of one profile it is that profile's; otherwise it is left out.
   static func profiles(
@@ -102,6 +103,7 @@ enum TabJoin {
     }
     var grouped = Set<Int>()
     var matchedByTitle = Set<Int>()
+    var unmatchedTitled: [ScriptWindow] = []
     // O(n²) over a browser's windows, fine for the few a person keeps open.
     for index in shown where !windows[index].activeTabTitle.isEmpty && !grouped.contains(index) {
       let window = windows[index]
@@ -114,6 +116,7 @@ enum TabJoin {
         shows(pool[$0].title, window.activeTabTitle)
       }
       matchedByTitle.formUnion(candidates)
+      if candidates.isEmpty { unmatchedTitled.append(window) }
       pair(group, candidates)
     }
     for index in shown where !grouped.contains(index) {
@@ -123,6 +126,14 @@ enum TabJoin {
           && windows[$0].isMinimized == window.isMinimized
       }
       grouped.formUnion(group)
+      guard
+        !unmatchedTitled.contains(where: {
+          $0.bounds == window.bounds && $0.isMinimized == window.isMinimized
+        })
+      else {
+        unmatched += group
+        continue
+      }
       pair(
         group, atPlace(window.bounds, window.isMinimized).filter { !matchedByTitle.contains($0) })
     }
@@ -198,9 +209,11 @@ enum BrowserNote: Hashable {
 
   var message: String {
     switch self {
-    case .needsAccessibility: "Telling profile windows apart needs Accessibility."
-    case .unreadableProfiles(_, needsFullDiskAccess: true):
-      "Slashie needs Full Disk Access to read this browser’s profiles."
+    // The spec's copy for these two doesn't name the browser, so the note starts with it.
+    case .needsAccessibility(let browser):
+      "\(browser.rawValue): Telling profile windows apart needs Accessibility."
+    case .unreadableProfiles(let browser, needsFullDiskAccess: true):
+      "\(browser.rawValue): Slashie needs Full Disk Access to read this browser’s profiles."
     case .unreadableProfiles(let browser, needsFullDiskAccess: false):
       "Couldn’t read \(browser.rawValue)’s profiles."
     case .unreadableTabs(let browser, let reason):
@@ -360,7 +373,8 @@ extension SessionTabs {
     }
     switch failures.first {
     case nil: return .read(windows)
-    case let error? where error.code == -1743: return .refused
+    // SBApplication.h documents the Apple event error number under ErrorNumber, not as the code.
+    case let error? where error.userInfo["ErrorNumber"] as? Int == -1743: return .refused
     case let error?:
       let reason = error.localizedDescription
       let sentence = reason.prefix(1).lowercased() + reason.dropFirst()

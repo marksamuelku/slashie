@@ -59,7 +59,9 @@ never listed under a guessed profile.
   of them pairs.
 - A window whose active tab has no title isn't matched by the window's `name`, which AppleScript
   cuts short (#190): it is keyed by bounds and minimized state alone, after the titled windows,
-  and pairs by window order with the windows at its place that no titled window matched.
+  and pairs by window order with the windows at its place that no titled window matched. When a
+  titled window at the same place found no match, its Accessibility window may be among those,
+  so the untitled windows there have no match either.
 
 ## What the person sees and does
 
@@ -138,7 +140,7 @@ A sheet at most 672 pt wide, titled "Capture Current Session" (`headline-md`) wi
   read and no Apple Events are sent to it. Refused with EPERM, it shows "Slashie needs Full Disk
   Access to read this browser’s profiles." with "Open System Settings", which opens the permission
   helper for Full Disk Access; otherwise "Couldn’t read <browser>’s profiles."
-- Each of these browser notes in the Tabs section starts with the browser's name
+- In the Tabs section, the Accessibility and Full Disk Access notes start with the browser's name
   ("Google Chrome: …"), since "this browser" alone doesn't say which.
 - Reading a browser's tabs fails another way: "Couldn’t read <browser>’s tabs: <reason>."
 

@@ -126,6 +126,14 @@ struct CaptureTabsTests {
         ]) == ["Default", "Profile 1", "Default"])
   }
 
+  @Test func `an untitled window has no match where a titled window at its place found none`() {
+    #expect(
+      Self.join(
+        [Self.script("Call"), Self.script("")],
+        [Self.accessibility("Call - Speaking", Self.acme), Self.accessibility("blank", Self.acme)])
+        == [nil, nil])
+  }
+
   @Test func `untitled windows sharing bounds pair by window order`() {
     #expect(
       Self.join(
