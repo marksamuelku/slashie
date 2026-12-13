@@ -190,4 +190,5 @@ isn't granted, or that has no window, gets no Apple Events. The others have thei
 over ScriptingBridge by process ID (bounds, minimized, mode, the active tab's title, every tab's
 title and URL) and through Accessibility (standard windows' titles and frames); a pure join
 places each window in a profile or leaves it out (`docs/specs/capture-session.md`). Saving merges
-the checked apps and tabs into the workspace and sets its profile when it has none.
+the checked apps and tabs into the workspace; a workspace with no profile takes the picked one
+only when a tab is saved into it.
