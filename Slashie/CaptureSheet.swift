@@ -148,7 +148,8 @@ struct CaptureSheet: View {
           .font(.bodySm)
           .foregroundStyle(Color(.onSurfaceVariant))
       } else {
-        // With both lists full, the sheet still fits a 13-inch display's visible frame.
+        // Capped so the sheet with both lists full, about 850 pt by estimate, fits a 13-inch
+        // display's visible frame.
         list(maxHeight: 240) {
           ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
             if index > 0 { Color(.outlineVariant).frame(height: 1) }
