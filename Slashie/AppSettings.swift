@@ -20,7 +20,8 @@ final class AppSettings {
   var quickSwitcherHotkey: Hotkey? {
     didSet { save() }
   }
-  /// Set once onboarding is finished, skipped or closed; it doesn't show at launch again.
+  /// Set once onboarding is finished, skipped or closed, or once a launch finds the workspaces
+  /// file unreadable or holding a workspace; onboarding doesn't show at launch again.
   var onboardingCompleted: Bool {
     didSet { save() }
   }
