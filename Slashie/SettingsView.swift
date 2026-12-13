@@ -216,6 +216,7 @@ private struct UnreadableRow: View {
         Button("Open System Settings") {
           PermissionHelper.open(.fullDiskAccess)
         }
+        .buttonStyle(SecondaryButtonStyle())
       }
     }
     .padding(16)
