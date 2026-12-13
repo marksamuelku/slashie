@@ -29,7 +29,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.marksamuelku.Slashie
-        INFOPLIST_KEY_NSAppleEventsUsageDescription: Slashie opens a workspace’s tabs in a new browser window.
+        INFOPLIST_KEY_NSAppleEventsUsageDescription: Slashie opens a workspace’s tabs in a new browser window, and reads the open tabs when you capture a session.
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Slashie
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity

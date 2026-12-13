@@ -91,10 +91,14 @@ enum CapturedWindow: Hashable {
 }
 
 extension Workspace {
-  /// A new workspace holding the captured apps in one group.
-  init(name: String, capturing apps: [CapturedApp], savesFrames: Bool) {
+  /// A new workspace holding the captured apps and tabs in one group, opening its tabs in
+  /// `profile`.
+  init(
+    name: String, capturing apps: [CapturedApp], tabs: [CapturedTab], profile: BrowserTarget?,
+    savesFrames: Bool
+  ) {
     self.init(name: name, icon: "briefcase")
-    addCapture(apps, to: groups[0].id, savesFrames: savesFrames)
+    addCapture(apps, tabs: tabs, profile: profile, to: groups[0].id, savesFrames: savesFrames)
   }
 
   func lists(_ url: URL) -> Bool {
@@ -103,8 +107,14 @@ extension Workspace {
 
   /// Adds the apps this workspace doesn't list yet to the end of `group`, with no documents and no
   /// note. An app it already lists keeps its place and gets the frame read, when one was; with
-  /// `savesFrames` off no frame is saved or changed. Nothing is removed.
-  mutating func addCapture(_ captured: [CapturedApp], to group: LaunchGroup.ID, savesFrames: Bool) {
+  /// `savesFrames` off no frame is saved or changed. Then the tabs whose URL it doesn't have yet,
+  /// titled on one line as Add Tab does; one Add Tab would refuse is skipped. A workspace with no
+  /// profile takes `profile`; one with a profile keeps it. Nothing is removed.
+  mutating func addCapture(
+    _ captured: [CapturedApp], tabs: [CapturedTab], profile: BrowserTarget?,
+    to group: LaunchGroup.ID, savesFrames: Bool
+  ) {
+    browserProfile = browserProfile ?? profile
     for app in captured {
       let frame = savesFrames ? app.window.frame : nil
       guard lists(app.url) else {
@@ -116,6 +126,14 @@ extension Workspace {
         listed.frame = frame
         updateItem(item.id) { $0.kind = .app(listed) }
       }
+    }
+    for tab in tabs {
+      guard let url = TabItem.validatedURL(tab.address),
+        !self.tabs.contains(where: { $0.tab.url == url })
+      else { continue }
+      add(
+        [Item(kind: .tab(TabItem(title: TabItem.validatedTitle(tab.title, for: url), url: url)))],
+        to: group)
     }
   }
 }
