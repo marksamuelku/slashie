@@ -6,13 +6,9 @@ struct SlashieApp: App {
   @State private var hub: Hub
   @FocusedValue(\.isHubWindow) private var isHubWindow
   @Environment(\.openWindow) private var openWindow
+  @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
   /// Decided once at launch: the welcome window opens in place of the hub.
   private let showsOnboarding: Bool
-  // A test run hosts the tests in the app: it never checks for updates or asks to.
-  private let updaterController = SPUStandardUpdaterController(
-    startingUpdater: ProcessInfo.processInfo.environment["XCTestBundlePath"] == nil,
-    updaterDelegate: nil, userDriverDelegate: nil
-  )
 
   init() {
     let store = WorkspaceStore()
@@ -49,7 +45,7 @@ struct SlashieApp: App {
     .defaultLaunchBehavior(showsOnboarding ? .suppressed : .automatic)
     .commands {
       CommandGroup(after: .appInfo) {
-        CheckForUpdatesButton(updater: updaterController.updater)
+        CheckForUpdatesButton(updater: appDelegate.updaterController.updater)
       }
       // Each opens the hub first: with it closed, the sheet would wait unseen and keep both
       // items disabled until the hub came back.
@@ -144,6 +140,20 @@ struct SlashieApp: App {
       MenuBarLabel(hub: hub, settings: hub.settings)
     }
     .menuBarExtraStyle(.window)
+  }
+}
+
+@MainActor private final class AppDelegate: NSObject, NSApplicationDelegate {
+  let updaterController = SPUStandardUpdaterController(
+    startingUpdater: false, updaterDelegate: nil, userDriverDelegate: nil)
+
+  // Started any earlier, Sparkle's "check automatically?" prompt opens before the launch window
+  // and SwiftUI then opens neither the hub nor onboarding. A test run hosts the tests in the app:
+  // it never checks for updates or asks to.
+  func applicationDidFinishLaunching(_ notification: Notification) {
+    if ProcessInfo.processInfo.environment["XCTestBundlePath"] == nil {
+      updaterController.startUpdater()
+    }
   }
 }
 
