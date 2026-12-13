@@ -32,6 +32,7 @@ that adds one moves it from planned to real.
 | Window layout | `Slashie/WindowLayout.swift`, `Slashie/WindowLayoutCard.swift` | the connected displays, where a saved window frame goes (a pure placement function), reading and setting apps' front windows through Accessibility, and the inspector's Window Layout card |
 | Session capture | `Slashie/Capture.swift`, `Slashie/CaptureSheet.swift` | reading the running apps and their front windows, which apps are listed and checked and how a capture merges into a workspace (pure functions), and the Capture Current Session sheet |
 | Switch behavior | `Slashie/SwitchBehavior.swift`, `Slashie/SwitchBehaviorCard.swift` | keep, hide or quit others; which running apps opening a workspace hides or quits, and which browser profile windows it minimizes or closes (pure functions); the inspector's "When Opening This Workspace" card and the Accessibility note it shares with Settings |
+| Updates | `Slashie/SlashieApp.swift`, `project.yml` | Sparkle 2's updater, started at launch except in a test run, the app menu's "Check for Updates…", and the feed URL and public EdDSA key in `Info.plist` |
 | Permission helper | `Slashie/PermissionHelper.swift` | the panel beside System Settings that Slashie is dragged from into a permission's list, and each permission's pane, copy and grant check |
 | Tests | `SlashieTests/` | Swift Testing tests, hosted in the app |
 | Build | `project.yml`, `Makefile` | the Xcode project spec and the one-word commands |
@@ -77,6 +78,11 @@ A test run uses a temporary file beside the temporary workspaces file.
 Planned in the settings file: onboarding done. The
 specs for the planned features are in `docs/specs/`.
 
+Sparkle keeps its own state (`SUHasLaunchedBefore`, `SUEnableAutomaticChecks`,
+`SULastCheckTime`) in user defaults, under the bundle ID. User defaults ignore a throwaway home,
+so Debug builds use their own bundle ID, `dev.marksamuelku.Slashie.debug`, and never read or
+change the installed app's update settings.
+
 Browser profiles are read, never written, from each Chromium browser's `Local State` JSON file
 under `~/Library/Application Support/` (`profile.info_cache` maps each profile directory to its
 name and signed-in account). A profile is identified by its directory (`Default`, `Profile 2`),
@@ -86,8 +92,12 @@ asks for it, not an ordinary file-mode one (`docs/decisions/0003-full-disk-acces
 
 ## External services
 
-None. Planned: Sparkle's appcast on GitHub Pages and release downloads from GitHub Releases, for
-in-app updates; a Homebrew tap for installs. Nothing else leaves the Mac.
+Sparkle 2 (Swift Package Manager, pinned in `project.yml`) checks for updates against
+`appcast.xml` on the latest GitHub release of `marksamuelku/slashie`
+(`docs/decisions/0011-appcast-on-github-releases.md`), and downloads the update it
+names from that release. Until a release has uploaded `appcast.xml`, a check ends in Sparkle's
+own error. Sparkle installs an update only if its EdDSA signature matches `SUPublicEDKey`.
+Planned: a Homebrew tap for installs. Nothing else leaves the Mac.
 
 ## Flows
 
