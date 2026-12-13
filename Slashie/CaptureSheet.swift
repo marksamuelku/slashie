@@ -315,6 +315,8 @@ struct CaptureSheet: View {
     savesFrames = true
     rows = nil
     session = nil
+    // Checks left from the last scan would keep Create enabled while there is nothing to save.
+    checkedTabs = []
     async let tabs = SessionTabs.read()
     rows = await CapturedApp.readSession().map { Row(app: $0, isChecked: $0.isCheckedByDefault) }
     browsers = ChromiumBrowser.detectInstalled()
