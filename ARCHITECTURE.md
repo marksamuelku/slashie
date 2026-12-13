@@ -30,7 +30,7 @@ that adds one moves it from planned to real.
 | Quick switcher | `Slashie/QuickSwitcher.swift`, `Slashie/QuickSwitcherPanel.swift` | the results for a query and how the selection moves (pure functions), and the floating panel its hotkey or ⌘K in the hub shows: non-activating, so it takes the keys while the app the person was in stays frontmost |
 | Menu bar popover | `Slashie/MenuBarPopover.swift` | the menu bar item, with the active workspace's name when Settings turns it on, and its window: the workspaces, filtered, each with its Open button |
 | Window layout | `Slashie/WindowLayout.swift`, `Slashie/WindowLayoutCard.swift` | the connected displays, where a saved window frame goes (a pure placement function), reading and setting apps' front windows through Accessibility, and the inspector's Window Layout card |
-| Session capture | `Slashie/Capture.swift`, `Slashie/CaptureSheet.swift` | reading the running apps and their front windows, which apps are listed and checked and how a capture merges into a workspace (pure functions), and the Capture Current Session sheet |
+| Session capture | `Slashie/Capture.swift`, `Slashie/CaptureTabs.swift`, `Slashie/CaptureSheet.swift` | reading the running apps and their front windows, and each running Chromium browser's tabs by profile: its windows over Apple Events (ScriptingBridge, by process ID) joined to its Accessibility windows, whose titles name the profile (`docs/decisions/0010-chromium-tabs-per-profile-window.md`); which apps and tabs are listed and checked, the join, and how a capture merges into a workspace (pure functions); and the Capture Current Session sheet |
 | Switch behavior | `Slashie/SwitchBehavior.swift`, `Slashie/SwitchBehaviorCard.swift` | keep, hide or quit others; which running apps opening a workspace hides or quits, and which browser profile windows it minimizes or closes (pure functions); the inspector's "When Opening This Workspace" card and the Accessibility note it shares with Settings |
 | Onboarding | `Slashie/Onboarding.swift`, `Slashie/OnboardingView.swift` | whether the welcome window shows at launch, the Full Disk Access row's state and the detected profile rows (pure functions), and the three-step window |
 | Updates | `Slashie/SlashieApp.swift`, `project.yml` | Sparkle 2's updater, started at launch except in a test run, the app menu's "Check for Updates…", and the feed URL and public EdDSA key in `Info.plist` |
@@ -38,8 +38,6 @@ that adds one moves it from planned to real.
 | Tests | `SlashieTests/` | Swift Testing tests, hosted in the app |
 | Build | `project.yml`, `Makefile` | the Xcode project spec and the one-word commands |
 | Mockups | `docs/design/mockups/` | HTML prototypes of the eight v1 screens (reference only) |
-
-Planned: capturing browser tabs.
 
 ## Data
 
@@ -183,3 +181,13 @@ and to nothing when the name is shared or the profiles can't be read
 whose title marks it private or Guest (Incognito, Guest, InPrivate, Safari Private) belongs to
 nothing. The
 browser keeps running.
+
+Capture: the capture sheet reads the running apps and, alongside, each running Chromium browser
+off the main actor, since the first read waits on macOS's Automation prompt. Only the browser
+process started without `--user-data-dir` is read, its arguments taken from `sysctl`. A browser
+whose `Local State` is missing or refused, or that knows several profiles while Accessibility
+isn't granted, or that has no window, gets no Apple Events. The others have their windows read
+over ScriptingBridge by process ID (bounds, minimized, mode, the active tab's title, every tab's
+title and URL) and through Accessibility (standard windows' titles and frames); a pure join
+places each window in a profile or leaves it out (`docs/specs/capture-session.md`). Saving merges
+the checked apps and tabs into the workspace and sets its profile when it has none.

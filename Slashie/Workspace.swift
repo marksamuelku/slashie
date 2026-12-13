@@ -225,22 +225,10 @@ struct AppItem: Codable, Hashable {
   /// The front window's saved frame; nil until a layout is saved.
   var frame: WindowFrame?
 
-  /// Appends a web URL unless `opens` already lists the same page: an empty path and "/" are one
-  /// page (`example.com` and `example.com/`), and so are schemes and hosts that differ only in
-  /// case (`HTTPS://EXAMPLE.com`) or by a host's trailing dot (`example.com.`); any other
-  /// difference is another.
+  /// Appends a web URL unless `opens` already lists the same page (`URL.webPage`).
   /// Returns the URL already listed, as `opens` spells it, or nil when `url` was appended.
   mutating func addWebURL(_ url: URL) -> URL? {
-    func page(_ url: URL) -> URLComponents? {
-      guard var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
-      if parts.path.isEmpty { parts.path = "/" }
-      parts.scheme = parts.scheme?.lowercased()
-      if let host = parts.encodedHost?.lowercased() {
-        parts.encodedHost = host.hasSuffix(".") ? String(host.dropLast()) : host
-      }
-      return parts
-    }
-    if let listed = opens.first(where: { page($0) == page(url) }) { return listed }
+    if let listed = opens.first(where: { $0.webPage == url.webPage }) { return listed }
     opens.append(url)
     return nil
   }
@@ -269,6 +257,22 @@ struct WindowFrame: Codable, Hashable {
   struct Size: Codable, Hashable {
     var width: Double
     var height: Double
+  }
+}
+
+extension URL {
+  /// Equal for two URLs of one web page: an empty path and "/" are one page (`example.com` and
+  /// `example.com/`), and so are schemes and hosts that differ only in case
+  /// (`HTTPS://EXAMPLE.com`) or by a host's trailing dot (`example.com.`); any other difference is
+  /// another.
+  var webPage: URLComponents? {
+    guard var parts = URLComponents(url: self, resolvingAgainstBaseURL: false) else { return nil }
+    if parts.path.isEmpty { parts.path = "/" }
+    parts.scheme = parts.scheme?.lowercased()
+    if let host = parts.encodedHost?.lowercased() {
+      parts.encodedHost = host.hasSuffix(".") ? String(host.dropLast()) : host
+    }
+    return parts
   }
 }
 

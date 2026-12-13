@@ -72,7 +72,7 @@ struct CaptureTests {
       capturing: [
         Self.captured("Notes", .shown(title: "", frame: Self.frame(x: 0))),
         Self.captured("Slack", .unread),
-      ], savesFrames: true)
+      ], tabs: [], profile: nil, savesFrames: true)
 
     #expect(workspace.icon == "briefcase")
     #expect(workspace.groups.count == 1)
@@ -99,7 +99,8 @@ struct CaptureTests {
     ]
 
     workspace.addCapture(
-      [Self.captured("Notes", window)], to: workspace.groups[1].id, savesFrames: savesFrames)
+      [Self.captured("Notes", window)], tabs: [], profile: nil, to: workspace.groups[1].id,
+      savesFrames: savesFrames)
 
     #expect(workspace.groups.map { Self.apps($0).map(\.name) } == [["Mail", "Notes"], ["Pages"]])
     #expect(workspace.groups[0].items[1].id == notes.id)
@@ -121,9 +122,85 @@ struct CaptureTests {
       [
         Self.captured("Notes", .shown(title: "", frame: Self.frame(x: 640))),
         Self.captured("Notes", .shown(title: "", frame: Self.frame(x: 640))),
-      ], to: workspace.groups[1].id, savesFrames: savesFrames)
+      ], tabs: [], profile: nil, to: workspace.groups[1].id, savesFrames: savesFrames)
 
     #expect(workspace.groups.map { Self.apps($0).map(\.name) } == [["Mail"], ["Pages", "Notes"]])
     #expect(Self.apps(workspace.groups[1])[1].frame == frame)
+  }
+
+  private static let acme = BrowserTarget.chromium(.chrome, profileDirectory: "Default")
+
+  private static func tabs(_ group: LaunchGroup) -> [TabItem] { group.tabs.map(\.tab) }
+
+  @Test func `a new workspace holds the checked tabs after the apps and opens them in the profile`()
+  {
+    let workspace = Workspace(
+      name: "Acme", capturing: [Self.captured("Notes")],
+      tabs: [
+        CapturedTab(title: "Plan\n  Q3", address: "https://example.com/plan"),
+        CapturedTab(title: "", address: "https://example.com/board"),
+      ], profile: Self.acme, savesFrames: true)
+
+    #expect(workspace.browserProfile == Self.acme)
+    #expect(workspace.groups.count == 1)
+    #expect(workspace.groups[0].items.count == 3)
+    #expect(
+      Self.tabs(workspace.groups[0]) == [
+        TabItem(title: "Plan Q3", url: URL(string: "https://example.com/plan")!),
+        TabItem(title: "example.com/board", url: URL(string: "https://example.com/board")!),
+      ])
+  }
+
+  @Test func `a captured tab the workspace has, or Add Tab would refuse, is skipped`() {
+    var workspace = Workspace(name: "Acme", icon: "house")
+    workspace.groups = [
+      LaunchGroup(
+        name: "Main",
+        items: [
+          Item(
+            kind: .tab(TabItem(title: "Plan", url: URL(string: "https://example.com/plan")!))),
+          Item(kind: .tab(TabItem(title: "Home", url: URL(string: "https://example.com")!))),
+        ]),
+      LaunchGroup(name: "Reading"),
+    ]
+
+    workspace.addCapture(
+      [],
+      tabs: [
+        CapturedTab(title: "Plan again", address: "https://example.com/plan"),
+        CapturedTab(title: "Home", address: "https://example.com/"),
+        CapturedTab(title: "Settings", address: "chrome://settings"),
+        CapturedTab(title: "Docs", address: "https://example.com/docs"),
+        CapturedTab(title: "Docs twice", address: "https://example.com/docs"),
+      ], profile: nil, to: workspace.groups[1].id, savesFrames: true)
+
+    #expect(Self.tabs(workspace.groups[0]).map(\.title) == ["Plan", "Home"])
+    #expect(Self.tabs(workspace.groups[1]).map(\.title) == ["Docs"])
+  }
+
+  @Test(arguments: [
+    // The workspace's profile, the one picked, whether a tab is saved, the profile it ends with.
+    (nil as BrowserTarget?, acme as BrowserTarget?, true, acme as BrowserTarget?),
+    (nil, acme, false, nil),
+    (BrowserTarget.safari, acme, true, .safari),
+    (acme, nil, true, acme),
+  ])
+  func `an existing workspace takes the picked profile only when it has none and gets a tab`(
+    saved: BrowserTarget?, picked: BrowserTarget?, savesTab: Bool, expected: BrowserTarget?
+  ) {
+    var workspace = Workspace(name: "Acme", icon: "house", browserProfile: saved)
+
+    workspace.addCapture(
+      [], tabs: savesTab ? [CapturedTab(title: "Docs", address: "https://example.com/docs")] : [],
+      profile: picked, to: workspace.groups[0].id, savesFrames: true)
+
+    #expect(workspace.browserProfile == expected)
+  }
+
+  @Test func `a new workspace takes the picked profile even with no tab`() {
+    let workspace = Workspace(
+      name: "Acme", capturing: [Self.captured("Notes")], tabs: [], profile: Self.acme,
+      savesFrames: true)
+    #expect(workspace.browserProfile == Self.acme)
   }
 }

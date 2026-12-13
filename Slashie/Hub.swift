@@ -559,10 +559,12 @@ final class Hub {
 
   /// Merges a capture into the workspace `id` and selects it.
   func addCapture(
-    _ apps: [CapturedApp], to id: Workspace.ID, group: LaunchGroup.ID, savesFrames: Bool
+    _ apps: [CapturedApp], tabs: [CapturedTab], profile: BrowserTarget?, to id: Workspace.ID,
+    group: LaunchGroup.ID, savesFrames: Bool
   ) {
     guard let index = store.workspaces.firstIndex(where: { $0.id == id }) else { return }
-    store.workspaces[index].addCapture(apps, to: group, savesFrames: savesFrames)
+    store.workspaces[index].addCapture(
+      apps, tabs: tabs, profile: profile, to: group, savesFrames: savesFrames)
     selection = id
   }
 

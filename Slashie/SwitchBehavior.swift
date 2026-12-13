@@ -83,11 +83,7 @@ enum SwitchBehavior: String, Codable, CaseIterable {
     if browserBundleIdentifier == BrowserTarget.safariBundleIdentifier {
       return title.hasSuffix(", Private Browsing") ? nil : .safari
     }
-    guard
-      ![" (Incognito)", " (Guest)", " (InPrivate)", " (Private)"].contains(where: {
-        title.hasSuffix($0)
-      })
-    else { return nil }
+    guard !isPrivate(chromiumWindowTitled: title) else { return nil }
     guard
       let detected = browsers.first(where: {
         $0.browser.bundleIdentifier == browserBundleIdentifier
@@ -101,6 +97,11 @@ enum SwitchBehavior: String, Codable, CaseIterable {
       : profiles.filter { title.hasSuffix("\(ending) - \($0.name)") }
     guard owners.count == 1 else { return nil }
     return .chromium(detected.browser, profileDirectory: owners[0].directory)
+  }
+
+  /// Whether a Chromium window's title ends in a private or Guest mark.
+  static func isPrivate(chromiumWindowTitled title: String) -> Bool {
+    [" (Incognito)", " (Guest)", " (InPrivate)", " (Private)"].contains { title.hasSuffix($0) }
   }
 
   /// Minimizes (hide) or closes (quit) the windows of the running browsers that belong to
