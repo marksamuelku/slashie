@@ -41,7 +41,9 @@ The one place kit skills and agents read project facts from. Change a fact here,
 - **Native QA:** `/agent-kit:qa` runs with these replacements, because the app has no dev server
   and no browser surface. Everything else in the skill (rounds, fixes, verdict, PR body) holds.
   - Preflight's browser check and step 1's dev server don't apply. Instead, in the worktree, run
-    `make build`, make a throwaway home (`mktemp -d`), and launch that build with it:
+    `make build`, make a throwaway home (`mktemp -d`), write `{"onboardingCompleted": true}` to
+    its `Library/Application Support/Slashie/settings.json` so onboarding doesn't show (skip
+    that when QA tests onboarding itself), and launch that build with it:
     `open -n -g --env CFFIXED_USER_HOME=<tmp> .build/DerivedData/Build/Products/Debug/Slashie.app`
     (light appearance: add `--args -NSRequiresAquaSystemAppearance YES`). `-g` keeps it behind the
     person's own apps. Note the new PID; quit only that PID when QA ends.
