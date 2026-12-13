@@ -83,7 +83,10 @@ struct CaptureSheet: View {
           ForEach(hub.store.workspaces) { Text(verbatim: $0.name).tag(Optional($0.id)) }
         }
         .labelsHidden()
-        .onChange(of: saveTo) { group = nil }
+        .onChange(of: saveTo) {
+          group = nil
+          hub.capture?.saveTo = saveTo
+        }
       }
       if let picked {
         if picked.groups.count > 1 {

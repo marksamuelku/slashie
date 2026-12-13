@@ -6,6 +6,8 @@ struct SlashieApp: App {
   @State private var hub: Hub
   @FocusedValue(\.isHubWindow) private var isHubWindow
   @Environment(\.openWindow) private var openWindow
+  /// Decided once at launch: the welcome window opens in place of the hub.
+  private let showsOnboarding: Bool
   // A test run hosts the tests in the app: it never checks for updates or asks to.
   private let updaterController = SPUStandardUpdaterController(
     startingUpdater: ProcessInfo.processInfo.environment["XCTestBundlePath"] == nil,
@@ -14,8 +16,23 @@ struct SlashieApp: App {
 
   init() {
     let store = WorkspaceStore()
-    _hub = State(
-      initialValue: Hub(store: store, settings: AppSettings(workspaces: store.workspaces)))
+    let settings = AppSettings(workspaces: store.workspaces)
+    showsOnboarding = Onboarding.shows(
+      completed: settings.onboardingCompleted, workspaces: store.workspaces,
+      storeProblem: store.problem,
+      isTestRun: ProcessInfo.processInfo.environment["XCTestBundlePath"] != nil)
+    // A hub restored from the last quit opens in place of onboarding: restoration wins over both
+    // scenes' launch behaviors, and the hub's restorationBehavior doesn't stop it. Registered,
+    // never saved, so it holds for this launch only.
+    if showsOnboarding {
+      UserDefaults.standard.register(defaults: ["ApplePersistenceIgnoreState": true])
+    }
+    // An unreadable file is kept aside, and a file with workspaces belongs to someone who used
+    // Slashie before: either way, a later launch with no workspaces mustn't show onboarding.
+    if !settings.onboardingCompleted, store.problem != nil || !store.workspaces.isEmpty {
+      settings.onboardingCompleted = true
+    }
+    _hub = State(initialValue: Hub(store: store, settings: settings))
   }
 
   var body: some Scene {
@@ -29,6 +46,7 @@ struct SlashieApp: App {
         }
         .focusedSceneValue(\.isHubWindow, true)
     }
+    .defaultLaunchBehavior(showsOnboarding ? .suppressed : .automatic)
     .commands {
       CommandGroup(after: .appInfo) {
         CheckForUpdatesButton(updater: updaterController.updater)
@@ -106,7 +124,17 @@ struct SlashieApp: App {
         }
         .disabled(!hub.canEditSelection)
       }
+      CommandGroup(after: .help) {
+        Button("Welcome to Slashie") { openWindow(id: "onboarding") }
+      }
     }
+    Window("Welcome to Slashie", id: "onboarding") {
+      OnboardingView(hub: hub)
+    }
+    .windowResizability(.contentSize)
+    .defaultLaunchBehavior(showsOnboarding ? .presented : .suppressed)
+    // Restored, a window reopened from Help would show again at a launch the rule says it shouldn't.
+    .restorationBehavior(.disabled)
     Settings {
       SettingsView(hub: hub)
     }

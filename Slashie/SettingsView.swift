@@ -205,20 +205,9 @@ private struct UnreadableRow: View {
           .font(.system(size: 14, weight: .semibold))
           .foregroundStyle(Color(.neutralText))
           .lineLimit(1)
-        Group {
-          switch failure {
-          case .needsFullDiskAccess:
-            Text("Slashie needs Full Disk Access to read this browser’s profiles.")
-          case .unexpectedFormat:
-            Text("Couldn’t read its profiles: its Local State file isn’t in the expected format.")
-          case .other(let reason):
-            Text(
-              "Couldn’t read its Local State file: \(reason). Check it in \((browser.localState.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath), then press Rescan Browsers."
-            )
-          }
-        }
-        .font(.system(size: 12))
-        .foregroundStyle(Color(.onSurfaceVariant))
+        Text(failure.note(for: browser))
+          .font(.system(size: 12))
+          .foregroundStyle(Color(.onSurfaceVariant))
       }
       Spacer()
       if failure == .needsFullDiskAccess {

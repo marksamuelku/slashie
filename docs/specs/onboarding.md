@@ -63,12 +63,14 @@ Mockup: `docs/design/mockups/onboarding.html`. Uses the permission helper (`DESI
 - A **Full Disk Access** row: the `lock.shield` symbol, "Full Disk Access", and the line "Reads
   your Chrome, Brave and Edge profiles, so tabs open in the right one." On the right, "Granted",
   "Grant Access" (opens the permission helper for Full Disk Access), or "Not Needed Yet" in
-  `on-surface-variant` when no Chromium browser has a profile on this Mac.
+  `on-surface-variant` when no installed Chromium browser has a `Local State` file on this Mac
+  (see **Full Disk Access state**).
 - Under the rows, in `body-sm`: "macOS asks before Slashie controls a browser, the first time it
   needs to."
 - A **Detected Browser Profiles** card: header "Detected Browser Profiles" with "<n> profiles
-  found" in `mono-sm`. One row per profile, "<browser> · <profile name>", with "Ready" and a check
-  mark in `success`. Safari is always listed, as "Safari · Default".
+  found" in `mono-sm`, counting every "Ready" row, Safari's included ("1 profile found" for
+  one). One row per profile, "<browser> · <profile name>", with "Ready" and a check mark in
+  `success`. Safari is always listed, as "Safari · Default".
   - A browser refused with EPERM shows one row, "<browser>", with "Needs Full Disk Access" and a
     warning symbol.
   - A browser whose profiles can't be read for another reason shows "<browser>" with "Couldn’t
@@ -86,8 +88,9 @@ Mockup: `docs/design/mockups/onboarding.html`. Uses the permission helper (`DESI
   - `plus.rectangle`, "New Workspace": "Name it and pick its apps." Opens the hub with the New
     Workspace sheet.
   - `camera.viewfinder`, "Capture Current Session": "Save the apps and tabs open now." Opens the
-    hub with the capture sheet.
-- Either card marks onboarding done and closes the window.
+    hub with the capture sheet, saving to a new workspace.
+- Either card marks onboarding done and closes the window. When another sheet is up in the hub, so
+  the hub can't take this one, the card brings the hub forward and the window stays.
 - "Finish Setup" marks it done, closes the window and opens the hub with no workspace.
 
 ### Skipping and closing
@@ -102,9 +105,11 @@ A pure function decides it at launch:
 - It shows when onboarding isn't marked done and the workspaces file loaded with no problem and no
   workspaces.
 - It never shows when the workspaces file couldn't be read: the file is kept aside and may hold
-  workspaces, and the hub's banner says so.
+  workspaces, and the hub's banner says so. That launch marks onboarding done, since the next one
+  finds no workspaces file.
 - It never shows when the workspaces file already holds a workspace, done or not: a person who
-  used Slashie before onboarding existed doesn't see it.
+  used Slashie before onboarding existed doesn't see it. That launch marks onboarding done, so it
+  doesn't show once they delete every workspace.
 - It never shows in a test run (the app hosting the tests).
 - Done is `onboardingCompleted` in `settings.json` (record 0008).
 - A QA build launched with a throwaway home has no settings file and no workspaces, so it shows
@@ -127,7 +132,8 @@ needs them apart.
 ## Data
 
 - `onboardingCompleted` in `settings.json`, a boolean, false when absent, true once onboarding is
-  finished or skipped.
+  finished or skipped, or once a launch finds the workspaces file unreadable or holding a
+  workspace.
 - Nothing in `workspaces.json`.
 
 ## Edge cases
