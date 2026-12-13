@@ -111,7 +111,8 @@ A sheet at most 672 pt wide, titled "Capture Current Session" (`headline-md`) wi
 - **Save window positions** checkbox, on by default, under the lists. Off, no frame is saved or
   changed.
 - Footer: "Cancel" and the primary "Create Workspace" (New Workspace) or "Update Workspace"
-  (existing). It is disabled when nothing is checked, or the new name is refused.
+  (existing). It is disabled while the session is being read, when nothing is checked, or when
+  the new name is refused.
 
 ### Defaults
 

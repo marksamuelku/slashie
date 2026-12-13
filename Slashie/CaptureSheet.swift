@@ -88,8 +88,10 @@ struct CaptureSheet: View {
         Button(saveTo == nil ? "Create Workspace" : "Update Workspace", action: save)
           .buttonStyle(PrimaryButtonStyle())
           .keyboardShortcut(.defaultAction)
+          // Until the whole session is read, checks and the profile can be left from the last scan.
           .disabled(
-            (rows?.contains(where: \.isChecked) != true && checkedTabs.isEmpty)
+            rows == nil || session == nil
+              || (rows?.contains(where: \.isChecked) != true && checkedTabs.isEmpty)
               || (saveTo == nil && refusal?.name == name))
       }
     }
