@@ -225,6 +225,17 @@ struct CaptureTabsTests {
     #expect(TabListing.listings(Array(tabs[5...]), savingTo: nil) == [.new, .new, .repeated])
   }
 
+  @Test(arguments: [
+    ("", "https://untitled.example.com/", "untitled.example.com"),
+    ("Plan\n Q3", "https://example.com/plan", "Plan Q3"),
+    ("", "chrome://newtab/", "chrome://newtab/"),
+  ])
+  func `a tab row's title is the saved title, else the address`(
+    title: String, address: String, expected: String
+  ) {
+    #expect(CapturedTab(title: title, address: address).displayTitle == expected)
+  }
+
   private static let chromeAcme = BrowserTarget.chromium(.chrome, profileDirectory: "Default")
   private static let edgeWork = BrowserTarget.chromium(.edge, profileDirectory: "Profile 1")
 

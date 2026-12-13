@@ -10,6 +10,13 @@ struct CapturedTab: Hashable {
   var title: String
   /// As the browser shows it; only one `TabItem.validatedURL` accepts can be saved.
   var address: String
+
+  /// The row's title: as saving would title it, the host for an untitled page; the address for
+  /// an untitled tab Add Tab would refuse.
+  var displayTitle: String {
+    if let url = TabItem.validatedURL(address) { return TabItem.validatedTitle(title, for: url) }
+    return title.oneLine.isEmpty ? address : title.oneLine
+  }
 }
 
 /// A browser window as its AppleScript reads it, front to back.
@@ -328,6 +335,11 @@ extension SessionTabs {
           }
         session.profiles += profiles.filter { open.contains($0.directory) }.map {
           OpenProfile(browser: browser, profile: $0, tabs: nil)
+        }
+        // Accessibility lists front to back, so the picker defaults to the profile whose
+        // Automation note applies, not to None.
+        if let front = open.first {
+          frontProfiles[pid] = .chromium(browser, profileDirectory: front)
         }
       case .failed(let reason):
         session.notes.append(.unreadableTabs(browser, reason: reason))

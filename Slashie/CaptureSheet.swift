@@ -50,31 +50,36 @@ struct CaptureSheet: View {
           .disabled(rows == nil || session == nil)
       }
 
-      destination
+      ScrollView {
+        VStack(alignment: .leading, spacing: 24) {
+          destination
 
-      VStack(alignment: .leading, spacing: 8) {
-        HStack(alignment: .firstTextBaseline) {
-          Text("Apps").font(.titleLg)
-          if let rows {
-            Text("\(rows.filter(\.isChecked).count) of \(rows.count) selected")
-              .font(.monoSm)
-              .foregroundStyle(Color(.onSurfaceVariant))
+          VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+              Text("Apps").font(.titleLg)
+              if let rows {
+                Text("\(rows.filter(\.isChecked).count) of \(rows.count) selected")
+                  .font(.monoSm)
+                  .foregroundStyle(Color(.onSurfaceVariant))
+              }
+            }
+            apps
           }
-        }
-        apps
-      }
 
-      VStack(alignment: .leading, spacing: 8) {
-        HStack(alignment: .firstTextBaseline) {
-          Text("Tabs").font(.titleLg)
-          Spacer()
-          if session != nil { profilePicker }
-        }
-        tabsList
-      }
+          VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+              Text("Tabs").font(.titleLg)
+              Spacer()
+              if session != nil { profilePicker }
+            }
+            tabsList
+          }
 
-      Toggle("Save window positions", isOn: $savesFrames)
-        .toggleStyle(.checkbox)
+          Toggle("Save window positions", isOn: $savesFrames)
+            .toggleStyle(.checkbox)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+      }
 
       HStack {
         Spacer()
@@ -89,7 +94,9 @@ struct CaptureSheet: View {
       }
     }
     .padding(24)
-    .frame(width: 672)
+    // A fixed height, the hub's smallest: a sheet that grew after the scan stayed where it was
+    // presented and ran off the bottom of a 13-inch screen, buttons and all.
+    .frame(width: 672, height: 520)
     .background(Color(.neutralBg))
     .task { await scan() }
   }
@@ -148,9 +155,7 @@ struct CaptureSheet: View {
           .font(.bodySm)
           .foregroundStyle(Color(.onSurfaceVariant))
       } else {
-        // Capped so the sheet with both lists full, about 850 pt by estimate, fits a 13-inch
-        // display's visible frame.
-        list(maxHeight: 240) {
+        list {
           ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
             if index > 0 { Color(.outlineVariant).frame(height: 1) }
             self.row(row, at: index)
@@ -192,14 +197,10 @@ struct CaptureSheet: View {
     .padding(12)
   }
 
-  private func list(maxHeight: CGFloat, @ViewBuilder rows: () -> some View) -> some View {
-    ScrollView {
-      VStack(spacing: 0) { rows() }
-    }
-    .frame(maxHeight: maxHeight)
-    .fixedSize(horizontal: false, vertical: true)
-    .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 6))
-    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(.outlineVariant)))
+  private func list(@ViewBuilder rows: () -> some View) -> some View {
+    VStack(spacing: 0) { rows() }
+      .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 6))
+      .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(.outlineVariant)))
   }
 
   /// Fixed to the workspace's own profile when it has one: a workspace has one profile, and
@@ -232,7 +233,7 @@ struct CaptureSheet: View {
         if let open = session.profiles.first(where: { $0.target == profile }) {
           if let tabs = open.tabs {
             let listings = TabListing.listings(tabs, savingTo: picked)
-            list(maxHeight: 200) {
+            list {
               ForEach(Array(zip(tabs, listings).enumerated()), id: \.offset) { index, tab in
                 if index > 0 { Color(.outlineVariant).frame(height: 1) }
                 tabRow(tab.0, listing: tab.1, at: index)
@@ -278,7 +279,7 @@ struct CaptureSheet: View {
   private func tabRow(_ tab: CapturedTab, listing: TabListing, at index: Int) -> some View {
     HStack(spacing: 8) {
       VStack(alignment: .leading, spacing: 2) {
-        Text(verbatim: tab.title.oneLine).font(.titleMd).lineLimit(1)
+        Text(verbatim: tab.displayTitle).font(.titleMd).lineLimit(1)
         Text(verbatim: tab.address)
           .font(.monoSm)
           .foregroundStyle(Color(.onSurfaceVariant))
@@ -294,7 +295,7 @@ struct CaptureSheet: View {
         EmptyView()
       }
       Toggle(
-        tab.title.oneLine,
+        tab.displayTitle,
         isOn: Binding(
           get: { checkedTabs.contains(index) },
           set: { isChecked in
