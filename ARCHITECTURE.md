@@ -37,6 +37,7 @@ that adds one moves it from planned to real.
 | Permission helper | `Slashie/PermissionHelper.swift` | the panel beside System Settings that Slashie is dragged from into a permission's list, and each permission's pane, copy and grant check |
 | Tests | `SlashieTests/` | Swift Testing tests, hosted in the app |
 | Build | `project.yml`, `Makefile` | the Xcode project spec and the one-word commands |
+| Release | `.github/workflows/release.yml`, `.github/release-requirement.txt`, `docs/releasing.md` | turning a pushed tag `v<version>` into a signed GitHub release with the zip and `appcast.xml`, checked against the pinned designated requirement |
 | Mockups | `docs/design/mockups/` | HTML prototypes of the eight v1 screens (reference only) |
 
 Planned: capturing browser tabs.
@@ -98,6 +99,9 @@ Sparkle 2 (Swift Package Manager, pinned in `project.yml`) checks for updates ag
 (`docs/decisions/0011-appcast-on-github-releases.md`), and downloads the update it
 names from that release. Until a release has uploaded `appcast.xml`, a check ends in Sparkle's
 own error. Sparkle installs an update only if its EdDSA signature matches `SUPublicEDKey`.
+The release workflow publishes both: it builds on a pushed tag, re-signs with the stable
+certificate, and signs the zip into the appcast with the private EdDSA key
+(`docs/releasing.md`).
 Planned: a Homebrew tap for installs. Nothing else leaves the Mac.
 
 ## Flows

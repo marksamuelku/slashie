@@ -1,0 +1,31 @@
+# 0012. Number each release build by its commit count
+
+- **Date:** 2026-12-13
+- **Status:** accepted
+
+## Context
+
+Sparkle orders updates by `CFBundleVersion`, the build number, and offers an update only when the
+feed's is higher than the running copy's. Every shipped copy keeps comparing against the next
+release, so the numbering can never go down once a release is out. The release workflow (#135)
+sets the version from the tag, `v0.2.0` to `0.2.0`, and needs a build number to go with it.
+
+## Decision
+
+The build number is the number of commits in the tagged commit's history
+(`git rev-list --count`). Releases are tagged on `main`, so each one counts more commits than the
+last.
+
+Rejected:
+
+- **The version string itself**: `0.2.0-rc.1` isn't the integers macOS expects in
+  `CFBundleVersion`, and stripping the suffix gives a pre-release and its final release the same
+  number.
+- **The workflow's run number**: it counts runs, not releases, and starts again at 1 if the
+  workflow is renamed or recreated, which would stop every update.
+
+## Consequences
+
+- A tag on a commit that isn't on `main` can count fewer commits than the last release. Its
+  build then never reaches anyone already on that release.
+- A history rewrite on `main` that drops commits lowers the count. Don't.
