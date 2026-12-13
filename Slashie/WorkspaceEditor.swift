@@ -266,7 +266,7 @@ struct WorkspaceEditor: View {
       Spacer()
       HStack(spacing: 8) {
         Button("Duplicate") { hub.duplicate(workspace) }
-          .controlSize(.large)
+          .buttonStyle(SecondaryButtonStyle())
           .fixedSize()
         Button("Open Workspace", systemImage: "arrow.up.forward.app") { hub.open(workspace) }
           .buttonStyle(PrimaryButtonStyle())

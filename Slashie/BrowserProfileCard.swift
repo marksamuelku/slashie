@@ -42,7 +42,7 @@ struct BrowserProfileCard: View {
           // Only where Settings explains the line: it shows unreadable browsers, nothing else.
           if warning.isExplainedInSettings {
             SettingsLink { Text("Show in Settings") }
-              .font(.bodySm)
+              .buttonStyle(SecondaryButtonStyle())
           }
         }
       }

@@ -54,8 +54,8 @@ private struct BrowserProfilesSettings: View {
           browsers = ChromiumBrowser.detectInstalled()
         } label: {
           Label("Rescan Browsers", systemImage: "arrow.clockwise")
-            .font(.system(size: 13, weight: .semibold))
         }
+        .buttonStyle(SecondaryButtonStyle())
       }
 
       ScrollView {
