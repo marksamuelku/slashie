@@ -67,8 +67,9 @@ Mockup: `docs/design/mockups/onboarding.html`. Uses the permission helper (`DESI
 - Under the rows, in `body-sm`: "macOS asks before Slashie controls a browser, the first time it
   needs to."
 - A **Detected Browser Profiles** card: header "Detected Browser Profiles" with "<n> profiles
-  found" in `mono-sm`. One row per profile, "<browser> · <profile name>", with "Ready" and a check
-  mark in `success`. Safari is always listed, as "Safari · Default".
+  found" in `mono-sm`, counting every "Ready" row, Safari's included ("1 profile found" for
+  one). One row per profile, "<browser> · <profile name>", with "Ready" and a check mark in
+  `success`. Safari is always listed, as "Safari · Default".
   - A browser refused with EPERM shows one row, "<browser>", with "Needs Full Disk Access" and a
     warning symbol.
   - A browser whose profiles can't be read for another reason shows "<browser>" with "Couldn’t

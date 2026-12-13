@@ -37,7 +37,7 @@ struct OnboardingView: View {
       .frame(maxHeight: .infinity, alignment: .top)
       footer
     }
-    .frame(width: 720, height: 560)
+    .frame(width: 720, height: 640)
     .background(Color(.neutralBg))
     .onReceive(
       NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)
