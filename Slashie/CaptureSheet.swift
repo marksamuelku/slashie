@@ -335,11 +335,11 @@ struct CaptureSheet: View {
 
   private func save() {
     let checked = (rows ?? []).filter(\.isChecked).map(\.app)
-    let checkedTabs = tabs(of: profile).enumerated().filter { checkedTabs.contains($0.offset) }
+    let pickedTabs = tabs(of: profile).enumerated().filter { checkedTabs.contains($0.offset) }
       .map(\.element)
     if let picked {
       hub.addCapture(
-        checked, tabs: checkedTabs, profile: profile, to: picked.id,
+        checked, tabs: pickedTabs, profile: profile, to: picked.id,
         group: group ?? picked.groups[0].id, savesFrames: savesFrames)
       return dismiss()
     }
@@ -347,7 +347,7 @@ struct CaptureSheet: View {
     case .success(let name):
       hub.add(
         Workspace(
-          name: name, capturing: checked, tabs: checkedTabs, profile: profile,
+          name: name, capturing: checked, tabs: pickedTabs, profile: profile,
           savesFrames: savesFrames))
       dismiss()
     case .failure(let error):
