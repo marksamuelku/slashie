@@ -32,7 +32,7 @@ source gives a window's tabs and its profile:
   Automation permission for that browser.
 - Each window's profile comes from its Accessibility title suffix, as in `switch-behavior.md`.
 - The two are joined as record 0010 decides, checked on Chrome and Edge: by window bounds and
-  minimized state, then by the active tab's title as the window title's prefix, then by window
+  minimized state, then by the active tab's title against the window title, then by window
   order when tied windows still span profiles. Both reads address the browser by process ID, and
   only the process that uses the browser's default data folder is read: one started with
   `--user-data-dir`, such as an automation browser, is skipped. Brave is the same Chromium code,
@@ -41,6 +41,25 @@ source gives a window's tabs and its profile:
   title ending in a private or Guest mark. A window the join can't place, such as one on another
   Space or in full screen, belongs to the browser's profile when it knows one; otherwise it has no
   profile, and its tabs aren't listed.
+
+The join refines record 0010's steps 4 to 6 with these rules (maintainer, 2026-12-12, on #131).
+Each fails closed: a window Slashie can't place in exactly one profile has its tabs left out,
+never listed under a guessed profile.
+
+- The whole title is compared, not a prefix (#189). The browser's ending (` - <browser>`, and
+  with several profiles ` - <browser> - <display name>`) comes off the Accessibility title, and
+  the rest must equal the active tab's title, or that title followed by one of Chromium's tab
+  alert markers (" - Audio playing", " - Camera recording" and the rest of its alert states).
+  "Report" doesn't match "Report - Q3 - …".
+- A candidate whose title gives no profile, such as a shared display name or a web app window,
+  gives none, and a tie where any candidate gives none leaves its windows out (#187).
+- The join is one to one (#188): AppleScript windows with the same key pair with their
+  candidates by rank in window order. When every candidate gives one profile, a window past the
+  last candidate has no match; when they span profiles and the two groups differ in size, none
+  of them pairs.
+- A window whose active tab has no title isn't matched by the window's `name`, which AppleScript
+  cuts short (#190): it is keyed by bounds and minimized state alone, after the titled windows,
+  and pairs by window order with the windows at its place that no titled window matched.
 
 ## What the person sees and does
 
@@ -119,6 +138,9 @@ A sheet at most 672 pt wide, titled "Capture Current Session" (`headline-md`) wi
   read and no Apple Events are sent to it. Refused with EPERM, it shows "Slashie needs Full Disk
   Access to read this browser’s profiles." with "Open System Settings", which opens the permission
   helper for Full Disk Access; otherwise "Couldn’t read <browser>’s profiles."
+- Each of these browser notes in the Tabs section starts with the browser's name
+  ("Google Chrome: …"), since "this browser" alone doesn't say which.
+- Reading a browser's tabs fails another way: "Couldn’t read <browser>’s tabs: <reason>."
 
 ### Saving
 
@@ -128,6 +150,9 @@ A sheet at most 672 pt wide, titled "Capture Current Session" (`headline-md`) wi
 - Apps are added as app items with no documents and no note: the documents an app has open aren't
   captured.
 - Tabs are added in the order listed; a tab's title is trimmed to one line, as Add Tab does.
+- An existing workspace with no browser profile takes the one picked in the Tabs section, as a
+  new workspace does; one that has a profile keeps it, since the picker is fixed to it
+  (maintainer, 2026-12-13, on #131).
 
 ## Data
 
@@ -183,7 +208,9 @@ Unit tests over pure code:
 - Joining AppleScript windows to Accessibility windows as record 0010 decides, on recorded inputs:
   a bounds tie broken by title, a tie of the same profile, a mixed-profile tie broken by order, an
   empty active tab title, a private window on either side, a window with no Accessibility match in
-  a browser of one profile and of two, and a process started with `--user-data-dir`.
+  a browser of one profile and of two, and a process started with `--user-data-dir`; and the
+  rules above: a prefix that isn't the whole title, an alert marker, a tie with a candidate of no
+  profile, and two windows claiming one Accessibility window.
 
 QA (no grants on a QA build): the sheet opens from the File menu and the quick switcher, lists
 running apps with "Position needs Accessibility", shows "Couldn’t read <browser>’s profiles." in
