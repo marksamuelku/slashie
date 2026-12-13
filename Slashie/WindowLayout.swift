@@ -101,8 +101,9 @@ enum WindowLayout {
   }
 
   /// Waits up to 10 s for the app to have a window not in `shown` and places the frontmost
-  /// such window, from `saved` or onto `target`; one showing a file the item doesn't open is
-  /// placed only when the 10 s run out with no other. `shown` is empty when the app was handed no
+  /// such window, from `saved` or onto `target`. When `shown` is empty, as on a launch, one
+  /// showing a file the item doesn't open is placed only when the 10 s run out with no other: a
+  /// launched app may reopen windows from its last session. `shown` is empty when the app was handed no
   /// documents or wasn't running, and the app's windows from before the open otherwise. A window
   /// in full screen or minimized is left alone, and so is an app that shows no new window: some
   /// open with none, and a document already open adds none.
@@ -118,16 +119,16 @@ enum WindowLayout {
       ) { attribute($0, kAXDocumentAttribute) }
     }
     let deadline = ContinuousClock.now + .seconds(10)
-    var window = read(true)
+    var window = read(shown.isEmpty)
     while window == nil, ContinuousClock.now < deadline {
       try? await Task.sleep(for: .milliseconds(200))
-      window = read(true)
+      window = read(shown.isEmpty)
     }
     if window != nil, !opens.isEmpty {
       // Several documents open one after another; reading again after a pause takes the one left
       // in front. A document that opens later than the pause is left where it opens.
       try? await Task.sleep(for: .milliseconds(500))
-      window = read(true) ?? window
+      window = read(shown.isEmpty) ?? window
     }
     guard let window = window ?? read(false) else { return }
     move(window, saved: saved, target: target, displays: displays)

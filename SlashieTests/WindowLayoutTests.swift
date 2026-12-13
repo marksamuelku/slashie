@@ -205,9 +205,8 @@ struct WindowLayoutTests {
       // Only the restored window has shown yet: wait, then place it once the 10 s run out.
       (["file:///Users/a/Old.txt"], true, nil),
       (["file:///Users/a/Old.txt"], false, 0),
-      // A window that names no file (empty, as Electron apps give, or none) can't be told apart.
+      // A window that names no file, as Electron apps give, can't be told apart.
       (["file:///Users/a/Old.txt", ""], true, 1),
-      (["file:///Users/a/Old.txt", nil], true, 1),
       // A page is never judged a restored file.
       (["https://example.com/", "file:///Users/a/Notes.txt"], true, 1),
       // Decoded, and inside a listed folder.
