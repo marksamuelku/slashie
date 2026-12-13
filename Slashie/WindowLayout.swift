@@ -101,33 +101,36 @@ enum WindowLayout {
   }
 
   /// Waits up to 10 s for the app to have a window not in `shown` and places the frontmost
-  /// such window, from `saved` or onto `target`. `shown` is nil when the app was handed no
-  /// documents, and the app's windows from before the open when it was. A window in full screen
-  /// or minimized is left alone, and so is an app that shows no new window: some open with none,
-  /// and a document already open adds none.
+  /// such window, from `saved` or onto `target`. When `shown` is empty, as on a launch, one
+  /// showing a file the item doesn't open is placed only when the 10 s run out with no other: a
+  /// launched app may reopen windows from its last session. `shown` is empty when the app was handed no
+  /// documents or wasn't running, and the app's windows from before the open otherwise. A window
+  /// in full screen or minimized is left alone, and so is an app that shows no new window: some
+  /// open with none, and a document already open adds none.
   static func place(
-    _ saved: WindowFrame?, target: TargetDisplay?, pid: pid_t, shown: Set<AXUIElement>?,
-    displays: [Display]
+    _ saved: WindowFrame?, target: TargetDisplay?, pid: pid_t, shown: Set<AXUIElement>,
+    opens: [URL], displays: [Display]
   ) async {
     let app = AXUIElementCreateApplication(pid)
-    let read = {
+    let read = { (passingOverOtherFiles: Bool) in
       newFront(
-        frontWindow(of: pid), windows: attribute(app, kAXWindowsAttribute) ?? [],
-        shown: shown ?? [])
+        frontWindow(of: pid), windows: attribute(app, kAXWindowsAttribute) ?? [], shown: shown,
+        opens: opens, passingOverOtherFiles: passingOverOtherFiles
+      ) { attribute($0, kAXDocumentAttribute) }
     }
     let deadline = ContinuousClock.now + .seconds(10)
-    var window = read()
+    var window = read(shown.isEmpty)
     while window == nil, ContinuousClock.now < deadline {
       try? await Task.sleep(for: .milliseconds(200))
-      window = read()
+      window = read(shown.isEmpty)
     }
-    if window != nil, shown != nil {
+    if window != nil, !opens.isEmpty {
       // Several documents open one after another; reading again after a pause takes the one left
       // in front. A document that opens later than the pause is left where it opens.
       try? await Task.sleep(for: .milliseconds(500))
-      window = read() ?? window
+      window = read(shown.isEmpty) ?? window
     }
-    guard let window else { return }
+    guard let window = window ?? read(false) else { return }
     move(window, saved: saved, target: target, displays: displays)
   }
 
@@ -228,13 +231,28 @@ enum WindowLayout {
     attribute(window, kAXMinimizedAttribute) == true
   }
 
-  /// `front` when it is new, else the first new window of `windows`, which Accessibility lists
-  /// front to back. New means not in `shown`.
+  /// Of the windows not in `shown`, `front` first and then `windows`, which Accessibility lists
+  /// front to back: the first that shows one of `opens`' files or a file inside one of its
+  /// folders, else the first that shows no file. A window showing another file is likely one the
+  /// app restored from its last session, so it is taken only when not `passingOverOtherFiles`.
+  /// `document` is a window's `AXDocument`, a URL string.
   static func newFront(
-    _ front: AXUIElement?, windows: [AXUIElement], shown: Set<AXUIElement>
+    _ front: AXUIElement?, windows: [AXUIElement], shown: Set<AXUIElement>, opens: [URL],
+    passingOverOtherFiles: Bool, document: (AXUIElement) -> String?
   ) -> AXUIElement? {
-    if let front, !shown.contains(front) { return front }
-    return windows.first { !shown.contains($0) }
+    // Resolved on both sides: an app may name /tmp as /private/tmp.
+    let opened = opens.filter(\.isFileURL).map { $0.resolvingSymlinksInPath().path }
+    let new = ([front].compactMap(\.self) + windows).filter { !shown.contains($0) }
+    // Nil when the window shows no file, or the item opens none: then it can't be told apart.
+    let showsOpened = new.map { window -> Bool? in
+      guard !opened.isEmpty, let url = document(window).flatMap(URL.init(string:)), url.isFileURL
+      else { return nil }
+      let path = url.resolvingSymlinksInPath().path
+      return opened.contains { path == $0 || path.hasPrefix($0 + "/") }
+    }
+    let ranked = zip(new, showsOpened)
+    return ranked.first { $0.1 == true }?.0 ?? ranked.first { $0.1 == nil }?.0
+      ?? (passingOverOtherFiles ? nil : new.first)
   }
 
   static func windows(of pid: pid_t) async -> Set<AXUIElement> {

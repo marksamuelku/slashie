@@ -71,9 +71,19 @@ A card under the Browser Profile card, in the inspector's card style:
   window by design.
 - Documents handed to an app that is already running: the window placed is one that appears after
   the open, not the app's old front window. Slashie waits up to 10 s for a window the app didn't
-  have before, then places the frontmost of those, even when an old window is in front of it. When
-  none appears, nothing is placed: the document was already open, or the app showed it in a window
-  it already had (an editor that adds it as a tab).
+  have before, then places the frontmost of those, one showing a file the item opens first, then
+  one that shows no file, even when an old window is in front of it. When none appears, nothing
+  is placed: the document was already open, or the app showed it in a window it already had (an
+  editor that adds it as a tab).
+- Documents handed to an app the open launches (or that had no window open): the app may also
+  reopen windows from its last session, and those are new too. Among the new windows, one showing
+  a file the app item opens, or a file inside a folder it opens, is placed first; else one that
+  shows no file. A window showing another file (one reopened from the last session) is passed
+  over while Slashie waits, and placed only when the 10 s run out with no other new window: the
+  frontmost of them. An app that says which file a window shows names it through Accessibility;
+  one that names none for its windows (many Electron apps, Finder) is placed as before, and so is
+  a reopened window that names no file (an untitled document, a panel): such a window can still
+  be the one placed when the document's window shows more than 0.5 s after it.
 - A window in full screen or minimized is left alone.
 - A window that refuses the size (a fixed-size window) still gets the position.
 - The front window is the app's main window, else its focused window, else its first window.
@@ -128,8 +138,9 @@ visible frames. It returns the frame to set, or nothing.
 - Two displays with the same name are told apart by their UUID.
 - An app listed in two groups of one workspace can't happen: an app is one item, in one group.
 - Several documents handed to an app, running or launched by the open: only one window is placed,
-  the frontmost of the new windows, read again 0.5 s after the first one shows, so the one left in
-  front wins. A document whose window shows later than that stays where it opens.
+  the frontmost of the new windows (one showing a file the item opens first, then one that shows
+  no file), read again 0.5 s after the first one shows, so the one left in front wins. A
+  document whose window shows later than that stays where it opens.
 - An app with several windows: only the front window is placed (`PRODUCT.md`'s "Restore more than
   each app's front window" is under What it won't do).
 - An app that is already running with its window on the right display at the right frame is set
@@ -170,6 +181,10 @@ Unit tests over pure code, in the test file named for the source file that holds
 - The window to place after documents are handed to a running app: none yet, the old front
   window alone, a new one in front, a new one behind an old one in front, and the front window
   when nothing was read before (a launch, or no documents).
+- The window to place when documents are handed: the document's window behind a window showing
+  another file; only a window showing another file, passed over and then placed once the 10 s
+  run out; a window that names no file or a web page; a percent-encoded path; a file inside a
+  listed folder; a path through a symlink; an item that opens no file.
 - Flipping an `NSScreen` frame into top-left coordinates, with a second display above and to the
   left of the main one.
 - Decoding an app item without `frame`, with one, and with a malformed one (dropped, item kept).
@@ -194,5 +209,9 @@ With Accessibility granted to the build:
 - An app item with a document and a saved frame, its app already running with another window in
   front: opening the workspace places the document's new window, and the old one stays put. Open it
   again with the document still open: nothing moves.
+- An app item with a document and a saved frame, its app quit with another document's window
+  open (TextEdit, with "Close windows when quitting an application" off in Desktop & Dock
+  settings): opening the workspace places the
+  document's window, and the reopened one stays put.
 - Put one app's window in full screen and minimize another's, then Save Window Layout: the status
   line names both as skipped, and each keeps the frame it had.
