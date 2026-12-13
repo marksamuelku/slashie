@@ -12,7 +12,7 @@ docs/decisions/, not here.
 One native macOS app (SwiftUI, with AppKit where SwiftUI falls short), built from `project.yml`
 by XcodeGen. Today it is the hub window, where workspaces are created, edited, saved and opened,
 a Settings window that lists browser profiles and the workspaces using each, turns launch at
-login on and off through `SMAppService` (read from the system, not stored), turns the active workspace's name in the menu bar on and off, sets the "When opening a workspace" default, and sets the hotkeys, a menu bar item and its popover, a global hotkey per workspace, and the quick switcher. The parts listed as planned don't exist yet; a PR
+login on and off through `SMAppService` (read from the system, not stored), turns the active workspace's name in the menu bar on and off, sets the "When opening a workspace" default, and sets the hotkeys, a Welcome to Slashie window shown in place of the hub on a first launch, a menu bar item and its popover, a global hotkey per workspace, and the quick switcher. The parts listed as planned don't exist yet; a PR
 that adds one moves it from planned to real.
 
 ## Parts
@@ -32,6 +32,7 @@ that adds one moves it from planned to real.
 | Window layout | `Slashie/WindowLayout.swift`, `Slashie/WindowLayoutCard.swift` | the connected displays, where a saved window frame goes (a pure placement function), reading and setting apps' front windows through Accessibility, and the inspector's Window Layout card |
 | Session capture | `Slashie/Capture.swift`, `Slashie/CaptureSheet.swift` | reading the running apps and their front windows, which apps are listed and checked and how a capture merges into a workspace (pure functions), and the Capture Current Session sheet |
 | Switch behavior | `Slashie/SwitchBehavior.swift`, `Slashie/SwitchBehaviorCard.swift` | keep, hide or quit others; which running apps opening a workspace hides or quits, and which browser profile windows it minimizes or closes (pure functions); the inspector's "When Opening This Workspace" card and the Accessibility note it shares with Settings |
+| Onboarding | `Slashie/Onboarding.swift`, `Slashie/OnboardingView.swift` | whether the welcome window shows at launch, the Full Disk Access row's state and the detected profile rows (pure functions), and the three-step window |
 | Permission helper | `Slashie/PermissionHelper.swift` | the panel beside System Settings that Slashie is dragged from into a permission's list, and each permission's pane, copy and grant check |
 | Tests | `SlashieTests/` | Swift Testing tests, hosted in the app |
 | Build | `project.yml`, `Makefile` | the Xcode project spec and the one-word commands |
@@ -66,7 +67,8 @@ A test run (the app hosting the tests) uses a temporary file instead, never this
 
 App-wide settings live in `settings.json` beside it, one JSON object, also written only by the
 app (`docs/decisions/0008-app-settings-in-their-own-file.md`). Today it holds
-`showsActiveWorkspaceInMenuBar` (default `false`), `switchBehavior` (default `"keep"`) and
+`showsActiveWorkspaceInMenuBar` (default `false`), `switchBehavior` (default `"keep"`),
+`onboardingCompleted` (default `false`; set once onboarding is finished, skipped or closed) and
 `quickSwitcherHotkey` (a hotkey's JSON shape, `null` once cleared; absent means ⌃⌥Space, unless a
 workspace already holds ⌃⌥Space, when the switcher starts cleared and `null` is saved). A missing key, or one whose value can't be
 decoded, takes its default and the others keep theirs; a file that isn't a JSON object is renamed
@@ -74,8 +76,7 @@ to `settings-unreadable-<time>.json` beside it, never overwritten, and every set
 default. The whole file is rewritten on every change, so a key this build doesn't know is dropped.
 A test run uses a temporary file beside the temporary workspaces file.
 
-Planned in the settings file: onboarding done. The
-specs for the planned features are in `docs/specs/`.
+The specs for the planned features are in `docs/specs/`.
 
 Browser profiles are read, never written, from each Chromium browser's `Local State` JSON file
 under `~/Library/Application Support/` (`profile.info_cache` maps each profile directory to its
