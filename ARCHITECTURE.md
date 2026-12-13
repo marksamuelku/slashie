@@ -80,7 +80,8 @@ The specs for the planned features are in `docs/specs/`.
 Sparkle keeps its own state (`SUHasLaunchedBefore`, `SUEnableAutomaticChecks`,
 `SULastCheckTime`) in user defaults, under the bundle ID. User defaults ignore a throwaway home,
 so Debug builds use their own bundle ID, `dev.marksamuelku.Slashie.debug`, and never read or
-change the installed app's update settings.
+change the installed app's update settings. Debug builds also set `SUEnableAutomaticChecks` to
+NO in their Info.plist, so Sparkle never asks whether to check automatically there.
 
 Browser profiles are read, never written, from each Chromium browser's `Local State` JSON file
 under `~/Library/Application Support/` (`profile.info_cache` maps each profile directory to its

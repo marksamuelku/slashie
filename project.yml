@@ -35,13 +35,26 @@ targets:
       properties:
         com.apple.security.automation.apple-events: true
         com.apple.security.cs.disable-library-validation: true
-    # Merged into the generated Info.plist. SUEnableAutomaticChecks stays unset, so Sparkle
-    # asks on the second launch whether to check automatically.
+    # Merged into the generated Info.plist. In Release, SUEnableAutomaticChecks stays unset, so
+    # Sparkle asks on the second launch whether to check automatically.
     info:
       path: Slashie/Info.plist
       properties:
         SUFeedURL: https://github.com/marksamuelku/slashie/releases/latest/download/appcast.xml
         SUPublicEDKey: QuMOalj9YfpyPk6G6PyV2t3AOJw54wDuaKX53/n+CCk=
+    # Debug only: its defaults domain outlives every throwaway QA home, so Sparkle would ask on
+    # every Debug launch after the first. Info properties above can't vary by configuration, and
+    # Xcode ignores INFOPLIST_KEY_ settings for keys it doesn't know.
+    postBuildScripts:
+      - name: Turn off Sparkle's automatic checks in Debug
+        basedOnDependencyAnalysis: false
+        # Without it, the script can run before Xcode writes the Info.plist, which then drops
+        # the key.
+        inputFiles: [$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)]
+        script: |
+          if [ "$CONFIGURATION" = Debug ]; then
+            plutil -replace SUEnableAutomaticChecks -bool NO "$TARGET_BUILD_DIR/$INFOPLIST_PATH"
+          fi
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.marksamuelku.Slashie
