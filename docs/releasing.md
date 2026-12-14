@@ -2,9 +2,12 @@
 
 A pushed tag `v<version>` runs `.github/workflows/release.yml`. It builds the app, signs it with
 the stable certificate, checks it against `.github/release-requirement.txt`, and publishes a
-GitHub release holding `Slashie-<version>.zip` and `appcast.xml`. Every copy of the app reads
-the appcast of the latest release (`docs/decisions/0011-appcast-on-github-releases.md`). Last, it
-writes `Casks/slashie.rb` in `marksamuelku/homebrew-tap` for that release.
+GitHub release holding `Slashie-<version>.zip`, `Slashie-<version>.dmg` and `appcast.xml`. Every
+copy of the app reads the appcast of the latest release
+(`docs/decisions/0011-appcast-on-github-releases.md`). Last, it writes `Casks/slashie.rb` in
+`marksamuelku/homebrew-tap` for that release. The zip is what the cask and the appcast point at;
+the disk image is for a manual install, built with dmgbuild from `docs/design/dmg/`
+(`docs/decisions/0013-disk-image-with-dmgbuild.md`).
 
 The tap's cask is `.github/slashie.rb` with the release's `version` and the zip's `sha256` filled
 in, rewritten whole on every release: change the cask in this repository, never in the tap, where

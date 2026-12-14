@@ -1,6 +1,6 @@
-# A pushed tag v<version> becomes a GitHub release holding the signed zip and appcast.xml, and
-# the Homebrew cask in marksamuelku/homebrew-tap moves to it
-# (docs/decisions/0007-distribution-spike.md, 0011). docs/releasing.md says how to cut one.
+# A pushed tag v<version> becomes a GitHub release holding the signed zip, the disk image and
+# appcast.xml, and the Homebrew cask in marksamuelku/homebrew-tap moves to it
+# (docs/decisions/0007-distribution-spike.md, 0011, 0013). docs/releasing.md says how to cut one.
 # Actions are pinned to a commit; the comment names the release.
 name: Release
 
@@ -93,13 +93,30 @@ jobs:
           # A key that isn't SUPublicEDKey's pair only warns, and writes an item every copy of
           # the app refuses.
           grep -q 'sparkle:edSignature=' appcast.xml
+      # dmgbuild writes the window layout into the image's .DS_Store itself, so nothing scripts
+      # Finder on the runner (0013). Built outside dist: generate_appcast reads disk images too.
+      - name: Disk image
+        run: |
+          python3 -m venv "$RUNNER_TEMP/dmgbuild"
+          "$RUNNER_TEMP/dmgbuild/bin/pip" install --quiet --require-hashes --no-deps \
+            -r .github/dmgbuild-requirements.txt
+          dmg="Slashie-${GITHUB_REF_NAME#v}.dmg"
+          "$RUNNER_TEMP/dmgbuild/bin/dmgbuild" -s docs/design/dmg/dmg.json Slashie "$dmg"
+          keychain="$RUNNER_TEMP/release.keychain-db"
+          identity=$(security find-identity -p codesigning "$keychain" | awk '$1 == "1)" { print $2; exit }')
+          codesign --sign "$identity" --keychain "$keychain" --timestamp "$dmg"
+          codesign --verify --strict "$dmg"
+          # The copy a person drags out must still pass: Finder info set on the bundle breaks it.
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" "$dmg"
+          codesign --verify --strict --deep -R .github/release-requirement.txt "$RUNNER_TEMP/dmg/Slashie.app"
+          hdiutil detach "$RUNNER_TEMP/dmg"
       # The zip and appcast.xml go up together: a published release without appcast.xml breaks
       # the feed (0011).
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/*.zip appcast.xml --verify-tag \
+          gh release create "$GITHUB_REF_NAME" dist/*.zip Slashie-*.dmg appcast.xml --verify-tag \
             --title "Slashie ${GITHUB_REF_NAME#v}"
       # After Publish, so the cask never names a zip that isn't up. The tap's cask is rewritten
       # whole from .github/slashie.rb: a hand edit in the tap is lost.

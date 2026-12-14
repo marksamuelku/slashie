@@ -16,6 +16,20 @@ brew install --cask marksamuelku/tap/slashie
 
 Slashie then updates itself.
 
+### From the disk image
+
+Each [release](https://github.com/marksamuelku/slashie/releases) also has a disk image,
+`Slashie-<version>.dmg`: open it and drag Slashie onto Applications. Slashie isn't notarized yet,
+so macOS refuses to open a copy installed this way. The first time:
+
+1. Open Slashie. In the **“Slashie.app” Not Opened** dialog, choose **Done**.
+2. Open System Settings, or quit and reopen it if it was already open: the Open Anyway line
+   appears only then. Go to Privacy & Security, then the Security section. Find the line saying
+   Slashie.app "was blocked to protect your Mac", choose **Open Anyway** next to it, and confirm
+   with Touch ID or your password.
+3. In the **Open “Slashie.app”?** dialog that follows, choose **Open Anyway**. Its default button
+   is **Move to Trash**.
+
 ## Build
 
 Needs Xcode (macOS 15 SDK or later) and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
