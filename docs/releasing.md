@@ -3,7 +3,12 @@
 A pushed tag `v<version>` runs `.github/workflows/release.yml`. It builds the app, signs it with
 the stable certificate, checks it against `.github/release-requirement.txt`, and publishes a
 GitHub release holding `Slashie-<version>.zip` and `appcast.xml`. Every copy of the app reads
-the appcast of the latest release (`docs/decisions/0011-appcast-on-github-releases.md`).
+the appcast of the latest release (`docs/decisions/0011-appcast-on-github-releases.md`). Last, it
+writes `Casks/slashie.rb` in `marksamuelku/homebrew-tap` for that release.
+
+The tap's cask is `.github/slashie.rb` with the release's `version` and the zip's `sha256` filled
+in, rewritten whole on every release: change the cask in this repository, never in the tap, where
+the next release overwrites a hand edit.
 
 ## Cut a release
 
@@ -21,13 +26,17 @@ gh run watch
   (`docs/decisions/0012-build-number-is-the-version.md`). Any other `v*` tag, such as
   `v1.0.11-rc.1`, fails the run before it builds anything.
 - Each release needs a higher version than the last, or Sparkle never offers it.
-- A run that fails publishes nothing. Fix the cause, then move the tag:
+- A run that fails before "Publish" publishes nothing. Fix the cause, then move the tag:
   `git push --delete origin v0.2.0 && git tag -d v0.2.0`, and tag again.
+- A run that fails at "Update the Homebrew cask" has already published the release, but the tap
+  still names the previous one, and a rerun stops at "Publish". Fix the cause (an expired
+  `HOMEBREW_TAP_TOKEN`, most likely), then take the release back and push the tag again:
+  `gh release delete v0.2.0 --cleanup-tag --yes && git push origin v0.2.0`.
 - To take a release back: `gh release delete v0.2.0 --cleanup-tag`.
 
 ## Secrets
 
-The workflow reads three repository secrets. Nothing prints them, and GitHub can't show them
+The workflow reads four repository secrets. Nothing prints them, and GitHub can't show them
 again once set.
 
 | Secret | What |
@@ -35,6 +44,7 @@ again once set.
 | `RELEASE_CERTIFICATE_P12` | the signing certificate and its private key, as a password-protected `.p12`, base64 |
 | `RELEASE_CERTIFICATE_PASSWORD` | that `.p12`'s password |
 | `SPARKLE_PRIVATE_KEY` | Sparkle's private EdDSA key, the pair of `SUPublicEDKey` in `project.yml` |
+| `HOMEBREW_TAP_TOKEN` | a fine-grained token that can write `marksamuelku/homebrew-tap`'s contents |
 
 **Back up the `.p12` and its password outside GitHub**, in the password manager. A new
 certificate changes the app's designated requirement, and every user then loses their
@@ -76,3 +86,17 @@ dir=$(mktemp -d)
 gh secret set SPARKLE_PRIVATE_KEY --repo marksamuelku/slashie < "$dir/sparkle-key"
 rm -P "$dir/sparkle-key"
 ```
+
+### Set the tap token
+
+When it expires, the next release fails at "Update the Homebrew cask". Make a new one the same way.
+
+1. Open <https://github.com/settings/personal-access-tokens/new>.
+2. Resource owner `marksamuelku`; pick an expiration and note the date.
+3. Repository access: **Only select repositories**, `marksamuelku/homebrew-tap`.
+4. Permissions: Repository permissions, **Contents: Read and write**.
+5. Generate it, then paste it into:
+
+   ```sh
+   gh secret set HOMEBREW_TAP_TOKEN --repo marksamuelku/slashie
+   ```

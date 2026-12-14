@@ -4,7 +4,17 @@ A native macOS workspace launcher for people juggling several jobs or clients. S
 apps, Chromium browser profile and tabs as a workspace, then open all of it in one click, from
 the menu bar or with a hotkey.
 
-Early development: nothing to install yet. What it will do is in [PRODUCT.md](PRODUCT.md).
+What it does is in [PRODUCT.md](PRODUCT.md).
+
+## Install
+
+Needs macOS 15 or later.
+
+```sh
+brew install --cask marksamuelku/tap/slashie
+```
+
+Slashie then updates itself.
 
 ## Build
 
