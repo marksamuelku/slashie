@@ -53,7 +53,9 @@ or a quick switcher.
   shortcuts, the "When opening a workspace" default. Browser profiles need Full Disk Access:
   macOS refuses another app's profile files without it, so a refused browser says so and opens
   System Settings at that permission, with a helper to drag Slashie into its list.
-- Updates itself in the app (Sparkle 2). Installs with Homebrew from the project's own tap.
+- Updates itself in the app (Sparkle 2). Installs with Homebrew from the project's own tap, or
+  from the disk image each release ships; until notarization, the disk image needs System Settings
+  › Open Anyway on first launch.
 
 ## What it won't do
 
