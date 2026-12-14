@@ -15,10 +15,11 @@ The marks use `#1D4ED8` only: the logo kit allows no other colour for the mark o
 moving one means moving the art too.
 
 The window's height is the background's plus 32 for the title bar, since Finder's window bounds
-include it. Its position counts from the screen's bottom-left corner to the window's: `y` 460
-puts the window's top about 64 below the top of a 956-tall screen, the smallest current Mac's,
-and higher than the middle on taller ones. A larger `y` pushes the top past the screen edge, which
-Finder on macOS 27 moves back under the menu bar; untested on other versions, so not relied on.
+include it. Its position counts from the screen's bottom-left corner to the window's, so the
+window's top sits at the screen's height minus 772. `y` 340 keeps the whole window below the menu
+bar on a screen 800 tall or taller, and puts it in the upper half of taller ones. A larger `y`
+pushes the top past the edge of a short screen. Finder on macOS 27.2.1 then moves the window back
+under the menu bar; untested on other versions, so not relied on.
 
 Leave the app's entry without `hide_extension`: it sets Finder info on the bundle, and the app
 then fails `codesign --verify --strict`, which the release checks. Whether Finder then shows
