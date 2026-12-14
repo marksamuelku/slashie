@@ -30,8 +30,9 @@ gh run watch
   `git push --delete origin v0.2.0 && git tag -d v0.2.0`, and tag again.
 - A run that fails at "Update the Homebrew cask" has already published the release, but the tap
   still names the previous one, and a rerun stops at "Publish". Fix the cause (an expired
-  `HOMEBREW_TAP_TOKEN`, most likely), then take the release back and push the tag again:
-  `gh release delete v0.2.0 --cleanup-tag --yes && git push origin v0.2.0`.
+  `HOMEBREW_TAP_TOKEN`, most likely), then take the release back and tag again:
+  `gh release delete v0.2.0 --cleanup-tag --yes`, then `git tag -f v0.2.0 && git push origin v0.2.0`.
+  Run inside the checkout, the delete removes the local tag as well.
 - To take a release back: `gh release delete v0.2.0 --cleanup-tag`.
 
 ## Secrets
