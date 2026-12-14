@@ -32,6 +32,9 @@ jobs:
         run: brew install xcodegen
       - name: Install
         run: make install
+      # The build number is the commit count, which only grows along main (0012).
+      - name: Check a stable tag is on main
+        run: '[[ $GITHUB_REF_NAME == *-* ]] || git merge-base --is-ancestor HEAD origin/main'
       - name: Build
         run: |
           xcodebuild -project Slashie.xcodeproj -scheme Slashie -configuration Release \

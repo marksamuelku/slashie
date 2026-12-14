@@ -25,8 +25,10 @@ Rejected:
 
 ## Consequences
 
-- A tag on a commit that isn't on `main` can count fewer commits than the last release. Its
-  build then never reaches anyone already on that release.
+- A commit that isn't on `main` can count more or fewer commits than `main` does after a squash
+  merge. Fewer: its build never reaches anyone already on the last release. More: no later release
+  reaches anyone on it until `main` catches up. The workflow refuses a stable tag on such a
+  commit; a pre-release tag stays allowed, since pre-releases stay off the feed (0011).
 - A pre-release and its final release tagged on the same commit share a build number, so a copy
   on the pre-release is never offered that final release. Pre-releases stay off the feed (0011),
   so only someone who installed one by hand meets this; tagging the final release on a later
