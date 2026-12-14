@@ -16,12 +16,11 @@ git push origin v0.2.0
 gh run watch
 ```
 
-- The version is the tag without its `v`. The build number is the tagged commit's commit count
-  (`docs/decisions/0012-build-number-from-commit-count.md`), so the run fails for a stable tag on a
-  commit that isn't on `main`. A pre-release tag can go on any commit.
-- A tag with a hyphen (`v0.2.0-rc.1`) makes a pre-release. It never becomes the latest release,
-  so Sparkle never offers it. Tag the final release on a later commit than its pre-release, or
-  the two share a build number and a copy on the pre-release is never offered the final.
+- Only a plain `vMAJOR.MINOR.PATCH` tag releases. The tag without its `v` is both the version
+  and the build number: `v1.0.11` gives `1.0.11 (1.0.11)`
+  (`docs/decisions/0012-build-number-is-the-version.md`). Any other `v*` tag, such as
+  `v1.0.11-rc.1`, fails the run before it builds anything.
+- Each release needs a higher version than the last, or Sparkle never offers it.
 - A run that fails publishes nothing. Fix the cause, then move the tag:
   `git push --delete origin v0.2.0 && git tag -d v0.2.0`, and tag again.
 - To take a release back: `gh release delete v0.2.0 --cleanup-tag`.

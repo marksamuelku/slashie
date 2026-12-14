@@ -22,25 +22,25 @@ jobs:
     env:
       APP: .build/Release/Build/Products/Release/Slashie.app
     steps:
+      # The tag's version becomes the build number too, which Sparkle compares as numbers (0012).
+      - name: Check the tag
+        run: |
+          if [[ ! $GITHUB_REF_NAME =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::$GITHUB_REF_NAME is not a release tag: only vMAJOR.MINOR.PATCH (v1.0.11) releases. Nothing was built or published."
+            exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          # The build number counts the tagged commit's history.
-          fetch-depth: 0
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode_26.6.app
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Install
         run: make install
-      # The build number is the commit count, which only grows along main (0012).
-      - name: Check a stable tag is on main
-        run: '[[ $GITHUB_REF_NAME == *-* ]] || git merge-base --is-ancestor HEAD origin/main'
       - name: Build
         run: |
           xcodebuild -project Slashie.xcodeproj -scheme Slashie -configuration Release \
             -destination 'generic/platform=macOS' -derivedDataPath .build/Release -quiet build \
-            MARKETING_VERSION="${GITHUB_REF_NAME#v}" \
-            CURRENT_PROJECT_VERSION="$(git rev-list --count HEAD)"
+            MARKETING_VERSION="${GITHUB_REF_NAME#v}" CURRENT_PROJECT_VERSION="${GITHUB_REF_NAME#v}"
       - name: Import the certificate
         env:
           CERTIFICATE_P12: ${{ secrets.RELEASE_CERTIFICATE_P12 }}
@@ -93,14 +93,13 @@ jobs:
           # the app refuses.
           grep -q 'sparkle:edSignature=' appcast.xml
       # The zip and appcast.xml go up together: a published release without appcast.xml breaks
-      # the feed (0011). A pre-release never becomes the latest release, so stays off the feed.
+      # the feed (0011).
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [[ $GITHUB_REF_NAME == *-* ]]; then prerelease=true; else prerelease=false; fi
           gh release create "$GITHUB_REF_NAME" dist/*.zip appcast.xml --verify-tag \
-            --title "Slashie ${GITHUB_REF_NAME#v}" --prerelease="$prerelease"
+            --title "Slashie ${GITHUB_REF_NAME#v}"
       - name: Delete the keychain
         if: always()
         run: |
