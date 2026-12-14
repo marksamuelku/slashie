@@ -1,0 +1,25 @@
+# Disk image
+
+The window each release's `Slashie-<version>.dmg` opens: the app on the left, an Applications
+alias on the right, on a light background with small Slide marks and an arrow between the two.
+`docs/decisions/0013-disk-image-with-dmgbuild.md` says how the release workflow builds it.
+
+| File | Use |
+|---|---|
+| `background.svg` | Source, 660 × 400. |
+| `background.png`, `background@2x.png` | Exports at 1x and 2x. dmgbuild joins them into one TIFF. |
+| `dmg.json` | The dmgbuild spec: volume name and icon, window, icon size and positions. |
+
+The marks use `#1D4ED8` only: the logo kit allows no other colour for the mark on light
+(`docs/design/logo/README.md`). The icons sit at (180, 184) and (480, 184), on the arrow's line;
+moving one means moving the art too.
+
+The window's height is the background's plus 32 for the title bar, since Finder's window bounds
+include it.
+
+After changing the SVG, export both sizes from this folder:
+
+```sh
+sips -s format png -z 400 660 background.svg --out background.png
+sips -s format png -z 800 1320 background.svg --out background@2x.png
+```

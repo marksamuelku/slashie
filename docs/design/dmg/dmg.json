@@ -1,0 +1,11 @@
+{
+  "title": "Slashie",
+  "icon": ".build/Release/Build/Products/Release/Slashie.app/Contents/Resources/Slashie.icns",
+  "background": "docs/design/dmg/background.png",
+  "icon-size": 128,
+  "window": { "position": { "x": 200, "y": 120 }, "size": { "width": 660, "height": 432 } },
+  "contents": [
+    { "x": 180, "y": 184, "type": "file", "path": ".build/Release/Build/Products/Release/Slashie.app", "hide_extension": true },
+    { "x": 480, "y": 184, "type": "link", "path": "/Applications" }
+  ]
+}
