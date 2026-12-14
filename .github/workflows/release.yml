@@ -106,6 +106,10 @@ jobs:
           identity=$(security find-identity -p codesigning "$keychain" | awk '$1 == "1)" { print $2; exit }')
           codesign --sign "$identity" --keychain "$keychain" --timestamp "$dmg"
           codesign --verify --strict "$dmg"
+          # The copy a person drags out must still pass: Finder info set on the bundle breaks it.
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" "$dmg"
+          codesign --verify --strict --deep -R .github/release-requirement.txt "$RUNNER_TEMP/dmg/Slashie.app"
+          hdiutil detach "$RUNNER_TEMP/dmg"
       # The zip and appcast.xml go up together: a published release without appcast.xml breaks
       # the feed (0011).
       - name: Publish
