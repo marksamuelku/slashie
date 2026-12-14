@@ -17,6 +17,10 @@ moving one means moving the art too.
 The window's height is the background's plus 32 for the title bar, since Finder's window bounds
 include it.
 
+Leave the app's entry without `hide_extension`: it sets Finder info on the bundle, and the app
+then fails `codesign --verify --strict`, which the release checks. Finder hides `.app` anyway
+unless a person shows all extensions.
+
 After changing the SVG, export both sizes from this folder:
 
 ```sh
