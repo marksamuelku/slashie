@@ -95,8 +95,9 @@ When it expires, the next release fails at "Update the Homebrew cask". Make a ne
 2. Resource owner `marksamuelku`; pick an expiration and note the date.
 3. Repository access: **Only select repositories**, `marksamuelku/homebrew-tap`.
 4. Permissions: Repository permissions, **Contents: Read and write**.
-5. Generate it, then paste it into:
+5. Generate it, copy it, and set it from the clipboard. A stray space or carriage return in the
+   secret fails the clone with `URL rejected: Malformed input to a URL function`, so strip them:
 
    ```sh
-   gh secret set HOMEBREW_TAP_TOKEN --repo marksamuelku/slashie
+   pbpaste | tr -d '[:space:]' | gh secret set HOMEBREW_TAP_TOKEN --repo marksamuelku/slashie
    ```
