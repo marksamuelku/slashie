@@ -10,10 +10,15 @@ Early development: nothing to install yet. What it will do is in [PRODUCT.md](PR
 
 Each [release](https://github.com/marksamuelku/slashie/releases) also has a disk image,
 `Slashie-<version>.dmg`: open it and drag Slashie onto Applications. Slashie isn't notarized yet,
-so macOS refuses to open a copy installed this way. The first time, open it, choose **Done** in
-the "Not Opened" dialog, then go to System Settings > Privacy & Security, choose **Open Anyway**
-next to "Slashie.app" was blocked, and confirm with Touch ID or your password. In the dialog
-that follows, choose **Open Anyway** again: its default button is **Move to Trash**.
+so macOS refuses to open a copy installed this way. The first time:
+
+1. Open Slashie. In the "“Slashie.app” Not Opened" dialog, choose **Done**.
+2. Open System Settings, or quit and reopen it if it was already open: the next step's line
+   appears only then. Go to Privacy & Security, then the Security section. Next to "“Slashie.app”
+   was blocked to protect your Mac.", choose **Open Anyway**, and confirm with Touch ID or your
+   password.
+3. In the "Open “Slashie.app”?" dialog that follows, choose **Open Anyway**. Its default button
+   is **Move to Trash**.
 
 ## Build
 
