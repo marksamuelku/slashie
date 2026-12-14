@@ -37,6 +37,9 @@ gh run watch
 - To take a release back: `gh release delete v0.2.0 --cleanup-tag`. If its cask step passed, the
   tap's cask still names the deleted zip, so `brew install` fails until the tap's last commit is
   reverted: in a clone of `marksamuelku/homebrew-tap`, `git revert --no-edit HEAD && git push`.
+  That holds only for the newest release: the tap's last commit is the newest release's cask, so
+  reverting it to take back an older release puts the tap on the wrong version. To take back an
+  older release, delete it and leave the tap alone; the tap already names a newer one.
 
 ## Secrets
 
