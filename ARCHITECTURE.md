@@ -37,7 +37,7 @@ that adds one moves it from planned to real.
 | Permission helper | `Slashie/PermissionHelper.swift` | the panel beside System Settings that Slashie is dragged from into a permission's list, and each permission's pane, copy and grant check |
 | Tests | `SlashieTests/` | Swift Testing tests, hosted in the app |
 | Build | `project.yml`, `Makefile` | the Xcode project spec and the one-word commands |
-| Release | `.github/workflows/release.yml`, `.github/release-requirement.txt`, `.github/dmgbuild-requirements.txt`, `docs/design/dmg/`, `docs/releasing.md` | turning a pushed tag `v<version>` into a signed GitHub release with the zip, the disk image and `appcast.xml`, checked against the pinned designated requirement |
+| Release | `.github/workflows/release.yml`, `.github/release-requirement.txt`, `.github/slashie.rb`, `.github/dmgbuild-requirements.txt`, `docs/design/dmg/`, `docs/releasing.md` | turning a pushed tag `v<version>` into a signed GitHub release with the zip, the disk image and `appcast.xml`, checked against the pinned designated requirement, then writing the Homebrew cask for that release to the tap |
 | Mockups | `docs/design/mockups/` | HTML prototypes of the eight v1 screens (reference only) |
 
 ## Data
@@ -101,7 +101,9 @@ own error. Sparkle installs an update only if its EdDSA signature matches `SUPub
 The release workflow publishes both: it builds on a pushed tag, re-signs with the stable
 certificate, and signs the zip into the appcast with the private EdDSA key
 (`docs/releasing.md`).
-Planned: a Homebrew tap for installs. Nothing else leaves the Mac.
+Homebrew installs the app from the cask in `marksamuelku/homebrew-tap`, which downloads the zip
+from the GitHub release. The release workflow writes that cask after each release, from
+`.github/slashie.rb`. Nothing else leaves the Mac.
 
 ## Flows
 

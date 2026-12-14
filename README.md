@@ -4,20 +4,30 @@ A native macOS workspace launcher for people juggling several jobs or clients. S
 apps, Chromium browser profile and tabs as a workspace, then open all of it in one click, from
 the menu bar or with a hotkey.
 
-Early development: nothing to install yet. What it will do is in [PRODUCT.md](PRODUCT.md).
+What it does is in [PRODUCT.md](PRODUCT.md).
 
 ## Install
+
+Needs macOS 15 or later.
+
+```sh
+brew install --cask marksamuelku/tap/slashie
+```
+
+Slashie then updates itself.
+
+### From the disk image
 
 Each [release](https://github.com/marksamuelku/slashie/releases) also has a disk image,
 `Slashie-<version>.dmg`: open it and drag Slashie onto Applications. Slashie isn't notarized yet,
 so macOS refuses to open a copy installed this way. The first time:
 
-1. Open Slashie. In the "“Slashie.app” Not Opened" dialog, choose **Done**.
-2. Open System Settings, or quit and reopen it if it was already open: the next step's line
-   appears only then. Go to Privacy & Security, then the Security section. Next to "“Slashie.app”
-   was blocked to protect your Mac.", choose **Open Anyway**, and confirm with Touch ID or your
+1. Open Slashie. In the **“Slashie.app” Not Opened** dialog, choose **Done**.
+2. Open System Settings, or quit and reopen it if it was already open: the Open Anyway line
+   appears only then. Go to Privacy & Security, then the Security section. Next to **“Slashie.app” was
+   blocked to protect your Mac.**, choose **Open Anyway**, and confirm with Touch ID or your
    password.
-3. In the "Open “Slashie.app”?" dialog that follows, choose **Open Anyway**. Its default button
+3. In the **Open “Slashie.app”?** dialog that follows, choose **Open Anyway**. Its default button
    is **Move to Trash**.
 
 ## Build
