@@ -18,8 +18,11 @@ The window's height is the background's plus 32 for the title bar, since Finder'
 include it.
 
 Leave the app's entry without `hide_extension`: it sets Finder info on the bundle, and the app
-then fails `codesign --verify --strict`, which the release checks. Finder hides `.app` anyway
-unless a person shows all extensions.
+then fails `codesign --verify --strict`, which the release checks. Whether Finder then shows
+`.app` under the icon is not seen here: the test Mac shows all filename extensions.
+
+A person's global Finder settings still apply on top of the image's: with the path bar, the
+status bar, the tab bar or all filename extensions turned on, the window shows them.
 
 After changing the SVG, export both sizes from this folder:
 

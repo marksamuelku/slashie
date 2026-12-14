@@ -12,9 +12,9 @@ and the background picture.
 
 The usual ways to write it script Finder. `hdiutil` makes a writable image, an AppleScript `tell
 application "Finder"` sets the view, and Finder saves `.DS_Store`; `create-dmg` wraps the same
-script. On a CI runner that script needs a Finder session and the runner's Apple Events grant, and
-it is known to fail with Apple Event timeouts on hosted macOS runners. Testing it locally drives
-the maintainer's own Finder.
+script. On a CI runner that script needs a Finder session and the runner's Apple Events grant;
+Apple Event timeouts on hosted macOS runners are a reported failure, not run here. Testing it
+locally drives the maintainer's own Finder.
 
 `dmgbuild` (Python, MIT) writes `.DS_Store` directly, with its own `ds_store` and `mac_alias`
 libraries, then makes the image with `hdiutil`. A test image built with dmgbuild 2.0.0 from `docs/design/dmg/dmg.json` mounted on macOS 27 with
@@ -44,8 +44,12 @@ Rejected:
 
 - Python packages run in the release job, which holds the signing keychain. The hashes pin the
   exact files reviewed here; moving to a new version means new hashes in the requirements file.
-- Finder's own settings still apply on the person's Mac: with the path bar, status bar or all
-  filename extensions turned on globally, the window shows them, whatever the disk image says.
+- Finder's own settings still apply on the person's Mac: with the path bar, status bar, tab bar
+  or all filename extensions turned on globally, the window shows them, whatever the disk image
+  says.
+- Finder info on the app bundle (dmgbuild's `hide_extension`) fails `codesign --verify --strict`
+  on the copy a person drags out. The release checks the app inside the mounted image against the
+  pinned requirement, so such an image fails the run instead of shipping.
 - A self-signed app copied from a browser-downloaded disk image is quarantined, so Gatekeeper
   refuses it until System Settings > Open Anyway (`0007` quotes the dialogs). Notarization
   (`PRODUCT.md`'s Later) removes that step.
