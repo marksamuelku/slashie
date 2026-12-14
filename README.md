@@ -24,9 +24,9 @@ so macOS refuses to open a copy installed this way. The first time:
 
 1. Open Slashie. In the **“Slashie.app” Not Opened** dialog, choose **Done**.
 2. Open System Settings, or quit and reopen it if it was already open: the Open Anyway line
-   appears only then. Go to Privacy & Security, then the Security section. Next to **“Slashie.app” was
-   blocked to protect your Mac.**, choose **Open Anyway**, and confirm with Touch ID or your
-   password.
+   appears only then. Go to Privacy & Security, then the Security section. Find the line saying
+   Slashie.app "was blocked to protect your Mac", choose **Open Anyway** next to it, and confirm
+   with Touch ID or your password.
 3. In the **Open “Slashie.app”?** dialog that follows, choose **Open Anyway**. Its default button
    is **Move to Trash**.
 

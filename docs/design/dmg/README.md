@@ -17,8 +17,9 @@ moving one means moving the art too.
 The window's height is the background's plus 32 for the title bar, since Finder's window bounds
 include it. Its position counts from the screen's bottom-left corner to the window's, so the
 window's top sits at the screen's height minus 772. `y` 340 keeps the whole window below the menu
-bar on a screen 800 tall or taller, and puts it in the upper half of taller ones. A larger `y`
-pushes the top past the edge of a short screen. Finder on macOS 27.2.1 then moves the window back
+bar on a screen 800 tall or taller. It stays anchored to the bottom, so it sits lower on taller
+screens: on a 1440-tall one it spans 668 to 1100 from the top. A larger `y` pushes the top past
+the edge of a short screen. Finder on macOS 27.2.1 then moves the window back
 under the menu bar; untested on other versions, so not relied on.
 
 Leave the app's entry without `hide_extension`: it sets Finder info on the bundle, and the app
