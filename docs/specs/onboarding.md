@@ -1,8 +1,8 @@
 # Onboarding
 
 Covers `PRODUCT.md`: "Onboards new users: what it does, the Accessibility and Full Disk Access
-permissions (asked up front; Automation is asked per browser by macOS on first use), detected
-browser profiles, the first workspace."
+permissions (asked up front; Automation is asked per browser by macOS on first use), then the
+first workspace, named by the person and made from the apps open now."
 
 This spec replaces the three-step version (Overview, Permissions & Browsers, First Workspace) that
 shipped in 0.1.0. The maintainer found it explained too little and said too much: it didn't make
@@ -91,9 +91,9 @@ The maintainer's complaint was "too much text", so the budget is a rule, not a g
   with an `.app` bundle, except Slashie and the browsers, in launch order): the app's icon, its
   name, a checkbox. Every app is checked except Finder. No window title or position: the window
   frames are saved without being shown.
-- "Add App…" (secondary) opens a file panel on `/Applications` for one `.app`, which is added
-  checked. "Rescan" (secondary, `arrow.clockwise`) reads the running apps again and resets the
-  checks; added apps stay.
+- "Add App…" (secondary) opens a file panel on `/Applications` for one or more `.app` bundles,
+  each added checked. "Rescan" (secondary, `arrow.clockwise`) reads the running apps again and
+  resets the checks; added apps stay.
 - With no app listed: "No apps are open." in `on-surface-variant` in place of the list.
 - Primary: "Continue". It is always enabled: a job can be tabs only.
 

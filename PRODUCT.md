@@ -47,8 +47,8 @@ or a quick switcher.
   finds workspaces, launch groups and commands. Every hotkey can be rebound; a combo another app
   holds shows as taken and keeps the old binding.
 - Onboards new users: what it does, the Accessibility and Full Disk Access permissions (asked up
-  front; Automation is asked per browser by macOS on first use), detected browser profiles, the
-  first workspace.
+  front; Automation is asked per browser by macOS on first use), then the first workspace, named
+  by the person and made from the apps open now.
 - Settings: browser profile mapping, launch at login, active workspace in the menu bar,
   shortcuts, the "When opening a workspace" default. Browser profiles need Full Disk Access:
   macOS refuses another app's profile files without it, so a refused browser says so and opens
