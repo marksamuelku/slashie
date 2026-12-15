@@ -137,7 +137,7 @@ struct OnboardingView: View {
   /// Its rows are nil until Apps first shows.
   let capture = SessionCapture(savingTo: nil)
   /// Added with Add App…; a rescan keeps them.
-  var addedApps: [CapturedApp] = []
+  var addedApps: [AppItem] = []
 }
 
 private struct StepTitle: View {
@@ -313,20 +313,27 @@ private struct AppsStep: View {
     .padding(12)
   }
 
-  /// The running apps at their default checks, then the added ones, checked.
+  /// The running apps at their default checks, then the added ones not running now, checked.
   private func scan() async {
     capture.rows = nil
     capture.list(await CapturedApp.readSession())
-    capture.rows? += entries.addedApps.map { .init(app: $0, isChecked: true) }
+    list(entries.addedApps)
   }
 
   private func addApps() {
-    let listed = (capture.rows ?? []).map(\.app) + entries.addedApps
     let added = AppItem.chooseFromApplications(excluding: [])
-      .filter { item in !listed.contains { item.isApp(at: $0.url) } }
-      .map { CapturedApp(url: $0.url, name: $0.name, bundleIdentifier: nil, window: .none) }
+      .filter { item in !entries.addedApps.contains { item.isApp(at: $0.url) } }
     entries.addedApps += added
-    capture.rows? += added.map { .init(app: $0, isChecked: true) }
+    list(added)
+  }
+
+  private func list(_ added: [AppItem]) {
+    let listed = (capture.rows ?? []).map(\.app.url)
+    capture.rows? += added.filter { item in !listed.contains { item.isApp(at: $0) } }.map {
+      .init(
+        app: CapturedApp(url: $0.url, name: $0.name, bundleIdentifier: nil, window: .none),
+        isChecked: true)
+    }
   }
 }
 
