@@ -201,15 +201,19 @@ private struct BrowserSettings: View {
         ForEach(browsers, id: \.browser) { detected in
           switch detected.profiles {
           case .success(let profiles):
-            ForEach(profiles, id: \.directory) { profile in
+            // Identified by browser and directory: the section flattens every browser's rows
+            // into one list, where "Default" alone would repeat one browser's row for another's.
+            ForEach(
+              profiles.map {
+                (BrowserTarget.chromium(detected.browser, profileDirectory: $0.directory), $0)
+              },
+              id: \.0
+            ) { target, profile in
               ProfileRow(
                 bundleIdentifier: detected.browser.bundleIdentifier,
                 title: [detected.browser.rawValue, profile.name].filter { !$0.isEmpty }
                   .joined(separator: " · "),
-                line: SettingsView.usedByLine(
-                  workspaces(
-                    using: .chromium(detected.browser, profileDirectory: profile.directory))
-                ))
+                line: SettingsView.usedByLine(workspaces(using: target)))
             }
           case .failure(let error):
             UnreadableRow(browser: detected.browser, failure: LocalStateFailure(error))
