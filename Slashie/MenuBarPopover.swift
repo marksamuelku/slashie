@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The menu bar item's window: every workspace, filtered, each with its Open button.
+/// The menu bar item's window: every workspace as a tile, filtered; a click opens it.
 struct MenuBarPopover: View {
   let hub: Hub
 
@@ -15,116 +15,67 @@ struct MenuBarPopover: View {
   }
 
   var body: some View {
-    VStack(spacing: 0) {
-      HStack(spacing: 8) {
-        Image(.menuBarIcon).foregroundStyle(Color(.primary))
-        Text(AppInfo.name).font(.titleMd).foregroundStyle(Color(.neutralText))
-        Spacer()
-        Text("^[\(hub.store.workspaces.count) workspace](inflect: true)")
-          .font(.monoSm)
-          .foregroundStyle(Color(.onSurfaceVariant))
+    VStack(spacing: 10) {
+      HStack(spacing: 6) {
+        Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+        TextField("Jump to Workspace…", text: $query).textFieldStyle(.plain)
       }
-      .padding(.horizontal, 16)
-      .padding(.vertical, 12)
-      .background(Color(.surfaceContainerLow))
-      divider
-
-      TextField("Jump to Workspace…", text: $query)
-        .textFieldStyle(.roundedBorder)
-        .padding(12)
-      divider
+      .padding(.horizontal, 8)
+      .frame(height: 28)
+      .background(.quaternary, in: .rect(cornerRadius: 7))
 
       ScrollView {
-        VStack(spacing: 0) {
-          if matches.isEmpty {
-            Text(
-              verbatim: hub.store.workspaces.isEmpty
-                ? "No workspaces yet. Create one in the Slashie window."
-                : "No workspaces match “\(query)”."
-            )
-            .font(.bodySm)
-            .foregroundStyle(Color(.onSurfaceVariant))
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(12)
-          }
+        if matches.isEmpty {
+          Text(
+            verbatim: hub.store.workspaces.isEmpty
+              ? "No workspaces yet. Create one in the Slashie window."
+              : "No workspaces match “\(query)”."
+          )
+          .font(.callout)
+          .foregroundStyle(.secondary)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .padding(.vertical, 8)
+        }
+        LazyVGrid(columns: Array(repeating: GridItem(spacing: 10), count: 2), spacing: 10) {
           ForEach(matches) { workspace in
-            if workspace.id != matches.first?.id { divider }
-            row(workspace)
+            WorkspaceTile(workspace: workspace, isActive: hub.activeWorkspace == workspace.id) {
+              hub.open(workspace)
+              dismiss()
+            }
           }
         }
       }
       .frame(maxHeight: 420)
       .fixedSize(horizontal: false, vertical: true)
-      divider
 
-      HStack {
+      Divider()
+      HStack(spacing: 4) {
+        Button("Capture Current Session…", systemImage: "camera.viewfinder") {
+          openWindow(id: "hub")
+          NSApp.activate()
+          hub.requestCapture(saveTo: nil)
+          dismiss()
+        }
+        Spacer()
         Button("Open Slashie Window", systemImage: "macwindow") {
           openWindow(id: "hub")
           NSApp.activate()
           dismiss()
         }
-        .buttonStyle(.plain)
-        .font(.labelLg)
-        .foregroundStyle(Color(.primary))
-        Spacer()
+        .labelStyle(.iconOnly)
+        .help("Open Slashie Window")
         Button("Settings", systemImage: "gearshape") {
           openSettings()
           NSApp.activate()
           dismiss()
         }
         .labelStyle(.iconOnly)
-        .buttonStyle(IconButtonStyle())
         .help("Settings")
       }
-      .padding(.horizontal, 16)
-      .padding(.vertical, 8)
-      .background(Color(.surfaceContainerLow))
-    }
-    .frame(width: 384)
-    .background(Color(.neutralBg))
-  }
-
-  private var divider: some View {
-    Color(.outlineVariant).frame(height: 1)
-  }
-
-  private func row(_ workspace: Workspace) -> some View {
-    let canOpen = workspace.items.contains(where: \.isEnabled)
-    return HStack(spacing: 12) {
-      Image(systemName: workspace.icon)
-        .font(.system(size: 16))
-        .foregroundStyle(Color(.onSecondaryContainer))
-        .frame(width: 36, height: 36)
-        .background(Color(.secondaryContainer), in: .rect(cornerRadius: 4))
-      VStack(alignment: .leading, spacing: 2) {
-        HStack(spacing: 6) {
-          Text(workspace.name).font(.titleMd).foregroundStyle(Color(.neutralText))
-            .lineLimit(1)
-          if hub.activeWorkspace == workspace.id {
-            HStack(spacing: 4) {
-              Circle().fill(Color(.success)).frame(width: 8, height: 8)
-              Text("Active").font(.labelSm).foregroundStyle(Color(.onSurfaceVariant))
-            }
-          }
-        }
-        Self.summary(workspace)
-          .font(.bodySm)
-          .foregroundStyle(Color(.onSurfaceVariant))
-          .lineLimit(1)
-      }
-      Spacer(minLength: 0)
-      if let hotkey = workspace.hotkey {
-        Text(hotkey.description).font(.monoSm).foregroundStyle(Color(.onSurfaceVariant))
-      }
-      Button("Open") {
-        hub.open(workspace)
-        dismiss()
-      }
-      .disabled(!canOpen)
-      .help(canOpen ? "Open this workspace’s apps and tabs" : "Turn on an app or tab to open")
-      .accessibilityLabel(Text(verbatim: "Open \(workspace.name)"))
+      .buttonStyle(.borderless)
     }
     .padding(12)
+    .frame(width: 400)
   }
 
   /// "<browser> · <n> apps · <n> tabs", the browser left out with no browser profile.
@@ -138,6 +89,71 @@ struct MenuBarPopover: View {
     return Text(
       "\(browser)^[\(workspace.apps.count) app](inflect: true) · ^[\(workspace.tabs.count) tab](inflect: true)"
     )
+  }
+}
+
+/// A workspace in the popover: its app icons and hotkey on top, its name and line at the bottom.
+private struct WorkspaceTile: View {
+  let workspace: Workspace
+  let isActive: Bool
+  let open: () -> Void
+
+  @State private var isHovered = false
+
+  var body: some View {
+    let canOpen = workspace.items.contains(where: \.isEnabled)
+    Button(action: open) {
+      VStack(alignment: .leading, spacing: 0) {
+        HStack(alignment: .top) {
+          HStack(spacing: -4) {
+            ForEach(workspace.apps.prefix(4), id: \.item.id) { AppIcon(url: $0.app.url, size: 24) }
+            if workspace.apps.count > 4 {
+              Text(verbatim: "+\(workspace.apps.count - 4)")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .padding(.leading, 10)
+            }
+          }
+          .fixedSize()
+          Spacer(minLength: 0)
+          if let hotkey = workspace.hotkey {
+            Text(hotkey.description).font(.subheadline).foregroundStyle(.secondary)
+          }
+        }
+        Spacer(minLength: 0)
+        Text(workspace.name).font(.headline).lineLimit(1)
+        Group {
+          if isActive {
+            Text("Active")
+          } else {
+            Text(
+              "^[\(workspace.apps.count) app](inflect: true) · ^[\(workspace.tabs.count) tab](inflect: true)"
+            )
+          }
+        }
+        .font(.subheadline)
+        .foregroundStyle(.secondary)
+        .lineLimit(1)
+      }
+      .padding(12)
+      .frame(maxWidth: .infinity, minHeight: 118, maxHeight: 118, alignment: .leading)
+      .background(
+        Color(isActive || (isHovered && canOpen) ? .cardSelected : .card),
+        in: .rect(cornerRadius: 14)
+      )
+      .overlay {
+        RoundedRectangle(cornerRadius: 14)
+          .strokeBorder(
+            isActive ? Color.accentColor : Color(.cardBorder), lineWidth: isActive ? 2.5 : 1)
+      }
+      .contentShape(.rect(cornerRadius: 14))
+    }
+    .buttonStyle(.plain)
+    .disabled(!canOpen)
+    .opacity(canOpen ? 1 : 0.5)
+    .onHover { isHovered = $0 }
+    .help(canOpen ? "Open this workspace’s apps and tabs" : "Turn on an app or tab to open")
+    .accessibilityLabel(Text(verbatim: "Open \(workspace.name)"))
   }
 }
 
