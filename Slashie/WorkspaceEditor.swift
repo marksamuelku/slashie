@@ -48,6 +48,10 @@ struct WorkspaceEditor: View {
           Task {
             proxy.scrollTo(id, anchor: .top)
             focusedGroup = id
+            // Asked for from the grid, the editor is still being pushed in, and the List drops a
+            // scroll made during the push: the focused field stayed off-screen.
+            try? await Task.sleep(for: .seconds(0.3))
+            proxy.scrollTo(id, anchor: .top)
           }
         }
       }

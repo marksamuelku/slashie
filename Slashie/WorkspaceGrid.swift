@@ -226,6 +226,7 @@ private struct WorkspaceTile: View {
       if apps.count > 5 {
         Text("+\(apps.count - 5)")
           .font(.callout)
+          .fixedSize()
           .foregroundStyle(.secondary)
           .padding(.leading, 12)
       }
