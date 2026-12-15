@@ -82,6 +82,7 @@ struct MenuBarPopover: View {
     }
     .frame(width: 384)
     .background(Color(.neutralBg))
+    .onAppear { hub.reached.insert(.menuBarPopover) }
   }
 
   private var divider: some View {

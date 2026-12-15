@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The Welcome to Slashie window: Welcome, Permissions, Name, Apps and Tabs, which saves the
-/// first workspace and opens the hub on it.
+/// The Welcome to Slashie window: Welcome, Permissions, Name, Apps, Tabs, which saves the first
+/// workspace, and Try It, which has the person open it.
 struct OnboardingView: View {
   let hub: Hub
   /// Counts Help › Welcome to Slashie, which starts the window over even while it is open.
@@ -29,6 +29,13 @@ struct OnboardingView: View {
         case .name: NameStep(entries: $entries, refusal: nameRefusal)
         case .apps: AppsStep(entries: $entries, name: validName ?? "")
         case .tabs: TabsStep(capture: entries.capture, name: validName ?? "")
+        case .tryIt:
+          if let created = entries.created {
+            // Read from the store: the hub can rename it or change its hotkey meanwhile, and only
+            // the stored copy has the hotkey `add` gave it.
+            TryItStep(
+              hub: hub, workspace: hub.store.workspaces.first { $0.id == created.id } ?? created)
+          }
         }
       }
       .padding(24)
@@ -73,27 +80,44 @@ struct OnboardingView: View {
     dismissWindow(id: "onboarding")
   }
 
-  private func create() {
-    // Opened from Help, the hub can hold a sheet or a refused name that selecting the new
-    // workspace would lose: bring it forward to settle that, and keep this window. First, since
-    // it can save the hub's typed name, which the name below must not repeat.
+  /// Opened from Help, the hub can hold a sheet or a refused name that selecting another
+  /// workspace would lose: this brings the hub forward to settle that, and keeps this window.
+  private func canSelectInHub() -> Bool {
     guard !hub.isPresenting, hub.commitName() else {
       openWindow(id: "hub")
-      return
+      return false
     }
+    return true
+  }
+
+  private func create() {
+    // First, since it can save the hub's typed name, which the name below must not repeat.
+    guard canSelectInHub() else { return }
     // A workspace of the same name can be made in the hub while this window is open.
     guard let validName else {
       entries.isNameEdited = true
       entries.step = .name
       return
     }
-    hub.add(entries.capture.workspace(named: validName))
+    let workspace = entries.capture.workspace(named: validName)
+    hub.add(workspace)
+    // A popover or switcher shown before now doesn't count.
+    hub.reached = []
+    entries.created = workspace
+    entries.step = .tryIt
+  }
+
+  private func done() {
+    guard canSelectInHub() else { return }
+    // The hub's selection can have moved while Try It was up.
+    if let id = entries.created?.id, hub.store.workspaces.contains(where: { $0.id == id }) {
+      hub.selection = id
+    }
     close()
   }
 
   private var header: some View {
     HStack(spacing: 8) {
-      // Six screens once Try It lands; until then the last dot is never current.
       HStack(spacing: 8) {
         ForEach(1...6, id: \.self) { index in
           Circle()
@@ -117,6 +141,10 @@ struct OnboardingView: View {
   private var footer: some View {
     let step = entries.step
     return HStack(spacing: 8) {
+      if step == .tryIt {
+        Button("Make Another") { entries = Entries(step: .name) }
+          .buttonStyle(SecondaryButtonStyle())
+      }
       Spacer()
       if step.showsBack {
         Button("Back") {
@@ -125,10 +153,10 @@ struct OnboardingView: View {
         .buttonStyle(SecondaryButtonStyle())
       }
       Button(step.primaryTitle) {
-        if let next = Onboarding.Step(rawValue: step.rawValue + 1) {
-          entries.step = next
-        } else {
-          create()
+        switch step {
+        case .tabs: create()
+        case .tryIt: done()
+        default: if let next = Onboarding.Step(rawValue: step.rawValue + 1) { entries.step = next }
         }
       }
       .buttonStyle(PrimaryButtonStyle())
@@ -152,6 +180,8 @@ struct OnboardingView: View {
   let capture = SessionCapture(savingTo: nil)
   /// Added with Add App…; a rescan keeps them.
   var addedApps: [AppItem] = []
+  /// Saved by Create Workspace, as it was before the hub gave it a hotkey.
+  var created: Workspace?
 }
 
 private struct StepTitle: View {
@@ -463,6 +493,41 @@ private struct TabsStep: View {
     Label(text, systemImage: "exclamationmark.triangle")
       .font(.bodySm)
       .foregroundStyle(Color(.warning))
+  }
+}
+
+private struct TryItStep: View {
+  let hub: Hub
+  let workspace: Workspace
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 16) {
+      StepTitle(title: "\(workspace.name) is ready", text: "Open it from anywhere.")
+      VStack(spacing: 0) {
+        let rows = Onboarding.tryItRows(
+          for: workspace, quickSwitcher: hub.settings.quickSwitcherHotkey,
+          taken: hub.hotkeys.taken)
+        ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+          if index > 0 { Divider().overlay(Color(.outlineVariant)) }
+          self.row(row, isDone: hub.reached.contains(row.reached))
+        }
+      }
+      .card()
+    }
+  }
+
+  private func row(_ row: Onboarding.TryItRow, isDone: Bool) -> some View {
+    HStack(spacing: 12) {
+      Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
+        .font(.system(size: 18))
+        .foregroundStyle(Color(isDone ? .success : .outlineVariant))
+      Text(row.title).font(.titleMd).foregroundStyle(Color(.neutralText))
+      Spacer()
+    }
+    .padding(12)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(row.title)
+    .accessibilityValue(isDone ? "Done" : "Not done")
   }
 }
 
