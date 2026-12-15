@@ -70,16 +70,17 @@ struct OnboardingView: View {
   }
 
   private func create() {
+    // Opened from Help, the hub can hold a sheet or a refused name that selecting the new
+    // workspace would lose: bring it forward to settle that, and keep this window. First, since
+    // it can save the hub's typed name, which the name below must not repeat.
+    guard !hub.isPresenting, hub.commitName() else {
+      openWindow(id: "hub")
+      return
+    }
     // A workspace of the same name can be made in the hub while this window is open.
     guard let validName else {
       entries.isNameEdited = true
       entries.step = .name
-      return
-    }
-    // Opened from Help, the hub can hold a sheet or a refused name that selecting the new
-    // workspace would lose: bring it forward to settle that, and keep this window.
-    guard !hub.isPresenting, hub.commitName() else {
-      openWindow(id: "hub")
       return
     }
     hub.add(entries.capture.workspace(named: validName))
