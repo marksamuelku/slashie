@@ -4,189 +4,240 @@ Covers `PRODUCT.md`: "Onboards new users: what it does, the Accessibility and Fu
 permissions (asked up front; Automation is asked per browser by macOS on first use), detected
 browser profiles, the first workspace."
 
-Mockup: `docs/design/mockups/onboarding.html`. Uses the permission helper (`DESIGN.md`'s
-**Permission helper**) and, for its third step, `capture-session.md`.
+This spec replaces the three-step version (Overview, Permissions & Browsers, First Workspace) that
+shipped in 0.1.0. The maintainer found it explained too little and said too much: it didn't make
+clear what a workspace is, how to make one or how to use one, and every step was mostly text. The
+new flow shows what Slashie does, then builds the first workspace with the person, from what is
+open now, and has them open it.
+
+`docs/design/mockups/onboarding.html` shows the old flow and no longer applies. The build screens
+reuse the capture rules in `capture-session.md`; the permission rows use the permission helper
+(`DESIGN.md`'s **Permission helper**).
 
 ## Records
 
-- Record 0002 already plans this: "Onboarding asks for it beside Accessibility, when onboarding is
-  built (`PRODUCT.md`)."
-- Record 0003 doesn't contradict "asked up front": it replaces only 0002's rule for which refusal
-  shows the Full Disk Access note (EPERM, not EACCES). Onboarding follows it: its Full Disk Access
-  row counts only an EPERM refusal as not granted, and a browser refused with EACCES shows its own
-  note, not the Full Disk Access one.
+- Record 0002 plans Full Disk Access "beside Accessibility, when onboarding is built". The
+  permissions screen keeps both rows.
+- Record 0003: the Full Disk Access row counts only an EPERM refusal as not granted.
 
 ## End state
 
 - The first time Slashie starts with no workspaces, a "Welcome to Slashie" window shows in place
-  of the hub, with three steps: Overview, Permissions & Browsers, First Workspace.
-- Step 2 asks for Accessibility and Full Disk Access, each with its own row and button, and lists
-  the detected browser profiles. Neither grant is required to continue.
-- Step 3 starts the first workspace: New Workspace or Capture Current Session, both in the hub.
+  of the hub. Help › "Welcome to Slashie" shows it again at any time.
+- Six screens, in order: Welcome, Permissions, Name, Apps, Tabs, Try It.
+- Welcome shows an animation of a workspace opening; Permissions asks for Accessibility and Full
+  Disk Access; Name, Apps and Tabs build a workspace from what is open now; Try It has the person
+  open it from the menu bar, with its hotkey and with the quick switcher.
+- Nothing is saved until "Create Workspace" on the Tabs screen.
 - Finishing, skipping or closing the window marks onboarding done; it doesn't show at launch again.
-- Help › "Welcome to Slashie" shows it again at any time.
+
+## Copy budget
+
+The maintainer's complaint was "too much text", so the budget is a rule, not a guideline:
+
+- Each screen has a title and at most one line of text under it.
+- A row has a name and at most one short line.
+- No paragraph, footnote or tooltip carries what a screen needs to be understood.
+- A note for a missing grant or a failure shows only when it applies.
 
 ## What the person sees and does
 
 ### The window
 
 - A window 720 pt wide, titled "Welcome to Slashie", `neutral-bg`, not resizable.
-- A header row: three step pills ("1 Overview", "2 Permissions & Browsers", "3 First Workspace")
-  separated by chevrons, then "Skip Setup" (plain button) on the right. The current step's pill is
-  `neutral-text` on `surface-container-lowest` with an `outline-variant` border, as a selected row
-  is; the others are `on-surface-variant` with no fill or border. A pill can be clicked to go to its step.
-- Under the header, "Step 1 of 3" in `label-sm`, then the step's content.
-- A footer: "Back" (secondary, disabled on step 1) and the primary "Continue", which reads "Finish
-  Setup" on step 3. ↩ presses the primary button and esc does nothing.
+- A header row: six progress dots, the current one `neutral-text`, the others `outline-variant`,
+  then "Skip" (plain button) on the right. The dots aren't buttons: later screens need the
+  earlier ones' answers.
+- A footer: "Back" (secondary) and the screen's primary button. Back is hidden on Welcome and on
+  Try It. ↩ presses the primary button when it is enabled; esc does nothing.
+- Back keeps what was entered: the name, the checked apps, the picked profile and checked tabs.
 
-### Step 1: Overview
+### 1. Welcome
 
-- Title (`headline-lg`): "One click to switch between jobs without losing your flow."
-- Text: "Save each job’s apps, browser profile and tabs as a workspace, and open all of it at
-  once."
-- Three tiles in a row (`surface-container-lowest`, `outline-variant` border, `lg` radius), each a
-  symbol, a `title-md` title and a `body-sm` line:
-  - `square.grid.2x2`, "Your Apps, Together": "Each job’s apps open in one click, with the
-    documents they need."
-  - `globe`, "The Right Browser Profile": "Tabs open in the job’s own Chrome, Brave or Edge
-    profile."
-  - `command`, "From Anywhere": "Switch from the menu bar, with ⌃⌥⌘1…9, or with ⌃⌥Space."
+- An animation fills the top of the screen (see **The Welcome animation**).
+- Title (`headline-lg`): "One click opens a whole job."
+- Line: "Its apps, browser profile and tabs, together."
+- Primary: "Get Started".
 
-### Step 2: Permissions & Browsers
+### 2. Permissions
 
-- Title: "Let Slashie place windows and read browser profiles".
-- Text: "Both are optional: apps and tabs open without them."
-- An **Accessibility** row: the `accessibility` symbol, "Accessibility", and the line "Puts windows
-  back where you saved them, and hides other workspaces when you switch." On the right, either
-  "Granted" with a check mark in `success`, or a "Grant Access" secondary button that opens the
-  permission helper for Accessibility.
-- A **Full Disk Access** row: the `lock.shield` symbol, "Full Disk Access", and the line "Reads
-  your Chrome, Brave and Edge profiles, so tabs open in the right one." On the right, "Granted",
-  "Grant Access" (opens the permission helper for Full Disk Access), or "Not Needed Yet" in
-  `on-surface-variant` when no installed Chromium browser has a `Local State` file on this Mac
-  (see **Full Disk Access state**).
-- Under the rows, in `body-sm`: "macOS asks before Slashie controls a browser, the first time it
-  needs to."
-- A **Detected Browser Profiles** card: header "Detected Browser Profiles" with "<n> profiles
-  found" in `mono-sm`, counting every "Ready" row, Safari's included ("1 profile found" for
-  one). One row per profile, "<browser> · <profile name>", with "Ready" and a check mark in
-  `success`. Safari is always listed, as "Safari · Default".
-  - A browser refused with EPERM shows one row, "<browser>", with "Needs Full Disk Access" and a
-    warning symbol.
-  - A browser whose profiles can't be read for another reason shows "<browser>" with "Couldn’t
-    read its profiles", and the reason from Settings › Browser Profiles as the row's tooltip.
-  - A browser whose `Local State` lists no profiles is left out, as Settings leaves it out today
-    (#16 tracks a note for it).
-- Both rows and the card are read again whenever Slashie becomes active. The permission helper
-  brings Slashie back to the front on the grant, so a grant shows as soon as the person returns.
+- Title: "Two permissions help".
+- Line: "Both are optional."
+- An **Accessibility** row: the `accessibility` symbol, "Accessibility", and "Saves where windows
+  sit." On the right, "Granted" with a check mark in `success`, or a "Grant Access" secondary
+  button that opens the permission helper for Accessibility.
+- A **Full Disk Access** row: the `lock.shield` symbol, "Full Disk Access", and "Finds your
+  browser profiles." On the right, "Granted", "Grant Access" (opens the permission helper for Full
+  Disk Access), or "Not Needed Yet" in `on-surface-variant` when no installed Chromium browser has
+  a `Local State` file on this Mac (see **Full Disk Access state**).
+- Both rows are read again whenever Slashie becomes active: the permission helper brings Slashie
+  back to the front on the grant.
+- Primary: "Continue".
 
-### Step 3: First Workspace
+### 3. Name
 
-- Title: "Create your first workspace".
-- Text: "Name a job and pick its apps, or save what’s open right now."
-- Two cards, each a button:
-  - `plus.rectangle`, "New Workspace": "Name it and pick its apps." Opens the hub with the New
-    Workspace sheet.
-  - `camera.viewfinder`, "Capture Current Session": "Save the apps and tabs open now." Opens the
-    hub with the capture sheet, saving to a new workspace.
-- Either card marks onboarding done and closes the window. When another sheet is up in the hub, so
-  the hub can't take this one, the card brings the hub forward and the window stays.
-- "Finish Setup" marks it done, closes the window and opens the hub with no workspace.
+- Title: "Name a job".
+- Line: "Open its apps and tabs first. Slashie saves what’s open."
+- A text field, placeholder "Client A", focused when the screen shows. It is validated as the New
+  Workspace sheet does ("Enter a name.", "A workspace with this name already exists."), and the
+  message shows only after the person has typed or pressed Continue.
+- Primary: "Continue", disabled while the name is refused.
+
+### 4. Apps
+
+- Title: "Which apps are part of <name>?"
+- No line under the title.
+- One row per app, listed as `capture-session.md`'s **What is listed** says (running Dock apps
+  with an `.app` bundle, except Slashie and the browsers, in launch order): the app's icon, its
+  name, a checkbox. Every app is checked except Finder. No window title or position: the window
+  frames are saved without being shown.
+- "Add App…" (secondary) opens a file panel on `/Applications` for one `.app`, which is added
+  checked. "Rescan" (secondary, `arrow.clockwise`) reads the running apps again and resets the
+  checks; added apps stay.
+- With no app listed: "No apps are open." in `on-surface-variant` in place of the list.
+- Primary: "Continue". It is always enabled: a job can be tabs only.
+
+### 5. Tabs
+
+- Title: "Which tabs are part of <name>?"
+- No line under the title.
+- A profile picker listing each Chromium profile that has a window open ("Chrome · Work"), plus
+  "None", defaulting as `capture-session.md`'s **Defaults** says for a new workspace: the profile
+  of the frontmost Chromium window, else None.
+- One row per tab of every window of the picked profile, in window order: title and checkbox, the
+  URL as the row's tooltip. Checked by default, except a tab `capture-session.md` lists dimmed
+  ("Not a web page") or unchecked (a repeated URL).
+- "Rescan" reads the tabs again, as on Apps.
+- With no Chromium window open: "No Chrome, Brave or Edge window is open." The notes for a missing
+  grant or a failed read are `capture-session.md`'s **Missing grants**, word for word, each shown
+  only when it applies.
+- The tabs are read when the screen first shows. The first read of a browser makes macOS ask for
+  Automation; after the person answers, "Rescan" reads them.
+- Primary: "Create Workspace", disabled while the tabs are being read and when no app on the Apps
+  screen and no tab here is checked.
+
+### Saving
+
+"Create Workspace" saves a new workspace as capture's **Saving** does into a new workspace: one
+group with the checked apps and tabs, the picked profile, the `briefcase` icon and the first free
+default hotkey. Window frames are saved when Accessibility is granted. Then Try It shows. Nothing
+opens.
+
+### 6. Try It
+
+- Title: "<name> is ready".
+- Line: "Open it from anywhere."
+- A checklist, each row an empty circle that turns into a check mark in `success` once done:
+  - "Click the Slashie icon in the menu bar": done when the menu bar popover shows.
+  - "Press ⌃⌥⌘1", with the workspace's own hotkey: done when the hotkey is pressed, which opens
+    the workspace. The row is left out when the workspace has no hotkey, or when its hotkey didn't
+    register because another app holds it.
+  - "Press ⌃⌥Space", with the quick switcher's own hotkey: done when the quick switcher shows. Left
+    out when the quick switcher has no hotkey or it didn't register.
+- Only the hotkey row opens the workspace. Opening a workspace whose tabs are already open adds a
+  new browser window with them, so the other two rows tick on reaching their surface, not on
+  opening the workspace from it.
+- The window stays open while the person tries each row; the rows show their state when the
+  person comes back to it.
+- "Make Another" (secondary) goes back to Name with the field empty and every check reset; the
+  next Try It is about the new workspace.
+- Primary: "Done". It closes the window and opens the hub with the workspace selected.
 
 ### Skipping and closing
 
-- "Skip Setup", the window's close button and ⌘W mark onboarding done and open the hub.
+- "Skip", the window's close button and ⌘W mark onboarding done and open the hub. Before "Create
+  Workspace" nothing is saved; after it, the workspace stays.
 - Quitting from the onboarding window doesn't mark it done: it shows again next launch.
+- Help › "Welcome to Slashie" always starts at Welcome, with nothing entered.
+
+## The Welcome animation
+
+A SwiftUI animation, no video, image sequence or new dependency, about 6 s, looping:
+
+- Two workspace chips side by side, "Client A" and "Client B", made-up names as the Hard limits
+  require.
+- Under them, a small desktop: a menu bar strip and an empty area.
+- "Client A" highlights as if clicked. Three app tiles (SF Symbols in rounded squares, no real
+  app icons) and a browser window with three tabs slide into place on the desktop with the
+  `surface-enter` timing, staggered.
+- After a pause, "Client B" highlights. Client A's windows leave with `surface-exit`, and Client
+  B's own tiles and tabs slide in.
+- Under Reduce Motion: no movement. The frame shows "Client A" highlighted with its windows in
+  place.
+- It is decorative: hidden from VoiceOver, which reads the title and line.
 
 ## When it shows
 
-A pure function decides it at launch:
+Unchanged from 0.1.0:
 
 - It shows when onboarding isn't marked done and the workspaces file loaded with no problem and no
   workspaces.
 - It never shows when the workspaces file couldn't be read: the file is kept aside and may hold
-  workspaces, and the hub's banner says so. That launch marks onboarding done, since the next one
-  finds no workspaces file.
-- It never shows when the workspaces file already holds a workspace, done or not: a person who
-  used Slashie before onboarding existed doesn't see it. That launch marks onboarding done, so it
-  doesn't show once they delete every workspace.
-- It never shows in a test run (the app hosting the tests).
+  workspaces, and the hub's banner says so. That launch marks onboarding done.
+- It never shows when the workspaces file already holds a workspace. That launch marks onboarding
+  done, so it doesn't show once the person deletes every workspace.
+- It never shows in a test run.
 - Done is `onboardingCompleted` in `settings.json` (record 0008).
-- A QA build launched with a throwaway home has no settings file and no workspaces, so it shows
-  onboarding. This ticket changes `CLAUDE.md`'s Native QA launch step to write
-  `{"onboardingCompleted": true}` to the throwaway home's
-  `Library/Application Support/Slashie/settings.json` before launching, except when QA tests
-  onboarding itself.
 
 ## Full Disk Access state
 
-A pure function gives the row's state from what profile detection found:
+Unchanged: a pure function gives the row's state from what profile detection found.
 
 - **Not granted** when any Chromium browser's `Local State` read was refused with EPERM.
 - **Not needed yet** when no installed Chromium browser has a `Local State` file.
 - **Granted** otherwise.
 
-`Permission.fullDiskAccess.isGranted` today returns true in both of the last two cases. The row
-needs them apart.
-
 ## Data
 
-- `onboardingCompleted` in `settings.json`, a boolean, false when absent, true once onboarding is
-  finished or skipped, or once a launch finds the workspaces file unreadable or holding a
-  workspace.
-- Nothing in `workspaces.json`.
+- `onboardingCompleted` in `settings.json`, as before.
+- The workspace it creates is an ordinary one: nothing new in `workspaces.json`.
 
 ## Edge cases
 
-- A person who deletes every workspace later doesn't see onboarding at launch: it is marked done.
-- Granting Accessibility while on step 1 or 3: step 2 shows "Granted" when they get there.
-- No browser at all besides Safari: the card lists "Safari · Default" only, and Full Disk Access
-  reads "Not Needed Yet".
-- The capture card is shown only once the capture sheet exists.
+- Opened from Help with workspaces already saved: the flow is the same and makes one more
+  workspace. Its name can't repeat an existing one, and its hotkey is the first free default, so
+  the Try It row shows that one, or is left out when all nine are taken.
+- No app open and no Chromium window: the person can still add an app with "Add App…"; with
+  nothing checked, "Create Workspace" stays disabled, and "Skip" leaves.
+- Safari only: the Tabs screen says "No Chrome, Brave or Edge window is open." Safari tabs are
+  added later in the workspace editor.
+- Permissions skipped: apps are listed, and no frames are saved. Tabs follow capture's rules
+  without Accessibility: listed only for a browser that knows one profile, with capture's note for
+  the others.
+- An app that quits between Apps and "Create Workspace" is still saved from what was read.
 
 ## Out of scope
 
-- Templates for the first workspace (the mockup's "Acme Properties" and "Globex Stays" cards).
-  `PRODUCT.md` doesn't list them.
+- Templates or a sample workspace.
 - An Automation row: macOS asks per browser on first use.
 - Choosing hotkeys or the switch behavior during onboarding.
-
-## Differences from the mockup
-
-- The single "macOS Accessibility & Automation" row ("Required to launch apps, restore window
-  bounds, and hide other workspaces.") becomes two rows, Accessibility and Full Disk Access.
-  Launching needs no permission, and Automation is asked by macOS.
-- Step 1's text names no businesses or products: the mockup's "Acme Properties never collides with
-  Globex Stays" and "Pair Excel, Slack, Notion, or Mail" become the lines above.
-- Step 3's template cards and "Start with a template or import your currently open apps and
-  browser tabs." become New Workspace and Capture Current Session; the glossary avoids "import".
-- "Finish & Open Hub" becomes "Finish Setup".
-- The current step's pill isn't filled `primary`: `DESIGN.md` keeps `primary` for the one main
-  action per view, here Continue.
-- The mockup's window chrome is left out.
+- Showing the new flow once to people who already have workspaces: Help › "Welcome to Slashie"
+  is for them.
+- The documents an app has open.
 
 ## Tests
 
 Unit tests over pure code:
 
-- When it shows: not done and no workspaces shows; a workspace in the file, or done, doesn't; an
-  unreadable workspaces file doesn't; a test run doesn't.
-- The Full Disk Access row's state: an EPERM refusal is Not granted; an EACCES refusal alone isn't;
-  no `Local State` anywhere is Not needed yet; a read that succeeds is Granted.
-- The profile card's rows from detection results: profiles, an EPERM browser, a browser with
-  another error, Safari always last.
-- Step navigation: Back disabled on step 1, the primary button's label on step 3.
+- When it shows: unchanged.
+- The Full Disk Access row's state: unchanged.
+- Navigation: which screens show Back, each screen's primary title, Continue on Name disabled for
+  a refused name, "Create Workspace" disabled with nothing checked.
+- Try It's rows from the workspace's and the quick switcher's hotkeys and which registered.
 
-QA (no grants on a QA build): a fresh home with no settings file shows the window; the
-three steps, Back, Continue and the pills work; step 2 shows Accessibility not granted, Full Disk
-Access "Not Needed Yet" and only "Safari · Default" (a throwaway home has no `Local State`); Skip Setup and Finish Setup open the hub, and the next launch doesn't show onboarding;
-New Workspace opens the sheet in the hub. QA doesn't press "Grant Access": the permission helper
-dims the person's screen around System Settings.
+QA (no grants, no real browser, in the background): a fresh home shows Welcome; every screen's
+copy fits the budget; Skip and the close button open the hub and the next launch doesn't show
+onboarding; Name refuses an empty name; Apps lists the running apps with Finder unchecked; a
+workspace made with apps only appears in the hub after Done. Reading tabs sends Apple Events to the
+person's browsers and raises macOS's Automation prompt for the QA build, so the Tabs screen with a
+Chromium browser running isn't checked by QA. The animation is checked by screenshots, Reduce
+Motion and the hotkey row by the maintainer: Reduce Motion is a system setting QA doesn't change,
+and a QA build's ⌃⌥⌘1 would also reach the maintainer's own Slashie.
 
 ## Manual checklist for the maintainer
 
-- "Grant Access" for Accessibility opens System Settings with the helper; dragging Slashie in
-  closes the helper, brings Slashie back, and the row reads "Granted".
-- The same for Full Disk Access; the profile card then lists Chrome's profiles as "Ready".
-- With Full Disk Access granted, an EACCES `Local State` (made by `chmod 000`) shows "Couldn’t read
-  its profiles", not "Needs Full Disk Access".
+- The Welcome animation reads as "one click opens a job", and stands still under Reduce Motion.
+- With Chrome open on a work profile, Tabs lists that profile's tabs, and the saved workspace
+  opens them in that profile.
+- Try It: each row ticks; ⌃⌥⌘1 opens the workspace once.
+- Help › "Welcome to Slashie" with workspaces saved makes another one with the next free hotkey.
