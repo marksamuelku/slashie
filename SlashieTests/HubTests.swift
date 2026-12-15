@@ -123,6 +123,24 @@ import Testing
     #expect(hub.selectedWorkspace?.name == "Globex")
   }
 
+  @Test func `a tab sheet, group dialog or group name asked for on the grid shows the editor`()
+    throws
+  {
+    let group = try #require(hub.selectedWorkspace?.groups[0])
+
+    hub.addingTabTo = group.id
+    #expect(hub.isEditing)
+    hub.addingTabTo = nil
+    hub.showAllWorkspaces()
+
+    hub.addGroup()
+    #expect(hub.isEditing)
+    hub.showAllWorkspaces()
+
+    hub.pendingGroupDeletion = group
+    #expect(hub.isEditing)
+  }
+
   @Test(arguments: [
     (false, true, false, true, false), (false, false, false, false, false),
     (true, true, false, false, true), (false, true, true, false, false),

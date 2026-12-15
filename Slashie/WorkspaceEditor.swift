@@ -19,9 +19,6 @@ struct WorkspaceEditor: View {
       header
         .padding([.horizontal, .top], 24)
         .padding(.bottom, 8)
-      settingCards
-        .padding(.horizontal, 24)
-        .padding(.bottom, 8)
       if isGrouped {
         Button("New Group", systemImage: "folder.badge.plus", action: hub.addGroup)
           .buttonStyle(SecondaryButtonStyle())
@@ -30,6 +27,11 @@ struct WorkspaceEditor: View {
       }
       ScrollViewReader { proxy in
         List {
+          // In the list, so they scroll with the groups: above it, they leave the groups no room
+          // in a short window.
+          settingCards
+            .listRowSeparator(.hidden)
+            .padding(.bottom, 8)
           ForEach(workspace.groups) { group in
             groupSections(group)
           }
@@ -409,18 +411,12 @@ struct GroupCommands: View {
   let hub: Hub
 
   var body: some View {
-    // Rename and Delete Group… show the editor first, when picked from the Workspace menu on the
-    // grid: the name field and the delete dialog are in the editor.
-    Button("Rename") {
-      if hub.edit(workspace.id) { hub.groupNameToFocus = group.id }
-    }
+    Button("Rename") { hub.groupNameToFocus = group.id }
     Button("Move Up") { hub.moveGroup(group.id, by: -1) }
       .disabled(group.id == workspace.groups.first?.id)
     Button("Move Down") { hub.moveGroup(group.id, by: 1) }
       .disabled(group.id == workspace.groups.last?.id)
-    Button("Delete Group…", role: .destructive) {
-      if hub.edit(workspace.id) { hub.requestGroupDeletion(group) }
-    }
+    Button("Delete Group…", role: .destructive) { hub.requestGroupDeletion(group) }
   }
 }
 

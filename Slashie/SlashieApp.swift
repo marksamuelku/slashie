@@ -92,24 +92,15 @@ struct SlashieApp: App {
         }
         .keyboardShortcut("d")
         .disabled(!hub.canEditSelection)
-        // With several groups, the menu adds to the first. Each of these shows the editor first:
-        // the tab sheet shows from there, and a new group's name field is focused there.
+        // With several groups, the menu adds to the first.
         Button("Add App…") {
-          if let workspace = hub.selectedWorkspace, hub.edit(workspace.id) {
-            hub.addApps(to: workspace.groups[0].id)
-          }
+          if let group = hub.selectedWorkspace?.groups[0] { hub.addApps(to: group.id) }
         }
         .disabled(!hub.canEditSelection)
-        Button("Add Tab…") {
-          if let workspace = hub.selectedWorkspace, hub.edit(workspace.id) {
-            hub.addingTabTo = workspace.groups[0].id
-          }
-        }
-        .disabled(!hub.canEditSelection)
-        Button("New Launch Group") {
-          if let id = hub.selection, hub.edit(id) { hub.addGroup() }
-        }
-        .disabled(!hub.canEditSelection)
+        Button("Add Tab…") { hub.addingTabTo = hub.selectedWorkspace?.groups[0].id }
+          .disabled(!hub.canEditSelection)
+        Button("New Launch Group", action: hub.addGroup)
+          .disabled(!hub.canEditSelection)
         if let workspace = hub.selectedWorkspace, workspace.groups.count > 1 {
           Menu("Launch Groups") {
             ForEach(workspace.groups) { group in

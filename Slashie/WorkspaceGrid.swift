@@ -36,17 +36,18 @@ struct WorkspaceGrid: View {
           }
         }
         .padding(Self.inset)
+        // On the grid, not the scroll view: a legacy scroll bar takes its width from the columns.
+        .onGeometryChange(for: Int.self) {
+          Self.columns(fitting: $0.size.width)
+        } action: {
+          columns = $0
+        }
       }
       // Taps a tile doesn't take land here: the empty grid clears the selection.
       .contentShape(.rect)
       .onTapGesture {
         hub.selection = nil
         isFocused = true
-      }
-      .onGeometryChange(for: Int.self) {
-        Self.columns(fitting: $0.size.width)
-      } action: {
-        columns = $0
       }
       .focusable()
       .focusEffectDisabled()
@@ -127,9 +128,15 @@ private struct WorkspaceTile: View {
   var body: some View {
     card
       .contentShape(.rect(cornerRadius: 16))
-      // Simultaneous, so the first click selects at once instead of waiting out a double-click.
-      .onTapGesture(perform: select)
-      .simultaneousGesture(TapGesture(count: 2).onEnded { hub.edit(workspace.id) })
+      // One gesture read by click count, not a count-2 gesture beside this one: that would delay
+      // the first click's selection, or, made simultaneous, fire on a double-click on Open too.
+      .onTapGesture {
+        if NSApp.currentEvent?.clickCount == 2 {
+          hub.edit(workspace.id)
+        } else {
+          select()
+        }
+      }
       .contextMenu {
         Button("Open Workspace") { hub.open(workspace) }
           .disabled(!canOpen)
@@ -198,7 +205,6 @@ private struct WorkspaceTile: View {
   private var actions: some View {
     HStack(spacing: 8) {
       appIcons
-      Spacer(minLength: 0)
       if isSelected {
         Button("Edit") { hub.edit(workspace.id) }
           .buttonStyle(.bordered)
@@ -207,6 +213,8 @@ private struct WorkspaceTile: View {
     }
     .buttonBorderShape(.capsule)
     .controlSize(.large)
+    // As tall as the app icons, so a tile with no apps lines its name up with the others.
+    .frame(minHeight: 36)
   }
 
   private var appIcons: some View {
@@ -222,8 +230,9 @@ private struct WorkspaceTile: View {
           .padding(.leading, 12)
       }
     }
-    // Whole: the buttons beside it would squeeze out the "+<n>" first.
-    .fixedSize()
+    // Clipped where a narrow tile runs out of room: Edit and Open keep their width.
+    .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+    .clipped()
   }
 
   @ViewBuilder private var openButton: some View {

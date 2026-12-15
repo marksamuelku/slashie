@@ -35,17 +35,23 @@ final class Hub {
   /// The capture sheet is up; nil while it is closed.
   var capture: CaptureRequest?
   /// The group the tab sheet adds to; nil while the sheet is closed.
-  var addingTabTo: LaunchGroup.ID?
+  var addingTabTo: LaunchGroup.ID? {
+    didSet { if addingTabTo != nil { showEditor() } }
+  }
   var editingApp: Item?
   var pendingDeletion: Workspace?
   /// The group "Delete Group…" asks about.
-  var pendingGroupDeletion: LaunchGroup?
+  var pendingGroupDeletion: LaunchGroup? {
+    didSet { if pendingGroupDeletion != nil { showEditor() } }
+  }
   /// The group name being typed in the editor. It lives here, like `nameDraft`, so selecting
   /// another workspace or quitting saves it; until then, menus and dialogs show the saved name.
   var groupNameDraft: (group: LaunchGroup.ID, name: String)?
   /// The group whose name field the editor focuses next: a new group's, or one picked to rename
   /// from a menu.
-  var groupNameToFocus: LaunchGroup.ID?
+  var groupNameToFocus: LaunchGroup.ID? {
+    didSet { if groupNameToFocus != nil { showEditor() } }
+  }
   /// The workspace whose window layout waits on the Forget confirmation.
   var pendingLayoutForget: Workspace?
   /// The last Save Window Layout, which the Window Layout card reports for about 3 s.
@@ -368,6 +374,13 @@ final class Hub {
     guard selection == id || select(id) else { return false }
     isEditing = true
     return true
+  }
+
+  /// The tab sheet, the group delete dialog and the group name fields are the editor's: asked for
+  /// from the Workspace menu on the grid, they bring the editor up. Shown on the grid, nothing
+  /// would present them, and the sheet left pending would disable every menu command.
+  private func showEditor() {
+    if selection != nil { isEditing = true }
   }
 
   /// Back to the grid, with the edited workspace still selected. Does nothing while the name field
