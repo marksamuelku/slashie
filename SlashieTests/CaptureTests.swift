@@ -203,4 +203,126 @@ struct CaptureTests {
       savesFrames: true)
     #expect(workspace.browserProfile == Self.acme)
   }
+
+  private static let contoso = BrowserTarget.chromium(.chrome, profileDirectory: "Profile 1")
+
+  private static func session(frontmost: BrowserTarget? = nil) -> SessionTabs {
+    SessionTabs(
+      profiles: [
+        OpenProfile(
+          browser: .chrome,
+          profile: BrowserProfile(directory: "Default", name: "Acme Work", account: nil),
+          tabs: [
+            CapturedTab(title: "Plan", address: "https://example.com/plan"),
+            CapturedTab(title: "Settings", address: "chrome://settings"),
+            CapturedTab(title: "Docs", address: "https://example.com/docs"),
+            CapturedTab(title: "Plan again", address: "https://example.com/plan"),
+          ]),
+        OpenProfile(
+          browser: .chrome,
+          profile: BrowserProfile(directory: "Profile 1", name: "Contoso", account: nil),
+          tabs: [CapturedTab(title: "Board", address: "https://example.com/board")]),
+      ], frontmost: frontmost)
+  }
+
+  /// A workspace on Acme that already has the Docs tab.
+  private static let saved: Workspace = {
+    var workspace = Workspace(name: "Acme", icon: "house", browserProfile: acme)
+    workspace.add(
+      [Item(kind: .tab(TabItem(title: "Docs", url: URL(string: "https://example.com/docs")!)))],
+      to: workspace.groups[0].id)
+    return workspace
+  }()
+
+  @MainActor @Test func `listed apps start at their default checks`() {
+    let capture = SessionCapture(savingTo: nil)
+
+    capture.list([
+      Self.captured("Notes"), Self.captured("Finder", bundleIdentifier: "com.apple.finder"),
+    ])
+
+    #expect(capture.rows?.map(\.isChecked) == [true, false])
+  }
+
+  @MainActor
+  @Test(arguments: [
+    // Whether it saves into a workspace, the profile the Tabs section starts on, its checks.
+    (false, contoso, [0] as Set<Int>),
+    (true, acme, [0] as Set<Int>),
+  ])
+  func `the tabs start on the default profile with only its new web pages checked`(
+    savesIntoWorkspace: Bool, profile: BrowserTarget, checked: Set<Int>
+  ) {
+    let capture = SessionCapture(savingTo: savesIntoWorkspace ? Self.saved : nil)
+
+    capture.list(Self.session(frontmost: Self.contoso), browsers: [])
+
+    #expect(capture.profile == profile)
+    #expect(capture.checkedTabs == checked)
+  }
+
+  @MainActor @Test func `a new workspace's tabs leave out only repeats and non-web pages`() {
+    let capture = SessionCapture(savingTo: nil)
+
+    capture.list(Self.session(frontmost: Self.acme), browsers: [])
+
+    #expect(capture.checkedTabs == [0, 2])
+  }
+
+  @MainActor @Test func `picking another profile puts its tabs back at their default checks`() {
+    let capture = SessionCapture(savingTo: nil)
+    capture.list(Self.session(frontmost: Self.acme), browsers: [])
+    capture.checkedTabs = [3]
+
+    capture.profile = Self.contoso
+
+    #expect(capture.checkedTabs == [0])
+  }
+
+  @MainActor @Test func `changing the workspace saved into resets the profile and checks`() {
+    let capture = SessionCapture(savingTo: nil)
+    capture.list(Self.session(frontmost: Self.contoso), browsers: [])
+    capture.checkedTabs = []
+
+    capture.savingTo = Self.saved
+
+    #expect(capture.profile == Self.acme)
+    #expect(capture.checkedTabs == [0])
+  }
+
+  @MainActor @Test func `saving waits for the whole session and needs an app or a tab checked`() {
+    let capture = SessionCapture(savingTo: nil)
+    #expect(!capture.canSave)
+
+    capture.list([Self.captured("Notes")])
+    #expect(!capture.canSave)
+
+    capture.list(SessionTabs(), browsers: [])
+    #expect(capture.canSave)
+
+    capture.rows?[0].isChecked = false
+    #expect(!capture.canSave)
+
+    capture.list(Self.session(frontmost: Self.acme), browsers: [])
+    #expect(capture.canSave)
+  }
+
+  @MainActor @Test func `a new workspace holds the checked apps and tabs in the picked profile`() {
+    let capture = SessionCapture(savingTo: nil)
+    capture.list([
+      Self.captured("Notes", .shown(title: "", frame: Self.frame(x: 0))), Self.captured("Slack"),
+    ])
+    capture.list(Self.session(frontmost: Self.acme), browsers: [])
+    capture.rows?[1].isChecked = false
+    capture.checkedTabs = [2]
+    capture.savesFrames = false
+
+    let workspace = capture.workspace(named: "Globex")
+
+    #expect(workspace.name == "Globex")
+    #expect(workspace.browserProfile == Self.acme)
+    #expect(Self.apps(workspace.groups[0]).map(\.name) == ["Notes"])
+    #expect(Self.apps(workspace.groups[0]).map(\.frame) == [nil])
+    #expect(Self.tabs(workspace.groups[0]).map(\.title) == ["Docs"])
+  }
 }

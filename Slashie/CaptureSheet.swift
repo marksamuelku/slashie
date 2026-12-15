@@ -6,48 +6,31 @@ struct CaptureSheet: View {
   let hub: Hub
 
   @State private var saveTo: Workspace.ID?
-  /// Nil while the session is being read.
-  @State private var rows: [Row]?
+  @State private var capture: SessionCapture
   @State private var name = ""
   /// The group picked in an existing workspace; nil is its first.
   @State private var group: LaunchGroup.ID?
-  @State private var savesFrames = true
-  /// Nil while the browsers are being read.
-  @State private var session: SessionTabs?
-  /// The installed browsers' profiles, which name a picked profile with no window open.
-  @State private var browsers: [DetectedBrowser] = []
-  /// The Tabs section's profile; nil is None.
-  @State private var profile: BrowserTarget?
-  /// The checked tabs of `profile`, by their place in its list.
-  @State private var checkedTabs: Set<Int> = []
   /// The name last refused, on one line, and why. Its error shows while the field still holds it.
   @State private var refusal: (name: String, error: Workspace.NameError)?
   @Environment(\.dismiss) private var dismiss
 
-  private struct Row {
-    let app: CapturedApp
-    var isChecked: Bool
-  }
-
   init(hub: Hub, saveTo: Workspace.ID?) {
     self.hub = hub
     _saveTo = State(initialValue: saveTo)
+    _capture = State(
+      initialValue: SessionCapture(savingTo: hub.store.workspaces.first { $0.id == saveTo }))
   }
 
   private var picked: Workspace? { hub.store.workspaces.first { $0.id == saveTo } }
-
-  private func tabs(of profile: BrowserTarget?) -> [CapturedTab] {
-    session?.profiles.first { $0.target == profile }?.tabs ?? []
-  }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 24) {
       HStack {
         Label("Capture Current Session", systemImage: "camera.viewfinder").font(.headlineMd)
         Spacer()
-        Button("Rescan Windows", systemImage: "arrow.clockwise") { Task { await scan() } }
+        Button("Rescan Windows", systemImage: "arrow.clockwise") { Task { await capture.scan() } }
           .buttonStyle(SecondaryButtonStyle())
-          .disabled(rows == nil || session == nil)
+          .disabled(capture.rows == nil || capture.session == nil)
       }
 
       ScrollView {
@@ -57,7 +40,7 @@ struct CaptureSheet: View {
           VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
               Text("Apps").font(.titleLg)
-              if let rows {
+              if let rows = capture.rows {
                 Text("\(rows.filter(\.isChecked).count) of \(rows.count) selected")
                   .font(.monoSm)
                   .foregroundStyle(Color(.onSurfaceVariant))
@@ -70,12 +53,12 @@ struct CaptureSheet: View {
             HStack(alignment: .firstTextBaseline) {
               Text("Tabs").font(.titleLg)
               Spacer()
-              if session != nil { profilePicker }
+              if capture.session != nil { profilePicker }
             }
             tabsList
           }
 
-          Toggle("Save window positions", isOn: $savesFrames)
+          Toggle("Save window positions", isOn: $capture.savesFrames)
             .toggleStyle(.checkbox)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -88,11 +71,7 @@ struct CaptureSheet: View {
         Button(saveTo == nil ? "Create Workspace" : "Update Workspace", action: save)
           .buttonStyle(PrimaryButtonStyle())
           .keyboardShortcut(.defaultAction)
-          // Until the whole session is read, checks and the profile can be left from the last scan.
-          .disabled(
-            rows == nil || session == nil
-              || (rows?.contains(where: \.isChecked) != true && checkedTabs.isEmpty)
-              || (saveTo == nil && refusal?.name == name))
+          .disabled(!capture.canSave || (saveTo == nil && refusal?.name == name))
       }
     }
     .padding(24)
@@ -100,7 +79,7 @@ struct CaptureSheet: View {
     // presented and ran off the bottom of a 13-inch screen, buttons and all.
     .frame(width: 672, height: 520)
     .background(Color(.neutralBg))
-    .task { await scan() }
+    .task { await capture.scan() }
   }
 
   @ViewBuilder private var destination: some View {
@@ -116,7 +95,7 @@ struct CaptureSheet: View {
         .onChange(of: saveTo) {
           group = nil
           hub.capture?.saveTo = saveTo
-          resetTabs()
+          capture.savingTo = picked
         }
       }
       if let picked {
@@ -151,7 +130,7 @@ struct CaptureSheet: View {
   }
 
   @ViewBuilder private var apps: some View {
-    if let rows {
+    if let rows = capture.rows {
       if rows.isEmpty {
         Text("No other apps are open.")
           .font(.bodySm)
@@ -169,7 +148,7 @@ struct CaptureSheet: View {
     }
   }
 
-  private func row(_ row: Row, at index: Int) -> some View {
+  private func row(_ row: SessionCapture.Row, at index: Int) -> some View {
     let app = row.app
     return HStack(spacing: 8) {
       AppIcon(url: app.url, size: 24)
@@ -191,7 +170,8 @@ struct CaptureSheet: View {
         .foregroundStyle(Color(.onSurfaceVariant))
         .lineLimit(1)
       Toggle(
-        app.name, isOn: Binding(get: { row.isChecked }, set: { rows?[index].isChecked = $0 })
+        app.name,
+        isOn: Binding(get: { row.isChecked }, set: { capture.rows?[index].isChecked = $0 })
       )
       .toggleStyle(.checkbox)
       .labelsHidden()
@@ -208,25 +188,25 @@ struct CaptureSheet: View {
   /// Fixed to the workspace's own profile when it has one: a workspace has one profile, and
   /// changing it would move its saved tabs to another.
   private var profilePicker: some View {
-    Picker("Profile", selection: $profile) {
+    Picker("Profile", selection: $capture.profile) {
       Text("None").tag(BrowserTarget?.none)
-      ForEach(session?.profiles ?? [], id: \.target) { open in
-        Text(verbatim: open.target.label(among: browsers)).tag(Optional(open.target))
+      ForEach(capture.session?.profiles ?? [], id: \.target) { open in
+        Text(verbatim: open.target.label(among: capture.browsers)).tag(Optional(open.target))
       }
       if let fixed = picked?.browserProfile,
-        session?.profiles.contains(where: { $0.target == fixed }) != true
+        capture.session?.profiles.contains(where: { $0.target == fixed }) != true
       {
-        Text(verbatim: fixed.label(among: browsers)).tag(Optional(fixed))
+        Text(verbatim: fixed.label(among: capture.browsers)).tag(Optional(fixed))
       }
     }
     .labelsHidden()
     .fixedSize()
     .disabled(picked?.browserProfile != nil)
-    .onChange(of: profile) { checkedTabs = defaultChecks(for: profile) }
   }
 
   @ViewBuilder private var tabsList: some View {
-    if let session {
+    if let session = capture.session {
+      let profile = capture.profile
       if profile == .safari {
         Text("Slashie can’t read Safari’s tabs. Add them in the workspace editor.")
           .font(.bodySm)
@@ -249,7 +229,7 @@ struct CaptureSheet: View {
         } else if let profile, case .chromium(let browser, _) = profile,
           !session.notes.contains(where: { $0.browser == browser })
         {
-          Text(verbatim: "No window of \(profile.label(among: browsers)) is open.")
+          Text(verbatim: "No window of \(profile.label(among: capture.browsers)) is open.")
             .font(.bodySm)
             .foregroundStyle(Color(.onSurfaceVariant))
         } else if profile == nil, session.profiles.isEmpty, session.notes.isEmpty {
@@ -299,9 +279,13 @@ struct CaptureSheet: View {
       Toggle(
         tab.displayTitle,
         isOn: Binding(
-          get: { checkedTabs.contains(index) },
+          get: { capture.checkedTabs.contains(index) },
           set: { isChecked in
-            if isChecked { checkedTabs.insert(index) } else { checkedTabs.remove(index) }
+            if isChecked {
+              capture.checkedTabs.insert(index)
+            } else {
+              capture.checkedTabs.remove(index)
+            }
           })
       )
       .toggleStyle(.checkbox)
@@ -312,46 +296,16 @@ struct CaptureSheet: View {
     .opacity(listing == .notWebPage ? 0.5 : 1)
   }
 
-  /// Reads the session again, every checkbox back at its default.
-  private func scan() async {
-    savesFrames = true
-    rows = nil
-    session = nil
-    async let tabs = SessionTabs.read()
-    rows = await CapturedApp.readSession().map { Row(app: $0, isChecked: $0.isCheckedByDefault) }
-    browsers = ChromiumBrowser.detectInstalled()
-    session = await tabs
-    resetTabs()
-  }
-
-  /// The Tabs section's profile and checks back at their defaults for the workspace saved into.
-  private func resetTabs() {
-    let profile = SessionTabs.defaultProfile(savingTo: picked, frontmost: session?.frontmost)
-    self.profile = profile
-    checkedTabs = defaultChecks(for: profile)
-  }
-
-  private func defaultChecks(for profile: BrowserTarget?) -> Set<Int> {
-    let listings = TabListing.listings(tabs(of: profile), savingTo: picked)
-    return Set(listings.indices.filter { listings[$0] == .new })
-  }
-
   private func save() {
-    let checked = (rows ?? []).filter(\.isChecked).map(\.app)
-    let pickedTabs = tabs(of: profile).enumerated().filter { checkedTabs.contains($0.offset) }
-      .map(\.element)
     if let picked {
       hub.addCapture(
-        checked, tabs: pickedTabs, profile: profile, to: picked.id,
-        group: group ?? picked.groups[0].id, savesFrames: savesFrames)
+        capture.checkedApps, tabs: capture.pickedTabs, profile: capture.profile, to: picked.id,
+        group: group ?? picked.groups[0].id, savesFrames: capture.savesFrames)
       return dismiss()
     }
     switch Workspace.validatedName(name, excluding: nil, among: hub.store.workspaces) {
     case .success(let name):
-      hub.add(
-        Workspace(
-          name: name, capturing: checked, tabs: pickedTabs, profile: profile,
-          savesFrames: savesFrames))
+      hub.add(capture.workspace(named: name))
       dismiss()
     case .failure(let error):
       // The field shows only a name's first line, so the error would seem to refuse that line.
