@@ -50,49 +50,40 @@ struct OnboardingTests {
     #expect(Onboarding.FullDiskAccess(browsers) == state)
   }
 
-  @Test func `profile rows list each profile, each unreadable browser, then Safari`() {
-    let rows = Onboarding.profileRows([
-      DetectedBrowser(
-        browser: .chrome,
-        profiles: .success([
-          Self.profile, BrowserProfile(directory: "Profile 2", name: "Home", account: nil),
-        ])),
-      DetectedBrowser(browser: .brave, profiles: .success([])),
-      DetectedBrowser(browser: .edge, profiles: .failure(Self.eperm)),
-    ])
-
+  @Test func `back shows on every screen but Welcome, and Apps creates the workspace`() {
+    #expect(Onboarding.Step.allCases.map(\.showsBack) == [false, true, true, true])
     #expect(
-      rows == [
-        .init(title: "Google Chrome · Work", status: .ready),
-        .init(title: "Google Chrome · Home", status: .ready),
-        .init(title: "Microsoft Edge", status: .needsFullDiskAccess),
-        .init(title: "Safari · Default", status: .ready),
+      Onboarding.Step.allCases.map(\.primaryTitle) == [
+        "Get Started", "Continue", "Continue", "Create Workspace",
       ])
   }
 
-  @Test func `a browser refused for another reason carries Settings' note`() {
-    let rows = Onboarding.profileRows([
-      DetectedBrowser(browser: .brave, profiles: .failure(Self.eacces))
+  @Test(
+    arguments: [
+      ("", false),
+      ("  ", false),
+      ("acme", false),
+      ("Client A", true),
     ])
-
+  func `continue on Name is disabled for a refused name`(name: String, isEnabled: Bool) {
     #expect(
-      rows[0]
-        == .init(
-          title: "Brave",
-          status: .unreadable(note: LocalStateFailure(Self.eacces).note(for: .brave))))
-    #expect(rows.count == 2)
+      Onboarding.isPrimaryEnabled(on: .name, name: name, among: [Self.workspace], checkedApps: [])
+        == isEnabled)
   }
 
-  @Test(arguments: [(1, "1 profile found"), (3, "3 profiles found")])
-  func `the profile count is singular for one`(count: Int, text: String) {
-    #expect(Onboarding.profileCount(count) == text)
+  private static let app = CapturedApp(
+    url: URL(filePath: "/Applications/Notes.app"), name: "Notes", bundleIdentifier: nil,
+    window: .unread)
+
+  @Test(arguments: [([CapturedApp](), false), ([app], true)])
+  func `create workspace is disabled with no app checked`(checked: [CapturedApp], isEnabled: Bool) {
+    #expect(
+      Onboarding.isPrimaryEnabled(on: .apps, name: "Client A", among: [], checkedApps: checked)
+        == isEnabled)
   }
 
-  @Test func `back is disabled on step 1, and the primary button finishes on step 3`() {
-    #expect(!Onboarding.Step.overview.canGoBack)
-    #expect(Onboarding.Step.permissions.canGoBack)
-    #expect(Onboarding.Step.overview.primaryTitle == "Continue")
-    #expect(Onboarding.Step.permissions.primaryTitle == "Continue")
-    #expect(Onboarding.Step.firstWorkspace.primaryTitle == "Finish Setup")
+  @Test(arguments: [Onboarding.Step.welcome, .permissions])
+  func `welcome and permissions always continue`(step: Onboarding.Step) {
+    #expect(Onboarding.isPrimaryEnabled(on: step, name: "", among: [], checkedApps: []))
   }
 }

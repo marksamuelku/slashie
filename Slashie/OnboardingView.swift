@@ -1,44 +1,32 @@
 import SwiftUI
 
-/// The Welcome to Slashie window: three steps, then the hub.
+/// The Welcome to Slashie window: Welcome, Permissions, Name and Apps, which saves the first
+/// workspace and opens the hub on it.
 struct OnboardingView: View {
   let hub: Hub
 
   @Environment(\.openWindow) private var openWindow
   @Environment(\.dismissWindow) private var dismissWindow
-  @State private var step = Onboarding.Step.overview
+  @State private var entries = Entries()
   @State private var isQuitting = false
 
   var body: some View {
+    let step = entries.step
     VStack(alignment: .leading, spacing: 0) {
       header
-      VStack(alignment: .leading, spacing: 16) {
-        Text("Step \(step.rawValue) of \(Onboarding.Step.allCases.count)")
-          .font(.labelSm)
-          .foregroundStyle(Color(.onSurfaceVariant))
+      Group {
         switch step {
-        case .overview: OverviewStep()
+        case .welcome:
+          StepTitle(
+            title: "One click opens a whole job.",
+            text: "Its apps, browser profile and tabs, together.")
         case .permissions: PermissionsStep(isAccessibilityGranted: hub.isAccessibilityGranted)
-        case .firstWorkspace:
-          FirstWorkspaceStep(
-            // The hub refuses a request while one of its sheets is up; the window stays then, so
-            // the card isn't spent on nothing.
-            newWorkspace: {
-              openWindow(id: "hub")
-              hub.requestNewWorkspace()
-              if hub.isCreatingWorkspace { close() }
-            },
-            // Into a new workspace, whatever the hub has selected: the step creates one.
-            capture: {
-              openWindow(id: "hub")
-              hub.requestCapture(saveTo: nil)
-              // A refused request leaves an earlier capture sheet up, maybe on another workspace.
-              if let capture = hub.capture, capture.saveTo == nil { close() }
-            })
+        case .name: NameStep(entries: $entries, refusal: nameRefusal)
+        case .apps: AppsStep(entries: $entries, name: validName ?? "")
         }
       }
       .padding(24)
-      .frame(maxHeight: .infinity, alignment: .top)
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
       footer
     }
     .frame(width: 720, height: 640)
@@ -48,10 +36,11 @@ struct OnboardingView: View {
     ) { _ in
       isQuitting = true
     }
-    // Every way out but quitting marks it done: Skip Setup, Finish Setup, a card, the close
-    // button and ⌘W all close the window.
-    // The window's state outlives a close: Help › Welcome to Slashie would reopen on the last step.
-    .onAppear { step = .overview }
+    // Every way out but quitting marks it done: Skip, Create Workspace, the close button and ⌘W
+    // all close the window.
+    // The window's state outlives a close: Help › Welcome to Slashie would reopen on the last
+    // screen, with its name and apps.
+    .onAppear { entries = Entries() }
     .onDisappear {
       guard !isQuitting else { return }
       hub.settings.onboardingCompleted = true
@@ -59,36 +48,48 @@ struct OnboardingView: View {
     }
   }
 
+  private var validName: String? {
+    try? Workspace.validatedName(entries.name, excluding: nil, among: hub.store.workspaces).get()
+  }
+
+  /// Shown only once the person has typed: an empty field isn't a mistake yet.
+  private var nameRefusal: Workspace.NameError? {
+    guard entries.isNameEdited,
+      case .failure(let error) = Workspace.validatedName(
+        entries.name, excluding: nil, among: hub.store.workspaces)
+    else { return nil }
+    return error
+  }
+
   private func close() {
     dismissWindow(id: "onboarding")
   }
 
+  private func create() {
+    // A workspace of the same name can be made in the hub while this window is open.
+    guard let validName else {
+      entries.isNameEdited = true
+      entries.step = .name
+      return
+    }
+    hub.add(entries.capture.workspace(named: validName))
+    close()
+  }
+
   private var header: some View {
     HStack(spacing: 8) {
-      ForEach(Onboarding.Step.allCases, id: \.self) { pill in
-        if pill != .overview {
-          Image(systemName: "chevron.right")
-            .font(.labelSm)
-            .foregroundStyle(Color(.onSurfaceVariant))
-            .accessibilityHidden(true)
+      // Six screens once Tabs and Try It land; until then the last two dots are never current.
+      HStack(spacing: 8) {
+        ForEach(1...6, id: \.self) { index in
+          Circle()
+            .fill(Color(index == entries.step.rawValue ? .neutralText : .outlineVariant))
+            .frame(width: 8, height: 8)
         }
-        Button {
-          step = pill
-        } label: {
-          Text("\(pill.rawValue) \(pill.title)")
-            .font(.labelLg)
-            .foregroundStyle(Color(pill == step ? .neutralText : .onSurfaceVariant))
-            .padding(.vertical, 4)
-            .padding(.horizontal, 12)
-            .background(pill == step ? Color(.surfaceContainerLowest) : .clear, in: .capsule)
-            .overlay(Capsule().strokeBorder(pill == step ? Color(.outlineVariant) : .clear))
-            .contentShape(.capsule)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(pill == step ? .isSelected : [])
       }
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel("Step \(entries.step.rawValue) of 6")
       Spacer()
-      Button("Skip Setup", action: close)
+      Button("Skip", action: close)
         .buttonStyle(.plain)
         .font(.labelLg)
         .foregroundStyle(Color(.onSurfaceVariant))
@@ -99,22 +100,28 @@ struct OnboardingView: View {
   }
 
   private var footer: some View {
-    HStack(spacing: 8) {
+    let step = entries.step
+    return HStack(spacing: 8) {
       Spacer()
-      Button("Back") {
-        if let previous = Onboarding.Step(rawValue: step.rawValue - 1) { step = previous }
+      if step.showsBack {
+        Button("Back") {
+          if let previous = Onboarding.Step(rawValue: step.rawValue - 1) { entries.step = previous }
+        }
+        .buttonStyle(SecondaryButtonStyle())
       }
-      .buttonStyle(SecondaryButtonStyle())
-      .disabled(!step.canGoBack)
       Button(step.primaryTitle) {
         if let next = Onboarding.Step(rawValue: step.rawValue + 1) {
-          step = next
+          entries.step = next
         } else {
-          close()
+          create()
         }
       }
       .buttonStyle(PrimaryButtonStyle())
       .keyboardShortcut(.defaultAction)
+      .disabled(
+        !Onboarding.isPrimaryEnabled(
+          on: step, name: entries.name, among: hub.store.workspaces,
+          checkedApps: entries.capture.checkedApps))
     }
     .padding(.horizontal, 24)
     .padding(.vertical, 16)
@@ -122,52 +129,29 @@ struct OnboardingView: View {
   }
 }
 
+/// What the person has entered, kept across Back.
+@MainActor private struct Entries {
+  var step = Onboarding.Step.welcome
+  var name = ""
+  var isNameEdited = false
+  /// Its rows are nil until Apps first shows.
+  let capture = SessionCapture(savingTo: nil)
+  /// Added with Add App…; a rescan keeps them.
+  var addedApps: [CapturedApp] = []
+}
+
 private struct StepTitle: View {
   let title: String
-  let text: String
+  var text: String?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
       Text(title).font(.headlineLg).foregroundStyle(Color(.neutralText))
-      Text(text).font(.bodySm).foregroundStyle(Color(.onSurfaceVariant))
+      if let text {
+        Text(text).font(.bodySm).foregroundStyle(Color(.onSurfaceVariant))
+      }
     }
     .fixedSize(horizontal: false, vertical: true)
-  }
-}
-
-private struct OverviewStep: View {
-  var body: some View {
-    VStack(alignment: .leading, spacing: 24) {
-      StepTitle(
-        title: "One click to switch between jobs without losing your flow.",
-        text:
-          "Save each job’s apps, browser profile and tabs as a workspace, and open all of it at once."
-      )
-      HStack(alignment: .top, spacing: 16) {
-        tile(
-          "square.grid.2x2", "Your Apps, Together",
-          "Each job’s apps open in one click, with the documents they need.")
-        tile(
-          "globe", "The Right Browser Profile",
-          "Tabs open in the job’s own Chrome, Brave or Edge profile.")
-        tile("command", "From Anywhere", "Switch from the menu bar, with ⌃⌥⌘1…9, or with ⌃⌥Space.")
-      }
-      // The tiles share the tallest one's height, not the window's.
-      .fixedSize(horizontal: false, vertical: true)
-    }
-  }
-
-  private func tile(_ symbol: String, _ title: String, _ line: String) -> some View {
-    VStack(alignment: .leading, spacing: 8) {
-      SymbolBox(symbol: symbol)
-      Text(title).font(.titleMd).foregroundStyle(Color(.neutralText))
-      Text(line).font(.bodySm).foregroundStyle(Color(.onSurfaceVariant))
-        .fixedSize(horizontal: false, vertical: true)
-    }
-    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    .padding(16)
-    .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 8))
-    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color(.outlineVariant)))
   }
 }
 
@@ -177,23 +161,17 @@ private struct PermissionsStep: View {
   @State private var browsers = ChromiumBrowser.detectInstalled()
 
   var body: some View {
-    let rows = Onboarding.profileRows(browsers)
     VStack(alignment: .leading, spacing: 16) {
-      StepTitle(
-        title: "Let Slashie place windows and read browser profiles",
-        text: "Both are optional: apps and tabs open without them.")
+      StepTitle(title: "Two permissions help", text: "Both are optional.")
       VStack(spacing: 0) {
         PermissionRow(
-          symbol: "accessibility", title: "Accessibility",
-          line:
-            "Puts windows back where you saved them, and hides other workspaces when you switch."
+          symbol: "accessibility", title: "Accessibility", line: "Saves where windows sit."
         ) {
           if isAccessibilityGranted { granted } else { grantButton(.accessibility) }
         }
         Divider().overlay(Color(.outlineVariant))
         PermissionRow(
-          symbol: "lock.shield", title: "Full Disk Access",
-          line: "Reads your Chrome, Brave and Edge profiles, so tabs open in the right one."
+          symbol: "lock.shield", title: "Full Disk Access", line: "Finds your browser profiles."
         ) {
           switch Onboarding.FullDiskAccess(browsers) {
           case .granted: granted
@@ -204,31 +182,8 @@ private struct PermissionsStep: View {
         }
       }
       .card()
-      Text("macOS asks before Slashie controls a browser, the first time it needs to.")
-        .font(.bodySm)
-        .foregroundStyle(Color(.onSurfaceVariant))
-      VStack(alignment: .leading, spacing: 0) {
-        HStack {
-          Text("Detected Browser Profiles").font(.titleMd).foregroundStyle(Color(.neutralText))
-          Spacer()
-          Text(Onboarding.profileCount(rows.count { $0.status == .ready }))
-            .font(.monoSm)
-            .foregroundStyle(Color(.onSurfaceVariant))
-        }
-        .padding(12)
-        ScrollView {
-          VStack(spacing: 0) {
-            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-              Divider().overlay(Color(.outlineVariant))
-              ProfileStatusRow(row: row)
-            }
-          }
-        }
-        .scrollBounceBehavior(.basedOnSize)
-      }
-      .card()
     }
-    // A profile added in a browser, or a grant made in System Settings, shows on return.
+    // A grant made in System Settings shows on return.
     .onReceive(
       NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
     ) { _ in
@@ -256,11 +211,15 @@ private struct PermissionRow<Status: View>: View {
 
   var body: some View {
     HStack(spacing: 12) {
-      SymbolBox(symbol: symbol)
+      Image(systemName: symbol)
+        .font(.system(size: 18))
+        .foregroundStyle(Color(.onSecondaryContainer))
+        .frame(width: 40, height: 40)
+        .background(Color(.secondaryContainer), in: .rect(cornerRadius: 8))
+        .accessibilityHidden(true)
       VStack(alignment: .leading, spacing: 4) {
         Text(title).font(.titleMd).foregroundStyle(Color(.neutralText))
         Text(line).font(.bodySm).foregroundStyle(Color(.onSurfaceVariant))
-          .fixedSize(horizontal: false, vertical: true)
       }
       Spacer()
       status.fixedSize()
@@ -269,98 +228,105 @@ private struct PermissionRow<Status: View>: View {
   }
 }
 
-private struct ProfileStatusRow: View {
-  let row: Onboarding.ProfileRow
+private struct NameStep: View {
+  @Binding var entries: Entries
+  let refusal: Workspace.NameError?
+
+  @FocusState private var isFocused: Bool
 
   var body: some View {
-    HStack {
-      Text(row.title).font(.bodySm).foregroundStyle(Color(.neutralText))
-      Spacer()
-      switch row.status {
-      case .ready:
-        Label("Ready", systemImage: "checkmark.circle.fill").foregroundStyle(Color(.success))
-      case .needsFullDiskAccess:
-        Label("Needs Full Disk Access", systemImage: "exclamationmark.triangle.fill")
-          .foregroundStyle(Color(.warning))
-      case .unreadable(let note):
-        Text("Couldn’t read its profiles").foregroundStyle(Color(.onSurfaceVariant))
-          .help(note)
-      }
-    }
-    .font(.labelLg)
-    .padding(.horizontal, 12)
-    .padding(.vertical, 8)
-  }
-}
-
-private struct FirstWorkspaceStep: View {
-  let newWorkspace: () -> Void
-  let capture: () -> Void
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 24) {
+    VStack(alignment: .leading, spacing: 16) {
       StepTitle(
-        title: "Create your first workspace",
-        text: "Name a job and pick its apps, or save what’s open right now.")
-      HStack(alignment: .top, spacing: 16) {
-        card("plus.rectangle", "New Workspace", "Name it and pick its apps.", newWorkspace)
-        card(
-          "camera.viewfinder", "Capture Current Session", "Save the apps and tabs open now.",
-          capture)
+        title: "Name a job", text: "Open its apps and tabs first. Slashie saves what’s open.")
+      VStack(alignment: .leading, spacing: 4) {
+        TextField("Name", text: $entries.name, prompt: Text("Client A"))
+          .textFieldStyle(.roundedBorder)
+          .labelsHidden()
+          .frame(width: 320)
+          .focused($isFocused)
+        if let refusal {
+          Label(refusal.message, systemImage: "exclamationmark.circle")
+            .font(.bodySm)
+            .foregroundStyle(Color(.error))
+        }
       }
     }
-  }
-
-  private func card(
-    _ symbol: String, _ title: String, _ line: String, _ action: @escaping () -> Void
-  ) -> some View {
-    Button(action: action) {
-      VStack(alignment: .leading, spacing: 8) {
-        SymbolBox(symbol: symbol)
-        Text(title).font(.titleMd).foregroundStyle(Color(.neutralText))
-        Text(line).font(.bodySm).foregroundStyle(Color(.onSurfaceVariant))
-      }
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .padding(16)
-    }
-    .buttonStyle(CardButtonStyle())
+    .onAppear { isFocused = true }
+    .onChange(of: entries.name) { entries.isNameEdited = true }
   }
 }
 
-/// A card that is one button: its border turns `primary` on hover.
-private struct CardButtonStyle: ButtonStyle {
-  func makeBody(configuration: Configuration) -> some View {
-    Card(configuration: configuration)
-  }
+private struct AppsStep: View {
+  @Binding var entries: Entries
+  let name: String
 
-  private struct Card: View {
-    let configuration: Configuration
-    @State private var isHovered = false
-
-    var body: some View {
-      configuration.label
-        .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 8))
-        .overlay(
-          RoundedRectangle(cornerRadius: 8)
-            .strokeBorder(isHovered ? Color(.primary) : Color(.outlineVariant))
-        )
-        .contentShape(.rect(cornerRadius: 8))
-        .opacity(configuration.isPressed ? 0.7 : 1)
-        .onHover { isHovered = $0 }
-    }
-  }
-}
-
-private struct SymbolBox: View {
-  let symbol: String
+  private var capture: SessionCapture { entries.capture }
 
   var body: some View {
-    Image(systemName: symbol)
-      .font(.system(size: 18))
-      .foregroundStyle(Color(.onSecondaryContainer))
-      .frame(width: 40, height: 40)
-      .background(Color(.secondaryContainer), in: .rect(cornerRadius: 8))
-      .accessibilityHidden(true)
+    VStack(alignment: .leading, spacing: 16) {
+      HStack(alignment: .firstTextBaseline, spacing: 8) {
+        StepTitle(title: "Which apps are part of \(name)?")
+        Spacer(minLength: 16)
+        Button("Add App…", action: addApps)
+          .buttonStyle(SecondaryButtonStyle())
+        Button("Rescan", systemImage: "arrow.clockwise") { Task { await scan() } }
+          .buttonStyle(SecondaryButtonStyle())
+          .disabled(capture.rows == nil)
+      }
+      if let rows = capture.rows {
+        if rows.isEmpty {
+          Text("No apps are open.").font(.bodySm).foregroundStyle(Color(.onSurfaceVariant))
+        } else {
+          ScrollView {
+            VStack(spacing: 0) {
+              ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                if index > 0 { Divider().overlay(Color(.outlineVariant)) }
+                self.row(row, at: index)
+              }
+            }
+          }
+          .scrollBounceBehavior(.basedOnSize)
+          .card()
+        }
+      } else {
+        ProgressView().controlSize(.small)
+      }
+    }
+    // Only the first time: Back then Continue keeps the checks.
+    .task {
+      if capture.rows == nil { await scan() }
+    }
+  }
+
+  private func row(_ row: SessionCapture.Row, at index: Int) -> some View {
+    HStack(spacing: 8) {
+      AppIcon(url: row.app.url, size: 24)
+      Text(verbatim: row.app.name).font(.titleMd).lineLimit(1)
+      Spacer(minLength: 12)
+      Toggle(
+        row.app.name,
+        isOn: Binding(get: { row.isChecked }, set: { capture.rows?[index].isChecked = $0 })
+      )
+      .toggleStyle(.checkbox)
+      .labelsHidden()
+    }
+    .padding(12)
+  }
+
+  /// The running apps at their default checks, then the added ones, checked.
+  private func scan() async {
+    capture.rows = nil
+    capture.list(await CapturedApp.readSession())
+    capture.rows? += entries.addedApps.map { .init(app: $0, isChecked: true) }
+  }
+
+  private func addApps() {
+    let listed = (capture.rows ?? []).map(\.app) + entries.addedApps
+    let added = AppItem.chooseFromApplications(excluding: [])
+      .filter { item in !listed.contains { item.isApp(at: $0.url) } }
+      .map { CapturedApp(url: $0.url, name: $0.name, bundleIdentifier: nil, window: .none) }
+    entries.addedApps += added
+    capture.rows? += added.map { .init(app: $0, isChecked: true) }
   }
 }
 

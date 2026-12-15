@@ -13,20 +13,30 @@ enum Onboarding {
   }
 
   enum Step: Int, CaseIterable {
-    case overview = 1
+    case welcome = 1
     case permissions
-    case firstWorkspace
+    case name
+    case apps
 
-    var title: String {
+    var showsBack: Bool { self != .welcome }
+
+    var primaryTitle: String {
       switch self {
-      case .overview: "Overview"
-      case .permissions: "Permissions & Browsers"
-      case .firstWorkspace: "First Workspace"
+      case .welcome: "Get Started"
+      case .permissions, .name: "Continue"
+      case .apps: "Create Workspace"
       }
     }
+  }
 
-    var canGoBack: Bool { self != .overview }
-    var primaryTitle: String { self == .firstWorkspace ? "Finish Setup" : "Continue" }
+  static func isPrimaryEnabled(
+    on step: Step, name: String, among workspaces: [Workspace], checkedApps: [CapturedApp]
+  ) -> Bool {
+    switch step {
+    case .welcome, .permissions: true
+    case .name: (try? Workspace.validatedName(name, excluding: nil, among: workspaces).get()) != nil
+    case .apps: !checkedApps.isEmpty
+    }
   }
 
   /// The Full Disk Access row. `Permission.fullDiskAccess.isGranted` can't tell Granted from Not
@@ -46,41 +56,5 @@ enum Onboarding {
       }
       self = refused ? .notGranted : browsers.isEmpty ? .notNeededYet : .granted
     }
-  }
-
-  struct ProfileRow: Equatable {
-    enum Status: Equatable {
-      case ready
-      case needsFullDiskAccess
-      /// `note` is what Settings › Browser Profiles says about the browser.
-      case unreadable(note: String)
-    }
-
-    let title: String
-    let status: Status
-  }
-
-  /// A browser whose `Local State` lists no profiles gets no row, as in Settings. Safari is
-  /// always last.
-  static func profileRows(_ browsers: [DetectedBrowser]) -> [ProfileRow] {
-    browsers.flatMap { detected -> [ProfileRow] in
-      let browser = detected.browser.rawValue
-      switch detected.profiles {
-      case .success(let profiles):
-        return profiles.map { ProfileRow(title: "\(browser) · \($0.name)", status: .ready) }
-      case .failure(let error):
-        let failure = LocalStateFailure(error)
-        return [
-          ProfileRow(
-            title: browser,
-            status: failure == .needsFullDiskAccess
-              ? .needsFullDiskAccess : .unreadable(note: failure.note(for: detected.browser)))
-        ]
-      }
-    } + [ProfileRow(title: "Safari · Default", status: .ready)]
-  }
-
-  static func profileCount(_ count: Int) -> String {
-    "\(count) \(count == 1 ? "profile" : "profiles") found"
   }
 }
