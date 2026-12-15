@@ -3,9 +3,9 @@
 HTML prototypes of the eight v1 screens, made with a web design tool. Open any file in a
 browser (it loads Tailwind, the fonts and Material Symbols from their CDNs).
 
-They are a reference for layout, tokens and copy, not code to port: `DESIGN.md` says what
-carries over to the native app and what replaces the web fonts, icons and fake window chrome.
-Names, addresses and workspaces in them are made up.
+For look, `desk/` supersedes them: the Desk redesign (`docs/specs/desk-redesign.md`) replaces
+their colours, type, layout and chrome. Their flows and copy still apply where a spec points to
+them. Names, addresses and workspaces in them are made up.
 
 | File | Screen |
 |---|---|

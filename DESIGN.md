@@ -2,118 +2,112 @@
 name: Slashie
 description: One click to switch between jobs without losing your flow.
 colors:
-  primary: "#60A5FA"
-  on-primary: "#08142B"
-  primary-container: "#1D4ED8"
-  accent: "#38BDF8"
-  secondary-container: "#1E293B"
-  on-secondary-container: "#E2E8F0"
-  neutral-bg: "#121318"
-  neutral-text: "#ECEEF5"
-  surface-container-lowest: "#161820"
-  surface-container-low: "#181920"
-  surface-container: "#1E1F26"
-  surface-container-high: "#252730"
-  surface-container-highest: "#2C2E38"
-  on-surface-variant: "#A4A7B5"
-  outline: "#787B8C"
-  outline-variant: "#32343F"
-  error: "#F87171"
-  success: "#34D399"
-  warning: "#FBBF24"
-  light-primary: "#00288E"
-  light-on-primary: "#FFFFFF"
-  light-primary-container: "#1E40AF"
-  light-accent: "#1E40AF"
-  light-secondary-container: "#C3CCFE"
-  light-on-secondary-container: "#1E274D"
-  light-neutral-bg: "#FBF8FF"
-  light-neutral-text: "#1A1B22"
-  light-surface-container-lowest: "#FFFFFF"
-  light-surface-container-low: "#F4F2FC"
-  light-surface-container: "#EEEDF7"
-  light-surface-container-high: "#E8E7F1"
-  light-surface-container-highest: "#E3E1EB"
-  light-on-surface-variant: "#444653"
-  light-outline: "#727280"
-  light-outline-variant: "#C4C5D5"
-  light-error: "#BA1A1A"
-  light-success: "#15803D"
-  light-warning: "#B45309"
+  # System colours: the app uses the named NSColor / SwiftUI colour, never the hex. The values
+  # are their defaults (dark, then light), for mockups and contrast checks only.
+  accent: "#0A84FF"
+  light-accent: "#007AFF"
+  window-background: "#1E1E1E"
+  light-window-background: "#ECECEC"
+  label: "#FFFFFFD9"
+  light-label: "#000000D9"
+  secondary-label: "#FFFFFF8C"
+  light-secondary-label: "#00000080"
+  tertiary-label: "#FFFFFF40"
+  light-tertiary-label: "#00000042"
+  separator: "#FFFFFF1A"
+  light-separator: "#0000001A"
+  active: "#30D158"
+  light-active: "#28CD41"
+  warning: "#FF9F0A"
+  light-warning: "#FF9500"
+  error: "#FF453A"
+  light-error: "#FF3B30"
+  # App-owned: the only colour sets the app defines itself (Assets.xcassets).
+  card: "#FFFFFF0D"
+  light-card: "#FFFFFF"
+  card-selected: "#FFFFFF17"
+  light-card-selected: "#FFFFFF"
+  card-border: "#FFFFFF14"
+  light-card-border: "#0000001A"
 typography:
-  headline-lg:
-    fontFamily: "SF Pro Display"
-    fontSize: "24px"
+  # System text styles at macOS sizes; the app writes `.font(.title2)` and so on.
+  largeTitle:
+    fontFamily: "SF Pro"
+    fontSize: "26px"
     fontWeight: 700
-    lineHeight: 30px
-  headline-md:
-    fontFamily: "SF Pro Display"
-    fontSize: "20px"
-    fontWeight: 600
+    lineHeight: 32px
+  title:
+    fontFamily: "SF Pro"
+    fontSize: "22px"
+    fontWeight: 700
     lineHeight: 26px
-  title-lg:
-    fontFamily: "SF Pro Text"
-    fontSize: "16px"
+  title2:
+    fontFamily: "SF Pro"
+    fontSize: "17px"
     fontWeight: 600
     lineHeight: 22px
-  title-md:
-    fontFamily: "SF Pro Text"
-    fontSize: "14px"
+  title3:
+    fontFamily: "SF Pro"
+    fontSize: "15px"
     fontWeight: 600
     lineHeight: 20px
-  body:
-    fontFamily: "SF Pro Text"
-    fontSize: "14px"
-    fontWeight: 400
-    lineHeight: 20px
-  body-sm:
-    fontFamily: "SF Pro Text"
-    fontSize: "12px"
-    fontWeight: 400
-    lineHeight: 18px
-  label-lg:
-    fontFamily: "SF Pro Text"
+  headline:
+    fontFamily: "SF Pro"
     fontSize: "13px"
-    fontWeight: 600
-    lineHeight: 18px
-  label-sm:
-    fontFamily: "SF Pro Text"
-    fontSize: "11px"
-    fontWeight: 600
-    lineHeight: 14px
-  mono-sm:
-    fontFamily: "SF Mono"
-    fontSize: "12px"
-    fontWeight: 500
+    fontWeight: 700
     lineHeight: 16px
+  body:
+    fontFamily: "SF Pro"
+    fontSize: "13px"
+    fontWeight: 400
+    lineHeight: 16px
+  callout:
+    fontFamily: "SF Pro"
+    fontSize: "12px"
+    fontWeight: 400
+    lineHeight: 15px
+  subheadline:
+    fontFamily: "SF Pro"
+    fontSize: "11px"
+    fontWeight: 400
+    lineHeight: 14px
+  # App-owned: the workspace name on a grid tile, between title2 and title.
+  tile-title:
+    fontFamily: "SF Pro"
+    fontSize: "20px"
+    fontWeight: 600
+    lineHeight: 24px
 rounded:
-  sm: "4px"
-  md: "6px"
-  lg: "8px"
-  xl: "12px"
+  control: "6px"
+  card: "14px"
+  tile: "16px"
+  icon-tile: "14px"
+  panel: "26px"
   full: "9999px"
 spacing:
   xs: "4px"
   sm: "8px"
   md: "12px"
   lg: "16px"
+  grid-gap: "18px"
   xl: "24px"
-  section: "32px"
 motion:
   state-change: "100ms ease-out"
   surface-enter: "180ms cubic-bezier(0.2, 0, 0, 1)"
   surface-exit: "120ms cubic-bezier(0.3, 0, 1, 1)"
 components:
-  button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
-    rounded: "{rounded.md}"
-    padding: "8px 16px"
-  button-secondary:
-    backgroundColor: "{colors.surface-container-lowest}"
-    textColor: "{colors.neutral-text}"
-    rounded: "{rounded.md}"
-    padding: "8px 12px"
+  tile:
+    backgroundColor: "{colors.card}"
+    rounded: "{rounded.tile}"
+    padding: "20px"
+  editor-card:
+    backgroundColor: "{colors.card}"
+    rounded: "{rounded.card}"
+    padding: "12px 14px"
+  launch-group-card:
+    backgroundColor: "{colors.card}"
+    rounded: "{rounded.tile}"
+    padding: "14px 16px 10px"
 ---
 
 <!--
@@ -121,127 +115,205 @@ Follows the DESIGN.md format spec:
 https://raw.githubusercontent.com/google-labs-code/design.md/main/docs/spec.md
 Tokens in the frontmatter are the source of truth; prose explains how to apply them.
 Design skills (e.g. impeccable) fill and update this file. Keep the section order.
-Last checked: 2026-12-11
+Last checked: 2026-12-16
 -->
 
 ## Overview
 
-A quiet, dense, keyboard-first Mac utility for people juggling several jobs. It should feel like
-a native pro tool (Finder sidebar, Xcode inspector), not a web dashboard: calm surfaces, one blue
-accent, everything one click or one hotkey away.
+Desk: a native Mac window, not a web dashboard. One surface from the window's top edge down,
+the system's colours and materials, the person's accent colour, stock controls. Workspaces are
+tiles on a grid you launch from; editing one fills the window, like opening an album in Photos.
 
-References (borrow layout and structure): the eight HTML mockups in `docs/design/mockups/`. Take
-their layout, tokens and copy; their web fonts, Material icons and Tailwind classes don't carry
-over. macOS's own apps (System Settings, Finder): take window chrome, sidebar, toolbar and
-settings-window conventions from them.
+References: the Desk mockups in `docs/design/mockups/desk/`, and
+`docs/specs/desk-redesign.md` for behaviour and copy. Take window chrome, toolbar, sheet,
+settings and form conventions from macOS's own apps (Photos, Music, Finder, System Settings).
+The older HTML mockups in `docs/design/mockups/` apply for flows only.
 
 ## Colors
 
-Two palettes, dark (the unprefixed tokens) and light (`light-*`), following the system
-appearance. Build each token as a named color with both appearances, so views never branch on the
-color scheme.
+The app draws with system colours, so it follows light and dark, Increase Contrast, Reduce
+Transparency and the person's accent colour without branching on any of them.
 
-- Backgrounds step through the surface scale: window `neutral-bg`, sidebar and inspector
-  `surface-container-low`, cards and inputs `surface-container-lowest`, hover
-  `surface-container`.
-- Text is `neutral-text`; secondary text, counts and URLs are `on-surface-variant`.
-- `primary` is for the one main action per view ("Open Workspace", "Create Workspace"), the
-  selected sidebar row's text, and switches that are on. `accent` is the focus ring only.
-- Borders are `outline-variant`, 1 px. Selected rows add a border; they don't change the
-  background colour much.
-- `success` is a running workspace or a granted permission; `warning` and `error` are for
-  states that need the user. Never colour alone: pair each with a label or a symbol.
-- Text on any background meets WCAG AA (4.5:1 for body, 3:1 for 18 px+ or bold 14 px+).
+- Window: the system window background. Nothing paints a background under the toolbar, whose
+  own background is hidden. This is what removed the grey bar (`desk-redesign.md`).
+- Text: label, secondary label (summaries, counts, URLs, card headings) and tertiary label
+  (inactive progress dots, empty checklist circles).
+- Accent: the person's system accent colour (`Color.accentColor`). Today `project.yml` sets the
+  `accent` colour set as the app's global accent colour (sky blue), which "Multicolor" shows;
+  the foundation ticket removes that setting and the colour set, so "Multicolor" gives system
+  blue. It is used for the selected ring, the one prominent button
+  per view, switches that are on, and workspace and setting icons.
+- Active: `systemGreen`, always with the word "Active" beside its dot. Warnings
+  `systemOrange`, errors `systemRed`, each with a symbol and a line.
+- `card`, `card-selected` and `card-border` are the app's own colour sets, for tiles, editor
+  cards and launch-group cards. In dark they are translucent white over the window; in light
+  they are white with a hairline and a 1 px shadow. Nothing else gets an app colour.
+- Sheets, popovers and the quick switcher use system materials; the menu bar popover and the
+  quick switcher are translucent, sheets are opaque.
+- Text meets WCAG AA (4.5:1 for body, 3:1 for 18 px+ or bold 14 px+). White on the accent
+  fill is the system's own prominent button: don't recolour it.
+
+### Legacy tokens
+
+Specs written before Desk name the old tokens. Read them as follows. Each restyle ticket removes
+the colour sets and `Tokens.swift` entries it stops using.
+
+| Old token | Now |
+|---|---|
+| `neutral-bg` | window background |
+| `surface-container-low` (sidebar, inspector) | none: no sidebar or inspector; panels use a system material |
+| `surface-container-lowest` (cards, inputs) | `card`; inputs are stock text fields |
+| `surface-container`, `-high`, `-highest` (hover) | the control's own hover |
+| `neutral-text` | label |
+| `on-surface-variant` | secondary label |
+| `outline` | tertiary label |
+| `outline-variant` (borders, dividers) | separator, or `card-border` on a card |
+| `primary`, `primary-container`, `accent` | accent colour |
+| `on-primary` | the prominent button's own text |
+| `secondary-container`, `on-secondary-container` (icon tiles) | `card`, with the symbol in the accent colour |
+| `success` | `systemGreen` |
+| `warning` | `systemOrange` |
+| `error` | `systemRed` |
 
 ## Typography
 
-The system font, at the mockups' scale: SF Pro Display for headlines, SF Pro Text for everything
-else, SF Mono for hotkeys, URLs, counts and paths. Use `Font.system(size:weight:)` with the sizes
-above, and respect Dynamic Type where SwiftUI offers it.
+System text styles (SF Pro) at macOS sizes, with Dynamic Type where SwiftUI offers it. There is
+no SF Mono: hotkeys, counts, sizes and URLs use the same font, with `.monospacedDigit()` where
+numbers line up. Section headers are in title case, never uppercase.
 
-- `headline-lg`: the workspace title in the hub, onboarding step titles.
-- `headline-md`: sheet and settings page titles.
-- `title-lg`: section headers inside a view ("Native macOS Apps").
-- `title-md`: list and card titles, the window title.
-- `body` / `body-sm`: descriptions and secondary lines.
-- `label-lg`: buttons and chips. `label-sm`: uppercase sidebar group headers.
-- `mono-sm`: ⌃⌥⌘1, URLs, item counts.
+- `largeTitle` (bold): the workspace name in the editor.
+- `title` (bold): onboarding titles, the grid's empty-state title.
+- `tile-title`: the workspace name on a grid tile.
+- `title2`: sheet titles (bold) and launch-group names (semibold).
+- `title3` (semibold): section headers in the editor ("Launch Groups").
+- `headline` / `body`: rows, buttons, fields; the window title is the system's.
+- `callout`: summary lines; editor card headings (semibold).
+- `subheadline`: secondary lines in rows, URLs, the window subtitle.
+
+| Old role | Now |
+|---|---|
+| `headline-lg` | `title`, bold (onboarding); `largeTitle`, bold (the editor's name) |
+| `headline-md` | `title2`, bold |
+| `title-lg` | `title3`, semibold |
+| `title-md` | `headline`, or `body` semibold in a row |
+| `body` | `body` |
+| `body-sm` | `callout` |
+| `label-lg` | the control's own font |
+| `label-sm` (uppercase headers) | `subheadline` semibold, title case |
+| `mono-sm` | `callout` or `subheadline`, with `.monospacedDigit()` for numbers |
 
 ## Layout
 
-The 4 px spacing scale above: `sm` (8) inside a row, `md` (12) between rows and cards, `lg` (16)
-inside panels, `xl` (24) between sections and as the content inset. The hub is three panes:
-sidebar 256 pt, content flexible, inspector 288 pt and collapsible. Sheets are at most 672 pt
-wide, the settings window 896 pt, the quick switcher 672 pt, the menu bar popover 384 pt.
-Use SwiftUI's `NavigationSplitView`, `Form`, `List`, `Toggle`, `Picker` and `Settings` scene
-before building a custom control; style them with the tokens.
+- The hub window: default 1280 × 800 pt, minimum 760 × 560. Two views in one window: the grid,
+  and the editor for one workspace, pushed over it with a back button.
+- Grid: adaptive columns at least 320 pt wide, `grid-gap` (18) apart, `xl` (24) from the window's
+  edges; tiles 292 pt tall.
+- Editor: content inset `xl`; four setting cards in a row (2 × 2 under 1000 pt), 14 apart;
+  launch-group cards two per row at 1000 pt and up, 16 apart.
+- Sheets: New Workspace 520 pt, Capture 640 pt (at most 672). Settings 720 pt wide. Onboarding
+  720 × 540. Menu bar popover 400 pt. Quick switcher 680 pt.
+- Reach for `NavigationStack`, `LazyVGrid`, `Form` with `.formStyle(.grouped)`, `Toggle`,
+  `Picker`, `GroupBox` and the `Settings` scene before building a control. Style them with the
+  tokens, not around them.
 
 ## Elevation & Depth
 
-Flat. Layers separate by surface colour and a 1 px `outline-variant` border, not shadows. The
-only shadows are the system's own, on windows, sheets, popovers and the quick switcher panel.
+Depth comes from the system: window, sheet, popover and panel shadows, and materials. Cards sit
+flat on the window: in dark mode a translucent fill and a hairline, in light mode white with a
+hairline and a 1 px shadow. The selected tile adds a 2.5 pt accent ring, not a shadow.
 
 ## Shapes
 
-Radii: `sm` 4 for checkboxes and small chips, `md` 6 for buttons, inputs and list rows, `lg` 8
-for cards and icon tiles, `xl` 12 for windows, sheets and the popover, `full` for pills and
-status dots. Icons are SF Symbols, outlined, at the text's size; app items show the app's own
-icon from the system, not a symbol.
+Older specs name the old radii: `sm` 4 (checkboxes, small chips) is now the control's own, `md`
+6 is `control`, `lg` 8 (cards, icon tiles) is `card` or `icon-tile`, `xl` 12 (windows, sheets,
+the popover, the permission helper) is the system's own on windows, sheets and popovers, and 12
+on the permission helper.
+
+Radii: `control` 6 (the system's own on buttons and fields), `card` 14 for editor cards,
+`tile` 16 for grid tiles and launch-group cards, `icon-tile` 14 for the 56 pt workspace icon
+tile, `panel` 26 for the quick switcher, `full` for capsules (Open, group chips, status dots).
+Icons are SF Symbols at the text's size. Apps show their own icon from the system, browsers their
+own app icon, tabs their favicon.
 
 ## Components
 
-- **Buttons:** primary (filled `primary`, one per view), secondary (`surface-container-lowest`
-  with a border), icon-only (32 pt square, with a tooltip and an accessibility label;
-  hover `surface-container-highest`, so it shows on a hovered card).
-- **Chips:** pill-shaped; an action chip ("Add App", "Add Tab") has a `primary` plus symbol.
-- **Lists:** two-line rows (title + secondary line), dividers in `outline-variant`, a drag
-  handle where order matters, trailing checkbox and delete.
-- **Cards:** app cards in a two-column grid; a disabled item keeps its card, dimmed, with the
-  checkbox off.
-- **Inspector:** stacked cards and toggle rows; a toggle row with a description puts it under
-  the label.
-- **Quick switcher:** a floating panel, search field on top, grouped results, ↑↓ / ↵ / esc
-  footer.
-- **Toast:** bottom-right, inverse surface, for "Opening …" feedback; it disappears after about
-  3 s. At most 512 pt wide, on one line: a long workspace name is truncated in the middle, and
-  the counts after it stay whole. When the hub window isn't in view (closed, minimised, hidden,
-  on another Space, or with its bottom-right corner off the screen, under the Dock or under
-  another window), it shows 24 pt in from the bottom-right of the screen instead, in a panel
-  that takes neither focus nor clicks. Where it shows is checked again each time the toast
-  changes, such as when a failure is counted after an app the open brought forward has covered
-  the hub. When it moves between the hub and the panel, it fades out of one and into the other,
-  with the timing it shows with; under Reduce Motion it switches with no animation.
+- **Buttons:** stock styles. Prominent (`.borderedProminent`) for the one main action per view
+  ("Open Workspace", "Create Workspace", the selected tile's "Open"). Bordered for secondary
+  actions. Borderless for "Add App…", "Add Tab…" and "New Launch Group". Toolbar icon buttons
+  have a tooltip and an accessibility label.
+- **Workspace tile:** `card`, `tile` radius, 292 pt tall. From the top: icon and status
+  (Active, hotkey); then name (`tile-title`) and summary; then group chips; then app icons with
+  Edit (selected only) and the Open capsule. Selected: `card-selected` and the accent ring.
+- **Dashed tile:** same size, 1.5 pt dashed separator border, no fill; a symbol, a title, one
+  line and a shortcut.
+- **Group chip:** a small bordered capsule with `play.fill` and the group's name; "+<n>" folds
+  the overflow into a menu.
+- **Editor card:** `card`, `card` radius. A heading (symbol plus `callout` semibold, secondary),
+  a control, at most one line of secondary text, and any warning under the control.
+- **Launch-group card:** `card`, `tile` radius. A header (name, count, target display picker,
+  Launch Group), two columns of app rows, then tab rows on hairlines, then the Add buttons. An
+  item row has an on/off checkbox, an icon, a name, a secondary line and a ⋯ menu.
+- **Sheet:** opaque system sheet. A `title2` bold title, at most one line under it, content in
+  grouped boxes, a footer with Cancel and the prominent action at the trailing end.
+- **Settings:** the `Settings` scene with toolbar tabs; each tab a grouped `Form`. A row has a
+  name, at most one line, and its control at the trailing end.
+- **Menu bar popover:** system popover material. A search field, workspace tiles in two columns
+  (the active one ringed), and a footer with a text button and icon buttons.
+- **Quick switcher:** HUD material, `panel` radius. A search row with the key hints, a sideways
+  row of workspace tiles, and chips for launch groups and commands. One accent-ring selection.
+- **Toast:** bottom-right, on the system HUD material, for "Opening …" feedback. It disappears
+  after about 3 s. At most 512 pt wide, on one line: a long workspace name is truncated in the
+  middle, and the counts after it stay whole.
+  - When the hub window isn't in view (closed, minimised, hidden, on another Space, or with its
+    bottom-right corner off the screen, under the Dock or under another window), it shows 24 pt
+    in from the bottom-right of the screen instead, in a panel that takes neither focus nor
+    clicks.
+  - Where it shows is checked again each time the toast changes, such as when a failure is
+    counted after an app the open brought forward has covered the hub.
+  - When it moves between the hub and the panel, it fades out of one and into the other, with
+    the timing it shows with. Under Reduce Motion it switches with no animation.
 - **Permission helper:** shown when Slashie sends the person to System Settings for a
-  permission they grant by adding it to a list (Full Disk Access, Accessibility). A borderless
-  panel (352 pt wide, `neutral-bg`, 1 px `outline-variant` border, `xl` radius) 24 pt right of
-  the System Settings window, vertically centred; left if the right has no room, else centred
-  over its lower edge; always on screen. It follows that window and hides while System Settings
-  isn't frontmost. It holds a tile (Slashie's icon and name, a dashed border, a grip symbol)
-  that the person drags into the permission's list; the tile dims while dragging. Behind it,
-  black at 40% covers the screen except a rounded cutout over System Settings, and lets clicks
-  and the drop through. Copy: "Drag Slashie into Settings" over "Drop it on the Full Disk
-  Access list." (or "Drop it on the Accessibility list."); while dragging, "Now drop it here"
-  over "Then confirm with Touch ID or your password." The tile's tooltip and accessibility label:
-  "Drag Slashie into System Settings". An icon-only Close button (tooltip "Close"). It closes
-  on the grant, bringing Slashie back to the front, on Close, or after 5 minutes.
+  permission they grant by adding it to a list (Full Disk Access, Accessibility).
+  - A borderless panel, 352 pt wide, on the window background, with a 1 px separator border and
+    a 12 pt radius. It sits 24 pt right of the System Settings window, vertically centred. With
+    no room on the right it goes left, else it centres over that window's lower edge. It is
+    always on screen.
+  - It follows that window and hides while System Settings isn't frontmost.
+  - It holds a tile (Slashie's icon and name, a dashed border, a grip symbol) that the person
+    drags into the permission's list. The tile dims while dragging.
+  - Behind it, black at 40% covers the screen except a rounded cutout over System Settings. The
+    cover lets clicks and the drop through.
+  - Copy: "Drag Slashie into Settings" over "Drop it on the Full Disk Access list." (or "Drop it
+    on the Accessibility list."). While dragging: "Now drop it here" over "Then confirm with
+    Touch ID or your password."
+  - The tile's tooltip and accessibility label: "Drag Slashie into System Settings".
+  - An icon-only Close button (tooltip "Close").
+  - It closes on the grant (bringing Slashie back to the front), on Close, or after 5 minutes.
 
 ## Do's and Don'ts
 
 Defaults for every project; edit or replace them here (a client's guidelines replace them). A
 product hard limit stays in `PRODUCT.md`'s Hard limits: point at it rather than restate it here.
 
-- **Do** borrow layout and structure from references. **Don't** take their colours or fonts unless
-  the Overview says to adopt a reference's look.
+- **Do** use system colours, materials and stock controls. **Don't** paint a full-window
+  background, and never one under the toolbar.
+- **Do** keep app-owned values to the tokens marked app-owned above. **Don't** add a colour set
+  for something a system colour covers.
+- **Do** let launching stay one click: the grid, the popover and the switcher open a workspace;
+  editing happens in the editor.
 - **Do** keep one row of controls above a list and filter by what the user is trying to do.
   **Don't** build walls of chips, counts or filters for every field.
-- **Do** name what a button does ("Create issue", "Save draft"). **Don't** use a bare chevron or
-  "Review"; icon-only buttons only where space demands, with a tooltip.
-- **Do** lead marketing and onboarding copy with what the user gets. **Don't** narrate what the
-  product does. Docs and errors say plainly what happened and what to do next.
-- **Do** design every state: hover, focus, loading, empty, error, success.
-- **Do** write copy in plain words and short sentences, in title case for buttons and menu items
-  as macOS does.
-- **Do** follow macOS conventions: ⌘, opens Settings, ⌘N a new workspace, esc closes a sheet or
-  the switcher, every action reachable from the menu bar menus.
-- **Don't** draw fake window chrome (traffic lights, titlebars): the mockups show it only
-  because they are web pages.
+- **Do** name what a button does ("Open Workspace", "Save Window Layout"). **Don't** use a bare
+  chevron, except the editor's back button; icon-only buttons only where space demands, with a
+  tooltip.
+- **Do** lead onboarding copy with what the user gets, within `onboarding.md`'s copy budget.
+  Errors say plainly what happened and what to do next.
+- **Do** design every state: hover, focus, selection, loading, empty, error, success, in light
+  and dark.
+- **Do** write copy in plain words and short sentences, in title case for buttons, menu items and
+  section headers as macOS does; an ellipsis on a command that asks for more.
+- **Do** follow macOS conventions: ⌘, opens Settings, ⌘N a new workspace, ⌘[ goes back, ↩ runs
+  the default action, esc closes a sheet or the switcher, every action reachable from the menu
+  bar menus.
+- **Do** use made-up names in mockups, samples and tests (`PRODUCT.md`'s Hard limits). **Don't**
+  draw real apps' icons in mockups: generic glyph tiles stand in for them.
