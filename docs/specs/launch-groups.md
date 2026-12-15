@@ -152,7 +152,7 @@ Mockup: `docs/design/mockups/launch-groups.html`. This spec also defines the sto
 - A workspace whose tabs are all in one group and whose apps are in another opens one browser
   window.
 - A group with tabs but no browser profile: its tabs fail with today's message, "Choose a browser
-  profile in the inspector to open tabs."
+  profile in the workspace’s editor to open tabs."
 - Safari: each group's tabs open as one new Safari window, through one Apple Events script per
   window.
 - Two groups with the same name are allowed; the quick switcher shows both, each with its

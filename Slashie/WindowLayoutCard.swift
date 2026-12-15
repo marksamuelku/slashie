@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The inspector's card for saving and forgetting where a workspace's app windows go.
+/// The editor's card for saving and forgetting where a workspace's app windows go.
 struct WindowLayoutCard: View {
   let workspace: Workspace
   let hub: Hub

@@ -1,0 +1,240 @@
+import SwiftUI
+
+/// The hub's grid of workspace tiles: a click selects a tile, Open launches it, and Edit or a
+/// double-click opens its editor.
+struct WorkspaceGrid: View {
+  let hub: Hub
+
+  @FocusState private var isFocused: Bool
+  /// The grid's column count, which ↑ and ↓ step by.
+  @State private var columns = 1
+  /// Read once for every tile's summary, and again when Slashie becomes active, as the Browser
+  /// Profile card does.
+  @State private var browsers = ChromiumBrowser.detectInstalled()
+
+  private static let minimumColumnWidth: CGFloat = 320
+  private static let gap: CGFloat = 18
+  private static let inset: CGFloat = 24
+
+  var body: some View {
+    ScrollViewReader { proxy in
+      ScrollView {
+        LazyVGrid(
+          columns: [GridItem(.adaptive(minimum: Self.minimumColumnWidth), spacing: Self.gap)],
+          spacing: Self.gap
+        ) {
+          ForEach(hub.store.workspaces) { workspace in
+            WorkspaceTile(
+              workspace: workspace, summary: Self.summary(workspace, browsers: browsers),
+              isSelected: hub.selection == workspace.id,
+              isActive: hub.activeWorkspace == workspace.id, hub: hub
+            ) {
+              hub.select(workspace.id)
+              isFocused = true
+            }
+            .id(workspace.id)
+          }
+        }
+        .padding(Self.inset)
+      }
+      // Taps a tile doesn't take land here: the empty grid clears the selection.
+      .contentShape(.rect)
+      .onTapGesture {
+        hub.selection = nil
+        isFocused = true
+      }
+      .onGeometryChange(for: Int.self) {
+        Self.columns(fitting: $0.size.width)
+      } action: {
+        columns = $0
+      }
+      .focusable()
+      .focusEffectDisabled()
+      .focused($isFocused)
+      .onAppear { isFocused = true }
+      .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow]) { press in
+        let offset =
+          switch press.key {
+          case .leftArrow: -1
+          case .rightArrow: 1
+          case .upArrow: -columns
+          default: columns
+          }
+        hub.moveSelection(by: offset)
+        return .handled
+      }
+      .onKeyPress(.return) {
+        guard let workspace = hub.selectedWorkspace else { return .ignored }
+        // Open is disabled for these; the key has no button to grey out.
+        guard workspace.items.contains(where: \.isEnabled) else {
+          NSSound.beep()
+          return .handled
+        }
+        hub.open(workspace)
+        return .handled
+      }
+      // A duplicate or a new workspace is selected at the end, maybe out of view.
+      .onChange(of: hub.selection) {
+        if let id = hub.selection { proxy.scrollTo(id) }
+      }
+    }
+    .onReceive(
+      NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
+    ) { _ in
+      browsers = ChromiumBrowser.detectInstalled()
+    }
+  }
+
+  /// The columns an adaptive grid of `width` lays out, as `LazyVGrid` does: each at least the
+  /// minimum wide, the gap between them, inside the inset.
+  nonisolated static func columns(fitting width: CGFloat) -> Int {
+    max(1, Int((width - 2 * inset + gap) / (minimumColumnWidth + gap)))
+  }
+
+  /// "<n> apps · <n> tabs", then the browser and profile ("Google Chrome · Client A", "Safari") or
+  /// "No browser profile". A profile not among `browsers` shows its directory, as the Browser
+  /// Profile picker does.
+  nonisolated static func summary(_ workspace: Workspace, browsers: [DetectedBrowser]) -> String {
+    let counts = String(
+      AttributedString(
+        localized:
+          "^[\(workspace.apps.count) app](inflect: true) · ^[\(workspace.tabs.count) tab](inflect: true)"
+      ).characters)
+    // Names go in after the localized part: interpolated into it, they are read as Markdown.
+    switch workspace.browserProfile {
+    case .chromium(let browser, let directory):
+      let profiles = browsers.first { $0.browser == browser }.flatMap { try? $0.profiles.get() }
+      let name = profiles?.first { $0.directory == directory }?.name ?? directory
+      return "\(counts) · \(browser.rawValue) · \(name)"
+    case .safari:
+      return "\(counts) · Safari"
+    case nil:
+      return "\(counts) · \(String(localized: "No browser profile"))"
+    }
+  }
+}
+
+private struct WorkspaceTile: View {
+  let workspace: Workspace
+  let summary: String
+  let isSelected: Bool
+  let isActive: Bool
+  let hub: Hub
+  let select: () -> Void
+
+  private var canOpen: Bool { workspace.items.contains(where: \.isEnabled) }
+
+  var body: some View {
+    card
+      .contentShape(.rect(cornerRadius: 16))
+      // Simultaneous, so the first click selects at once instead of waiting out a double-click.
+      .onTapGesture(perform: select)
+      .simultaneousGesture(TapGesture(count: 2).onEnded { hub.edit(workspace.id) })
+      .contextMenu {
+        Button("Open Workspace") { hub.open(workspace) }
+          .disabled(!canOpen)
+        Button("Edit Workspace") { hub.edit(workspace.id) }
+        Divider()
+        Button("Duplicate") { hub.duplicate(workspace) }
+        Button("Delete…", role: .destructive) { hub.requestDeletion(of: workspace) }
+      }
+      .accessibilityElement(children: .contain)
+      .accessibilityLabel(Text(verbatim: workspace.name))
+      .accessibilityAddTraits(isSelected ? .isSelected : [])
+      // The tap gesture is no accessibility action: VoiceOver and other clients select with this.
+      .accessibilityAction { select() }
+  }
+
+  private var card: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      status
+      Spacer(minLength: 12)
+      Text(workspace.name)
+        .font(.tileTitle)
+        .lineLimit(1)
+      Text(summary)
+        .font(.callout)
+        .foregroundStyle(.secondary)
+        .lineLimit(1)
+        .padding(.top, 2)
+      actions
+        .padding(.top, 14)
+    }
+    .padding(20)
+    .frame(height: 292)
+    .background {
+      RoundedRectangle(cornerRadius: 16)
+        .fill(Color(isSelected ? .cardSelected : .card))
+        // The 1 pt shadow DESIGN.md gives cards in light; dark's window swallows it.
+        .shadow(color: .black.opacity(0.08), radius: 0.5, y: 1)
+    }
+    .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color(.cardBorder)))
+    .overlay {
+      if isSelected {
+        RoundedRectangle(cornerRadius: 16).strokeBorder(Color.accentColor, lineWidth: 2.5)
+      }
+    }
+  }
+
+  private var status: some View {
+    HStack(spacing: 6) {
+      Image(systemName: workspace.icon)
+        .font(.system(size: 22))
+        .foregroundStyle(.tint)
+        .accessibilityHidden(true)
+      Spacer()
+      if isActive {
+        Circle().fill(.green).frame(width: 7, height: 7)
+        Text("Active")
+      }
+      if let hotkey = workspace.hotkey {
+        Text(hotkey.description).padding(.leading, 6)
+      }
+    }
+    .font(.callout)
+    .foregroundStyle(.secondary)
+  }
+
+  private var actions: some View {
+    HStack(spacing: 8) {
+      appIcons
+      Spacer(minLength: 0)
+      if isSelected {
+        Button("Edit") { hub.edit(workspace.id) }
+          .buttonStyle(.bordered)
+      }
+      openButton
+    }
+    .buttonBorderShape(.capsule)
+    .controlSize(.large)
+  }
+
+  private var appIcons: some View {
+    let apps = workspace.apps
+    return HStack(spacing: -6) {
+      ForEach(apps.prefix(5), id: \.item.id) { _, app in
+        AppIcon(url: app.url, size: 36)
+      }
+      if apps.count > 5 {
+        Text("+\(apps.count - 5)")
+          .font(.callout)
+          .foregroundStyle(.secondary)
+          .padding(.leading, 12)
+      }
+    }
+    // Whole: the buttons beside it would squeeze out the "+<n>" first.
+    .fixedSize()
+  }
+
+  @ViewBuilder private var openButton: some View {
+    let button = Button("Open", systemImage: "play.fill") { hub.open(workspace) }
+      .disabled(!canOpen)
+      .help(canOpen ? "Open this workspace’s apps and tabs" : "Turn on an app or tab to open")
+      .accessibilityLabel(Text(verbatim: "Open \(workspace.name)"))
+    if isSelected {
+      button.buttonStyle(.borderedProminent)
+    } else {
+      button.buttonStyle(.bordered)
+    }
+  }
+}

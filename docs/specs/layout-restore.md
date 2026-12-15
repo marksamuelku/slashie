@@ -22,7 +22,7 @@ Mockup: `docs/design/mockups/hub.html`, the inspector. Builds on the stored shap
   display, keeping its size (scaled down to fit), centred.
 - A group's tabs window, in a group that targets a display, is moved to that display the same
   way.
-- Frames are saved two ways: by "Save Window Layout" in the inspector, and by capturing into a
+- Frames are saved two ways: by "Save Window Layout" in the editor, and by capturing into a
   workspace (`capture-session.md`).
 - Without the Accessibility permission, apps and tabs open as they do today, nothing is placed,
   and the inspector says why.

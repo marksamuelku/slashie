@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The hub's content pane for one workspace.
+/// The hub's editor for one workspace, which replaces the grid in the window.
 struct WorkspaceEditor: View {
   @Binding var workspace: Workspace
   @Bindable var hub: Hub
@@ -18,6 +18,9 @@ struct WorkspaceEditor: View {
     VStack(spacing: 0) {
       header
         .padding([.horizontal, .top], 24)
+        .padding(.bottom, 8)
+      settingCards
+        .padding(.horizontal, 24)
         .padding(.bottom, 8)
       if isGrouped {
         Button("New Group", systemImage: "folder.badge.plus", action: hub.addGroup)
@@ -279,6 +282,25 @@ struct WorkspaceEditor: View {
     }
   }
 
+  private var settingCards: some View {
+    LazyVGrid(
+      columns: [GridItem(.adaptive(minimum: 240), spacing: 14, alignment: .top)], spacing: 14
+    ) {
+      BrowserProfileCard(browserProfile: $workspace.browserProfile)
+      HStack(alignment: .firstTextBaseline) {
+        Text("Hotkey").font(.titleMd).foregroundStyle(Color(.neutralText))
+        Spacer()
+        HotkeyRecorder(
+          owner: .workspace(workspace.id), name: workspace.name, hotkey: workspace.hotkey, hub: hub)
+      }
+      .padding(12)
+      .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 6))
+      .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(.outlineVariant)))
+      SwitchBehaviorCard(switchBehavior: $workspace.switchBehavior, hub: hub)
+      WindowLayoutCard(workspace: workspace, hub: hub)
+    }
+  }
+
   private var summary: Text {
     let enabled = workspace.apps.filter(\.item.isEnabled).count
     return Text(
@@ -387,12 +409,18 @@ struct GroupCommands: View {
   let hub: Hub
 
   var body: some View {
-    Button("Rename") { hub.groupNameToFocus = group.id }
+    // Rename and Delete Group… show the editor first, when picked from the Workspace menu on the
+    // grid: the name field and the delete dialog are in the editor.
+    Button("Rename") {
+      if hub.edit(workspace.id) { hub.groupNameToFocus = group.id }
+    }
     Button("Move Up") { hub.moveGroup(group.id, by: -1) }
       .disabled(group.id == workspace.groups.first?.id)
     Button("Move Down") { hub.moveGroup(group.id, by: 1) }
       .disabled(group.id == workspace.groups.last?.id)
-    Button("Delete Group…", role: .destructive) { hub.requestGroupDeletion(group) }
+    Button("Delete Group…", role: .destructive) {
+      if hub.edit(workspace.id) { hub.requestGroupDeletion(group) }
+    }
   }
 }
 

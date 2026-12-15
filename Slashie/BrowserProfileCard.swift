@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The inspector's card for picking the browser profile a workspace opens its tabs in.
+/// The editor's card for picking the browser profile a workspace opens its tabs in.
 struct BrowserProfileCard: View {
   @Binding var browserProfile: BrowserTarget?
 

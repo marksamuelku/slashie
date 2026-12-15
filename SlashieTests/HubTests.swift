@@ -61,6 +61,84 @@ import Testing
     #expect(hub.selectedWorkspace?.name == selected)
   }
 
+  @Test func `moving the selection with none selects the first workspace`() {
+    hub.selection = nil
+
+    hub.moveSelection(by: 3)
+
+    #expect(hub.selectedWorkspace?.name == "Acme")
+  }
+
+  @Test func `editing a workspace selects it and shows its editor`() throws {
+    let acme = try #require(hub.store.workspaces.first)
+
+    #expect(hub.edit(acme.id))
+
+    #expect(hub.selection == acme.id)
+    #expect(hub.isEditing)
+  }
+
+  @Test func `a refused typed name stops editing another workspace`() throws {
+    let initech = try #require(hub.selectedWorkspace)
+    hub.edit(initech.id)
+    hub.nameDraft = "acme"
+
+    #expect(!hub.edit(try #require(hub.store.workspaces.first).id))
+
+    #expect(hub.selection == initech.id)
+    #expect(hub.nameDraft == "acme")
+  }
+
+  @Test func `going back to the grid saves the typed name and keeps the workspace selected`()
+    throws
+  {
+    let initech = try #require(hub.selectedWorkspace)
+    hub.edit(initech.id)
+    hub.nameDraft = "Hooli"
+
+    hub.showAllWorkspaces()
+
+    #expect(!hub.isEditing)
+    #expect(hub.selection == initech.id)
+    #expect(hub.selectedWorkspace?.name == "Hooli")
+  }
+
+  @Test func `a refused typed name keeps the editor`() throws {
+    hub.edit(try #require(hub.selection))
+    hub.nameDraft = "acme"
+
+    hub.showAllWorkspaces()
+
+    #expect(hub.isEditing)
+    #expect(hub.nameError == .duplicate)
+  }
+
+  @Test func `deleting the edited workspace returns to the grid`() throws {
+    let initech = try #require(hub.selectedWorkspace)
+    hub.edit(initech.id)
+
+    hub.delete(initech)
+
+    #expect(!hub.isEditing)
+    #expect(hub.selectedWorkspace?.name == "Globex")
+  }
+
+  @Test(arguments: [
+    (false, true, false, true, false), (false, false, false, false, false),
+    (true, true, false, false, true), (false, true, true, false, false),
+    (true, true, true, false, false),
+  ])
+  func `Edit Workspace works on the grid with a selection, Show All Workspaces in the editor`(
+    editing: Bool, selected: Bool, presenting: Bool, canEdit: Bool, canShowAll: Bool
+  ) throws {
+    if editing { hub.edit(try #require(hub.selection)) }
+    if !selected { hub.selection = nil }
+    if presenting { hub.addingTabTo = UUID() }
+
+    #expect(hub.canEditWorkspace == canEdit)
+    #expect(hub.canShowAllWorkspaces == canShowAll)
+  }
+
   @Test func `a typed name is saved before a duplicate and before selecting another workspace`()
     throws
   {

@@ -11,8 +11,12 @@ final class Hub {
     didSet {
       nameDraft = selectedWorkspace?.name ?? ""
       refusedName = nil
+      if selection == nil { isEditing = false }
     }
   }
+  /// The window shows the selected workspace's editor in place of the grid. Not saved: the window
+  /// opens on the grid at each launch.
+  private(set) var isEditing = false
   /// The selected workspace's name as typed in the editor. It lives here, not in the editor, so
   /// every action that reads the workspace (duplicate, selecting another) saves it first.
   var nameDraft: String
@@ -48,7 +52,7 @@ final class Hub {
   var layoutSave: LayoutSave?
   /// The workspaces whose Save Window Layout is still reading frames.
   var savingLayouts: Set<Workspace.ID> = []
-  /// Read again whenever Slashie becomes active, so the inspector's note goes once the person
+  /// Read again whenever Slashie becomes active, so the editor's note goes once the person
   /// grants it.
   var isAccessibilityGranted = Permission.accessibility.isGranted
   /// Why each item didn't open, from the last open that included it.
@@ -168,6 +172,12 @@ final class Hub {
 
   /// The menu bar's commands on the selected workspace can run.
   var canEditSelection: Bool { selection != nil && !isPresenting }
+
+  /// Workspace › Edit Workspace: on the grid, with a tile selected.
+  var canEditWorkspace: Bool { canEditSelection && !isEditing }
+
+  /// Workspace › Show All Workspaces: in the editor.
+  var canShowAllWorkspaces: Bool { isEditing && !isPresenting }
 
   init(
     store: WorkspaceStore, settings: AppSettings,
@@ -352,6 +362,21 @@ final class Hub {
     return true
   }
 
+  /// Shows the editor for `id`, selecting it. Does nothing while the name field holds a refused
+  /// name, unless `id` is the workspace already selected. Returns false when it did nothing.
+  @discardableResult func edit(_ id: Workspace.ID) -> Bool {
+    guard selection == id || select(id) else { return false }
+    isEditing = true
+    return true
+  }
+
+  /// Back to the grid, with the edited workspace still selected. Does nothing while the name field
+  /// holds a refused name, so the typed text and its error stay.
+  func showAllWorkspaces() {
+    guard commitName() else { return }
+    isEditing = false
+  }
+
   /// Opens every group of `workspace`, or only `group` ("Launch Group"), which never hides or
   /// quits anything.
   func open(_ workspace: Workspace, group: LaunchGroup.ID? = nil) {
@@ -534,11 +559,14 @@ final class Hub {
     store.workspaces[index] = updated
   }
 
-  /// Selects the workspace `offset` rows away in the sidebar; past either end the selection stays.
+  /// Selects the workspace `offset` tiles away in the grid, or the first with none selected; past
+  /// either end the selection stays.
   func moveSelection(by offset: Int) {
-    guard let index = store.workspaces.firstIndex(where: { $0.id == selection }),
-      store.workspaces.indices.contains(index + offset)
-    else { return }
+    guard let index = store.workspaces.firstIndex(where: { $0.id == selection }) else {
+      if let first = store.workspaces.first { select(first.id) }
+      return
+    }
+    guard store.workspaces.indices.contains(index + offset) else { return }
     select(store.workspaces[index + offset].id)
   }
 
