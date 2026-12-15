@@ -91,8 +91,8 @@ The maintainer's complaint was "too much text", so the budget is a rule, not a g
   with an `.app` bundle, except Slashie and the browsers, in launch order): the app's icon, its
   name, a checkbox. Every app is checked except Finder. No window title or position: the window
   frames are saved without being shown.
-- "Add App…" (secondary) opens a file panel on `/Applications` for one `.app`, which is added
-  checked. "Rescan" (secondary, `arrow.clockwise`) reads the running apps again and resets the
+- "Add App…" (secondary) opens a file panel on `/Applications` for one or more `.app` bundles,
+  each added checked. "Rescan" (secondary, `arrow.clockwise`) reads the running apps again and resets the
   checks; added apps stay.
 - With no app listed: "No apps are open." in `on-surface-variant` in place of the list.
 - Primary: "Continue". It is always enabled: a job can be tabs only.
