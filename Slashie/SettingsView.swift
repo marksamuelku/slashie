@@ -1,27 +1,37 @@
 import ServiceManagement
+import Sparkle
 import SwiftUI
 
+enum SettingsTab {
+  case general, browsers, shortcuts
+}
+
 struct SettingsView: View {
-  let hub: Hub
+  @Bindable var hub: Hub
+  let updater: SPUUpdater
   // Held above the tabs: a tab switch rebuilds GeneralSettings and would lose a pending approval.
   @State private var launchAtLogin = LaunchAtLogin.off
   @State private var launchAtLoginError: String?
 
   var body: some View {
-    TabView {
-      Tab("Browser Profiles", systemImage: "globe") {
-        BrowserProfilesSettings(workspaces: hub.store.workspaces)
-      }
-      Tab("General", systemImage: "slider.horizontal.3") {
+    TabView(selection: $hub.settingsTab) {
+      Tab("General", systemImage: "gearshape", value: .general) {
         GeneralSettings(
           settings: hub.settings, isAccessibilityGranted: hub.isAccessibilityGranted,
-          launchAtLogin: $launchAtLogin, launchAtLoginError: $launchAtLoginError)
+          updater: updater, launchAtLogin: $launchAtLogin, launchAtLoginError: $launchAtLoginError)
       }
-      Tab("Shortcuts", systemImage: "keyboard") {
+      Tab("Browsers", systemImage: "globe", value: .browsers) {
+        BrowserSettings(workspaces: hub.store.workspaces)
+      }
+      Tab("Shortcuts", systemImage: "keyboard", value: .shortcuts) {
         ShortcutsSettings(hub: hub)
       }
     }
-    .frame(width: 896)
+    .formStyle(.grouped)
+    .toggleStyle(.switch)
+    .scrollDisabled(true)
+    .fixedSize(horizontal: false, vertical: true)
+    .frame(width: 720)
     // Read on every activation, whichever tab is on screen: a pending approval ends only when a
     // read sees another status, so a change made in Login Items while another tab showed would
     // otherwise leave General waiting. Coming back from System Settings › General › Login Items
@@ -34,202 +44,38 @@ struct SettingsView: View {
       launchAtLoginError = nil
     }
   }
-}
 
-private struct BrowserProfilesSettings: View {
-  let workspaces: [Workspace]
-
-  @State private var browsers = ChromiumBrowser.detectInstalled()
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 24) {
-      HStack(spacing: 12) {
-        VStack(alignment: .leading, spacing: 4) {
-          Text("Browser Profile Mapping")
-            .font(.system(size: 20, weight: .semibold))
-            .foregroundStyle(Color(.neutralText))
-          Text("Detected browser profiles on your Mac and which workspaces use them.")
-            .font(.system(size: 12))
-            .foregroundStyle(Color(.onSurfaceVariant))
-        }
-        Spacer()
-        Button {
-          browsers = ChromiumBrowser.detectInstalled()
-        } label: {
-          Label("Rescan Browsers", systemImage: "arrow.clockwise")
-        }
-        .buttonStyle(SecondaryButtonStyle())
-      }
-
-      ScrollView {
-        VStack(spacing: 0) {
-          ForEach(browsers, id: \.browser) { detected in
-            switch detected.profiles {
-            case .success(let profiles):
-              ForEach(profiles, id: \.directory) { profile in
-                ProfileRow(
-                  symbol: "globe",
-                  title: [detected.browser.rawValue, profile.name].filter { !$0.isEmpty }
-                    .joined(separator: " · "),
-                  detail: [profile.directory, profile.account].compactMap(\.self)
-                    .joined(separator: " · "),
-                  dimmed: false,
-                  usedBy: workspaces(
-                    using: .chromium(detected.browser, profileDirectory: profile.directory)))
-                Divider().overlay(Color(.outlineVariant))
-              }
-            case .failure(let error):
-              UnreadableRow(browser: detected.browser, failure: LocalStateFailure(error))
-              Divider().overlay(Color(.outlineVariant))
-            }
-          }
-          ProfileRow(
-            symbol: "safari", title: "Safari", detail: "Default profile · URLs only",
-            dimmed: true, usedBy: workspaces(using: .safari))
-        }
-        .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 6))
-        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(.outlineVariant)))
-        if browsers.isEmpty {
-          Text(
-            "No Chrome, Brave or Edge profiles found. Install or open one to give workspaces their own browser profile."
-          )
-          .font(.bodySm)
-          .foregroundStyle(Color(.onSurfaceVariant))
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .padding(.top, 12)
-        }
-      }
-    }
-    .padding(24)
-    .frame(minHeight: 600, alignment: .top)
-    .background(Color(.neutralBg))
-    // Coming back from System Settings with Full Disk Access granted shows the profiles with no
-    // rescan.
-    .onReceive(
-      NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
-    ) { _ in
-      browsers = ChromiumBrowser.detectInstalled()
-    }
+  nonisolated static func lastCheckedLine(
+    _ date: Date?, locale: Locale = .current, timeZone: TimeZone = .current
+  ) -> String {
+    guard let date else { return "Not checked yet." }
+    let formatter = DateFormatter()
+    formatter.locale = locale
+    formatter.timeZone = timeZone
+    formatter.dateStyle = .medium
+    formatter.timeStyle = .short
+    formatter.doesRelativeDateFormatting = true
+    // Lowercase "today" after "Checked".
+    formatter.formattingContext = .middleOfSentence
+    return "Checked \(formatter.string(from: date))."
   }
 
-  private func workspaces(using profile: BrowserTarget) -> [String] {
-    workspaces.filter { $0.browserProfile == profile }.map(\.name)
-  }
-}
-
-private struct ProfileRow: View {
-  let symbol: String
-  let title: String
-  let detail: String
-  // Safari and the empty state: present, but not a profile a workspace can open tabs in.
-  let dimmed: Bool
-  let usedBy: [String]
-
-  var body: some View {
-    // The pills sit beside the profile while both fit, and drop under its name when they don't.
-    ViewThatFits(in: .horizontal) {
-      HStack(spacing: 12) {
-        icon
-        text
-        Spacer()
-        pills
-      }
-      HStack(alignment: .top, spacing: 12) {
-        icon
-        VStack(alignment: .leading, spacing: 8) {
-          text
-          HStack(spacing: 8) { pills }
-        }
-        Spacer(minLength: 0)
-      }
-    }
-    .padding(16)
-  }
-
-  private var icon: some View {
-    Image(systemName: symbol)
-      .font(.system(size: 18))
-      .foregroundStyle(Color(dimmed ? .onSurfaceVariant : .onSecondaryContainer))
-      .frame(width: 40, height: 40)
-      .background(
-        Color(dimmed ? .surfaceContainer : .secondaryContainer), in: .rect(cornerRadius: 8))
-  }
-
-  private var text: some View {
-    VStack(alignment: .leading, spacing: 4) {
-      Text(title)
-        .font(.system(size: 14, weight: .semibold))
-        .foregroundStyle(Color(.neutralText))
-        .lineLimit(1)
-      Text(detail)
-        .font(.bodySm)
-        .foregroundStyle(Color(.onSurfaceVariant))
-        .lineLimit(1)
-    }
-  }
-
-  // Two names, then a count: more pills than that shrink until no name can be read.
-  @ViewBuilder private var pills: some View {
-    ForEach(usedBy.prefix(2), id: \.self) { name in
-      pill(name).help(name)
-    }
-    if usedBy.count > 2 {
-      pill("+\(usedBy.count - 2)")
-        .help(usedBy.dropFirst(2).joined(separator: ", "))
-        .accessibilityLabel(usedBy.dropFirst(2).joined(separator: ", "))
-    }
-  }
-
-  private func pill(_ text: String) -> some View {
-    Text(text)
-      .font(.labelLg)
-      .foregroundStyle(Color(.neutralText))
-      .lineLimit(1)
-      .padding(.horizontal, 12)
-      .padding(.vertical, 4)
-      .background(Color(.surfaceContainer), in: .capsule)
-      .overlay(Capsule().strokeBorder(Color(.outlineVariant)))
-  }
-}
-
-private struct UnreadableRow: View {
-  let browser: ChromiumBrowser
-  let failure: LocalStateFailure
-
-  var body: some View {
-    HStack(spacing: 12) {
-      Image(systemName: "exclamationmark.triangle.fill")
-        .font(.system(size: 18))
-        .foregroundStyle(Color(.warning))
-        .frame(width: 40, height: 40)
-        .background(Color(.surfaceContainer), in: .rect(cornerRadius: 8))
-      VStack(alignment: .leading, spacing: 4) {
-        Text(browser.rawValue)
-          .font(.system(size: 14, weight: .semibold))
-          .foregroundStyle(Color(.neutralText))
-          .lineLimit(1)
-        Text(failure.note(for: browser))
-          .font(.system(size: 12))
-          .foregroundStyle(Color(.onSurfaceVariant))
-      }
-      Spacer()
-      if failure == .needsFullDiskAccess {
-        Button("Open System Settings") {
-          PermissionHelper.open(.fullDiskAccess)
-        }
-        .buttonStyle(SecondaryButtonStyle())
-      }
-    }
-    .padding(16)
+  nonisolated static func usedByLine(_ workspaces: [String]) -> String {
+    workspaces.isEmpty ? "Not used" : "Used by \(workspaces.joined(separator: ", "))"
   }
 }
 
 private struct GeneralSettings: View {
   @Bindable var settings: AppSettings
   let isAccessibilityGranted: Bool
+  let updater: SPUUpdater
   // Read from the system each time, never stored: the person can also change it in Login Items.
   @Binding var launchAtLogin: LaunchAtLogin
   @Binding var launchAtLoginError: String?
+  // The updater's own setting, observed rather than stored: Sparkle's first-launch prompt sets it
+  // too.
+  @State private var checksAutomatically = false
+  @State private var lastCheck: Date?
 
   private var launchAtLoginProblem: String? {
     launchAtLoginError
@@ -238,108 +84,66 @@ private struct GeneralSettings: View {
   }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 24) {
-      VStack(alignment: .leading, spacing: 4) {
-        Text("General & Startup")
-          .font(.headlineMd)
-          .foregroundStyle(Color(.neutralText))
-        Text("Control how Slashie runs in the background and handles switching.")
-          .font(.bodySm)
-          .foregroundStyle(Color(.onSurfaceVariant))
-      }
-      VStack(alignment: .leading, spacing: 0) {
-        VStack(alignment: .leading, spacing: 8) {
-          HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-              Text("Launch Slashie at Login")
-                .font(.titleMd)
-                .foregroundStyle(Color(.neutralText))
-              Text("Keep the menu bar switcher ready whenever you start your Mac.")
-                .font(.bodySm)
-                .foregroundStyle(Color(.onSurfaceVariant))
-            }
-            Spacer()
-            // A closure, not the method: CI's Swift 6.3.3 crashes in IRGen on the method reference.
-            Toggle(
-              "Launch Slashie at Login",
-              isOn: Binding(get: { launchAtLogin != .off }, set: { setLaunchesAtLogin($0) })
-            )
-            .toggleStyle(.switch)
-            .tint(Color(.primary))
-            .labelsHidden()
-          }
-          if let launchAtLoginProblem {
-            HStack(spacing: 12) {
-              Label(launchAtLoginProblem, systemImage: "exclamationmark.triangle")
-                .font(.bodySm)
-                .foregroundStyle(Color(.error))
-                .fixedSize(horizontal: false, vertical: true)
-              Spacer()
-              if launchAtLogin == .awaitingApproval {
-                Button("Open Login Items") { SMAppService.openSystemSettingsLoginItems() }
-                  .buttonStyle(SecondaryButtonStyle())
-              }
-            }
-          }
+    Form {
+      Section("Startup") {
+        // A closure, not the method: CI's Swift 6.3.3 crashes in IRGen on the method reference.
+        Toggle(isOn: Binding(get: { launchAtLogin != .off }, set: { setLaunchesAtLogin($0) })) {
+          Text("Launch Slashie at Login")
+          Text("Keeps the menu bar switcher ready.")
         }
-        .padding(16)
-        Divider().overlay(Color(.outlineVariant))
-        HStack(spacing: 12) {
-          VStack(alignment: .leading, spacing: 4) {
-            Text("Show Active Workspace in Menu Bar")
-              .font(.titleMd)
-              .foregroundStyle(Color(.neutralText))
-            Text("Shows the active workspace’s name beside the Slashie icon.")
-              .font(.bodySm)
-              .foregroundStyle(Color(.onSurfaceVariant))
-          }
-          Spacer()
-          Toggle("Show Active Workspace in Menu Bar", isOn: $settings.showsActiveWorkspaceInMenuBar)
-            .toggleStyle(.switch)
-            .tint(Color(.primary))
-            .labelsHidden()
-        }
-        .padding(16)
-      }
-      .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 6))
-      .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(.outlineVariant)))
-      VStack(alignment: .leading, spacing: 12) {
-        Text("Switching")
-          .font(.titleLg)
-          .foregroundStyle(Color(.neutralText))
-        VStack(alignment: .leading, spacing: 8) {
+        if let launchAtLoginProblem {
           HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-              Text("When opening a workspace")
-                .font(.titleMd)
-                .foregroundStyle(Color(.neutralText))
-              Text(
-                "Others are the apps and browser profile windows of your other workspaces. Apps a workspace shares are left alone."
-              )
-              .font(.bodySm)
-              .foregroundStyle(Color(.onSurfaceVariant))
+            Label(launchAtLoginProblem, systemImage: "exclamationmark.triangle")
+              .foregroundStyle(.red)
               .fixedSize(horizontal: false, vertical: true)
-            }
             Spacer()
-            Picker("When opening a workspace", selection: $settings.switchBehavior) {
-              ForEach(SwitchBehavior.allCases, id: \.self) { Text($0.title).tag($0) }
+            if launchAtLogin == .awaitingApproval {
+              Button("Open Login Items") { SMAppService.openSystemSettingsLoginItems() }
             }
-            .labelsHidden()
-            .fixedSize()
-          }
-          if settings.switchBehavior != .keep, !isAccessibilityGranted {
-            SwitchAccessibilityNote()
           }
         }
-        .padding(16)
-        .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 6))
-        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(.outlineVariant)))
+        Toggle(isOn: $settings.showsActiveWorkspaceInMenuBar) {
+          Text("Show Active Workspace in Menu Bar")
+          Text("Its name sits beside the Slashie icon.")
+        }
+      }
+      Section("Switching") {
+        Picker(selection: $settings.switchBehavior) {
+          ForEach(SwitchBehavior.allCases, id: \.self) { Text($0.title).tag($0) }
+        } label: {
+          Text("When opening a workspace")
+          Text("Each workspace can choose its own.")
+        }
+        if settings.switchBehavior != .keep, !isAccessibilityGranted {
+          SwitchAccessibilityNote()
+        }
+      }
+      Section("Updates") {
+        Toggle(
+          "Check for Updates Automatically",
+          isOn: Binding(
+            get: { checksAutomatically }, set: { updater.automaticallyChecksForUpdates = $0 }))
+        LabeledContent {
+          CheckForUpdatesButton(updater: updater)
+            .buttonStyle(.bordered)
+        } label: {
+          Text(
+            verbatim:
+              "Slashie \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as! String)"
+          )
+          Text(SettingsView.lastCheckedLine(lastCheck))
+        }
       }
     }
-    .padding(24)
-    .frame(maxWidth: .infinity, minHeight: 600, alignment: .topLeading)
-    .background(Color(.neutralBg))
     .onAppear { readLaunchAtLogin(turningOn: false) }
+    .onReceive(updater.publisher(for: \.automaticallyChecksForUpdates)) {
+      checksAutomatically = $0
+    }
+    // The last check date isn't observable; a check toggles canCheckForUpdates as it starts and
+    // ends.
+    .onReceive(updater.publisher(for: \.canCheckForUpdates)) { _ in
+      lastCheck = updater.lastUpdateCheckDate
+    }
   }
 
   private func readLaunchAtLogin(turningOn: Bool) {
@@ -367,6 +171,115 @@ private struct GeneralSettings: View {
   }
 }
 
+private struct BrowserSettings: View {
+  let workspaces: [Workspace]
+
+  @State private var browsers = ChromiumBrowser.detectInstalled()
+
+  var body: some View {
+    Form {
+      Section {
+        ForEach(browsers, id: \.browser) { detected in
+          switch detected.profiles {
+          case .success(let profiles):
+            ForEach(profiles, id: \.directory) { profile in
+              ProfileRow(
+                bundleIdentifier: detected.browser.bundleIdentifier,
+                title: [detected.browser.rawValue, profile.name].filter { !$0.isEmpty }
+                  .joined(separator: " · "),
+                line: SettingsView.usedByLine(
+                  workspaces(
+                    using: .chromium(detected.browser, profileDirectory: profile.directory))
+                ))
+            }
+          case .failure(let error):
+            UnreadableRow(browser: detected.browser, failure: LocalStateFailure(error))
+          }
+        }
+        ProfileRow(
+          bundleIdentifier: BrowserTarget.safariBundleIdentifier, title: "Safari",
+          line: "Default profile · URLs only")
+      } header: {
+        HStack {
+          Text("Browser Profiles")
+          Spacer()
+          Button("Rescan Browsers", systemImage: "arrow.clockwise") {
+            browsers = ChromiumBrowser.detectInstalled()
+          }
+          .buttonStyle(.bordered)
+        }
+      } footer: {
+        if browsers.isEmpty {
+          Text(
+            "No Chrome, Brave or Edge profiles found. Install or open one to give workspaces their own browser profile."
+          )
+          .foregroundStyle(.secondary)
+        }
+      }
+    }
+    // Coming back from System Settings with Full Disk Access granted shows the profiles with no
+    // rescan.
+    .onReceive(
+      NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
+    ) { _ in
+      browsers = ChromiumBrowser.detectInstalled()
+    }
+  }
+
+  private func workspaces(using profile: BrowserTarget) -> [String] {
+    workspaces.filter { $0.browserProfile == profile }.map(\.name)
+  }
+}
+
+private struct ProfileRow: View {
+  let bundleIdentifier: String
+  let title: String
+  let line: String
+
+  var body: some View {
+    HStack(spacing: 10) {
+      if let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleIdentifier) {
+        Image(nsImage: NSWorkspace.shared.icon(forFile: app.path(percentEncoded: false)))
+          .resizable()
+          .frame(width: 24, height: 24)
+      }
+      VStack(alignment: .leading, spacing: 2) {
+        Text(title).lineLimit(1)
+        Text(line)
+          .font(.subheadline)
+          .foregroundStyle(.secondary)
+          .lineLimit(1)
+      }
+    }
+  }
+}
+
+private struct UnreadableRow: View {
+  let browser: ChromiumBrowser
+  let failure: LocalStateFailure
+
+  var body: some View {
+    HStack(spacing: 10) {
+      Image(systemName: "exclamationmark.triangle.fill")
+        .foregroundStyle(.orange)
+        .frame(width: 24, height: 24)
+      VStack(alignment: .leading, spacing: 2) {
+        Text(browser.rawValue).lineLimit(1)
+        Text(failure.note(for: browser))
+          .font(.subheadline)
+          .foregroundStyle(.secondary)
+          .fixedSize(horizontal: false, vertical: true)
+      }
+      Spacer()
+      if failure == .needsFullDiskAccess {
+        Button("Open System Settings") {
+          PermissionHelper.open(.fullDiskAccess)
+        }
+      }
+    }
+  }
+}
+
 enum LaunchAtLogin: Equatable {
   case off, on
   /// Turned on here, but not yet allowed in System Settings › General › Login Items.
@@ -389,58 +302,39 @@ private struct ShortcutsSettings: View {
   let hub: Hub
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 24) {
-      VStack(alignment: .leading, spacing: 4) {
-        Text("Keyboard Shortcuts")
-          .font(.headlineMd)
-          .foregroundStyle(Color(.neutralText))
-        Text("Global hotkeys work from any macOS app.")
-          .font(.bodySm)
-          .foregroundStyle(Color(.onSurfaceVariant))
-      }
-      ScrollView {
-        VStack(spacing: 0) {
-          HStack {
-            Text("Open Quick Switcher")
-              .font(.system(size: 14))
-              .foregroundStyle(Color(.neutralText))
-            Spacer()
+    Form {
+      Section {
+        LabeledContent("Open Quick Switcher") {
+          HotkeyRecorder(
+            owner: .quickSwitcher, name: "Quick Switcher",
+            hotkey: hub.settings.quickSwitcherHotkey, hub: hub)
+        }
+        if hub.store.workspaces.isEmpty {
+          Text("No workspaces yet. Each workspace you create gets a hotkey here.")
+            .foregroundStyle(.secondary)
+        }
+        ForEach(hub.store.workspaces) { workspace in
+          LabeledContent {
             HotkeyRecorder(
-              owner: .quickSwitcher, name: "Quick Switcher",
-              hotkey: hub.settings.quickSwitcherHotkey, hub: hub)
-          }
-          .padding(16)
-          Divider().overlay(Color(.outlineVariant))
-          if hub.store.workspaces.isEmpty {
-            Text("No workspaces yet. Each workspace you create gets a hotkey here.")
-              .font(.bodySm)
-              .foregroundStyle(Color(.onSurfaceVariant))
-              .frame(maxWidth: .infinity, alignment: .leading)
-              .padding(16)
-          }
-          ForEach(hub.store.workspaces) { workspace in
-            if workspace.id != hub.store.workspaces.first?.id {
-              Divider().overlay(Color(.outlineVariant))
+              owner: .workspace(workspace.id), name: workspace.name, hotkey: workspace.hotkey,
+              hub: hub)
+          } label: {
+            Label {
+              Text(verbatim: "Launch \(workspace.name)").lineLimit(1)
+            } icon: {
+              Image(systemName: workspace.icon)
+                .foregroundStyle(Color.accentColor)
+                // Symbols differ in width; a fixed column lines the names up.
+                .frame(width: 20)
             }
-            HStack {
-              Text(verbatim: "Launch \(workspace.name)")
-                .font(.system(size: 14))
-                .foregroundStyle(Color(.neutralText))
-                .lineLimit(1)
-              Spacer()
-              HotkeyRecorder(
-                owner: .workspace(workspace.id), name: workspace.name, hotkey: workspace.hotkey,
-                hub: hub)
-            }
-            .padding(16)
           }
         }
-        .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 6))
-        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(.outlineVariant)))
+      } header: {
+        Text("Global Hotkeys")
+      } footer: {
+        Text("Work from any app. Click a shortcut to record a new one.")
+          .foregroundStyle(.secondary)
       }
     }
-    .padding(24)
-    .frame(minHeight: 600, alignment: .top)
-    .background(Color(.neutralBg))
   }
 }
