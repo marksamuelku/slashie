@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The Welcome to Slashie window: Welcome, Permissions, Name and Apps, which saves the first
-/// workspace and opens the hub on it.
+/// The Welcome to Slashie window: Welcome, Permissions, Name, Apps and Tabs, which saves the
+/// first workspace and opens the hub on it.
 struct OnboardingView: View {
   let hub: Hub
   /// Counts Help › Welcome to Slashie, which starts the window over even while it is open.
@@ -28,6 +28,7 @@ struct OnboardingView: View {
         case .permissions: PermissionsStep(isAccessibilityGranted: hub.isAccessibilityGranted)
         case .name: NameStep(entries: $entries, refusal: nameRefusal)
         case .apps: AppsStep(entries: $entries, name: validName ?? "")
+        case .tabs: TabsStep(capture: entries.capture, name: validName ?? "")
         }
       }
       .padding(24)
@@ -92,7 +93,7 @@ struct OnboardingView: View {
 
   private var header: some View {
     HStack(spacing: 8) {
-      // Six screens once Tabs and Try It land; until then the last two dots are never current.
+      // Six screens once Try It lands; until then the last dot is never current.
       HStack(spacing: 8) {
         ForEach(1...6, id: \.self) { index in
           Circle()
@@ -134,8 +135,7 @@ struct OnboardingView: View {
       .keyboardShortcut(.defaultAction)
       .disabled(
         !Onboarding.isPrimaryEnabled(
-          on: step, name: entries.name, among: hub.store.workspaces,
-          checkedApps: entries.capture.checkedApps))
+          on: step, name: entries.name, among: hub.store.workspaces, capture: entries.capture))
     }
     .padding(.horizontal, 24)
     .padding(.vertical, 16)
@@ -148,7 +148,7 @@ struct OnboardingView: View {
   var step = Onboarding.Step.welcome
   var name = ""
   var isNameEdited = false
-  /// Its rows are nil until Apps first shows.
+  /// Its rows are nil until Apps first shows, its tabs until Tabs does.
   let capture = SessionCapture(savingTo: nil)
   /// Added with Add App…; a rescan keeps them.
   var addedApps: [AppItem] = []
@@ -356,6 +356,113 @@ private struct AppsStep: View {
         app: CapturedApp(url: $0.url, name: $0.name, bundleIdentifier: nil, window: .none),
         isChecked: true)
     }
+  }
+}
+
+private struct TabsStep: View {
+  let capture: SessionCapture
+  let name: String
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 16) {
+      HStack(alignment: .firstTextBaseline, spacing: 8) {
+        StepTitle(title: "Which tabs are part of \(name)?")
+        Spacer(minLength: 16)
+        if capture.session?.profiles.isEmpty == false { profilePicker }
+        Button("Rescan", systemImage: "arrow.clockwise") { Task { await capture.scanTabs() } }
+          .buttonStyle(SecondaryButtonStyle())
+          .disabled(capture.session == nil)
+      }
+      if let session = capture.session {
+        if let open = session.profiles.first(where: { $0.target == capture.profile }) {
+          if let tabs = open.tabs {
+            list(tabs)
+          } else {
+            warning(
+              "Slashie isn’t allowed to read \(open.browser.rawValue)’s tabs. Turn it on in System Settings › Privacy & Security › Automation."
+            )
+          }
+        } else if session.profiles.isEmpty, session.notes.isEmpty {
+          Text("No Chrome, Brave or Edge window is open.")
+            .font(.bodySm)
+            .foregroundStyle(Color(.onSurfaceVariant))
+        }
+        ForEach(session.notes, id: \.self) { note in
+          VStack(alignment: .leading, spacing: 8) {
+            warning(note.message)
+            if let permission = note.permission {
+              Button("Open System Settings") { PermissionHelper.open(permission) }
+                .buttonStyle(SecondaryButtonStyle())
+            }
+          }
+        }
+      } else {
+        ProgressView().controlSize(.small)
+      }
+    }
+    // Only the first time: Back then Continue keeps the profile and checks.
+    .task {
+      if capture.session == nil { await capture.scanTabs() }
+    }
+  }
+
+  private var profilePicker: some View {
+    Picker("Profile", selection: Bindable(capture).profile) {
+      Text("None").tag(BrowserTarget?.none)
+      ForEach(capture.session?.profiles ?? [], id: \.target) { open in
+        Text(verbatim: open.target.label(among: capture.browsers)).tag(Optional(open.target))
+      }
+    }
+    .labelsHidden()
+    .fixedSize()
+  }
+
+  private func list(_ tabs: [CapturedTab]) -> some View {
+    let listings = TabListing.listings(tabs, savingTo: nil)
+    return ScrollView {
+      VStack(spacing: 0) {
+        ForEach(Array(tabs.enumerated()), id: \.offset) { index, tab in
+          if index > 0 { Divider().overlay(Color(.outlineVariant)) }
+          row(tab, isWebPage: listings[index] != .notWebPage, at: index)
+        }
+      }
+    }
+    .scrollBounceBehavior(.basedOnSize)
+    .card()
+  }
+
+  private func row(_ tab: CapturedTab, isWebPage: Bool, at index: Int) -> some View {
+    HStack(spacing: 8) {
+      Text(verbatim: tab.displayTitle).font(.titleMd).lineLimit(1)
+      Spacer(minLength: 12)
+      if !isWebPage {
+        Text("Not a web page").font(.bodySm).foregroundStyle(Color(.onSurfaceVariant))
+      }
+      Toggle(
+        tab.displayTitle,
+        isOn: Binding(
+          get: { capture.checkedTabs.contains(index) },
+          set: { isChecked in
+            if isChecked {
+              capture.checkedTabs.insert(index)
+            } else {
+              capture.checkedTabs.remove(index)
+            }
+          })
+      )
+      .toggleStyle(.checkbox)
+      .labelsHidden()
+      .disabled(!isWebPage)
+    }
+    .padding(12)
+    .opacity(isWebPage ? 1 : 0.5)
+    .help(tab.address)
+  }
+
+  private func warning(_ text: String) -> some View {
+    Label(text, systemImage: "exclamationmark.triangle")
+      .font(.bodySm)
+      .foregroundStyle(Color(.warning))
   }
 }
 

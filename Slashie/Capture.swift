@@ -121,6 +121,13 @@ final class SessionCapture {
     list(await tabs, browsers: browsers)
   }
 
+  /// Reads the tabs again, the profile and checks back at their defaults; the apps stay as they
+  /// are.
+  func scanTabs() async {
+    session = nil
+    list(await SessionTabs.read(), browsers: ChromiumBrowser.detectInstalled())
+  }
+
   /// Lists `apps`, each at its default check.
   func list(_ apps: [CapturedApp]) {
     rows = apps.map { Row(app: $0, isChecked: $0.isCheckedByDefault) }
