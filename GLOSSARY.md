@@ -17,7 +17,7 @@ meaning changes. Alphabetical.
 | Item | One app (with optional documents) or one tab in a workspace. | entry, resource |
 | Launch group | A named part of a workspace that can be opened on its own; every item is in exactly one. | folder, set, sub-workspace |
 | Layout | Each app's saved front-window frame and display. | arrangement, snapshot |
-| Onboarding | The Welcome to Slashie window, shown at a first launch with no workspaces and from Help: what Slashie does, permissions and detected browser profiles, the first workspace. | setup wizard, tour |
+| Onboarding | The Welcome to Slashie window, shown at a first launch with no workspaces and from Help: what Slashie does, permissions, then the first workspace made from what is open now. | setup wizard, tour |
 | Permission helper | The panel beside System Settings with a tile the person drags into a permission's list (Full Disk Access, Accessibility). | drag helper, permission overlay |
 | Profile directory | The folder a Chromium browser keeps a browser profile in (`Default`, `Profile 2`); how Slashie identifies and opens a profile, unlike its display name. | profile id, profile path |
 | Quick switcher | The palette (⌃⌥Space) that finds workspaces, launch groups and commands. | command palette, spotlight |

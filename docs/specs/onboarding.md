@@ -1,8 +1,8 @@
 # Onboarding
 
 Covers `PRODUCT.md`: "Onboards new users: what it does, the Accessibility and Full Disk Access
-permissions (asked up front; Automation is asked per browser by macOS on first use), detected
-browser profiles, the first workspace."
+permissions (asked up front; Automation is asked per browser by macOS on first use), then the
+first workspace, named by the person and made from the apps open now."
 
 This spec replaces the three-step version (Overview, Permissions & Browsers, First Workspace) that
 shipped in 0.1.0. The maintainer found it explained too little and said too much: it didn't make
