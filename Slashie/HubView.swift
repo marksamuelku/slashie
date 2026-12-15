@@ -14,7 +14,6 @@ struct HubView: View {
     } detail: {
       detail
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.neutralBg))
         .safeAreaInset(edge: .top, spacing: 0) {
           if let problem = hub.store.problem {
             ProblemBanner(problem: problem) { hub.store.problem = nil }
@@ -50,6 +49,9 @@ struct HubView: View {
         .transition(.move(edge: .bottom).combined(with: .opacity))
       }
     }
+    // The toolbar's own background is a grey band that matches nothing below it; hidden, the
+    // window shows through.
+    .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
     .animation(.easeOut(duration: 0.18), value: hub.toast?.id)
     // After the id's, so the id's wins when both change: a new toast or a dismissal still animates
     // under Reduce Motion.
@@ -120,9 +122,10 @@ struct HubView: View {
         }
         .padding(16)
       }
-      .background(Color(.surfaceContainerLow))
     } else {
-      Color(.surfaceContainerLow)
+      // Paints nothing, but holds the inspector's width: an empty inspector falls back to the
+      // system's.
+      Color.clear
     }
   }
 
@@ -175,8 +178,6 @@ struct HubView: View {
           proxy.scrollTo(id)
         }
       }
-      .scrollContentBackground(.hidden)
-      .background(Color(.surfaceContainerLow))
     }
   }
 
@@ -314,7 +315,8 @@ private struct ProblemBanner: View {
     }
     .padding(.horizontal, 16)
     .padding(.vertical, 8)
-    .background(Color(.surfaceContainerHigh))
+    // A colour background reaches into the safe area by default, which here is under the toolbar.
+    .background(Color(.surfaceContainerHigh), ignoresSafeAreaEdges: [])
     .overlay(alignment: .bottom) { Color(.outlineVariant).frame(height: 1) }
   }
 

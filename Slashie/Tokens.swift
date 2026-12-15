@@ -1,8 +1,12 @@
 import SwiftUI
 
-// Type tokens from DESIGN.md. Colour tokens are the colour sets in Assets.xcassets: write
-// `Color(.primary)`, never a bare `.primary`, which is SwiftUI's own label style.
+// DESIGN.md's app-owned tokens. System colours and text styles go by their own names
+// (`Color.accentColor`, `.secondary`, `.title2`). Colour tokens are the colour sets in
+// Assets.xcassets: write `Color(.primary)`, never a bare `.primary`, which is SwiftUI's own label
+// style. Tokens DESIGN.md lists as legacy go as each surface is restyled.
 extension Font {
+  static let tileTitle = Font.system(size: 20, weight: .semibold)
+
   static let headlineLg = Font.system(size: 24, weight: .bold)
   static let headlineMd = Font.system(size: 20, weight: .semibold)
   static let titleLg = Font.system(size: 16, weight: .semibold)
