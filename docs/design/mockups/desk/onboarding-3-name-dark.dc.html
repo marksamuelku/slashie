@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Desk, onboarding, 3</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#4DA3FF}a:hover{color:#8CC4FF}
+button{font-family:inherit;cursor:default}
+input{font-family:inherit}
+
+</style>
+</helmet>
+<div style="width: 800px; height: 640px; position: relative; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif; font-size: 13px; -webkit-font-smoothing: antialiased">
+<div style="position: absolute; inset: 0; background: radial-gradient(1200px 700px at 15% 20%, #3B4A6B 0%, transparent 60%), radial-gradient(900px 600px at 85% 80%, #2E5A57 0%, transparent 60%), radial-gradient(800px 500px at 70% 10%, #4B3A5E 0%, transparent 55%), #1B1F2A"></div><div style="position: absolute; left: 40px; top: 50px; width: 720px; height: 540px; border-radius: 12px; overflow: hidden; background: #1C1C1E; box-shadow: 0 0 0 0.5px rgba(255,255,255,0.18), 0 30px 80px rgba(0,0,0,0.55); display: flex; flex-direction: column"><header style="flex: none; position: relative; display: flex; flex-direction: column; align-items: center; padding: 10px 14px 8px"><div style="position: absolute; left: 14px; top: 12px"><div style="display: flex; gap: 8px; align-items: center; flex: none"><button aria-label="Close" style="width: 12px; height: 12px; border-radius: 50%; border: 0; padding: 0; background: #FF5F57; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.25)"></button><button aria-label="Minimize" style="width: 12px; height: 12px; border-radius: 50%; border: 0; padding: 0; background: #FEBC2E; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.25)"></button><button aria-label="Zoom" style="width: 12px; height: 12px; border-radius: 50%; border: 0; padding: 0; background: #28C840; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.25)"></button></div></div><h1 style="margin: 0; font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.90); line-height: 20px">Welcome to Slashie</h1><div style="position: absolute; right: 18px; top: 12px"><button style="border: 0; background: none; color: #A1A1A6; font-size: 13px">Skip</button></div><div role="progressbar" aria-valuenow="3" aria-valuemax="6" style="display: flex; gap: 7px; margin-top: 10px"><span style="width: 7px; height: 7px; border-radius: 4px; background: rgba(255,255,255,0.30)"></span><span style="width: 7px; height: 7px; border-radius: 4px; background: rgba(255,255,255,0.30)"></span><span style="width: 7px; height: 7px; border-radius: 4px; background: rgba(255,255,255,0.90)"></span><span style="width: 7px; height: 7px; border-radius: 4px; background: rgba(255,255,255,0.30)"></span><span style="width: 7px; height: 7px; border-radius: 4px; background: rgba(255,255,255,0.30)"></span><span style="width: 7px; height: 7px; border-radius: 4px; background: rgba(255,255,255,0.30)"></span></div></header><main style="flex: 1; padding: 14px 48px 0; display: flex; flex-direction: column; align-items: center; gap: 18px; min-height: 0"><div style="text-align: center"><h2 style="margin: 0; font-size: 22px; font-weight: 700; color: rgba(255,255,255,0.90)">Name a job</h2><p style="margin: 6px 0 0; font-size: 13px; color: #A1A1A6">Open its apps and tabs first. Slashie saves what’s open.</p></div><!--below--><div style="width: 360px; margin-top: 18px; display: flex; flex-direction: column; gap: 6px"><input placeholder="Client A" aria-label="Workspace Name" style="height: 34px; padding: 0 11px; border: 0; border-radius: 8px; background: rgba(0,0,0,0.25); box-shadow: inset 0 0 0 0.5px rgba(255,255,255,0.12), 0 0 0 3px color-mix(in srgb, {{accent}} 45%, transparent); color: rgba(255,255,255,0.90); font-size: 15px; outline: none"></div></main><footer style="flex: none; height: 64px; padding: 0 20px; display: flex; align-items: center; gap: 8px"><div style="flex: 1"></div><button style="height: 28px; display: flex; align-items: center; gap: 5px; padding: 0 12px; border: 0; border-radius: 6px; background: rgba(255,255,255,0.12); box-shadow: inset 0 0.5px 0 rgba(255,255,255,0.10); color: rgba(255,255,255,0.90); font-size: 13px; font-weight: 400; white-space: nowrap">Back</button><button style="height: 28px; display: flex; align-items: center; gap: 5px; padding: 0 12px; border: 0; border-radius: 6px; background: {{accent}}; box-shadow: none; color: #FFFFFF; font-size: 13px; font-weight: 600; white-space: nowrap">Continue</button></footer></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#0A84FF","options":["#0A84FF","#BF5AF2","#FF9F0A","#30D158"],"section":"System accent"},"$preview":{"width":800,"height":640}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#0A84FF' };
+}
+}
+</script>
+</body>
+</html>

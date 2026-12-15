@@ -181,9 +181,9 @@ The full picture is in ARCHITECTURE.md. -->
   stable self-signed certificate. Accessibility and Automation grants made to a local build reset
   when its signature changes, which is every rebuild: re-grant in System Settings when testing
   those paths.
-- The mockups in `docs/design/mockups/` are HTML prototypes from a web tool. Take layout, tokens
-  and copy from them; their web fonts, Material icons and Tailwind classes don't carry over
-  (`DESIGN.md` says what replaces them).
+- The mockups in `docs/design/mockups/desk/` (PNG, with their canvas sources) are the look:
+  `docs/specs/desk-redesign.md` and `DESIGN.md` say how to build it with system colours, materials
+  and text styles. The older HTML mockups beside them still show flows and copy, not the look.
 - Swift idioms: the `write-swift` skill, when available.
 
 ## Commands
