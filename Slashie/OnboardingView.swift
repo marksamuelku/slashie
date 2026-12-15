@@ -365,7 +365,7 @@ private struct TabsStep: View {
       HStack(alignment: .firstTextBaseline, spacing: 8) {
         StepTitle(title: "Which tabs are part of \(name)?")
         Spacer(minLength: 16)
-        if capture.session != nil { profilePicker }
+        if capture.session?.profiles.isEmpty == false { profilePicker }
         Button("Rescan", systemImage: "arrow.clockwise") { Task { await capture.scanTabs() } }
           .buttonStyle(SecondaryButtonStyle())
           .disabled(capture.session == nil)
