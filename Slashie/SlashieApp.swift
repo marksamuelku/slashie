@@ -9,6 +9,7 @@ struct SlashieApp: App {
   @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
   /// Decided once at launch: the welcome window opens in place of the hub.
   private let showsOnboarding: Bool
+  @State private var onboardingStarts = 0
 
   init() {
     let store = WorkspaceStore()
@@ -121,11 +122,14 @@ struct SlashieApp: App {
         .disabled(!hub.canEditSelection)
       }
       CommandGroup(after: .help) {
-        Button("Welcome to Slashie") { openWindow(id: "onboarding") }
+        Button("Welcome to Slashie") {
+          onboardingStarts += 1
+          openWindow(id: "onboarding")
+        }
       }
     }
     Window("Welcome to Slashie", id: "onboarding") {
-      OnboardingView(hub: hub)
+      OnboardingView(hub: hub, starts: onboardingStarts)
     }
     .windowResizability(.contentSize)
     .defaultLaunchBehavior(showsOnboarding ? .presented : .suppressed)

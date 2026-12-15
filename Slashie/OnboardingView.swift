@@ -4,6 +4,8 @@ import SwiftUI
 /// workspace and opens the hub on it.
 struct OnboardingView: View {
   let hub: Hub
+  /// Counts Help › Welcome to Slashie, which starts the window over even while it is open.
+  let starts: Int
 
   @Environment(\.openWindow) private var openWindow
   @Environment(\.dismissWindow) private var dismissWindow
@@ -41,6 +43,8 @@ struct OnboardingView: View {
     // The window's state outlives a close: Help › Welcome to Slashie would reopen on the last
     // screen, with its name and apps.
     .onAppear { entries = Entries() }
+    // Opening a window that is already open doesn't run onAppear.
+    .onChange(of: starts) { entries = Entries() }
     .onDisappear {
       guard !isQuitting else { return }
       hub.settings.onboardingCompleted = true
@@ -146,7 +150,8 @@ private struct StepTitle: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
-      Text(title).font(.headlineLg).foregroundStyle(Color(.neutralText))
+      // A long name in Apps' title would push the list out of the fixed-height window.
+      Text(title).font(.headlineLg).foregroundStyle(Color(.neutralText)).lineLimit(2)
       if let text {
         Text(text).font(.bodySm).foregroundStyle(Color(.onSurfaceVariant))
       }
@@ -320,11 +325,18 @@ private struct AppsStep: View {
     list(entries.addedApps)
   }
 
+  /// A picked app that is already listed is checked instead of listed again.
   private func addApps() {
-    let added = AppItem.chooseFromApplications(excluding: [])
-      .filter { item in !entries.addedApps.contains { item.isApp(at: $0.url) } }
-    entries.addedApps += added
-    list(added)
+    let picked = AppItem.chooseFromApplications(excluding: [])
+    entries.addedApps += picked.filter { item in
+      !entries.addedApps.contains { item.isApp(at: $0.url) }
+    }
+    list(picked)
+    capture.rows = capture.rows?.map { row in
+      var row = row
+      if picked.contains(where: { $0.isApp(at: row.app.url) }) { row.isChecked = true }
+      return row
+    }
   }
 
   private func list(_ added: [AppItem]) {
