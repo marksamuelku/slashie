@@ -1,4 +1,5 @@
 import AppKit
+import Observation
 
 /// A running app as the capture sheet lists it, read when the sheet opens or rescans: an app that
 /// quits while the sheet is up still saves from this.
@@ -51,6 +52,100 @@ struct CapturedApp: Hashable {
             ? await WindowLayout.capturedWindow(pid: pid, displays: displays) : .unread))
     }
     return apps
+  }
+}
+
+/// What Capture Current Session has read and checked, kept apart from the sheet so another
+/// screen can scan, check and build a new workspace the same way.
+@Observable @MainActor
+final class SessionCapture {
+  /// The workspace saved into; nil for a new one. Changing it puts the Tabs section's profile and
+  /// checks back at their defaults for it.
+  var savingTo: Workspace? {
+    didSet { resetTabs() }
+  }
+  /// Nil while the session is being read.
+  var rows: [Row]?
+  var savesFrames = true
+  /// Nil while the browsers are being read.
+  private(set) var session: SessionTabs?
+  /// The installed browsers' profiles, which name a picked profile with no window open.
+  private(set) var browsers: [DetectedBrowser] = []
+  /// The Tabs section's profile; nil is None. Picking another puts its tabs at their default checks.
+  var profile: BrowserTarget? {
+    didSet {
+      if profile != oldValue { checkedTabs = defaultChecks(for: profile) }
+    }
+  }
+  /// The checked tabs of `profile`, by their place in its list.
+  var checkedTabs: Set<Int> = []
+
+  struct Row {
+    let app: CapturedApp
+    var isChecked: Bool
+  }
+
+  init(savingTo: Workspace?) {
+    self.savingTo = savingTo
+  }
+
+  /// Until the whole session is read, checks and the profile can be left from the last scan.
+  var canSave: Bool {
+    guard let rows, session != nil else { return false }
+    return rows.contains(where: \.isChecked) || !checkedTabs.isEmpty
+  }
+
+  var checkedApps: [CapturedApp] { (rows ?? []).filter(\.isChecked).map(\.app) }
+
+  var pickedTabs: [CapturedTab] {
+    tabs(of: profile).enumerated().filter { checkedTabs.contains($0.offset) }.map(\.element)
+  }
+
+  /// A new workspace of the checked apps and tabs, opening its tabs in `profile`. `name` is
+  /// already validated.
+  func workspace(named name: String) -> Workspace {
+    Workspace(
+      name: name, capturing: checkedApps, tabs: pickedTabs, profile: profile,
+      savesFrames: savesFrames)
+  }
+
+  /// Reads the session again, every checkbox back at its default. The apps list as soon as they
+  /// are read: a browser can hold the tabs on macOS's Automation prompt.
+  func scan() async {
+    savesFrames = true
+    rows = nil
+    session = nil
+    async let tabs = SessionTabs.read()
+    list(await CapturedApp.readSession())
+    let browsers = ChromiumBrowser.detectInstalled()
+    list(await tabs, browsers: browsers)
+  }
+
+  /// Lists `apps`, each at its default check.
+  func list(_ apps: [CapturedApp]) {
+    rows = apps.map { Row(app: $0, isChecked: $0.isCheckedByDefault) }
+  }
+
+  /// Lists `session`'s tabs, the profile and checks at their defaults.
+  func list(_ session: SessionTabs, browsers: [DetectedBrowser]) {
+    self.browsers = browsers
+    self.session = session
+    resetTabs()
+  }
+
+  private func tabs(of profile: BrowserTarget?) -> [CapturedTab] {
+    session?.profiles.first { $0.target == profile }?.tabs ?? []
+  }
+
+  private func resetTabs() {
+    let profile = SessionTabs.defaultProfile(savingTo: savingTo, frontmost: session?.frontmost)
+    self.profile = profile
+    checkedTabs = defaultChecks(for: profile)
+  }
+
+  private func defaultChecks(for profile: BrowserTarget?) -> Set<Int> {
+    let listings = TabListing.listings(tabs(of: profile), savingTo: savingTo)
+    return Set(listings.indices.filter { listings[$0] == .new })
   }
 }
 
