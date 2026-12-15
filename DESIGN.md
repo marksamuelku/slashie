@@ -138,11 +138,9 @@ Transparency and the person's accent colour without branching on any of them.
   own background is hidden. This is what removed the grey bar (`desk-redesign.md`).
 - Text: label, secondary label (summaries, counts, URLs, card headings) and tertiary label
   (inactive progress dots, empty checklist circles).
-- Accent: the person's system accent colour (`Color.accentColor`). Today `project.yml` sets the
-  `accent` colour set as the app's global accent colour (sky blue), which "Multicolor" shows;
-  the foundation ticket removes that setting and the colour set, so "Multicolor" gives system
-  blue. It is used for the selected ring, the one prominent button
-  per view, switches that are on, and workspace and setting icons.
+- Accent: the person's system accent colour (`Color.accentColor`). The app sets no accent colour
+  of its own, so "Multicolor" gives system blue. It is used for the selected ring, the one
+  prominent button per view, switches that are on, and workspace and setting icons.
 - Active: `systemGreen`, always with the word "Active" beside its dot. Warnings
   `systemOrange`, errors `systemRed`, each with a symbol and a line.
 - `card`, `card-selected` and `card-border` are the app's own colour sets, for tiles, editor

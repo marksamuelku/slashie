@@ -121,7 +121,7 @@ struct AppItemSheet: View {
           .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 6))
           .overlay {
             RoundedRectangle(cornerRadius: 6)
-              .strokeBorder(isNoteFocused ? Color(.accent) : Color(.outlineVariant))
+              .strokeBorder(isNoteFocused ? Color.accentColor : Color(.outlineVariant))
           }
           .accessibilityLabel("Note")
       }
