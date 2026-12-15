@@ -19,9 +19,12 @@ struct OnboardingView: View {
       Group {
         switch step {
         case .welcome:
-          StepTitle(
-            title: "One click opens a whole job.",
-            text: "Its apps, browser profile and tabs, together.")
+          VStack(alignment: .leading, spacing: 24) {
+            WelcomeAnimation().frame(maxWidth: .infinity)
+            StepTitle(
+              title: "One click opens a whole job.",
+              text: "Its apps, browser profile and tabs, together.")
+          }
         case .permissions: PermissionsStep(isAccessibilityGranted: hub.isAccessibilityGranted)
         case .name: NameStep(entries: $entries, refusal: nameRefusal)
         case .apps: AppsStep(entries: $entries, name: validName ?? "")
