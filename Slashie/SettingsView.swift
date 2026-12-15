@@ -18,19 +18,19 @@ struct SettingsView: View {
       Tab("General", systemImage: "gearshape", value: .general) {
         GeneralSettings(
           settings: hub.settings, isAccessibilityGranted: hub.isAccessibilityGranted,
-          updater: updater, launchAtLogin: $launchAtLogin, launchAtLoginError: $launchAtLoginError)
+          updater: updater, launchAtLogin: $launchAtLogin, launchAtLoginError: $launchAtLoginError
+        )
+        .modifier(FitsRows())
       }
       Tab("Browsers", systemImage: "globe", value: .browsers) {
-        BrowserSettings(workspaces: hub.store.workspaces)
+        BrowserSettings(workspaces: hub.store.workspaces).modifier(FitsRows())
       }
       Tab("Shortcuts", systemImage: "keyboard", value: .shortcuts) {
-        ShortcutsSettings(hub: hub)
+        ShortcutsSettings(hub: hub).modifier(FitsRows())
       }
     }
     .formStyle(.grouped)
     .toggleStyle(.switch)
-    .scrollDisabled(true)
-    .fixedSize(horizontal: false, vertical: true)
     .frame(width: 720)
     // Read on every activation, whichever tab is on screen: a pending approval ends only when a
     // read sees another status, so a change made in Login Items while another tab showed would
@@ -62,6 +62,25 @@ struct SettingsView: View {
 
   nonisolated static func usedByLine(_ workspaces: [String]) -> String {
     workspaces.isEmpty ? "Not used" : "Used by \(workspaces.joined(separator: ", "))"
+  }
+}
+
+/// The Settings window takes its height from the tab, but a form scrolls and has no height of its
+/// own: this makes it as tall as its rows, up to a cap past which it scrolls.
+private struct FitsRows: ViewModifier {
+  @State private var height: CGFloat?
+
+  func body(content: Content) -> some View {
+    content
+      .onScrollGeometryChange(for: CGFloat.self) {
+        $0.contentSize.height
+      } action: {
+        height = $1
+      }
+      // Fits a 13-inch screen with the toolbar and the menu bar.
+      .frame(height: height.map { min($0, 640) })
+      // A form that fits would still show its scroller.
+      .scrollDisabled(height.map { $0 <= 640 } ?? false)
   }
 }
 
