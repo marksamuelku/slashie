@@ -47,7 +47,7 @@ struct WelcomeAnimation: View {
           isHighlighted ? Color(.primary) : Color(.outlineVariant), lineWidth: isHighlighted ? 2 : 1
         )
       )
-      .animation(reduceMotion ? nil : .stateChange, value: isHighlighted)
+      .animation(reduceMotion ? nil : .easeOut(duration: 0.1), value: isHighlighted)
   }
 
   private var desktop: some View {
@@ -137,12 +137,6 @@ struct WelcomeAnimation: View {
   }
 }
 
-extension Animation {
-  fileprivate static let stateChange = Animation.easeOut(duration: 0.1)
-  fileprivate static let surfaceEnter = Animation.timingCurve(0.2, 0, 0, 1, duration: 0.18)
-  fileprivate static let surfaceExit = Animation.timingCurve(0.3, 0, 1, 1, duration: 0.12)
-}
-
 extension View {
   /// Enters with `surface-enter`, `order` steps behind the first, once the last client's windows
   /// have left with `surface-exit`.
@@ -151,7 +145,10 @@ extension View {
       .offset(y: isIn ? 0 : 12)
       .animation(
         reduceMotion
-          ? nil : isIn ? .surfaceEnter.delay(0.12 + 0.08 * Double(order)) : .surfaceExit,
+          ? nil
+          : isIn
+            ? .timingCurve(0.2, 0, 0, 1, duration: 0.18).delay(0.12 + 0.08 * Double(order))
+            : .timingCurve(0.3, 0, 1, 1, duration: 0.12),
         value: isIn)
   }
 }
