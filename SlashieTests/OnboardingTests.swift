@@ -50,14 +50,15 @@ struct OnboardingTests {
     #expect(Onboarding.FullDiskAccess(browsers) == state)
   }
 
-  @Test func `back shows on every screen but Welcome, and Apps creates the workspace`() {
-    #expect(Onboarding.Step.allCases.map(\.showsBack) == [false, true, true, true])
+  @Test func `back shows on every screen but Welcome, and Tabs creates the workspace`() {
+    #expect(Onboarding.Step.allCases.map(\.showsBack) == [false, true, true, true, true])
     #expect(
       Onboarding.Step.allCases.map(\.primaryTitle) == [
-        "Get Started", "Continue", "Continue", "Create Workspace",
+        "Get Started", "Continue", "Continue", "Continue", "Create Workspace",
       ])
   }
 
+  @MainActor
   @Test(
     arguments: [
       ("", false),
@@ -67,23 +68,50 @@ struct OnboardingTests {
     ])
   func `continue on Name is disabled for a refused name`(name: String, isEnabled: Bool) {
     #expect(
-      Onboarding.isPrimaryEnabled(on: .name, name: name, among: [Self.workspace], checkedApps: [])
+      Onboarding.isPrimaryEnabled(
+        on: .name, name: name, among: [Self.workspace], capture: SessionCapture(savingTo: nil))
         == isEnabled)
+  }
+
+  @MainActor
+  @Test(arguments: [Onboarding.Step.welcome, .permissions, .apps])
+  func `welcome, permissions and apps always continue`(step: Onboarding.Step) {
+    #expect(
+      Onboarding.isPrimaryEnabled(
+        on: step, name: "", among: [], capture: SessionCapture(savingTo: nil)))
   }
 
   private static let app = CapturedApp(
     url: URL(filePath: "/Applications/Notes.app"), name: "Notes", bundleIdentifier: nil,
     window: .unread)
+  private static let tabs = SessionTabs(
+    profiles: [
+      OpenProfile(
+        browser: .chrome,
+        profile: BrowserProfile(directory: "Default", name: "Work", account: nil),
+        tabs: [CapturedTab(title: "Plan", address: "https://example.com/plan")])
+    ], frontmost: .chromium(.chrome, profileDirectory: "Default"))
 
-  @Test(arguments: [([CapturedApp](), false), ([app], true)])
-  func `create workspace is disabled with no app checked`(checked: [CapturedApp], isEnabled: Bool) {
+  @MainActor
+  @Test(
+    arguments: [
+      // Whether the app is checked, the tabs read, the tab checked; whether it creates.
+      (true, false, false, false),
+      (false, true, false, false),
+      (true, true, false, true),
+      (false, true, true, true),
+    ])
+  func `create workspace waits for the tabs and needs an app or a tab checked`(
+    isAppChecked: Bool, areTabsRead: Bool, isTabChecked: Bool, isEnabled: Bool
+  ) {
+    let capture = SessionCapture(savingTo: nil)
+    capture.list([Self.app])
+    capture.rows?[0].isChecked = isAppChecked
+    if areTabsRead { capture.list(Self.tabs, browsers: []) }
+    if !isTabChecked { capture.checkedTabs = [] }
+
     #expect(
-      Onboarding.isPrimaryEnabled(on: .apps, name: "Client A", among: [], checkedApps: checked)
+      Onboarding.isPrimaryEnabled(on: .tabs, name: "Client A", among: [], capture: capture)
         == isEnabled)
-  }
-
-  @Test(arguments: [Onboarding.Step.welcome, .permissions])
-  func `welcome and permissions always continue`(step: Onboarding.Step) {
-    #expect(Onboarding.isPrimaryEnabled(on: step, name: "", among: [], checkedApps: []))
   }
 }

@@ -17,25 +17,27 @@ enum Onboarding {
     case permissions
     case name
     case apps
+    case tabs
 
     var showsBack: Bool { self != .welcome }
 
     var primaryTitle: String {
       switch self {
       case .welcome: "Get Started"
-      case .permissions, .name: "Continue"
-      case .apps: "Create Workspace"
+      case .permissions, .name, .apps: "Continue"
+      case .tabs: "Create Workspace"
       }
     }
   }
 
-  static func isPrimaryEnabled(
-    on step: Step, name: String, among workspaces: [Workspace], checkedApps: [CapturedApp]
+  @MainActor static func isPrimaryEnabled(
+    on step: Step, name: String, among workspaces: [Workspace], capture: SessionCapture
   ) -> Bool {
     switch step {
-    case .welcome, .permissions: true
+    // A job can be tabs only.
+    case .welcome, .permissions, .apps: true
     case .name: (try? Workspace.validatedName(name, excluding: nil, among: workspaces).get()) != nil
-    case .apps: !checkedApps.isEmpty
+    case .tabs: capture.canSave
     }
   }
 
