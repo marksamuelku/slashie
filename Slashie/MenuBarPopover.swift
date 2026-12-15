@@ -47,6 +47,9 @@ struct MenuBarPopover: View {
       }
       .frame(maxHeight: 420)
       .fixedSize(horizontal: false, vertical: true)
+      // With "Show scroll bars: Always", a visible scroller takes its width from the grid, which
+      // then no longer lines up with the field and the footer.
+      .scrollIndicators(.never)
 
       Divider()
       HStack(spacing: 4) {
@@ -58,19 +61,27 @@ struct MenuBarPopover: View {
         }
         .foregroundStyle(.primary)
         Spacer()
-        Button("Open Slashie Window", systemImage: "macwindow") {
+        Button {
           openWindow(id: "hub")
           NSApp.activate()
           dismiss()
+        } label: {
+          Label("Open Slashie Window", systemImage: "macwindow")
+            .labelStyle(.iconOnly)
+            .frame(width: 32, height: 28)
+            .contentShape(.rect)
         }
-        .labelStyle(.iconOnly)
         .help("Open Slashie Window")
-        Button("Settings", systemImage: "gearshape") {
+        Button {
           openSettings()
           NSApp.activate()
           dismiss()
+        } label: {
+          Label("Settings", systemImage: "gearshape")
+            .labelStyle(.iconOnly)
+            .frame(width: 32, height: 28)
+            .contentShape(.rect)
         }
-        .labelStyle(.iconOnly)
         .help("Settings")
       }
       .buttonStyle(.borderless)
