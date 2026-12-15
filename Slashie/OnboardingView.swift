@@ -76,6 +76,12 @@ struct OnboardingView: View {
       entries.step = .name
       return
     }
+    // Opened from Help, the hub can hold a sheet or a refused name that selecting the new
+    // workspace would lose: bring it forward to settle that, and keep this window.
+    guard !hub.isPresenting, hub.commitName() else {
+      openWindow(id: "hub")
+      return
+    }
     hub.add(entries.capture.workspace(named: validName))
     close()
   }
