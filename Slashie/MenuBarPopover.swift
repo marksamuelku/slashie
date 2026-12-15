@@ -56,6 +56,7 @@ struct MenuBarPopover: View {
           hub.requestCapture(saveTo: nil)
           dismiss()
         }
+        .foregroundStyle(.primary)
         Spacer()
         Button("Open Slashie Window", systemImage: "macwindow") {
           openWindow(id: "hub")
@@ -92,7 +93,6 @@ struct MenuBarPopover: View {
   }
 }
 
-/// A workspace in the popover: its app icons and hotkey on top, its name and line at the bottom.
 private struct WorkspaceTile: View {
   let workspace: Workspace
   let isActive: Bool
@@ -102,6 +102,12 @@ private struct WorkspaceTile: View {
 
   var body: some View {
     let canOpen = workspace.items.contains(where: \.isEnabled)
+    let line =
+      isActive
+      ? Text("Active")
+      : Text(
+        "^[\(workspace.apps.count) app](inflect: true) · ^[\(workspace.tabs.count) tab](inflect: true)"
+      )
     Button(action: open) {
       VStack(alignment: .leading, spacing: 0) {
         HStack(alignment: .top) {
@@ -117,23 +123,15 @@ private struct WorkspaceTile: View {
           .fixedSize()
           Spacer(minLength: 0)
           if let hotkey = workspace.hotkey {
-            Text(hotkey.description).font(.subheadline).foregroundStyle(.secondary)
+            Text(hotkey.description).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
           }
         }
         Spacer(minLength: 0)
         Text(workspace.name).font(.headline).lineLimit(1)
-        Group {
-          if isActive {
-            Text("Active")
-          } else {
-            Text(
-              "^[\(workspace.apps.count) app](inflect: true) · ^[\(workspace.tabs.count) tab](inflect: true)"
-            )
-          }
-        }
-        .font(.subheadline)
-        .foregroundStyle(.secondary)
-        .lineLimit(1)
+        line
+          .font(.subheadline)
+          .foregroundStyle(.secondary)
+          .lineLimit(1)
       }
       .padding(12)
       .frame(maxWidth: .infinity, minHeight: 118, maxHeight: 118, alignment: .leading)
@@ -154,6 +152,7 @@ private struct WorkspaceTile: View {
     .onHover { isHovered = $0 }
     .help(canOpen ? "Open this workspace’s apps and tabs" : "Turn on an app or tab to open")
     .accessibilityLabel(Text(verbatim: "Open \(workspace.name)"))
+    .accessibilityValue(line)
   }
 }
 
