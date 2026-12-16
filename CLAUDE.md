@@ -43,8 +43,11 @@ The one place kit skills and agents read project facts from. Change a fact here,
   - Preflight's browser check and step 1's dev server don't apply. Instead, in the worktree, run
     `make build QA=<n>`, `<n>` the issue number, which gives the build its own bundle ID,
     `dev.marksamuelku.Slashie.debug.<n>`. Rebuild with `QA=<n>` before every launch: a plain
-    `make build` or `make test` writes the shared ID to the same app path. Make a throwaway home
-    (`mktemp -d`), write `{"onboardingCompleted": true}` to its
+    `make build` or `make test` writes the shared ID to the same app path. Then read the built
+    app's `CFBundleIdentifier` (`Contents/Info.plist`): a worktree cut before #293 ignores `QA`
+    and builds the shared ID with no error. If it isn't `dev.marksamuelku.Slashie.debug.<n>`,
+    don't launch: ask the ticket's agent to merge main, and rebuild once it has. Make a throwaway
+    home (`mktemp -d`), write `{"onboardingCompleted": true}` to its
     `Library/Application Support/Slashie/settings.json` so onboarding doesn't show (skip that when
     QA tests onboarding itself), and launch that build with it:
     `open -n -g --env CFFIXED_USER_HOME=<tmp> .build/DerivedData/Build/Products/Debug/Slashie.app`
