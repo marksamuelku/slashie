@@ -19,6 +19,8 @@ import SwiftUI
     panel.backgroundColor = .clear
     panel.hasShadow = true
     panel.hidesOnDeactivate = false
+    // Opened by its hotkey, Slashie stays inactive, and a disabled tile's reason is its tooltip.
+    panel.allowsToolTipsWhenApplicationIsInactive = true
     // On the Space the person is on, over a full-screen app too.
     panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
     // A click in another app or another Slashie window closes it, running nothing.
@@ -257,6 +259,9 @@ private struct QuickSwitcherView: View {
         selection = row.id
       }
     }
+    // Labelled from its content, VoiceOver read the "+<n>" overflow before the name.
+    .accessibilityLabel(Text(verbatim: workspace.name))
+    .accessibilityValue(workspace.hotkey?.description ?? "")
   }
 
   private func chip(_ row: QuickSwitcher.Row, _ symbol: String, _ name: String, shortcut: String?)

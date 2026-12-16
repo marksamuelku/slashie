@@ -41,6 +41,7 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
 - **Launch groups and commands** are chips under the tiles, wrapping: the groups first, then the
   commands. A group chip reads "<workspace> › <group>" after `display`. A command chip shows its
   symbol, its name and its shortcut.
+- The tiles, the gap under them and the chips stay within 400 pt; past that, the chips scroll.
 - One selection across tiles and chips, with the accent ring. ←→ move within a row (the tiles, or
   one line of chips as they wrap) and ↑↓ move to the next row, onto the tile or chip nearest
   across. A disabled tile or chip is dimmed and skipped. Its reason ("Nothing turned on to open",
