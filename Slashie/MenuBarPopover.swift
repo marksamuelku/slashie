@@ -162,7 +162,8 @@ private struct WorkspaceTile: View {
     .onHover { isHovered = $0 }
     .help(canOpen ? "Open this workspace’s apps and tabs" : "Turn on an app or tab to open")
     .accessibilityLabel(Text(verbatim: "Open \(workspace.name)"))
-    .accessibilityValue(line)
+    .accessibilityValue(
+      workspace.hotkey.map { line + Text(verbatim: ", \($0.description)") } ?? line)
   }
 
   private func icons(upTo count: Int) -> some View {
