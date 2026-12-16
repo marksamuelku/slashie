@@ -88,6 +88,7 @@ struct MenuBarPopover: View {
     }
     .padding(12)
     .frame(width: 400)
+    .onAppear { hub.reached.insert(.menuBarPopover) }
   }
 
   /// "<browser> · <n> apps · <n> tabs", the browser left out with no browser profile.

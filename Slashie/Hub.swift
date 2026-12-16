@@ -66,6 +66,8 @@ final class Hub {
   private let toastFloats: @MainActor (FloatingToast?) -> Bool
   /// The workspace opened last since launch; the menu bar popover marks it.
   var activeWorkspace: Workspace.ID?
+  /// What onboarding's Try It ticks; it clears this as Try It shows.
+  var reached: Set<Onboarding.Reached> = []
   /// The Settings tab on screen. It lives here so "Show in Settings" can open Settings on Browsers.
   var settingsTab = SettingsTab.general
   let hotkeys = GlobalHotkeys()
@@ -194,6 +196,7 @@ final class Hub {
         }
         // The hub's Open Workspace is disabled for these; a hotkey has no button to grey out.
         guard workspace.items.contains(where: \.isEnabled) else { return NSSound.beep() }
+        reached.insert(.hotkey(id))
         open(workspace)
       }
     }
@@ -266,7 +269,12 @@ final class Hub {
   func toggleQuickSwitcher() {
     let panel = quickSwitcher ?? QuickSwitcherPanel(hub: self)
     quickSwitcher = panel
-    panel.isVisible ? panel.close() : panel.show()
+    if panel.isVisible {
+      panel.close()
+    } else {
+      panel.show()
+      reached.insert(.quickSwitcher)
+    }
   }
 
   /// Saves `nameDraft` to the selected workspace, or sets `refusedName` and saves nothing. Either
