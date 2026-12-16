@@ -3,7 +3,7 @@ import SwiftUI
 /// The quick switcher's floating panel. Non-activating: it takes the keys without bringing Slashie
 /// or its windows forward, so the app the person was in stays frontmost.
 @MainActor final class QuickSwitcherPanel {
-  private static let width: CGFloat = 672
+  fileprivate static let width: CGFloat = 680
 
   private let panel = KeyPanel(
     contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered,
@@ -19,6 +19,8 @@ import SwiftUI
     panel.backgroundColor = .clear
     panel.hasShadow = true
     panel.hidesOnDeactivate = false
+    // Opened by its hotkey, Slashie stays inactive, and a disabled tile's reason is its tooltip.
+    panel.allowsToolTipsWhenApplicationIsInactive = true
     // On the Space the person is on, over a full-screen app too.
     panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
     // A click in another app or another Slashie window closes it, running nothing.
@@ -68,6 +70,14 @@ import SwiftUI
   private final class KeyPanel: NSPanel {
     // A borderless panel refuses key status by default, and with it the search field's keys.
     override var canBecomeKey: Bool { true }
+
+    // ⌘E is the Edit chip's shortcut, found by super. With a chip selected there is no Edit chip,
+    // and the key mustn't reach Workspace › Edit Workspace, which edits the hub's selection.
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+      super.performKeyEquivalent(with: event)
+        || (event.modifierFlags.intersection([.command, .option, .control, .shift]) == .command
+          && event.charactersIgnoringModifiers == "e")
+    }
   }
 }
 
@@ -78,7 +88,12 @@ private struct QuickSwitcherView: View {
 
   @State private var query = ""
   @State private var selection: QuickSwitcher.Row.ID?
-  /// The pointer when the panel opened or an arrow key last moved the selection. A row that
+  /// Each tile's and chip's frame, for ↑↓ to find the chip rows as they wrap. Held by reference,
+  /// so a frame that moves doesn't render the panel again and feed back into the layout.
+  @State private var frames = Frames()
+  /// The tiles' row, taller when its scroller shows.
+  @State private var tilesHeight: CGFloat = 168
+  /// The pointer when the panel opened or an arrow key last moved the selection. A tile that
   /// shows or scrolls under a still pointer reports a hover, which mustn't take the selection.
   @State private var keyedPointer = NSEvent.mouseLocation
   /// Read when the panel shows, not the hub's copy: the panel doesn't make Slashie active, which is
@@ -88,7 +103,11 @@ private struct QuickSwitcherView: View {
   @Environment(\.openWindow) private var openWindow
   @Environment(\.openSettings) private var openSettings
 
-  private static let resultsTop = "resultsTop"
+  private static let space = "switcher"
+
+  private final class Frames {
+    var byRow: [QuickSwitcher.Row.ID: CGRect] = [:]
+  }
 
   private var results: QuickSwitcher.Results {
     QuickSwitcher.results(
@@ -98,51 +117,56 @@ private struct QuickSwitcherView: View {
 
   var body: some View {
     let results = results
-    VStack(spacing: 0) {
-      searchField
-      divider
+    VStack(alignment: .leading, spacing: 16) {
+      searchRow(results)
       if results.rows.isEmpty {
-        Text(verbatim: "No results for “\(query)”")
-          .font(.bodySm)
-          .foregroundStyle(Color(.onSurfaceVariant))
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .padding(16)
+        Text(verbatim: "No results for “\(query)”").foregroundStyle(.secondary)
       } else {
-        ScrollViewReader { proxy in
-          ScrollView {
-            VStack(spacing: 0) {
-              let sections = [
-                ("WORKSPACES", results.workspaces), ("LAUNCH GROUPS", results.groups),
-                ("COMMANDS", results.commands),
-              ].filter { !$0.1.isEmpty }
-              ForEach(sections, id: \.0) { title, rows in
-                if title != sections[0].0 { divider }
-                section(title, rows: rows)
+        if !results.workspaces.isEmpty { tiles(results.workspaces) }
+        let editing = QuickSwitcher.workspaceToEdit(selection, in: results)
+        if editing != nil || !results.chips.isEmpty {
+          ScrollViewReader { proxy in
+            ScrollView {
+              Wrap(spacing: 8) {
+                if let editing {
+                  Button {
+                    edit(editing)
+                  } label: {
+                    ChipLabel(
+                      symbol: "display", name: "Edit \(editing.name)…", shortcut: nil,
+                      isSelected: false
+                    )
+                  }
+                  .buttonStyle(.plain)
+                  .keyboardShortcut("e")
+                }
+                ForEach(results.groups) { row in
+                  if case .group(let group, let workspace) = row {
+                    chip(row, "display", "\(workspace.name) › \(group.name)", shortcut: nil)
+                  }
+                }
+                ForEach(results.commands) { row in
+                  if case .command(let command, _) = row {
+                    chip(row, command.symbol, command.name, shortcut: command.shortcut)
+                  }
+                }
               }
             }
-            .id(Self.resultsTop)
+            // Many matching groups would push the panel past the bottom of the screen: the results
+            // (tiles, the gap and chips) stay within 400 pt.
+            .frame(maxHeight: results.workspaces.isEmpty ? 400 : 400 - tilesHeight - 16)
+            .fixedSize(horizontal: false, vertical: true)
+            .onChange(of: selection) { proxy.scrollTo(selection) }
           }
-          .frame(maxHeight: 400)
-          .fixedSize(horizontal: false, vertical: true)
-          // Scrolling to a row only brings the row into view: the first enabled row, and a new
-          // query, scroll to the top so the section header above shows too.
-          .onChange(of: selection) {
-            if selection == QuickSwitcher.firstSelection(in: results.rows) {
-              proxy.scrollTo(Self.resultsTop, anchor: .top)
-            } else {
-              proxy.scrollTo(selection)
-            }
-          }
-          .onChange(of: query) { proxy.scrollTo(Self.resultsTop, anchor: .top) }
         }
       }
-      divider
-      footer
     }
-    .frame(width: 672)
-    .background(Color(.neutralBg))
-    .clipShape(.rect(cornerRadius: 12))
-    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color(.outlineVariant)))
+    .padding(20)
+    .frame(width: QuickSwitcherPanel.width, alignment: .leading)
+    // The panel's own space: a window resize doesn't move the frames measured in it.
+    .coordinateSpace(.named(Self.space))
+    .background(HUDMaterial())
+    .clipShape(.rect(cornerRadius: 26))
     .fixedSize(horizontal: false, vertical: true)
     .onGeometryChange(for: CGFloat.self, of: \.size.height, action: fit)
     .onAppear {
@@ -152,19 +176,24 @@ private struct QuickSwitcherView: View {
     .onChange(of: query) { selection = QuickSwitcher.firstSelection(in: self.results.rows) }
   }
 
-  private var searchField: some View {
-    HStack(spacing: 12) {
+  private func searchRow(_ results: QuickSwitcher.Results) -> some View {
+    HStack(spacing: 10) {
       Image(systemName: "magnifyingglass")
         .font(.system(size: 18))
-        .foregroundStyle(Color(.primary))
+        .foregroundStyle(.secondary)
       TextField("Search workspaces, groups and commands", text: $query)
         .textFieldStyle(.plain)
-        .font(.titleLg)
-        .foregroundStyle(Color(.neutralText))
+        .font(.system(size: 20))
         .focused($isSearchFocused)
-        .onKeyPress(keys: [.upArrow, .downArrow]) { press in
-          selection = QuickSwitcher.move(
-            selection, by: press.key == .upArrow ? -1 : 1, in: results.rows)
+        .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow]) { press in
+          let direction: QuickSwitcher.Direction =
+            switch press.key {
+            case .leftArrow: .left
+            case .rightArrow: .right
+            case .upArrow: .up
+            default: .down
+            }
+          selection = QuickSwitcher.move(selection, direction, in: results, frames: frames.byRow)
           keyedPointer = NSEvent.mouseLocation
           return .handled
         }
@@ -173,128 +202,102 @@ private struct QuickSwitcherView: View {
           return .handled
         }
         .onSubmit { run(results.rows.first { $0.id == selection }) }
-      keyCap("esc")
+      Text(verbatim: "↩ Open · ⌘E Edit · esc Close")
+        .font(.callout)
+        .foregroundStyle(.secondary)
+        .fixedSize()
     }
-    .padding(.horizontal, 16)
-    .padding(.vertical, 12)
-    .background(Color(.surfaceContainerLowest))
   }
 
-  private func section(_ title: String, rows: [QuickSwitcher.Row]) -> some View {
-    VStack(spacing: 4) {
-      HStack {
-        Text(verbatim: title).font(.labelSm)
-        Spacer()
-        Text(verbatim: "\(rows.count)").font(.monoSm)
+  private func tiles(_ rows: [QuickSwitcher.Row]) -> some View {
+    ScrollViewReader { proxy in
+      ScrollView(.horizontal) {
+        HStack(spacing: 14) {
+          ForEach(rows) { row in
+            if case .workspace(let workspace) = row { tile(row, workspace) }
+          }
+        }
       }
-      .foregroundStyle(Color(.onSurfaceVariant))
-      .padding(.horizontal, 12)
-      .padding(.vertical, 4)
-      ForEach(rows) { row($0) }
+      .onChange(of: selection) { proxy.scrollTo(selection) }
     }
-    .padding(8)
+    .onGeometryChange(for: CGFloat.self, of: \.size.height) { tilesHeight = $0 }
   }
 
-  private func row(_ row: QuickSwitcher.Row) -> some View {
+  private func tile(_ row: QuickSwitcher.Row, _ workspace: Workspace) -> some View {
     let isSelected = row.id == selection
-    let (name, symbol, summary, shortcut, action): (String, String, Text?, String?, String) =
-      switch row {
-      case .workspace(let workspace):
-        (
-          workspace.name, workspace.icon, MenuBarPopover.summary(workspace),
-          workspace.hotkey?.description, "Open"
-        )
-      case .group(let group, let workspace):
-        (
-          group.name, "display",
-          // The name as plain text: interpolated into a localized string, it is read as Markdown.
-          Text(
-            AttributedString("\(workspace.name) · ")
-              + AttributedString(localized: "^[\(group.items.count) item](inflect: true)")),
-          nil, "Open"
-        )
-      case .command(let command, _):
-        (command.name, command.symbol, nil, command.shortcut, "Run")
-      }
-    let detail = row.disabledReason.map { Text($0) } ?? summary
-    return Button {
-      run(row)
-    } label: {
-      HStack(spacing: 12) {
-        Image(systemName: symbol)
-          .font(.system(size: 16))
-          .foregroundStyle(Color(.primary))
-          .frame(width: 32, height: 32)
-          .background(Color(.surfaceContainer), in: .rect(cornerRadius: 4))
-        VStack(alignment: .leading, spacing: 2) {
-          Text(verbatim: name)
-            .font(.titleMd)
-            .foregroundStyle(Color(.neutralText))
-            .lineLimit(1)
-          if let detail {
-            detail
-              .font(.bodySm)
-              .foregroundStyle(Color(.onSurfaceVariant))
-              .lineLimit(1)
+    return selectable(row) {
+      VStack(alignment: .leading, spacing: 2) {
+        HStack(spacing: -4) {
+          ForEach(workspace.apps.prefix(4), id: \.item.id) { AppIcon(url: $0.app.url, size: 30) }
+          if workspace.apps.count > 4 {
+            Text(verbatim: "+\(workspace.apps.count - 4)")
+              .font(.callout)
+              .foregroundStyle(.secondary)
+              .padding(.leading, 10)
           }
         }
         Spacer(minLength: 0)
-        if let shortcut { keyCap(shortcut) }
-        if isSelected {
-          Text(verbatim: action).font(.labelLg).foregroundStyle(Color(.primary))
+        Text(workspace.name).font(.title3.weight(.semibold)).lineLimit(1)
+        if let hotkey = workspace.hotkey {
+          Text(hotkey.description).font(.subheadline).foregroundStyle(.secondary)
         }
       }
-      .padding(.horizontal, 12)
-      .padding(.vertical, 8)
-      .background(
-        isSelected ? Color(.surfaceContainerLowest) : .clear, in: .rect(cornerRadius: 6)
-      )
-      .overlay(
-        RoundedRectangle(cornerRadius: 6)
-          .strokeBorder(isSelected ? Color(.outlineVariant) : .clear)
-      )
-      .contentShape(.rect)
+      .padding(14)
+      .frame(width: 168, height: 168, alignment: .leading)
+      .background(Color(isSelected ? .cardSelected : .card), in: .rect(cornerRadius: 16))
+      .overlay {
+        RoundedRectangle(cornerRadius: 16)
+          .strokeBorder(
+            isSelected ? Color.accentColor : Color(.cardBorder), lineWidth: isSelected ? 2.5 : 1)
+      }
+      .contentShape(.rect(cornerRadius: 16))
     }
-    .buttonStyle(.plain)
-    .disabled(!row.isEnabled)
-    .opacity(row.isEnabled ? 1 : 0.5)
-    // Continuous, so a pointer resting on a row when the panel opens selects it once it moves.
+    // Continuous, so a pointer resting on a tile when the panel opens selects it once it moves.
+    // Chips don't select on hover: the Edit chip would go, and the chips move under the pointer.
     .onContinuousHover { phase in
       if case .active = phase, row.isEnabled, NSEvent.mouseLocation != keyedPointer {
         selection = row.id
       }
     }
-    .accessibilityAddTraits(isSelected ? .isSelected : [])
+    // Labelled from its content, VoiceOver read the "+<n>" overflow before the name.
+    .accessibilityLabel(Text(verbatim: workspace.name))
+    .accessibilityValue(workspace.hotkey?.description ?? "")
+  }
+
+  private func chip(_ row: QuickSwitcher.Row, _ symbol: String, _ name: String, shortcut: String?)
+    -> some View
+  {
+    selectable(row) {
+      ChipLabel(symbol: symbol, name: name, shortcut: shortcut, isSelected: row.id == selection)
+    }
+  }
+
+  /// A tile or chip: runs its row on a click, and reports its frame for ↑↓.
+  private func selectable(_ row: QuickSwitcher.Row, label: () -> some View) -> some View {
+    Button {
+      run(row)
+    } label: {
+      label()
+    }
+    .buttonStyle(.plain)
+    .disabled(!row.isEnabled)
+    .opacity(row.isEnabled ? 1 : 0.5)
+    .help(row.disabledReason ?? "")
+    .accessibilityHint(row.disabledReason ?? "")
+    .accessibilityAddTraits(row.id == selection ? .isSelected : [])
+    .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .named(Self.space)) }) {
+      frames.byRow[row.id] = $0
+    }
     .id(row.id)
   }
 
-  private var footer: some View {
-    HStack(spacing: 16) {
-      ForEach([("↑↓", "Navigate"), ("↵", "Open"), ("esc", "Close")], id: \.0) { key, label in
-        HStack(spacing: 4) {
-          keyCap(key)
-          Text(verbatim: label).font(.bodySm).foregroundStyle(Color(.onSurfaceVariant))
-        }
-      }
-      Spacer()
-    }
-    .padding(.horizontal, 16)
-    .padding(.vertical, 8)
-    .background(Color(.surfaceContainerLow))
-  }
-
-  private var divider: some View {
-    Color(.outlineVariant).frame(height: 1)
-  }
-
-  private func keyCap(_ key: String) -> some View {
-    Text(verbatim: key)
-      .font(.monoSm)
-      .foregroundStyle(Color(.onSurfaceVariant))
-      .padding(.horizontal, 6)
-      .padding(.vertical, 2)
-      .background(Color(.surfaceContainer), in: .rect(cornerRadius: 4))
-      .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Color(.outlineVariant)))
+  /// Brings the hub forward on `workspace`'s editor.
+  private func edit(_ workspace: Workspace) {
+    close()
+    openWindow(id: "hub")
+    NSApp.activate()
+    // The Workspace menu's Edit is off behind a sheet: the sheet acts on the selected workspace.
+    if !hub.isPresenting { hub.edit(workspace.id) }
   }
 
   /// Beeps for a disabled row, or with nothing selected.
@@ -326,4 +329,95 @@ private struct QuickSwitcherView: View {
       NSApp.activate()
     }
   }
+}
+
+private struct ChipLabel: View {
+  let symbol: String
+  let name: String
+  let shortcut: String?
+  let isSelected: Bool
+
+  @State private var isHovered = false
+  @Environment(\.isEnabled) private var isEnabled
+
+  var body: some View {
+    HStack(spacing: 6) {
+      Image(systemName: symbol)
+      Text(name).lineLimit(1)
+      if let shortcut { Text(shortcut).foregroundStyle(.secondary) }
+    }
+    .font(.callout)
+    .padding(.horizontal, 12)
+    .frame(height: 28)
+    .background(
+      isHovered && isEnabled ? AnyShapeStyle(.tertiary) : AnyShapeStyle(.quaternary), in: .capsule
+    )
+    .overlay {
+      if isSelected { Capsule().strokeBorder(Color.accentColor, lineWidth: 2) }
+    }
+    .contentShape(.capsule)
+    .onHover { isHovered = $0 }
+  }
+}
+
+/// Chips left to right, starting a new row where the next one doesn't fit.
+private struct Wrap: Layout {
+  let spacing: CGFloat
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    let frames = frames(subviews, width: proposal.width ?? .infinity)
+    return CGSize(
+      width: proposal.width ?? frames.map(\.maxX).max() ?? 0,
+      height: frames.map(\.maxY).max() ?? 0)
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    for (subview, frame) in zip(subviews, frames(subviews, width: bounds.width)) {
+      subview.place(
+        at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
+        proposal: ProposedViewSize(frame.size))
+    }
+  }
+
+  private func frames(_ subviews: Subviews, width: CGFloat) -> [CGRect] {
+    var origin = CGPoint.zero
+    var rowHeight: CGFloat = 0
+    return subviews.map { subview in
+      let size = subview.sizeThatFits(ProposedViewSize(width: width, height: nil))
+      if origin.x > 0, origin.x + size.width > width {
+        origin = CGPoint(x: 0, y: origin.y + rowHeight + spacing)
+        rowHeight = 0
+      }
+      defer {
+        origin.x += size.width + spacing
+        rowHeight = max(rowHeight, size.height)
+      }
+      return CGRect(origin: origin, size: size)
+    }
+  }
+}
+
+private struct HUDMaterial: NSViewRepresentable {
+  func makeNSView(context: Context) -> NSVisualEffectView {
+    let view = NSVisualEffectView()
+    view.material = .hudWindow
+    // Active although Slashie isn't: the panel doesn't activate it, and an inactive material
+    // turns opaque.
+    view.state = .active
+    // The blur behind the window ignores SwiftUI's clip shape: only its own mask rounds it.
+    let radius: CGFloat = 26
+    view.maskImage = NSImage(
+      size: NSSize(width: radius * 2 + 1, height: radius * 2 + 1), flipped: false
+    ) { rect in
+      NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius).fill()
+      return true
+    }
+    view.maskImage?.capInsets = NSEdgeInsets(
+      top: radius, left: radius, bottom: radius, right: radius)
+    return view
+  }
+
+  func updateNSView(_ view: NSVisualEffectView, context: Context) {}
 }

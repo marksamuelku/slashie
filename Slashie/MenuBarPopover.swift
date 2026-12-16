@@ -90,19 +90,6 @@ struct MenuBarPopover: View {
     .frame(width: 400)
     .onAppear { hub.reached.insert(.menuBarPopover) }
   }
-
-  /// "<browser> · <n> apps · <n> tabs", the browser left out with no browser profile.
-  static func summary(_ workspace: Workspace) -> Text {
-    let browser =
-      switch workspace.browserProfile {
-      case .chromium(let browser, _): "\(browser.rawValue) · "
-      case .safari: "Safari · "
-      case nil: ""
-      }
-    return Text(
-      "\(browser)^[\(workspace.apps.count) app](inflect: true) · ^[\(workspace.tabs.count) tab](inflect: true)"
-    )
-  }
 }
 
 private struct WorkspaceTile: View {

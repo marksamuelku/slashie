@@ -9,11 +9,9 @@ extension Font {
 
   static let headlineLg = Font.system(size: 24, weight: .bold)
   static let headlineMd = Font.system(size: 20, weight: .semibold)
-  static let titleLg = Font.system(size: 16, weight: .semibold)
   static let titleMd = Font.system(size: 14, weight: .semibold)
   static let bodySm = Font.system(size: 12)
   static let labelLg = Font.system(size: 13, weight: .semibold)
-  static let labelSm = Font.system(size: 11, weight: .semibold)
   static let monoSm = Font.system(size: 12, weight: .medium, design: .monospaced)
 }
 
