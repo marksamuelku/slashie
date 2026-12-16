@@ -192,9 +192,13 @@ struct EditorCard<Content: View>: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
+      // One line, shrinking a little where a legacy scroll bar narrows the cards: wrapped, a
+      // heading pushed its card's control below the others in the row.
       Label(title, systemImage: symbol)
         .font(.callout.weight(.semibold))
         .foregroundStyle(.secondary)
+        .lineLimit(1)
+        .minimumScaleFactor(0.9)
       content
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
