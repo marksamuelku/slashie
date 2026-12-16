@@ -185,7 +185,7 @@ struct OpenToastView: View {
     .foregroundStyle(Color(nsColor: .windowBackgroundColor))
     .padding(.horizontal, 16)
     .padding(.vertical, 12)
-    .background(Color.primary, in: .rect(cornerRadius: 6))
+    .background(Color(nsColor: .textColor), in: .rect(cornerRadius: 6))
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(Text(toast.message))
     // As wide as the floating panel's toast at most: the check for a covered hub corner only

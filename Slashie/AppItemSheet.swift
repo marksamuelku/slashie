@@ -35,7 +35,7 @@ struct AppItemSheet: View {
               .font(.callout)
               .foregroundStyle(.secondary)
           } else {
-            // Scrolls past about six rows, so a long list can't push Done off the screen.
+            // Scrolls past 240 pt, so a long list can't push Done off the screen.
             ScrollView {
               VStack(alignment: .leading, spacing: 0) {
                 ForEach(app.opens, id: \.self) { url in
