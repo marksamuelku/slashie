@@ -73,6 +73,12 @@ struct CaptureSheet: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
       }
+      // A legacy scroll bar (scroll bars shown always, or a mouse) takes its width from the
+      // lists. Moved into the sheet's margin, it leaves them ending where the title row does.
+      .padding(
+        .trailing,
+        NSScroller.preferredScrollerStyle == .legacy
+          ? -NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy) : 0)
 
       HStack {
         Spacer()
