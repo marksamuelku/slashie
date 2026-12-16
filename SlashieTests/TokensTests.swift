@@ -3,25 +3,23 @@ import Testing
 
 @testable import Slashie
 
-struct TokensTests {
-  static let styles: [(StatusLabelStyle, NSColor)] = [
+@MainActor struct TokensTests {
+  let styles: [(StatusLabelStyle, NSColor)] = [
     (.active, .systemGreen), (.warning, .systemOrange), (.error, .systemRed),
   ]
 
-  @Test(arguments: styles)
-  func `status text meets 4.5 to 1 on the white window in light`(
-    style: StatusLabelStyle, system: NSColor
-  ) throws {
-    let text = try #require(resolved(style.textColor, in: .aqua))
-    #expect(contrastOnWhite(text) >= 4.5)
+  @Test func `status text meets 4.5 to 1 on the white window in light`() throws {
+    for (style, _) in styles {
+      let text = try #require(resolved(style.textColor, in: .aqua))
+      #expect(contrastOnWhite(text) >= 4.5)
+    }
   }
 
-  @Test(arguments: styles)
-  func `status text keeps the system colour in dark`(style: StatusLabelStyle, system: NSColor)
-    throws
-  {
-    let text = try #require(resolved(style.textColor, in: .darkAqua))
-    #expect(text == resolved(system, in: .darkAqua))
+  @Test func `status text keeps the system colour in dark`() throws {
+    for (style, system) in styles {
+      let text = try #require(resolved(style.textColor, in: .darkAqua))
+      #expect(text == resolved(system, in: .darkAqua))
+    }
   }
 
   private func resolved(_ color: NSColor, in name: NSAppearance.Name) -> NSColor? {
