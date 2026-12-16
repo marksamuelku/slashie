@@ -113,7 +113,7 @@ private struct GeneralSettings: View {
         if let launchAtLoginProblem {
           HStack(spacing: 12) {
             Label(launchAtLoginProblem, systemImage: "exclamationmark.triangle")
-              .foregroundStyle(.red)
+              .labelStyle(.error)
               .fixedSize(horizontal: false, vertical: true)
             Spacer()
             if launchAtLogin == .awaitingApproval {

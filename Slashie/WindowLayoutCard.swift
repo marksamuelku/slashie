@@ -32,7 +32,7 @@ struct WindowLayoutCard: View {
           systemImage: "exclamationmark.triangle"
         )
         .font(.callout)
-        .foregroundStyle(.orange)
+        .labelStyle(.warning)
         Button("Open System Settings") { PermissionHelper.open(.accessibility) }
           .buttonStyle(.bordered)
       }

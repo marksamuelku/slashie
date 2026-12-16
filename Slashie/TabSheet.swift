@@ -22,7 +22,7 @@ struct TabSheet: View {
               "Enter a web address, like example.com/board.", systemImage: "exclamationmark.circle"
             )
             .font(.callout)
-            .foregroundStyle(.red)
+            .labelStyle(.error)
           }
         }
       }

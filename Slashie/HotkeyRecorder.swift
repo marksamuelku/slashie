@@ -56,7 +56,7 @@ struct HotkeyRecorder: View {
       if let message = problem ?? (hub.hotkeys.taken.contains(owner) ? takenMessage : nil) {
         Label(message, systemImage: "exclamationmark.triangle")
           .font(.callout)
-          .foregroundStyle(.orange)
+          .labelStyle(.warning)
       }
     }
     .onChange(of: controlActiveState) { if controlActiveState != .key { stopRecording() } }

@@ -88,7 +88,7 @@ struct AppItemSheet: View {
               "Enter a web address, like example.com/board.", systemImage: "exclamationmark.circle"
             )
             .font(.callout)
-            .foregroundStyle(.red)
+            .labelStyle(.error)
           }
         }
         // On the section, not the list: the list doesn't exist yet when the first adds create it.
