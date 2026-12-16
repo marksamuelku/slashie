@@ -30,11 +30,10 @@ struct OnboardingView: View {
         case .apps: AppsStep(entries: $entries, name: validName ?? "")
         case .tabs: TabsStep(capture: entries.capture, name: validName ?? "")
         case .tryIt:
-          if let created = entries.created {
-            // Read from the store: the hub can rename it or change its hotkey meanwhile, and only
-            // the stored copy has the hotkey `add` gave it.
-            TryItStep(
-              hub: hub, workspace: hub.store.workspaces.first { $0.id == created.id } ?? created)
+          // Read from the store: the hub can rename it or change its hotkey meanwhile, and only
+          // the stored copy has the hotkey `add` gave it.
+          if let workspace = hub.store.workspaces.first(where: { $0.id == entries.created }) {
+            TryItStep(hub: hub, workspace: workspace)
           }
         }
       }
@@ -56,6 +55,12 @@ struct OnboardingView: View {
     .onAppear { entries = Entries() }
     // Opening a window that is already open doesn't run onAppear.
     .onChange(of: starts) { entries = Entries() }
+    // Deleted in the hub, the workspace can't be tried: start the next one, as Make Another does.
+    .onChange(of: hub.store.workspaces.map(\.id)) { _, ids in
+      if entries.step == .tryIt, let created = entries.created, !ids.contains(created) {
+        entries = Entries(step: .name)
+      }
+    }
     .onDisappear {
       guard !isQuitting else { return }
       hub.settings.onboardingCompleted = true
@@ -103,16 +108,14 @@ struct OnboardingView: View {
     hub.add(workspace)
     // A popover or switcher shown before now doesn't count.
     hub.reached = []
-    entries.created = workspace
+    entries.created = workspace.id
     entries.step = .tryIt
   }
 
   private func done() {
     guard canSelectInHub() else { return }
     // The hub's selection can have moved while Try It was up.
-    if let id = entries.created?.id, hub.store.workspaces.contains(where: { $0.id == id }) {
-      hub.selection = id
-    }
+    hub.selection = entries.created
     close()
   }
 
@@ -180,8 +183,8 @@ struct OnboardingView: View {
   let capture = SessionCapture(savingTo: nil)
   /// Added with Add App…; a rescan keeps them.
   var addedApps: [AppItem] = []
-  /// Saved by Create Workspace, as it was before the hub gave it a hotkey.
-  var created: Workspace?
+  /// Saved by Create Workspace.
+  var created: Workspace.ID?
 }
 
 private struct StepTitle: View {
