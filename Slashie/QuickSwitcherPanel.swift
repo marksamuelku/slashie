@@ -119,7 +119,9 @@ private struct QuickSwitcherView: View {
               Button {
                 edit(editing)
               } label: {
-                chipLabel("display", "Edit \(editing.name)…", shortcut: nil, isSelected: false)
+                ChipLabel(
+                  symbol: "display", name: "Edit \(editing.name)…", shortcut: nil, isSelected: false
+                )
               }
               .buttonStyle(.plain)
               .keyboardShortcut("e")
@@ -238,25 +240,9 @@ private struct QuickSwitcherView: View {
   private func chip(_ row: QuickSwitcher.Row, _ symbol: String, _ name: String, shortcut: String?)
     -> some View
   {
-    selectable(row) { chipLabel(symbol, name, shortcut: shortcut, isSelected: row.id == selection) }
-  }
-
-  private func chipLabel(_ symbol: String, _ name: String, shortcut: String?, isSelected: Bool)
-    -> some View
-  {
-    HStack(spacing: 6) {
-      Image(systemName: symbol)
-      Text(name).lineLimit(1)
-      if let shortcut { Text(shortcut).foregroundStyle(.secondary) }
+    selectable(row) {
+      ChipLabel(symbol: symbol, name: name, shortcut: shortcut, isSelected: row.id == selection)
     }
-    .font(.callout)
-    .padding(.horizontal, 12)
-    .frame(height: 28)
-    .background(.quaternary, in: .capsule)
-    .overlay {
-      if isSelected { Capsule().strokeBorder(Color.accentColor, lineWidth: 2) }
-    }
-    .contentShape(.capsule)
   }
 
   /// A tile or chip: runs its row on a click, and reports its frame for ↑↓.
@@ -316,6 +302,35 @@ private struct QuickSwitcherView: View {
   }
 }
 
+private struct ChipLabel: View {
+  let symbol: String
+  let name: String
+  let shortcut: String?
+  let isSelected: Bool
+
+  @State private var isHovered = false
+  @Environment(\.isEnabled) private var isEnabled
+
+  var body: some View {
+    HStack(spacing: 6) {
+      Image(systemName: symbol)
+      Text(name).lineLimit(1)
+      if let shortcut { Text(shortcut).foregroundStyle(.secondary) }
+    }
+    .font(.callout)
+    .padding(.horizontal, 12)
+    .frame(height: 28)
+    .background(
+      isHovered && isEnabled ? AnyShapeStyle(.tertiary) : AnyShapeStyle(.quaternary), in: .capsule
+    )
+    .overlay {
+      if isSelected { Capsule().strokeBorder(Color.accentColor, lineWidth: 2) }
+    }
+    .contentShape(.capsule)
+    .onHover { isHovered = $0 }
+  }
+}
+
 /// Chips left to right, starting a new row where the next one doesn't fit.
 private struct Wrap: Layout {
   let spacing: CGFloat
@@ -362,6 +377,16 @@ private struct HUDMaterial: NSViewRepresentable {
     // Active although Slashie isn't: the panel doesn't activate it, and an inactive material
     // turns opaque.
     view.state = .active
+    // The blur behind the window ignores SwiftUI's clip shape: only its own mask rounds it.
+    let radius: CGFloat = 26
+    view.maskImage = NSImage(
+      size: NSSize(width: radius * 2 + 1, height: radius * 2 + 1), flipped: false
+    ) { rect in
+      NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius).fill()
+      return true
+    }
+    view.maskImage?.capInsets = NSEdgeInsets(
+      top: radius, left: radius, bottom: radius, right: radius)
     return view
   }
 
