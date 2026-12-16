@@ -40,4 +40,21 @@ struct WorkspaceGridTests {
     #expect(
       WorkspaceGrid.summary(workspace, browsers: browsers) == "1 app · 2 tabs · \(browser)")
   }
+
+  // Chips 60, 80 and 70 pt wide, 6 apart, with a 30 pt "+<n>" chip.
+  @Test(arguments: [
+    ([60.0], 500.0, 0, 0),
+    ([60, 80, 70], 222, 3, 0),
+    ([60, 80, 70], 221, 2, 1),
+    ([60, 80, 70], 175, 1, 2),
+    ([60, 80, 70], 80, 0, 3),
+  ])
+  func `a tile shows the group chips that fit, and folds the rest into "+n"`(
+    widths: [Double], row: Double, shown: Int, folded: Int
+  ) {
+    let chips = WorkspaceGrid.chips(
+      widths: widths.map { CGFloat($0) }, overflowWidth: 30, fitting: CGFloat(row))
+    #expect(chips.shown == shown)
+    #expect(chips.folded == folded)
+  }
 }

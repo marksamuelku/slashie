@@ -92,14 +92,7 @@ struct HubView: View {
     } else {
       Group {
         if hub.store.workspaces.isEmpty {
-          ContentUnavailableView {
-            Label("No Workspaces", systemImage: "square.stack.3d.up")
-          } description: {
-            Text("A workspace opens one job’s apps and tabs in one click.")
-          } actions: {
-            Button("New Workspace") { hub.requestNewWorkspace() }
-              .buttonStyle(PrimaryButtonStyle())
-          }
+          EmptyWorkspaceGrid(hub: hub)
         } else {
           WorkspaceGrid(hub: hub)
         }
@@ -111,13 +104,43 @@ struct HubView: View {
           : Text("^[\(hub.store.workspaces.count) workspace](inflect: true)")
       )
       .toolbar {
-        ToolbarItem(placement: .primaryAction) {
+        // The system's glass capsule would wrap the field's own fill in a second shape.
+        if #available(macOS 26, *) {
+          ToolbarItem(placement: .principal) { searchField }
+            .sharedBackgroundVisibility(.hidden)
+        } else {
+          ToolbarItem(placement: .principal) { searchField }
+        }
+        ToolbarItemGroup(placement: .primaryAction) {
+          Button("Capture Current Session", systemImage: "camera.viewfinder") {
+            hub.requestCapture(saveTo: hub.selection)
+          }
+          .help("Capture Current Session (⌥⌘N)")
           Button("New Workspace", systemImage: "plus") { hub.requestNewWorkspace() }
             .help("New Workspace (⌘N)")
         }
       }
       .transition(.push(from: .leading))
     }
+  }
+
+  /// Not a text field: the grid has no filter, and search is the quick switcher's.
+  private var searchField: some View {
+    Button(action: hub.toggleQuickSwitcher) {
+      HStack(spacing: 6) {
+        Image(systemName: "magnifyingglass")
+        // A Spacer here drops the whole toolbar item.
+        Text("Search")
+          .frame(maxWidth: .infinity, alignment: .leading)
+        Text(verbatim: "⌘K")
+      }
+      .foregroundStyle(.secondary)
+      .padding(.horizontal, 8)
+      .frame(width: 300, height: 28)
+      .background(.quaternary, in: .rect(cornerRadius: 8))
+      .contentShape(.rect(cornerRadius: 8))
+    }
+    .buttonStyle(.plain)
   }
 }
 
