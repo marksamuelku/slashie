@@ -160,7 +160,7 @@ struct CaptureSheet: View {
             if let refusal, refusal.name == name {
               Label(refusal.error.message, systemImage: "exclamationmark.circle")
                 .font(.callout)
-                .foregroundStyle(.red)
+                .labelStyle(.error)
             }
           }
         }
@@ -293,7 +293,7 @@ struct CaptureSheet: View {
   private func warning(_ text: String) -> some View {
     Label(text, systemImage: "exclamationmark.triangle")
       .font(.callout)
-      .foregroundStyle(.orange)
+      .labelStyle(.warning)
   }
 
   private func tabRow(_ tab: CapturedTab, listing: TabListing, at index: Int) -> some View {

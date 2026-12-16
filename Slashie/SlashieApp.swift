@@ -9,6 +9,7 @@ struct SlashieApp: App {
   @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
   /// Decided once at launch: the welcome window opens in place of the hub.
   private let showsOnboarding: Bool
+  private let showsWhatsNew: Bool
   @State private var onboardingStarts = 0
 
   init() {
@@ -29,6 +30,13 @@ struct SlashieApp: App {
     if !settings.onboardingCompleted, store.problem != nil || !store.workspaces.isEmpty {
       settings.onboardingCompleted = true
     }
+    // After the fix-up above: someone upgrading with workspaces but no onboarding flag isn't a
+    // fresh install.
+    let launch = WhatsNew.launch(
+      version: WhatsNew.version, lastSeen: settings.lastSeenVersion,
+      onboardingCompleted: settings.onboardingCompleted, hasNotes: !WhatsNew.bundled.isEmpty)
+    showsWhatsNew = launch == .show
+    if launch == .record { settings.lastSeenVersion = WhatsNew.version }
     _hub = State(initialValue: Hub(store: store, settings: settings))
   }
 
@@ -48,6 +56,8 @@ struct SlashieApp: App {
     .commands {
       CommandGroup(after: .appInfo) {
         CheckForUpdatesButton(updater: appDelegate.updaterController.updater)
+        Button("What's New") { openWindow(id: "whats-new") }
+          .disabled(WhatsNew.bundled.isEmpty)
       }
       // Each opens the hub first: with it closed, the sheet would wait unseen and keep both
       // items disabled until the hub came back.
@@ -149,6 +159,12 @@ struct SlashieApp: App {
     .defaultLaunchBehavior(showsOnboarding ? .presented : .suppressed)
     // Restored, a window reopened from Help would show again at a launch the rule says it shouldn't.
     .restorationBehavior(.disabled)
+    Window("What's New in Slashie", id: "whats-new") {
+      WhatsNewView(settings: hub.settings)
+    }
+    .windowResizability(.contentSize)
+    // Restored, it would show again at the next launch.
+    .restorationBehavior(.disabled)
     Settings {
       SettingsView(hub: hub, updater: appDelegate.updaterController.updater)
     }
@@ -156,6 +172,14 @@ struct SlashieApp: App {
       MenuBarPopover(hub: hub)
     } label: {
       MenuBarLabel(hub: hub, settings: hub.settings)
+        // Opened from the menu bar item, which exists at every launch: a presented launch behavior
+        // didn't open it beside the hub. The window records the version, so a later appear of
+        // the label doesn't open it again.
+        .onAppear {
+          if showsWhatsNew, hub.settings.lastSeenVersion != WhatsNew.version {
+            openWindow(id: "whats-new")
+          }
+        }
     }
     .menuBarExtraStyle(.window)
   }

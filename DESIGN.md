@@ -22,7 +22,11 @@ colors:
   light-warning: "#FF9500"
   error: "#FF453A"
   light-error: "#FF3B30"
-  # App-owned: the only colour sets the app defines itself (Assets.xcassets).
+  # App-owned: the only colours the app defines itself. The light status-text shades are code
+  # (Tokens.swift), as dark appearance keeps the system colour; the card sets are Assets.xcassets.
+  light-active-text: "#1A7530"
+  light-warning-text: "#A04E00"
+  light-error-text: "#C8001A"
   card: "#FFFFFF0D"
   light-card: "#0000000D"
   card-selected: "#FFFFFF17"
@@ -132,7 +136,8 @@ The older HTML mockups in `docs/design/mockups/` apply for flows only.
 ## Colors
 
 The app draws with system colours, so it follows light and dark, Increase Contrast, Reduce
-Transparency and the person's accent colour without branching on any of them.
+Transparency and the person's accent colour without branching on any of them. The one exception is
+status text, which branches on light and dark (below).
 
 - Window: the system window background. Nothing paints a background under the toolbar, whose
   own background is hidden. This is what removed the grey bar (`desk-redesign.md`). In light it
@@ -145,10 +150,15 @@ Transparency and the person's accent colour without branching on any of them.
   prominent button per view, switches that are on, and workspace and setting icons.
 - Active: `systemGreen`, always with the word "Active" beside its dot. Warnings
   `systemOrange`, errors `systemRed`, each with a symbol and a line.
+- Status text in light: the system green, orange and red are under 4.5:1 on the white window, so
+  a status line's text takes a darker shade (record 0015). Measured as text on the white window,
+  then on `card`: `light-active-text` 5.8:1 and 5.2:1, `light-warning-text` 5.9:1 and 5.2:1,
+  `light-error-text` 6.1:1 and 5.4:1. The symbol, the Active dot and dark appearance keep the
+  system colour. A status line is a `Label` with `.labelStyle(.active)`, `.warning` or `.error`.
 - `card`, `card-selected` and `card-border` are the app's own colour sets, for tiles, editor
   cards and launch-group cards. In dark they are translucent white over the window; in light
   they are translucent black, a faint grey on the white window, as in System Settings. Both
-  with a hairline. Nothing else gets an app colour.
+  with a hairline. Nothing else gets an app colour, except the status-text shades above.
 - Sheets, popovers and the quick switcher use system materials; the menu bar popover and the
   quick switcher are translucent, sheets are opaque.
 - Text meets WCAG AA (4.5:1 for body, 3:1 for 18 px+ or bold 14 px+). White on the accent
@@ -178,7 +188,7 @@ numbers line up. Section headers are in title case, never uppercase.
 - Editor: content inset `xl`; four setting cards in a row (2 × 2 under 1000 pt), 14 apart;
   launch-group cards two per row at 1000 pt and up, 16 apart.
 - Sheets: New Workspace 520 pt, Capture 640 pt (at most 672). Settings 720 pt wide. Onboarding
-  720 × 540. Menu bar popover 400 pt. Quick switcher 680 pt.
+  720 × 540. Menu bar popover 400 pt. Quick switcher 680 pt. What's New 520 pt.
 - Reach for `NavigationStack`, `LazyVGrid`, `Form` with `.formStyle(.grouped)`, `Toggle`,
   `Picker`, `GroupBox` and the `Settings` scene before building a control. Style them with the
   tokens, not around them.
@@ -234,6 +244,10 @@ own app icon, tabs their favicon.
     counted after an app the open brought forward has covered the hub.
   - When it moves between the hub and the panel, it fades out of one and into the other, with
     the timing it shows with. Under Reduce Motion it switches with no animation.
+- **What's New:** a window, 520 pt wide. A `title2` bold title ("What's new in Slashie
+  <version>"), then the release's notes: each group a `title3` semibold heading, each line a
+  bullet with inline Markdown. The notes take up to 600 pt, then scroll. A footer with the
+  prominent "Continue" at the trailing end; Return, Escape and the close button close it.
 - **Permission helper:** shown when Slashie sends the person to System Settings for a
   permission they grant by adding it to a list (Full Disk Access, Accessibility).
   - A borderless panel, 352 pt wide, on the window background, with a 1 px separator border and

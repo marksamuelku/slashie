@@ -252,7 +252,7 @@ private struct PermissionsStep: View {
 
   private var granted: some View {
     Label("Granted", systemImage: "checkmark")
-      .foregroundStyle(.green)
+      .labelStyle(.active)
   }
 
   private func grantButton(_ permission: Permission) -> some View {
@@ -304,7 +304,7 @@ private struct NameStep: View {
         if let refusal {
           Label(refusal.message, systemImage: "exclamationmark.circle")
             .font(.callout)
-            .foregroundStyle(.red)
+            .labelStyle(.error)
         }
       }
       .padding(.top, 15)
@@ -516,7 +516,7 @@ private struct TabsStep: View {
   private func warning(_ text: String) -> some View {
     Label(text, systemImage: "exclamationmark.triangle")
       .font(.callout)
-      .foregroundStyle(.orange)
+      .labelStyle(.warning)
   }
 }
 

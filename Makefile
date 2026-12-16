@@ -8,8 +8,9 @@ SOURCES = Slashie SlashieTests
 install:
 	xcodegen generate --quiet
 
+# QA=<issue> gives the Debug app its own bundle ID, and so its own user defaults.
 build: install
-	$(XCB) build
+	$(XCB) build $(if $(QA),QA_BUNDLE_SUFFIX=.$(QA))
 
 test: install
 	$(XCB) test
