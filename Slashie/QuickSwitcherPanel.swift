@@ -211,7 +211,7 @@ private struct QuickSwitcherView: View {
           }
         }
         Spacer(minLength: 0)
-        Text(workspace.name).font(.title3).lineLimit(1)
+        Text(workspace.name).font(.title3.weight(.semibold)).lineLimit(1)
         if let hotkey = workspace.hotkey {
           Text(hotkey.description).font(.subheadline).foregroundStyle(.secondary)
         }
