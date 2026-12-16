@@ -11,71 +11,79 @@ struct NewWorkspaceSheet: View {
   @Environment(\.dismiss) private var dismiss
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 24) {
+    VStack(alignment: .leading, spacing: 16) {
       VStack(alignment: .leading, spacing: 4) {
-        Text("New Workspace").font(.headlineMd)
+        Text("New Workspace").font(.title2).bold()
         Text("Name the workspace and pick the apps it opens. You can add tabs next.")
-          .font(.bodySm)
-          .foregroundStyle(Color(.onSurfaceVariant))
+          .foregroundStyle(.secondary)
       }
 
       HStack(alignment: .top, spacing: 12) {
-        IconPicker(icon: $icon, size: 40)
+        IconPicker(icon: $icon, size: 52)
         VStack(alignment: .leading, spacing: 4) {
+          Text("Workspace Name").font(.callout).foregroundStyle(.secondary)
           TextField("Workspace Name", text: $name, prompt: Text("Workspace Name"))
             .textFieldStyle(.roundedBorder)
+            .controlSize(.large)
+            .labelsHidden()
           if let refusal, refusal.name == name {
             Label(refusal.error.message, systemImage: "exclamationmark.circle")
-              .font(.bodySm)
-              .foregroundStyle(Color(.error))
+              .font(.callout)
+              .foregroundStyle(.red)
           }
         }
       }
 
       VStack(alignment: .leading, spacing: 8) {
         HStack {
-          Text("Apps").font(.titleMd)
-          Text("\(apps.count) selected").font(.monoSm).foregroundStyle(Color(.onSurfaceVariant))
+          Text("Apps").font(.headline)
           Spacer()
-          Button("Add App", systemImage: "plus") {
+          Button("Add App…", systemImage: "plus") {
             apps += AppItem.chooseFromApplications(excluding: apps)
           }
-          .buttonStyle(ChipButtonStyle())
+          .buttonStyle(.bordered)
         }
-        ForEach(apps, id: \.url) { app in
-          HStack(spacing: 8) {
-            AppIcon(url: app.url, size: 20)
-            Text(app.name)
-            Spacer()
-            Button("Remove \(app.name)", systemImage: "trash") {
-              apps.removeAll { $0.url == app.url }
+        if !apps.isEmpty {
+          GroupBox {
+            VStack(spacing: 0) {
+              ForEach(Array(apps.enumerated()), id: \.element.url) { index, app in
+                if index > 0 { Divider() }
+                HStack(spacing: 10) {
+                  AppIcon(url: app.url, size: 28)
+                  Text(app.name).lineLimit(1)
+                  Spacer(minLength: 12)
+                  Button("Remove") { apps.removeAll { $0.url == app.url } }
+                    .buttonStyle(.borderless)
+                    .foregroundStyle(.secondary)
+                    .accessibilityLabel("Remove \(app.name)")
+                }
+                .frame(minHeight: 44)
+              }
             }
-            .labelStyle(.iconOnly)
-            .buttonStyle(IconButtonStyle())
-            .help("Remove")
+            // The box's own inset is about 5 pt; the mockup draws rows and dividers 15 pt in.
+            .padding(.horizontal, 10)
           }
         }
       }
 
       HStack {
-        Text("Saved on this Mac.").font(.bodySm).foregroundStyle(Color(.onSurfaceVariant))
+        Text("Saved on this Mac.").font(.callout).foregroundStyle(.secondary)
         Spacer()
         Button("Cancel", role: .cancel) { dismiss() }
           .keyboardShortcut(.cancelAction)
         Button("Create Workspace", action: create)
-          .buttonStyle(PrimaryButtonStyle())
+          .buttonStyle(.borderedProminent)
           .keyboardShortcut(.defaultAction)
       }
     }
-    .padding(24)
-    .frame(width: 560)
-    .background(Color(.neutralBg))
+    .padding(20)
+    .frame(width: 520)
   }
 
   private func create() {
     switch Workspace.validatedName(name, excluding: nil, among: hub.store.workspaces) {
     case .success(let name):
-      hub.add(
+      hub.create(
         Workspace(
           name: name, icon: icon,
           groups: [LaunchGroup(items: apps.map { Item(kind: .app($0)) })]))
