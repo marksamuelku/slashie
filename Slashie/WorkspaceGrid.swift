@@ -12,9 +12,9 @@ struct WorkspaceGrid: View {
   /// Profile card does.
   @State private var browsers = ChromiumBrowser.detectInstalled()
 
-  private static let minimumColumnWidth: CGFloat = 320
-  private static let gap: CGFloat = 18
-  private static let inset: CGFloat = 24
+  private nonisolated static let minimumColumnWidth: CGFloat = 320
+  private nonisolated static let gap: CGFloat = 18
+  private nonisolated static let inset: CGFloat = 24
 
   var body: some View {
     ScrollViewReader { proxy in
