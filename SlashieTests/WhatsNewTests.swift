@@ -30,7 +30,7 @@ import Testing
       """
       Before the groups.
       ### Workspaces
-      - **Faster opening:** apps open in parallel.
+      -  **Faster opening:** apps open in parallel.
 
         ###   Update Checks  \t
       - Press `⌘K` or read [the guide](https://example.com/guide).

@@ -44,7 +44,7 @@ enum WhatsNew {
         return .heading(line.dropFirst(4).trimmingCharacters(in: .whitespaces))
       }
       if line.hasPrefix("- ") {
-        let text = String(line.dropFirst(2))
+        let text = line.dropFirst(2).trimmingCharacters(in: .whitespaces)
         let markdown = try? AttributedString(
           markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))
         return .bullet(markdown ?? AttributedString(text))
