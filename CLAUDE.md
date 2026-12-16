@@ -41,9 +41,11 @@ The one place kit skills and agents read project facts from. Change a fact here,
 - **Native QA:** `/agent-kit:qa` runs with these replacements, because the app has no dev server
   and no browser surface. Everything else in the skill (rounds, fixes, verdict, PR body) holds.
   - Preflight's browser check and step 1's dev server don't apply. Instead, in the worktree, run
-    `make build`, make a throwaway home (`mktemp -d`), write `{"onboardingCompleted": true}` to
-    its `Library/Application Support/Slashie/settings.json` so onboarding doesn't show (skip
-    that when QA tests onboarding itself), and launch that build with it:
+    `make build QA=<n>`, `<n>` the issue number, which gives the build its own bundle ID,
+    `dev.marksamuelku.Slashie.debug.<n>`. Make a throwaway home (`mktemp -d`), write
+    `{"onboardingCompleted": true}` to its `Library/Application Support/Slashie/settings.json` so
+    onboarding doesn't show (skip that when QA tests onboarding itself), and launch that build
+    with it:
     `open -n -g --env CFFIXED_USER_HOME=<tmp> .build/DerivedData/Build/Products/Debug/Slashie.app`
     (light appearance: add `--args -NSRequiresAquaSystemAppearance YES`). `-g` keeps it behind the
     person's own apps. Note the new PID; quit only that PID when QA ends.
@@ -51,10 +53,15 @@ The one place kit skills and agents read project facts from. Change a fact here,
     raise its window (`AXRaise`, `AXFrontmost`, `NSRunningApplication.activate`) or open it
     without `-g`. Clicks, reads and field values go through Accessibility (`AXPress`, setting
     `AXValue`), which works on a window behind others, and `screencapture -l` captures a covered
-    window. Steps that only work with the app frontmost (typed keys, Tab and arrow focus, focus
-    rings, key-window behaviour, opening a workspace, which brings its apps forward) wait for
-    one batch at the end of the round: run them all in a single pass, then put the person's
-    previous frontmost app back (read it first with `NSWorkspace.shared.frontmostApplication`).
+    window. Never move the person's pointer or post mouse events to the session (`CGEvent` mouse
+    moves, `CGWarpMouseCursorPosition`, posting to the HID tap), not even to put it back after: in
+    #283's QA the tester moved it during idle moments. A step that needs a real pointer (hover,
+    drag) goes under "not checked" for the person, or into the end-of-round frontmost batch with
+    the pointer restored. Steps that only work with the app frontmost (typed keys, Tab and arrow
+    focus, focus rings, key-window behaviour, opening a workspace, which brings its apps forward)
+    wait for one batch at the end of the round: run them all in a single pass, then put the
+    person's previous frontmost app back (read it first with
+    `NSWorkspace.shared.frontmostApplication`).
   - The tester drives that process only through Accessibility bound to its PID: a small Swift
     helper with `AXUIElementCreateApplication(<pid>)` for reads and clicks and `CGEvent.postToPid`
     for keys. Never `osascript` or System Events, even with `first process whose unix id is
@@ -65,11 +72,12 @@ The one place kit skills and agents read project facts from. Change a fact here,
     `log show --last 5m --predicate 'processIdentifier == <pid>'`.
   - Never read or write the real home's Slashie data, and never drive another Slashie
     instance (the person's own may be running): always target by PID.
-  - User defaults follow the bundle ID and ignore the throwaway home (record 0008). The Debug
-    build's bundle ID is `dev.marksamuelku.Slashie.debug`, so its defaults never reach the
-    person's `dev.marksamuelku.Slashie`: never launch a build with the release bundle ID. Run
-    `defaults delete dev.marksamuelku.Slashie.debug` before and after each round, so a round
-    starts clean and leaves nothing behind.
+  - User defaults follow the bundle ID and ignore the throwaway home (record 0008). The QA
+    build's bundle ID is `dev.marksamuelku.Slashie.debug.<n>`, so its defaults never reach the
+    person's `dev.marksamuelku.Slashie`, nor another worktree's QA build: never launch a build with
+    the release bundle ID. Run `defaults delete dev.marksamuelku.Slashie.debug.<n>` before and
+    after each round, so a round starts clean and leaves nothing behind. Never delete the shared
+    `dev.marksamuelku.Slashie.debug`: it resets every other QA round running at the same time.
   - Never launch a real Chrome or Edge, on any profile: a fresh Edge profile signed itself into
     the person's Microsoft account through macOS single sign-on (seen on #165's QA). Test browser
     paths with unit tests and fixture homes (a fixture `Local State`, a stubbed Apple Events
