@@ -22,7 +22,7 @@ inspector's "Focus Mode on Launch"). Builds on the stored shape in `launch-group
 
 - Settings › General has a "When opening a workspace" picker: Keep Others Open (the default),
   Hide Others, Quit Others.
-- Each workspace's inspector has the same choice with a fourth option, "Default", which is
+- Each workspace's editor has the same choice with a fourth option, "Default", which is
   what every workspace starts with.
 - Opening a whole workspace applies its behavior: its own override, else the global default.
 - "Others" are the apps and browser profile windows of every other workspace, not every running
@@ -37,7 +37,7 @@ inspector's "Focus Mode on Launch"). Builds on the stored shape in `launch-group
 - An installed web app's window is never minimized or closed.
 - Launch Group never hides or quits anything.
 - Without Accessibility, Hide Others hides nothing, and Quit Others quits apps but leaves browser
-  windows open. Settings and the inspector say so.
+  windows open. Settings and the editor say so.
 
 ## What the person sees and does
 
@@ -198,7 +198,7 @@ Unit tests over the pure function, one case per rule:
 - The effective behavior is the override, else the default; an unknown stored value decodes as no
   override.
 
-QA (no grant on a QA build): the Settings picker and its Accessibility note, the inspector picker
+QA (no grant on a QA build): the Settings picker and its Accessibility note, the editor's picker
 and its default label, and Hide Others hiding nothing without the grant. QA doesn't run Quit Others:
 it matches apps by bundle identifier across the Mac, so it would also quit the person's own copy.
 

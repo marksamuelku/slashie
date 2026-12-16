@@ -176,7 +176,7 @@ Mockup: `docs/design/mockups/launch-groups.html`. This spec also defines the sto
 - "On Demand" is replaced by "Any Display"; "Left Display" and "Center Display" by the display's
   macOS name.
 - Group icons (`wb_sunny`, `forum`) are left out.
-- The "App" and "Tab" kind chips on each row are left out: apps show as cards and tabs as rows,
+- The "App" and "Tab" kind chips on each row are left out: apps and tabs show as rows,
   as the editor already does.
 
 ## Tests
