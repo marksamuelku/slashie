@@ -69,7 +69,8 @@ The maintainer's complaint was "too much text", so the budget is a rule, not a g
 - Title: "Two permissions help".
 - Line: "Both are optional."
 - An **Accessibility** row: the `accessibility` symbol, "Accessibility", and "Saves where windows
-  sit." On the right, "Granted" with a check mark in `systemGreen`, or a "Grant Access" bordered
+  sit." On the right, "Granted" with a check mark in `systemGreen` (the word in
+  `light-active-text` in light appearance, `DESIGN.md`), or a "Grant Access" bordered
   button that opens the permission helper for Accessibility.
 - A **Full Disk Access** row: the `lock.shield` symbol, "Full Disk Access", and "Finds your
   browser profiles." On the right, "Granted", "Grant Access" (opens the permission helper for Full
