@@ -114,28 +114,38 @@ private struct QuickSwitcherView: View {
         if !results.workspaces.isEmpty { tiles(results.workspaces) }
         let editing = QuickSwitcher.workspaceToEdit(selection, in: results)
         if editing != nil || !results.chips.isEmpty {
-          Wrap(spacing: 8) {
-            if let editing {
-              Button {
-                edit(editing)
-              } label: {
-                ChipLabel(
-                  symbol: "display", name: "Edit \(editing.name)…", shortcut: nil, isSelected: false
-                )
+          ScrollViewReader { proxy in
+            ScrollView {
+              Wrap(spacing: 8) {
+                if let editing {
+                  Button {
+                    edit(editing)
+                  } label: {
+                    ChipLabel(
+                      symbol: "display", name: "Edit \(editing.name)…", shortcut: nil,
+                      isSelected: false
+                    )
+                  }
+                  .buttonStyle(.plain)
+                  .keyboardShortcut("e")
+                }
+                ForEach(results.groups) { row in
+                  if case .group(let group, let workspace) = row {
+                    chip(row, "display", "\(workspace.name) › \(group.name)", shortcut: nil)
+                  }
+                }
+                ForEach(results.commands) { row in
+                  if case .command(let command, _) = row {
+                    chip(row, command.symbol, command.name, shortcut: command.shortcut)
+                  }
+                }
               }
-              .buttonStyle(.plain)
-              .keyboardShortcut("e")
             }
-            ForEach(results.groups) { row in
-              if case .group(let group, let workspace) = row {
-                chip(row, "display", "\(workspace.name) › \(group.name)", shortcut: nil)
-              }
-            }
-            ForEach(results.commands) { row in
-              if case .command(let command, _) = row {
-                chip(row, command.symbol, command.name, shortcut: command.shortcut)
-              }
-            }
+            // Many matching groups would push the panel past the bottom of the screen: the results
+            // (tiles, the gap and chips) stay within 400 pt.
+            .frame(maxHeight: results.workspaces.isEmpty ? 400 : 400 - 168 - 16)
+            .fixedSize(horizontal: false, vertical: true)
+            .onChange(of: selection) { proxy.scrollTo(selection) }
           }
         }
       }
