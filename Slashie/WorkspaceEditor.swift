@@ -153,7 +153,7 @@ struct WorkspaceEditor: View {
       }
     }
     .padding(.top, 8)
-    .task(id: faviconRequest) { favicons = await Favicons.images(for: faviconRequest) }
+    .loadingFavicons(faviconRequest, into: $favicons)
   }
 
   private var faviconRequest: FaviconRequest {

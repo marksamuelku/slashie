@@ -261,7 +261,7 @@ struct CaptureSheet: View {
                 tabRow(tab.0, listing: tab.1, at: index)
               }
             }
-            .task(id: request) { favicons = await Favicons.images(for: request) }
+            .loadingFavicons(request, into: $favicons)
           } else {
             warning(
               "Slashie isn’t allowed to read \(open.browser.rawValue)’s tabs. Turn it on in System Settings › Privacy & Security › Automation."

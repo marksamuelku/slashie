@@ -24,7 +24,7 @@ enum Favicons {
 
   /// The image data of each page's bitmap nearest 32 px, read from a copy of `database`, since
   /// the browser keeps its own file under an exclusive lock. A page matches as Chromium stores
-  /// it: an empty path is "/", the host in lowercase. Empty when the database can't be read; a
+  /// it: an empty path is "/", the host in lowercase, no default port. Empty when the database can't be read; a
   /// missing file and a refusal for want of Full Disk Access are expected, and not logged.
   @concurrent static func read(_ pages: [String], from database: URL) async -> [String: Data] {
     let folder = URL.temporaryDirectory.appending(path: "favicons-\(UUID().uuidString)")
@@ -37,7 +37,9 @@ enum Favicons {
       return [:]
     } catch {
       if ((error as? CocoaError)?.underlying as? POSIXError)?.code != .EPERM {
-        log.error("Couldn’t copy \(database.path, privacy: .public): \(error)")
+        log.error(
+          "Couldn’t copy \(database.path, privacy: .public): \(String(describing: error), privacy: .public)"
+        )
       }
       return [:]
     }
@@ -60,7 +62,8 @@ enum Favicons {
         """, -1, &statement, nil) == SQLITE_OK
     else {
       log.error(
-        "Couldn’t read \(database.path, privacy: .public): \(String(cString: sqlite3_errmsg(db)))")
+        "Couldn’t read \(database.path, privacy: .public): \(String(cString: sqlite3_errmsg(db)), privacy: .public)"
+      )
       return [:]
     }
     var images: [String: Data] = [:]
@@ -68,8 +71,7 @@ enum Favicons {
       sqlite3_reset(statement)
       // SQLITE_TRANSIENT: SQLite copies the text, which Swift frees once the call returns.
       sqlite3_bind_text(
-        statement, 1, URL(string: page)?.webPage?.string ?? page, -1,
-        unsafeBitCast(-1, to: sqlite3_destructor_type.self))
+        statement, 1, stored(page), -1, unsafeBitCast(-1, to: sqlite3_destructor_type.self))
       switch sqlite3_step(statement) {
       case SQLITE_ROW:
         images[page] = Data(
@@ -78,12 +80,32 @@ enum Favicons {
         continue
       default:
         log.error(
-          "Couldn’t read \(database.path, privacy: .public): \(String(cString: sqlite3_errmsg(db)))"
+          "Couldn’t read \(database.path, privacy: .public): \(String(cString: sqlite3_errmsg(db)), privacy: .public)"
         )
         return images
       }
     }
     return images
+  }
+
+  /// `URL.webPage` without the scheme's default port, which Chromium drops and `webPage` keeps.
+  private static func stored(_ page: String) -> String {
+    guard var parts = URL(string: page)?.webPage else { return page }
+    if parts.port == ["http": 80, "https": 443][parts.scheme ?? ""] { parts.port = nil }
+    return parts.string ?? page
+  }
+}
+
+extension View {
+  /// Reads the favicons of `request` into `favicons`, and again whenever it changes.
+  func loadingFavicons(_ request: FaviconRequest, into favicons: Binding<[String: NSImage]>)
+    -> some View
+  {
+    task(id: request) {
+      let images = await Favicons.images(for: request)
+      // A read for an earlier request can finish after a newer one: the newer one's wins.
+      if !Task.isCancelled { favicons.wrappedValue = images }
+    }
   }
 }
 

@@ -479,7 +479,7 @@ private struct TabsStep: View {
         row(tab, isWebPage: listings[index] != .notWebPage, at: index)
       }
     }
-    .task(id: request) { favicons = await Favicons.images(for: request) }
+    .loadingFavicons(request, into: $favicons)
   }
 
   private func row(_ tab: CapturedTab, isWebPage: Bool, at index: Int) -> some View {

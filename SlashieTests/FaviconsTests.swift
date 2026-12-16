@@ -50,9 +50,11 @@ private func makeDatabase() throws -> URL {
 @Test func matchesAPageAsChromiumStoresIt() async throws {
   let database = try makeDatabase()
 
-  let images = await Favicons.read(["https://EXAMPLE.com"], from: database)
+  let images = await Favicons.read(
+    ["https://EXAMPLE.com", "https://example.com:443"], from: database)
 
-  #expect(images == ["https://EXAMPLE.com": Data([0x32])])
+  #expect(
+    images == ["https://EXAMPLE.com": Data([0x32]), "https://example.com:443": Data([0x32])])
 }
 
 @Test func readsNothingFromAMissingOrNonDatabaseFile() async throws {
