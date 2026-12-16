@@ -8,6 +8,8 @@ struct HotkeyRecorder: View {
   let name: String
   let hotkey: Hotkey?
   let hub: Hub
+  /// Where the recorder's messages line up with its button.
+  var alignment = HorizontalAlignment.trailing
 
   @State private var id = UUID()
   @State private var monitor: Any?
@@ -15,7 +17,7 @@ struct HotkeyRecorder: View {
   @Environment(\.controlActiveState) private var controlActiveState
 
   var body: some View {
-    VStack(alignment: .trailing, spacing: 4) {
+    VStack(alignment: alignment, spacing: 4) {
       HStack(spacing: 4) {
         // Clicking it again while it listens keeps it listening: the click's mouse-down ends the
         // recording and its release starts a new one. An Accessibility press sends no mouse-down,

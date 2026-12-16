@@ -6,8 +6,7 @@ struct SwitchBehaviorCard: View {
   let hub: Hub
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      Text("When Opening This Workspace").font(.titleMd).foregroundStyle(Color(.neutralText))
+    EditorCard("When Opening This Workspace", symbol: "eye.slash") {
       // Tags typed as the optional selection, or the picker shows no choice as selected.
       Picker("When Opening This Workspace", selection: $switchBehavior) {
         Text("Default (\(defaultName))").tag(SwitchBehavior?.none)
@@ -17,19 +16,13 @@ struct SwitchBehaviorCard: View {
         }
       }
       .labelsHidden()
-      // A pop-up is as wide as its widest choice; it keeps to the leading edge, under the title.
-      .frame(maxWidth: .infinity, alignment: .leading)
       if (switchBehavior ?? hub.settings.switchBehavior) != .keep, !hub.isAccessibilityGranted {
         SwitchAccessibilityNote()
       }
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(12)
-    .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 6))
-    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(.outlineVariant)))
   }
 
-  // Short, so "Default (…)" fits the 288 pt inspector with every default.
+  // Short, so "Default (…)" fits the narrowest card with every default.
   private var defaultName: String {
     switch hub.settings.switchBehavior {
     case .keep: "Keep Open"

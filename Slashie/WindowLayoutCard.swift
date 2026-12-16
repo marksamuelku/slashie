@@ -7,57 +7,49 @@ struct WindowLayoutCard: View {
 
   var body: some View {
     let saved = workspace.apps.count { $0.app.frame != nil }
-    VStack(alignment: .leading, spacing: 12) {
-      VStack(alignment: .leading, spacing: 4) {
-        Text("Window Layout").font(.titleMd).foregroundStyle(Color(.neutralText))
-        Text("Places each app’s front window where it was saved.")
-          .font(.bodySm)
-          .foregroundStyle(Color(.onSurfaceVariant))
+    EditorCard("Window Layout", symbol: "rectangle.split.2x1") {
+      // Side by side where the card is wide enough, else stacked.
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 8) { buttons(saved: saved) }
+        VStack(alignment: .leading, spacing: 8) { buttons(saved: saved) }
       }
-      if hub.isAccessibilityGranted {
-        Group {
-          if let layoutSave = hub.layoutSave, layoutSave.workspace == workspace.id {
-            Text(
-              Self.savedMessage(
-                saved: layoutSave.saved, skipped: layoutSave.skipped,
-                notRunning: layoutSave.notRunning))
-          } else {
-            Text(Self.status(saved: saved, apps: workspace.apps.count))
-          }
-        }
-        .font(.monoSm)
-        .foregroundStyle(Color(.onSurfaceVariant))
-      } else {
-        VStack(alignment: .leading, spacing: 8) {
-          Label(
-            "Window layout and hiding need Accessibility. Apps and tabs still open without it.",
-            systemImage: "exclamationmark.triangle"
-          )
-          .font(.bodySm)
-          .foregroundStyle(Color(.warning))
-          Button("Open System Settings") { PermissionHelper.open(.accessibility) }
+      .buttonStyle(.bordered)
+      Group {
+        if let layoutSave = hub.layoutSave, layoutSave.workspace == workspace.id {
+          Text(
+            Self.savedMessage(
+              saved: layoutSave.saved, skipped: layoutSave.skipped,
+              notRunning: layoutSave.notRunning))
+        } else {
+          Text(Self.status(saved: saved, apps: workspace.apps.count))
         }
       }
-      // Stacked: side by side the two need more than the 288 pt inspector's card has.
-      VStack(alignment: .leading, spacing: 8) {
-        Button("Save Window Layout") { hub.saveWindowLayout(of: workspace) }
-          .disabled(!hub.isAccessibilityGranted || hub.savingLayouts.contains(workspace.id))
-          .help(hub.isAccessibilityGranted ? "" : "Needs Accessibility")
-        if saved > 0 {
-          Button("Forget Layout") { hub.requestLayoutForget(of: workspace) }
-        }
+      .font(.subheadline)
+      .foregroundStyle(.secondary)
+      if !hub.isAccessibilityGranted {
+        Label(
+          "Window layout and hiding need Accessibility. Apps and tabs still open without it.",
+          systemImage: "exclamationmark.triangle"
+        )
+        .font(.callout)
+        .foregroundStyle(.orange)
+        Button("Open System Settings") { PermissionHelper.open(.accessibility) }
+          .buttonStyle(.bordered)
       }
     }
-    .buttonStyle(SecondaryButtonStyle())
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(12)
-    .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 6))
-    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(.outlineVariant)))
+  }
+
+  @ViewBuilder private func buttons(saved: Int) -> some View {
+    Button("Save Window Layout") { hub.saveWindowLayout(of: workspace) }
+      .disabled(!hub.isAccessibilityGranted || hub.savingLayouts.contains(workspace.id))
+      .help(hub.isAccessibilityGranted ? "" : "Needs Accessibility")
+    Button("Forget Layout") { hub.requestLayoutForget(of: workspace) }
+      .disabled(saved == 0)
   }
 
   static func status(saved: Int, apps: Int) -> String {
     saved == 0
-      ? "No saved positions yet"
+      ? "Places each app’s front window where it was saved."
       : "\(saved) of \(apps) \(apps == 1 ? "app" : "apps") \(saved == 1 ? "has" : "have") a saved position"
   }
 

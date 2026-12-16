@@ -10,13 +10,7 @@ struct BrowserProfileCard: View {
   @State private var browsers = ChromiumBrowser.detectInstalled()
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
-      VStack(alignment: .leading, spacing: 4) {
-        Text("Browser Profile").font(.titleMd).foregroundStyle(Color(.neutralText))
-        Text("Opens each launch group’s tabs in one new window of this profile.")
-          .font(.bodySm)
-          .foregroundStyle(Color(.onSurfaceVariant))
-      }
+    EditorCard("Browser Profile", symbol: "globe") {
       Picker("Browser Profile", selection: $browserProfile) {
         Text("None").tag(BrowserTarget?.none)
         ForEach(browsers, id: \.browser) { detected in
@@ -36,28 +30,23 @@ struct BrowserProfileCard: View {
         Text("Safari · Default").tag(BrowserTarget?.some(.safari))
       }
       .labelsHidden()
+      Text("Opens each launch group’s tabs in one new window of this profile.")
+        .font(.subheadline)
+        .foregroundStyle(.secondary)
       if let warning {
-        VStack(alignment: .leading, spacing: 4) {
-          // Under the picker, not in its label: the 288 pt inspector cuts a long label short.
-          Label(warning.message, systemImage: "exclamationmark.triangle")
-            .font(.bodySm)
-            .foregroundStyle(Color(.warning))
-          // Only where Settings explains the line: it shows unreadable browsers, nothing else.
-          if warning.isExplainedInSettings {
-            Button("Show in Settings") {
-              hub.settingsTab = .browsers
-              openSettings()
-            }
-            .buttonStyle(SecondaryButtonStyle())
+        Label(warning.message, systemImage: "exclamationmark.triangle")
+          .font(.callout)
+          .foregroundStyle(.orange)
+        // Only where Settings explains the line: it shows unreadable browsers, nothing else.
+        if warning.isExplainedInSettings {
+          Button("Show in Settings") {
+            hub.settingsTab = .browsers
+            openSettings()
           }
+          .buttonStyle(.bordered)
         }
       }
     }
-    // The full inspector width, like the Hotkey card above it, whatever its text needs.
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(12)
-    .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 6))
-    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(.outlineVariant)))
     // A profile added in the browser, or Full Disk Access granted, shows on return.
     .onReceive(
       NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)

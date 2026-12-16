@@ -4,7 +4,7 @@ import Testing
 
 @MainActor struct WindowLayoutCardTests {
   @Test(arguments: [
-    (0, 4, "No saved positions yet"),
+    (0, 4, "Places each app’s front window where it was saved."),
     (1, 1, "1 of 1 app has a saved position"),
     (1, 4, "1 of 4 apps has a saved position"),
     (3, 4, "3 of 4 apps have a saved position"),

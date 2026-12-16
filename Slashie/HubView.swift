@@ -82,10 +82,29 @@ struct HubView: View {
       WorkspaceEditor(workspace: hub.binding(for: workspace), hub: hub)
         .id(workspace.id)
         .navigationTitle(Text(verbatim: workspace.name))
+        .navigationSubtitle(Text(verbatim: WorkspaceEditor.subtitle(workspace)))
         .toolbar {
           ToolbarItem(placement: .navigation) {
             Button("All Workspaces", systemImage: "chevron.left", action: hub.showAllWorkspaces)
               .help("All Workspaces")
+          }
+          ToolbarItemGroup(placement: .primaryAction) {
+            Button("Duplicate", systemImage: "plus.square.on.square") { hub.duplicate(workspace) }
+              .help("Duplicate")
+            Menu("More", systemImage: "ellipsis.circle") {
+              Button("Delete Workspace…") { hub.requestDeletion(of: workspace) }
+            }
+            .menuIndicator(.hidden)
+            .help("More")
+            // ⌘O is the Workspace menu's Open Workspace, which acts on the edited workspace.
+            Button("Open Workspace", systemImage: "play.fill") { hub.open(workspace) }
+              .labelStyle(.titleAndIcon)
+              .buttonStyle(.borderedProminent)
+              .buttonBorderShape(.capsule)
+              .disabled(!workspace.items.contains(where: \.isEnabled))
+              .help(
+                workspace.items.contains(where: \.isEnabled)
+                  ? "Open this workspace’s apps and tabs (⌘O)" : "Turn on an app or tab to open")
           }
         }
         .transition(.push(from: .trailing))
