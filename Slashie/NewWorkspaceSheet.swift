@@ -21,11 +21,16 @@ struct NewWorkspaceSheet: View {
       HStack(alignment: .top, spacing: 12) {
         IconPicker(icon: $icon, size: 52)
         VStack(alignment: .leading, spacing: 4) {
-          Text("Workspace Name").font(.callout).foregroundStyle(.secondary)
-          TextField("Workspace Name", text: $name, prompt: Text("Workspace Name"))
-            .textFieldStyle(.roundedBorder)
-            .controlSize(.large)
-            .labelsHidden()
+          VStack(alignment: .leading, spacing: 4) {
+            Text("Workspace Name").font(.callout).foregroundStyle(.secondary)
+            // A rounded field ignores the control size and grows only with its font.
+            TextField("Workspace Name", text: $name, prompt: Text("Workspace Name"))
+              .textFieldStyle(.roundedBorder)
+              .font(.title3.weight(.regular))
+              .labelsHidden()
+          }
+          // The field's bottom lines up with the icon tile's.
+          .frame(minHeight: 52, alignment: .bottom)
           if let refusal, refusal.name == name {
             Label(refusal.error.message, systemImage: "exclamationmark.circle")
               .font(.callout)
