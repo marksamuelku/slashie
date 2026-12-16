@@ -247,8 +247,9 @@ private struct TabRow<Menu: View>: View {
   let problem: String?
   @ViewBuilder let menu: Menu
 
-  /// The title, or the address for a tab saved with no title.
-  private var name: String { tab.title.isEmpty ? tab.url.displayAddress : tab.title }
+  /// The title, or the address for a tab saved with a blank title.
+  private var name: String { isUntitled ? tab.url.displayAddress : tab.title }
+  private var isUntitled: Bool { tab.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
   var body: some View {
     HStack(spacing: 10) {
@@ -262,7 +263,7 @@ private struct TabRow<Menu: View>: View {
           .accessibilityHidden(true)
         // No priority over the address: a long title and a long address share the row, so
         // neither shrinks to a stub.
-        if !tab.title.isEmpty { Text(tab.title) }
+        if !isUntitled { Text(tab.title) }
         Text(tab.url.displayAddress)
           .font(.subheadline)
           .foregroundStyle(.secondary)
