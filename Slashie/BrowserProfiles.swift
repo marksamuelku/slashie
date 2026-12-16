@@ -128,8 +128,7 @@ enum LocalStateFailure: Equatable {
     }
   }
 
-  /// What Settings › Browsers says about the browser; onboarding shows it too, so it names
-  /// where its rescan button is.
+  /// What Settings › Browsers says about the browser.
   func note(for browser: ChromiumBrowser) -> String {
     switch self {
     case .needsFullDiskAccess:
