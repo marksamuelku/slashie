@@ -136,7 +136,8 @@ The older HTML mockups in `docs/design/mockups/` apply for flows only.
 ## Colors
 
 The app draws with system colours, so it follows light and dark, Increase Contrast, Reduce
-Transparency and the person's accent colour without branching on any of them.
+Transparency and the person's accent colour without branching on any of them. The one exception is
+status text, which branches on light and dark (below).
 
 - Window: the system window background. Nothing paints a background under the toolbar, whose
   own background is hidden. This is what removed the grey bar (`desk-redesign.md`). In light it

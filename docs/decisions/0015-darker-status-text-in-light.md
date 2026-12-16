@@ -2,8 +2,9 @@
 
 - **Date:** 2026-12-17
 - **Status:** accepted
-- **Supersedes:** part of 0014, the consequence that contrast follows the person's settings rather
-  than hand-picked shades
+- **Supersedes:** in 0014, the consequence "Accessibility and dark/light appearance come from the
+  system, so contrast follows the person's settings rather than hand-picked shades", for status
+  text in light appearance.
 
 ## Context
 
@@ -23,8 +24,8 @@ in the shade. `DESIGN.md` lists the shades as app-owned tokens with their contra
 ## Rejected
 
 - **Keep the system colours.** Leaves every warning and error line below AA in light.
-- **Colour status text with the label colour, the symbol alone in colour.** Passes AA, but a line
-  of plain text under a field reads as help, not as a problem.
+- **The darker shade on the whole line, glyph included.** One colour per line and the smallest
+  change, but the maintainer kept status symbols in the system colours.
 - **Colour sets in the asset catalog.** Their dark value would be a fixed hex, so dark appearance
   would stop following the system colour and Increase Contrast.
 
