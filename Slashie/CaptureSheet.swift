@@ -108,7 +108,7 @@ struct CaptureSheet: View {
           ForEach(hub.store.workspaces) { Text(verbatim: $0.name).tag(Optional($0.id)) }
         }
         .labelsHidden()
-        .frame(width: 220)
+        .fixedSize()
         .onChange(of: saveTo) {
           group = nil
           hub.capture?.saveTo = saveTo
@@ -126,7 +126,7 @@ struct CaptureSheet: View {
               }
             }
             .labelsHidden()
-            .frame(width: 220)
+            .fixedSize()
           }
         }
       } else {
