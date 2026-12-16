@@ -21,7 +21,7 @@ Mockup: `docs/design/mockups/launch-groups.html`. This spec also defines the sto
 - "Launch Group" opens only that group's enabled items.
 - Each group's enabled tabs open as one new window of the workspace's browser profile. A
   workspace with three groups that each have tabs opens three browser windows.
-- The inspector's Browser Profile card line "Opens the workspace’s tabs in one new window of this
+- The editor's Browser Profile card line "Opens the workspace’s tabs in one new window of this
   profile." becomes "Opens each launch group’s tabs in one new window of this profile."
 - The groups' tab windows launch one after another. The next group's launch starts once the
   previous group's new window shows in the browser's on-screen window list (which needs no
