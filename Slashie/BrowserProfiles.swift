@@ -128,7 +128,7 @@ enum LocalStateFailure: Equatable {
     }
   }
 
-  /// What Settings › Browser Profiles says about the browser; onboarding shows it too, so it names
+  /// What Settings › Browsers says about the browser; onboarding shows it too, so it names
   /// where its rescan button is.
   func note(for browser: ChromiumBrowser) -> String {
     switch self {
@@ -137,7 +137,7 @@ enum LocalStateFailure: Equatable {
     case .unexpectedFormat:
       "Couldn’t read its profiles: its Local State file isn’t in the expected format."
     case .other(let reason):
-      "Couldn’t read its Local State file: \(reason). Check it in \((browser.localState.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath), then press Rescan Browsers in Settings › Browser Profiles."
+      "Couldn’t read its Local State file: \(reason). Check it in \((browser.localState.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath), then press Rescan Browsers in Settings › Browsers."
     }
   }
 }
