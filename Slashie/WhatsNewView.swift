@@ -22,11 +22,16 @@ struct WhatsNewView: View {
         Button("Continue") { dismissWindow() }
           .buttonStyle(.borderedProminent)
           .keyboardShortcut(.defaultAction)
+          // Escape: an exit command needs focus inside the window, and nothing here takes it.
+          .background {
+            Button("Close") { dismissWindow() }
+              .keyboardShortcut(.cancelAction)
+              .hidden()
+          }
       }
     }
     .padding(20)
     .frame(width: 520)
-    .onExitCommand { dismissWindow() }
     // Recorded when the window opens: a launch that never showed it shows it at the next one.
     .onAppear { settings.lastSeenVersion = WhatsNew.version }
   }
