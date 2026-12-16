@@ -25,6 +25,10 @@ final class AppSettings {
   var onboardingCompleted: Bool {
     didSet { save() }
   }
+  /// The version whose What's New was last shown, or recorded without showing.
+  var lastSeenVersion: String? {
+    didSet { save() }
+  }
 
   @ObservationIgnored private let fileURL: URL
 
@@ -38,6 +42,7 @@ final class AppSettings {
     /// nil when the file has none, or one that can't be decoded; `.some(nil)` once cleared.
     var quickSwitcherHotkey: Hotkey??
     var onboardingCompleted = false
+    var lastSeenVersion: String?
   }
 
   /// `workspaces` are the ones loaded: with no quick switcher hotkey saved, a workspace holding
@@ -54,6 +59,7 @@ final class AppSettings {
     // assignment runs didSet, which saves.
     quickSwitcherHotkey =
       file.quickSwitcherHotkey ?? (takenByWorkspace ? nil : .quickSwitcherDefault)
+    lastSeenVersion = file.lastSeenVersion
     showsActiveWorkspaceInMenuBar = file.showsActiveWorkspaceInMenuBar
     switchBehavior = file.switchBehavior
     onboardingCompleted = file.onboardingCompleted
@@ -85,7 +91,8 @@ final class AppSettings {
           showsActiveWorkspaceInMenuBar: showsActiveWorkspaceInMenuBar,
           switchBehavior: switchBehavior,
           quickSwitcherHotkey: .some(quickSwitcherHotkey),
-          onboardingCompleted: onboardingCompleted)
+          onboardingCompleted: onboardingCompleted,
+          lastSeenVersion: lastSeenVersion)
       )
       .write(to: fileURL, options: .atomic)
     } catch {
@@ -114,5 +121,6 @@ extension AppSettings.File {
     if let completed = try? container.decode(Bool.self, forKey: .onboardingCompleted) {
       onboardingCompleted = completed
     }
+    lastSeenVersion = try? container.decode(String.self, forKey: .lastSeenVersion)
   }
 }

@@ -23,4 +23,5 @@ meaning changes. Alphabetical.
 | Quick switcher | The palette (⌃⌥Space) that finds workspaces, launch groups and commands. | command palette, spotlight |
 | Switch behavior | The "When opening a workspace" setting: keep, hide or quit others. | focus setting |
 | Target display | The display a launch group's windows open on; "Any Display" when none is set. | monitor, screen |
+| What's New | The window that shows a release's notes, once at the first launch after an update and from the app menu. | changelog, release notes window |
 | Workspace | One job's saved environment: items, launch groups, browser profile, layout, hotkey. | job, profile, context |

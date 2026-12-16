@@ -20,6 +20,7 @@ import Testing
     #expect(settings.switchBehavior == .keep)
     #expect(settings.quickSwitcherHotkey == .quickSwitcherDefault)
     #expect(!settings.onboardingCompleted)
+    #expect(settings.lastSeenVersion == nil)
     #expect(!FileManager.default.fileExists(atPath: file.path))
   }
 
@@ -27,16 +28,18 @@ import Testing
     AppSettings(fileURL: file, workspaces: []).switchBehavior = .hide
     AppSettings(fileURL: file, workspaces: []).showsActiveWorkspaceInMenuBar = true
     AppSettings(fileURL: file, workspaces: []).onboardingCompleted = true
+    AppSettings(fileURL: file, workspaces: []).lastSeenVersion = "0.2.0"
 
     let settings = AppSettings(fileURL: file, workspaces: [])
     #expect(settings.showsActiveWorkspaceInMenuBar)
     #expect(settings.switchBehavior == .hide)
     #expect(settings.onboardingCompleted)
+    #expect(settings.lastSeenVersion == "0.2.0")
   }
 
   @Test(arguments: [
     #"{}"#,
-    #"{"showsActiveWorkspaceInMenuBar": "yes", "switchBehavior": "minimize", "quickSwitcherHotkey": 49, "onboardingCompleted": "yes"}"#,
+    #"{"showsActiveWorkspaceInMenuBar": "yes", "switchBehavior": "minimize", "quickSwitcherHotkey": 49, "onboardingCompleted": "yes", "lastSeenVersion": 7}"#,
   ])
   func `a missing key or a bad value takes its default and keeps the file`(text: String) throws {
     try write(text)
@@ -47,6 +50,7 @@ import Testing
     #expect(settings.switchBehavior == .keep)
     #expect(settings.quickSwitcherHotkey == .quickSwitcherDefault)
     #expect(!settings.onboardingCompleted)
+    #expect(settings.lastSeenVersion == nil)
     #expect(try String(contentsOf: file, encoding: .utf8) == text)
   }
 

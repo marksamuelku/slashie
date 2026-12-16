@@ -53,6 +53,18 @@ targets:
         script: |
           cp "$SCRIPT_INPUT_FILE_0" "$SCRIPT_OUTPUT_FILE_0"
           plutil -replace SUEnableAutomaticChecks -bool NO "$SCRIPT_OUTPUT_FILE_0"
+    # The What's New window's notes, empty in a build between releases, which has none. No
+    # declared input: Xcode fails a phase whose input is missing. The output is declared so the
+    # signature covers a changed copy, and an unchanged one isn't rewritten, so the app isn't
+    # re-signed every build.
+    postBuildScripts:
+      - name: Bundle this release's notes
+        basedOnDependencyAnalysis: false
+        outputFiles: [$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/WhatsNew.md]
+        script: |
+          notes="$SRCROOT/docs/releases/v$MARKETING_VERSION.md"
+          [ -f "$notes" ] || notes=/dev/null
+          cmp -s "$notes" "$SCRIPT_OUTPUT_FILE_0" || cp "$notes" "$SCRIPT_OUTPUT_FILE_0"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.marksamuelku.Slashie

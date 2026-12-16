@@ -178,7 +178,7 @@ numbers line up. Section headers are in title case, never uppercase.
 - Editor: content inset `xl`; four setting cards in a row (2 × 2 under 1000 pt), 14 apart;
   launch-group cards two per row at 1000 pt and up, 16 apart.
 - Sheets: New Workspace 520 pt, Capture 640 pt (at most 672). Settings 720 pt wide. Onboarding
-  720 × 540. Menu bar popover 400 pt. Quick switcher 680 pt.
+  720 × 540. Menu bar popover 400 pt. Quick switcher 680 pt. What's New 520 pt.
 - Reach for `NavigationStack`, `LazyVGrid`, `Form` with `.formStyle(.grouped)`, `Toggle`,
   `Picker`, `GroupBox` and the `Settings` scene before building a control. Style them with the
   tokens, not around them.
@@ -234,6 +234,10 @@ own app icon, tabs their favicon.
     counted after an app the open brought forward has covered the hub.
   - When it moves between the hub and the panel, it fades out of one and into the other, with
     the timing it shows with. Under Reduce Motion it switches with no animation.
+- **What's New:** a window, 520 pt wide. A `title2` bold title ("What's new in Slashie
+  <version>"), then the release's notes: each group a `title3` semibold heading, each line a
+  bullet with inline Markdown. Up to 600 pt tall, then the notes scroll. A footer with the
+  prominent "Continue" at the trailing end; Return, Escape and the close button close it.
 - **Permission helper:** shown when Slashie sends the person to System Settings for a
   permission they grant by adding it to a list (Full Disk Access, Accessibility).
   - A borderless panel, 352 pt wide, on the window background, with a 1 px separator border and
