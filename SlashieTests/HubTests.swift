@@ -113,6 +113,20 @@ import Testing
     #expect(hub.nameError == .duplicate)
   }
 
+  @Test(arguments: [("Hooli", "Hooli"), ("", "Initech")])
+  func `closing the window saves or drops the typed name and returns to the grid`(
+    typed: String, saved: String
+  ) throws {
+    hub.edit(try #require(hub.selection))
+    hub.nameDraft = typed
+
+    hub.windowClosed()
+
+    #expect(!hub.isEditing)
+    #expect(hub.selectedWorkspace?.name == saved)
+    #expect(hub.nameError == nil)
+  }
+
   @Test func `deleting the edited workspace returns to the grid`() throws {
     let initech = try #require(hub.selectedWorkspace)
     hub.edit(initech.id)

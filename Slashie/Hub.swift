@@ -383,6 +383,13 @@ final class Hub {
     if selection != nil { isEditing = true }
   }
 
+  /// The hub window closed: it reopens on the grid. A refused typed name is dropped, as there is
+  /// no editor left to correct it in.
+  func windowClosed() {
+    if !commitName() { revertName() }
+    isEditing = false
+  }
+
   /// Back to the grid, with the edited workspace still selected. Does nothing while the name field
   /// holds a refused name, so the typed text and its error stay.
   func showAllWorkspaces() {

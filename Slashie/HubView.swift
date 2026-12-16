@@ -67,7 +67,7 @@ struct HubView: View {
       .onExitCommand(perform: hub.revertName)
       // The window reopens on the grid. Opening on the editor, AppKit would focus the name field
       // with its text selected, where a stray key replaces the name.
-      .onDisappear(perform: hub.showAllWorkspaces)
+      .onDisappear(perform: hub.windowClosed)
   }
 
   @ViewBuilder private var content: some View {

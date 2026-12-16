@@ -75,7 +75,9 @@ struct WorkspaceGrid: View {
         return .handled
       }
       // A duplicate or a new workspace is selected at the end, maybe out of view.
-      .onChange(of: hub.selection) {
+      // Initial too: back from the editor, or reopened, the grid starts at the top, maybe with the
+      // selected tile below the window's edge.
+      .onChange(of: hub.selection, initial: true) {
         if let id = hub.selection { proxy.scrollTo(id) }
       }
     }
@@ -217,23 +219,36 @@ private struct WorkspaceTile: View {
     .frame(minHeight: 36)
   }
 
+  /// At most 5 icons, then "+<n>". Fewer show where the tile has no room for 5 beside Edit and
+  /// Open, so the count is never cut.
   private var appIcons: some View {
+    ViewThatFits(in: .horizontal) {
+      appIcons(showing: 5)
+      appIcons(showing: 4)
+      appIcons(showing: 3)
+      appIcons(showing: 2)
+      appIcons(showing: 1)
+    }
+    .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+    // Past even one icon and its count, Edit and Open keep their width.
+    .clipped()
+  }
+
+  private func appIcons(showing limit: Int) -> some View {
     let apps = workspace.apps
+    let shown = min(limit, apps.count)
     return HStack(spacing: -6) {
-      ForEach(apps.prefix(5), id: \.item.id) { _, app in
+      ForEach(apps.prefix(shown), id: \.item.id) { _, app in
         AppIcon(url: app.url, size: 36)
       }
-      if apps.count > 5 {
-        Text("+\(apps.count - 5)")
+      if apps.count > shown {
+        Text("+\(apps.count - shown)")
           .font(.callout)
-          .fixedSize()
           .foregroundStyle(.secondary)
           .padding(.leading, 12)
       }
     }
-    // Clipped where a narrow tile runs out of room: Edit and Open keep their width.
-    .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
-    .clipped()
+    .fixedSize()
   }
 
   @ViewBuilder private var openButton: some View {
