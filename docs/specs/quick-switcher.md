@@ -13,8 +13,9 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
 - ⌃⌥Space, from any app, shows the quick switcher: a floating panel with a search field, the
   workspaces as tiles, and the launch groups and commands as chips under them.
 - ⌘K in the hub window shows the same panel.
-- Typing filters the results; the arrow keys move the selection; ↵ runs it; ⌘E edits the selected
-  workspace; esc, the hotkey again, or a click outside closes the panel.
+- Typing filters the results; the arrow keys move the selection (←→ move the caret while the
+  field has text); ↵ runs it; ⌘E edits the selected workspace; esc, the hotkey again, or a click
+  outside closes the panel.
 - A workspace result opens the workspace (Open Workspace, with its switch behavior). A launch
   group result opens that group (Launch Group). A command result runs the command.
 - The ⌃⌥Space hotkey is registered with Carbon as the workspace hotkeys are (record 0006), shows
