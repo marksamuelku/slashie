@@ -244,6 +244,27 @@ struct CaptureTests {
     #expect(capture.rows?.map(\.isChecked) == [true, false])
   }
 
+  @MainActor @Test func `an apps scan started while one runs reads nothing`() async {
+    let capture = SessionCapture(savingTo: nil)
+    capture.list([])
+    let (reads, reader) = AsyncStream.makeStream(of: [CapturedApp].self)
+    let first = Task {
+      await capture.scanApps {
+        for await apps in reads { return apps }
+        return []
+      }
+    }
+    while capture.rows != nil { await Task.yield() }
+
+    let second = await capture.scanApps { [Self.captured("Mail")] }
+    reader.yield([Self.captured("Notes")])
+
+    #expect(!second)
+    #expect(await first.value)
+    #expect(capture.rows?.map(\.app.name) == ["Notes"])
+    #expect(await capture.scanApps { [Self.captured("Mail")] })
+  }
+
   @MainActor
   @Test(arguments: [
     // Whether it saves into a workspace, the profile the Tabs section starts on, its checks.
