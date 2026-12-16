@@ -206,18 +206,35 @@ struct QuickSwitcherTests {
         == Self.id(to, in: results))
   }
 
-  @Test(arguments: [
-    (QuickSwitcher.Direction.left, "", true),
-    (.right, "", true),
-    (.left, "acm", false),
-    (.right, "acm", false),
-    (.up, "acm", true),
-    (.down, "acm", true),
-  ])
-  func `←→ move the caret while the query has text, and ↑↓ always move the selection`(
-    direction: QuickSwitcher.Direction, query: String, movesSelection: Bool
+  @Test(
+    arguments: [
+      // An empty field, or one with only spaces (`results` trims them), moves the selection.
+      (QuickSwitcher.Direction.left, "", nil, true),
+      (.right, "", nil, true),
+      (.left, " ", 1..<1, true),
+      // With text, ←→ move the caret, except past an end with nothing selected.
+      (.left, "lab", 1..<1, false),
+      (.right, "lab", 1..<1, false),
+      (.left, "lab", 0..<0, true),
+      (.right, "lab", 3..<3, true),
+      (.left, "lab", 0..<3, false),
+      (.right, "lab", 0..<3, false),
+      (.left, "lab", nil, false),
+      // ↑↓ always move the selection.
+      (.up, "lab", 1..<1, true),
+      (.down, "lab", 1..<1, true),
+    ] as [(QuickSwitcher.Direction, String, Range<Int>?, Bool)])
+  func `←→ move the caret in a query with text, and the selection past its ends`(
+    direction: QuickSwitcher.Direction, query: String, caret: Range<Int>?, movesSelection: Bool
   ) {
-    #expect(QuickSwitcher.arrowMovesSelection(direction, query: query) == movesSelection)
+    let caret = caret.map {
+      query.index(
+        query.startIndex, offsetBy: $0.lowerBound)..<query.index(
+          query.startIndex, offsetBy: $0.upperBound)
+    }
+
+    #expect(
+      QuickSwitcher.arrowMovesSelection(direction, query: query, caret: caret) == movesSelection)
   }
 
   @Test func `↑↓ pass over a chip row with nothing enabled`() {

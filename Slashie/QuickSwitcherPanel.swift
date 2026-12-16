@@ -88,6 +88,8 @@ private struct QuickSwitcherView: View {
 
   @State private var query = ""
   @State private var selection: QuickSwitcher.Row.ID?
+  /// The caret, or the text selected, in the search field.
+  @State private var caret: TextSelection?
   /// Each tile's and chip's frame, for ↑↓ to find the chip rows as they wrap. Held by reference,
   /// so a frame that moves doesn't render the panel again and feed back into the layout.
   @State private var frames = Frames()
@@ -181,7 +183,7 @@ private struct QuickSwitcherView: View {
       Image(systemName: "magnifyingglass")
         .font(.system(size: 18))
         .foregroundStyle(.secondary)
-      TextField("Search workspaces, groups and commands", text: $query)
+      TextField("Search workspaces, groups and commands", text: $query, selection: $caret)
         .textFieldStyle(.plain)
         .font(.system(size: 20))
         .focused($isSearchFocused)
@@ -193,7 +195,11 @@ private struct QuickSwitcherView: View {
             case .upArrow: .up
             default: .down
             }
-          guard QuickSwitcher.arrowMovesSelection(direction, query: query) else { return .ignored }
+          let range: Range<String.Index>? =
+            if case .selection(let range) = caret?.indices { range } else { nil }
+          guard QuickSwitcher.arrowMovesSelection(direction, query: query, caret: range) else {
+            return .ignored
+          }
           selection = QuickSwitcher.move(selection, direction, in: results, frames: frames.byRow)
           keyedPointer = NSEvent.mouseLocation
           return .handled

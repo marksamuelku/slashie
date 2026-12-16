@@ -13,8 +13,8 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
 - ⌃⌥Space, from any app, shows the quick switcher: a floating panel with a search field, the
   workspaces as tiles, and the launch groups and commands as chips under them.
 - ⌘K in the hub window shows the same panel.
-- Typing filters the results; the arrow keys move the selection (←→ move the caret while the
-  field has text); ↵ runs it; ⌘E edits the selected workspace; esc, the hotkey again, or a click
+- Typing filters the results; the arrow keys move the selection (←→ move the caret inside the
+  text); ↵ runs it; ⌘E edits the selected workspace; esc, the hotkey again, or a click
   outside closes the panel.
 - A workspace result opens the workspace (Open Workspace, with its switch behavior). A launch
   group result opens that group (Launch Group). A command result runs the command.
@@ -44,10 +44,11 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
   commands. A group chip reads "<workspace> › <group>" after `display`. A command chip shows its
   symbol, its name and its shortcut.
 - The tiles, the gap under them and the chips stay within 400 pt; past that, the chips scroll.
-- One selection across tiles and chips, with the accent ring. With an empty field, ←→ move within
-  a row (the tiles, or one line of chips as they wrap); with text in the field, they move the caret
-  in the query. ↑↓ always move to the next row, onto the tile or chip nearest across. A disabled
-  tile or chip is dimmed. A disabled tile can still be selected, so Edit and ⌘E reach it; ↵ on it
+- One selection across tiles and chips, with the accent ring. ←→ move within a row (the tiles, or
+  one line of chips as they wrap). With text in the field, they move the caret in the query
+  instead, except ← with the caret at the start and → with the caret at the end, with no text
+  selected. A field with only spaces counts as empty. ↑↓ always move to the next row, onto the
+  tile or chip nearest across. A disabled tile or chip is dimmed. A disabled tile can still be selected, so Edit and ⌘E reach it; ↵ on it
   beeps. Selected, it keeps the accent ring and the selected fill at full
   strength, and only its content stays dimmed. A disabled chip is skipped. Its reason ("Nothing
   turned on to open", "Open a workspace first", "Needs Accessibility") is its tooltip and

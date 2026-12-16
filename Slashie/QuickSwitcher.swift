@@ -156,9 +156,19 @@ enum QuickSwitcher {
   }
 
   /// Whether an arrow key in the search field moves the selection. While the query has text, ←→
-  /// move the caret instead, so a typo can be fixed.
-  static func arrowMovesSelection(_ direction: Direction, query: String) -> Bool {
-    query.isEmpty || direction == .up || direction == .down
+  /// move the caret, so a typo can be fixed, except ← at its start and → at its end with nothing
+  /// selected, so the rest of a row stays in reach. Only spaces count as empty, as `results` trims
+  /// them. A `caret` not known counts as inside the text.
+  static func arrowMovesSelection(
+    _ direction: Direction, query: String, caret: Range<String.Index>?
+  ) -> Bool {
+    if direction == .up || direction == .down || query.trimmingCharacters(in: .whitespaces).isEmpty
+    {
+      return true
+    }
+    guard let caret, caret.isEmpty else { return false }
+    return direction == .left
+      ? caret.lowerBound == query.startIndex : caret.upperBound == query.endIndex
   }
 
   /// The next selectable row from `selection`, over the tiles' row and the chips' rows as they wrap
