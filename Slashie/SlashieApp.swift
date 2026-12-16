@@ -136,7 +136,7 @@ struct SlashieApp: App {
     // Restored, a window reopened from Help would show again at a launch the rule says it shouldn't.
     .restorationBehavior(.disabled)
     Settings {
-      SettingsView(hub: hub)
+      SettingsView(hub: hub, updater: appDelegate.updaterController.updater)
     }
     MenuBarExtra {
       MenuBarPopover(hub: hub)
@@ -161,7 +161,7 @@ struct SlashieApp: App {
   }
 }
 
-private struct CheckForUpdatesButton: View {
+struct CheckForUpdatesButton: View {
   let updater: SPUUpdater
   @State private var canCheckForUpdates = false
 

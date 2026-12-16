@@ -68,6 +68,8 @@ final class Hub {
   var activeWorkspace: Workspace.ID?
   /// What onboarding's Try It ticks; it clears this as Try It shows.
   var reached: Set<Onboarding.Reached> = []
+  /// The Settings tab on screen. It lives here so "Show in Settings" can open Settings on Browsers.
+  var settingsTab = SettingsTab.general
   let hotkeys = GlobalHotkeys()
   /// The one hotkey recorder listening, across the hub and Settings. A combo Slashie registered
   /// reaches the app as a hotkey press, not a key event, so a press goes to it instead of opening
