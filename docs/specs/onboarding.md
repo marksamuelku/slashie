@@ -110,9 +110,10 @@ The maintainer's complaint was "too much text", so the budget is a rule, not a g
   "None", defaulting as `capture-session.md`'s **Defaults** says for a new workspace: the profile
   of the frontmost Chromium window, else None.
 - One row per tab of every window of the picked profile, in window order: favicon, title and
-  checkbox, the URL as the row's tooltip. Until favicons can be read (#260), a `globe` symbol
-  stands in for the favicon. Checked by default, except a tab `capture-session.md` lists dimmed
-  ("Not a web page") or unchecked (a repeated URL).
+  checkbox, the URL as the row's tooltip. A tab with no favicon (no Full Disk Access, a page the
+  profile never visited) shows the `globe` symbol
+  (`docs/decisions/0015-favicons-from-the-browser.md`). Checked by default, except a tab
+  `capture-session.md` lists dimmed ("Not a web page") or unchecked (a repeated URL).
 - "Rescan" reads the tabs again, as on Apps.
 - With no Chromium window open: "No Chrome, Brave or Edge window is open." The notes for a missing
   grant or a failed read are `capture-session.md`'s **Missing grants**, word for word, each shown
