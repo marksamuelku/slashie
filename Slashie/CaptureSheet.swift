@@ -125,7 +125,8 @@ struct CaptureSheet: View {
           ForEach(hub.store.workspaces) { Text(verbatim: $0.name).tag(Optional($0.id)) }
         }
         .labelsHidden()
-        .fixedSize()
+        // As wide as the Name field at most: a pop-up is as wide as its longest name.
+        .frame(maxWidth: 264, alignment: .leading)
         .onChange(of: saveTo) {
           group = nil
           hub.capture?.saveTo = saveTo
@@ -143,7 +144,7 @@ struct CaptureSheet: View {
               }
             }
             .labelsHidden()
-            .fixedSize()
+            .frame(maxWidth: 264, alignment: .leading)
           }
         }
       } else {
