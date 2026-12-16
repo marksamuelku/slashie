@@ -115,7 +115,7 @@ Follows the DESIGN.md format spec:
 https://raw.githubusercontent.com/google-labs-code/design.md/main/docs/spec.md
 Tokens in the frontmatter are the source of truth; prose explains how to apply them.
 Design skills (e.g. impeccable) fill and update this file. Keep the section order.
-Last checked: 2026-12-16
+Last checked: 2026-12-17
 -->
 
 ## Overview
@@ -154,28 +154,6 @@ Transparency and the person's accent colour without branching on any of them.
 - Text meets WCAG AA (4.5:1 for body, 3:1 for 18 px+ or bold 14 px+). White on the accent
   fill is the system's own prominent button: don't recolour it.
 
-### Legacy tokens
-
-Specs written before Desk name the old tokens. Read them as follows. Each restyle ticket removes
-the colour sets and `Tokens.swift` entries it stops using.
-
-| Old token | Now |
-|---|---|
-| `neutral-bg` | window background |
-| `surface-container-low` (sidebar, inspector) | none: no sidebar or inspector; panels use a system material |
-| `surface-container-lowest` (cards, inputs) | `card`; inputs are stock text fields |
-| `surface-container`, `-high`, `-highest` (hover) | the control's own hover |
-| `neutral-text` | label |
-| `on-surface-variant` | secondary label |
-| `outline` | tertiary label |
-| `outline-variant` (borders, dividers) | separator, or `card-border` on a card |
-| `primary`, `primary-container`, `accent` | accent colour |
-| `on-primary` | the prominent button's own text |
-| `secondary-container`, `on-secondary-container` (icon tiles) | `card`, with the symbol in the accent colour |
-| `success` | `systemGreen` |
-| `warning` | `systemOrange` |
-| `error` | `systemRed` |
-
 ## Typography
 
 System text styles (SF Pro) at macOS sizes, with Dynamic Type where SwiftUI offers it. There is
@@ -190,18 +168,6 @@ numbers line up. Section headers are in title case, never uppercase.
 - `headline` / `body`: rows, buttons, fields; the window title is the system's.
 - `callout`: summary lines; editor card headings (semibold).
 - `subheadline`: secondary lines in rows, URLs, the window subtitle.
-
-| Old role | Now |
-|---|---|
-| `headline-lg` | `title`, bold (onboarding); `largeTitle`, bold (the editor's name) |
-| `headline-md` | `title2`, bold |
-| `title-lg` | `title3`, semibold |
-| `title-md` | `headline`, or `body` semibold in a row |
-| `body` | `body` |
-| `body-sm` | `callout` |
-| `label-lg` | the control's own font |
-| `label-sm` (uppercase headers) | `subheadline` semibold, title case |
-| `mono-sm` | `callout` or `subheadline`, with `.monospacedDigit()` for numbers |
 
 ## Layout
 
@@ -224,11 +190,6 @@ flat on the window: a translucent fill and a hairline, white in dark mode and bl
 with no shadow. The selected tile adds a 2.5 pt accent ring, not a shadow.
 
 ## Shapes
-
-Older specs name the old radii: `sm` 4 (checkboxes, small chips) is now the control's own, `md`
-6 is `control`, `lg` 8 (cards, icon tiles) is `card` or `icon-tile`, `xl` 12 (windows, sheets,
-the popover, the permission helper) is the system's own on windows, sheets and popovers, and 12
-on the permission helper.
 
 Radii: `control` 6 (the system's own on buttons and fields), `card` 14 for editor cards,
 `tile` 16 for grid tiles and launch-group cards, `icon-tile` 14 for the 56 pt workspace icon

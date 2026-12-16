@@ -15,12 +15,9 @@ on the design canvas: https://claude.ai/artifact/En4ST6oSkxXL2kEd9vDggz#page-des
 and copy from them; where a mockup and this spec disagree, this spec wins. `DESIGN.md` holds the
 tokens, type styles and components named here.
 
-This spec supersedes the styling lines of the older specs: every token, type role, width and
-colour they name (`neutral-bg`, `surface-container-*`, `outline-variant`, `headline-md`,
-`title-lg`, `label-sm`, `mono-sm` and the rest) reads through `DESIGN.md`'s mapping table until
-the ticket that restyles that surface updates the older spec. Their flows, rules and copy still
-hold: `onboarding.md`, `capture-session.md`, `launch-groups.md`, `layout-restore.md`,
-`switch-behavior.md`, `quick-switcher.md`. The HTML mockups in `docs/design/mockups/` no longer
+This spec supersedes the styling lines of the older specs, which now use `DESIGN.md`'s terms.
+Their flows, rules and copy still hold: `onboarding.md`, `capture-session.md`, `launch-groups.md`,
+`layout-restore.md`, `switch-behavior.md`, `quick-switcher.md`. The HTML mockups in `docs/design/mockups/` no longer
 apply for look; their flows still do.
 
 ## Records
@@ -94,8 +91,8 @@ Made while drawing; the maintainer confirmed them on 2026-12-16.
 
 ## The grey bar
 
-Root cause: `HubView` paints the sidebar with `surface-container-low` and the detail with
-`neutral-bg`, and hides the list's own background. The window toolbar is the system's, so it
+Root cause: `HubView` paints the sidebar and the detail with two greys of the app's own old
+palette, and hides the list's own background. The window toolbar is the system's, so it
 shows the window's own background above both: a third grey that matches neither.
 
 Fix: nothing paints a background under the toolbar. The window keeps the system window
@@ -276,7 +273,7 @@ today's; only the look changes.
     (`title2`, bold) and "Rescan Windows" (`arrow.clockwise`, bordered) on the right.
   - "Save To" and "Name" are right-aligned labels before their controls.
   - Apps and Tabs are grouped boxes, with their header and count ("4 of 5 selected") above each.
-  - Positions are in secondary text with tabular figures, in place of `mono-sm`.
+  - Positions are in secondary text with tabular figures.
   - "Save window positions" is a checkbox under the lists.
   - The footer has "Cancel" and "Create Workspace" or "Update Workspace" (prominent).
 - Opened from the grid with a tile selected, Save To defaults to that workspace, as the spec
@@ -411,8 +408,8 @@ changes:
   or editor) is view state, not saved.
 - "Check for Updates Automatically" is Sparkle's own setting (`SUEnableAutomaticChecks` in the
   app's defaults), not an `AppSettings` field (record 0008).
-- `Tokens.swift` and the colour sets in `Assets.xcassets` follow `DESIGN.md`. Each restyle ticket
-  removes the legacy tokens it stops using; the last one deletes what is left.
+- `Tokens.swift` and the colour sets in `Assets.xcassets` hold only `DESIGN.md`'s app-owned
+  tokens.
 
 ## Edge cases
 

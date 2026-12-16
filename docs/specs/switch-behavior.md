@@ -54,11 +54,11 @@ inspector's "Focus Mode on Launch"). Builds on the stored shape in `launch-group
   Menu Bar", in its own section titled "Switching". General is the first of Settings' three tabs,
   before Browsers and Shortcuts.
 
-### The inspector
+### The editor
 
 - A card titled "When Opening This Workspace", with a pop-up picker: "Default (Keep Open)",
   where the parenthesis names the current global default in short ("Keep Open", "Hide" or
-  "Quit") so the label fits the 288 pt inspector, then a divider, then "Keep Others Open", "Hide
+  "Quit") so the label fits the editor's setting card, then a divider, then "Keep Others Open", "Hide
   Others", "Quit Others".
 - The same Accessibility note as in Settings shows under it when the effective behavior is Hide
   Others or Quit Others and the grant is missing.

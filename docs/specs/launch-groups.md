@@ -38,21 +38,22 @@ Mockup: `docs/design/mockups/launch-groups.html`. This spec also defines the sto
 
 - The Workspace menu has "New Launch Group" for the selected workspace. It works with any number
   of groups, including one.
-- With two or more groups, a secondary "New Group" button sits above the groups, on the right,
-  as in the mockup.
+- With two or more groups, "New Launch Group" (`plus`, borderless) sits on the right of the
+  "Launch Groups" header, as `desk-redesign.md` says.
 - A new group is added at the end, named "Group 2", "Group 3" and so on (the first number no group
   in this workspace uses), with no items and no target display. Its name field is focused.
 - When a workspace goes from one group to two, the first group shows with its name ("Main" unless
   renamed).
 
-### A group section (two or more groups)
+### A group card (two or more groups)
 
-- A header row: the group's name as an editable field (`title-lg`), then its item count in
-  `mono-sm` ("3 items", "1 item", "No items"), then on the right the target display picker and a
-  "Launch Group" secondary button.
-- Under the header, the group's apps as the two-column grid of app cards, then its tabs as rows,
-  as the editor shows them today. Each sub-list keeps its empty-state line.
-- Each group section has its own "Add App" and "Add Tab" chips, which add to that group.
+- A header row: the group's name as an editable field (`title2`, semibold), then its item count
+  in secondary text ("3 items", "1 item", "No items"), then on the right the target display picker
+  and "Launch Group" (`play.fill`, bordered).
+- Under the header, the group's apps as rows in two columns, 48 pt tall, then its tabs as rows.
+  Each sub-list keeps its empty-state line.
+- Each group card has its own "Add App…" and "Add Tab…" (`plus`, borderless), which add to that
+  group.
 - "Launch Group" is disabled, with the tooltip "Turn on an app or tab in this group to open",
   when the group has no enabled item.
 - The group's context menu (on its header) has "Rename", "Move Up", "Move Down" and "Delete
@@ -69,9 +70,9 @@ Mockup: `docs/design/mockups/launch-groups.html`. This spec also defines the sto
 
 ### Moving items between groups
 
-- An app card's and a tab row's context menu has "Move to Group", a submenu listing the other
-  groups by name. The item moves to the end of that group.
-- Dragging an app card or a tab row onto another group's section moves it there. Apps stay with
+- An app row's and a tab row's ⋯ menu, which is also its context menu, has "Move to Group", a
+  submenu listing the other groups by name. The item moves to the end of that group.
+- Dragging an app row or a tab row onto another group's card moves it there. Apps stay with
   apps and tabs with tabs inside a group: an app dropped among tabs lands at the end of that
   group's apps.
 - Reordering inside a group works as it does today.
