@@ -257,8 +257,9 @@ private struct TabRow<Menu: View>: View {
           .foregroundStyle(.secondary)
           .frame(width: 32)
           .accessibilityHidden(true)
+        // No priority over the address: a long title and a long address share the row, so
+        // neither shrinks to a stub.
         Text(tab.title)
-          .layoutPriority(1)
         Text(tab.url.displayAddress)
           .font(.subheadline)
           .foregroundStyle(.secondary)
