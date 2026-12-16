@@ -12,6 +12,9 @@ struct CaptureSheet: View {
   @State private var group: LaunchGroup.ID?
   /// The name last refused, on one line, and why. Its error shows while the field still holds it.
   @State private var refusal: (name: String, error: Workspace.NameError)?
+  /// The scroll view's width and its content's; they differ by the legacy scroll bar showing.
+  @State private var scrollWidth: CGFloat = 0
+  @State private var contentWidth: CGFloat = 0
   @Environment(\.dismiss) private var dismiss
 
   init(hub: Hub, saveTo: Workspace.ID?) {
@@ -72,13 +75,21 @@ struct CaptureSheet: View {
             .toggleStyle(.checkbox)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .onGeometryChange(for: CGFloat.self) {
+          $0.size.width
+        } action: {
+          contentWidth = $0
+        }
       }
-      // A legacy scroll bar (scroll bars shown always, or a mouse) takes its width from the
-      // lists. Moved into the sheet's margin, it leaves them ending where the title row does.
-      .padding(
-        .trailing,
-        NSScroller.preferredScrollerStyle == .legacy
-          ? -NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy) : 0)
+      .onGeometryChange(for: CGFloat.self) {
+        $0.size.width
+      } action: {
+        scrollWidth = $0
+      }
+      // A legacy scroll bar, while one shows, takes its width from the lists. Moved into the
+      // sheet's margin, it leaves them ending where the title row does. Measured rather than read
+      // from the scroll bar setting: with the lists fitting, no scroll bar shows.
+      .padding(.trailing, contentWidth - scrollWidth)
 
       HStack {
         Spacer()
