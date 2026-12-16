@@ -45,15 +45,14 @@ inspector's "Focus Mode on Launch"). Builds on the stored shape in `launch-group
 
 - A row labelled "When opening a workspace", with a pop-up picker: "Keep Others Open", "Hide
   Others", "Quit Others".
-- Under it, the description "Others are the apps and browser profile windows of your other
-  workspaces. Apps a workspace shares are left alone." (`body-sm`, `on-surface-variant`).
+- Under its label, the line "Each workspace can choose its own." (`desk-redesign.md`).
 - With Hide Others or Quit Others picked and no Accessibility grant, a note follows: "Hiding and
   closing browser windows need Accessibility." with a warning symbol and an "Open System
   Settings" button that opens the permission helper for Accessibility. The note goes when the
   grant arrives (checked whenever Slashie becomes active).
 - The row sits in the General tab, under "Launch Slashie at Login" and "Show Active Workspace in
-  Menu Bar", in its own section titled "Switching". Settings has no General tab today: the first
-  ticket that needs it adds it, after Browser Profiles and before Shortcuts, as in the mockup.
+  Menu Bar", in its own section titled "Switching". General is the first of Settings' three tabs,
+  before Browsers and Shortcuts.
 
 ### The inspector
 
