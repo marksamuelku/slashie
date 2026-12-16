@@ -359,8 +359,9 @@ changes:
 - **Launch groups and commands** are chips under the tiles, wrapping. A group chip reads
   "<workspace> › <group>" after `display`. A command chip shows its symbol, its name and its
   shortcut.
-- One selection across tiles and chips, with the accent ring. ←→ move within a row and ↑↓ move
-  between rows. A disabled tile or chip is dimmed. A disabled tile can still be selected, so Edit
+- One selection across tiles and chips, with the accent ring. With an empty field ←→ move within
+  a row; with text in the field they move the caret in the query. ↑↓ always move between rows. A
+  disabled tile or chip is dimmed. A disabled tile can still be selected, so Edit
   and ⌘E reach it, with the accent ring and the selected fill at full strength and only its
   content dimmed; a disabled chip is skipped. Its reason ("Nothing turned on to open", "Open a
   workspace first", "Needs Accessibility") is its tooltip and accessibility hint, in place of a

@@ -43,10 +43,11 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
   commands. A group chip reads "<workspace> › <group>" after `display`. A command chip shows its
   symbol, its name and its shortcut.
 - The tiles, the gap under them and the chips stay within 400 pt; past that, the chips scroll.
-- One selection across tiles and chips, with the accent ring. ←→ move within a row (the tiles, or
-  one line of chips as they wrap) and ↑↓ move to the next row, onto the tile or chip nearest
-  across. A disabled tile or chip is dimmed. A disabled tile can still be selected, so Edit and ⌘E
-  reach it; ↵ on it beeps. Selected, it keeps the accent ring and the selected fill at full
+- One selection across tiles and chips, with the accent ring. With an empty field, ←→ move within
+  a row (the tiles, or one line of chips as they wrap); with text in the field, they move the caret
+  in the query. ↑↓ always move to the next row, onto the tile or chip nearest across. A disabled
+  tile or chip is dimmed. A disabled tile can still be selected, so Edit and ⌘E reach it; ↵ on it
+  beeps. Selected, it keeps the accent ring and the selected fill at full
   strength, and only its content stays dimmed. A disabled chip is skipped. Its reason ("Nothing
   turned on to open", "Open a workspace first", "Needs Accessibility") is its tooltip and
   accessibility hint.

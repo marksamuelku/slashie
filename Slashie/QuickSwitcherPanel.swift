@@ -193,6 +193,7 @@ private struct QuickSwitcherView: View {
             case .upArrow: .up
             default: .down
             }
+          guard QuickSwitcher.arrowMovesSelection(direction, query: query) else { return .ignored }
           selection = QuickSwitcher.move(selection, direction, in: results, frames: frames.byRow)
           keyedPointer = NSEvent.mouseLocation
           return .handled

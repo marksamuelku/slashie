@@ -155,6 +155,12 @@ enum QuickSwitcher {
     (rows.first(where: \.isEnabled) ?? rows.first(where: \.isSelectable))?.id
   }
 
+  /// Whether an arrow key in the search field moves the selection. While the query has text, ←→
+  /// move the caret instead, so a typo can be fixed.
+  static func arrowMovesSelection(_ direction: Direction, query: String) -> Bool {
+    query.isEmpty || direction == .up || direction == .down
+  }
+
   /// The next selectable row from `selection`, over the tiles' row and the chips' rows as they wrap
   /// (`frames`, laid out). ←→ stay in the row; ↑↓ go to the next row with a selectable one, onto
   /// the one nearest across. With none that way the selection stays; a selection no longer listed

@@ -206,6 +206,20 @@ struct QuickSwitcherTests {
         == Self.id(to, in: results))
   }
 
+  @Test(arguments: [
+    (QuickSwitcher.Direction.left, "", true),
+    (.right, "", true),
+    (.left, "acm", false),
+    (.right, "acm", false),
+    (.up, "acm", true),
+    (.down, "acm", true),
+  ])
+  func `←→ move the caret while the query has text, and ↑↓ always move the selection`(
+    direction: QuickSwitcher.Direction, query: String, movesSelection: Bool
+  ) {
+    #expect(QuickSwitcher.arrowMovesSelection(direction, query: query) == movesSelection)
+  }
+
   @Test func `↑↓ pass over a chip row with nothing enabled`() {
     let results = Self.movingResults(isAccessibilityGranted: false)
     var frames = Self.frames(in: results)
