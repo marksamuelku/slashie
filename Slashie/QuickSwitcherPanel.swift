@@ -86,8 +86,11 @@ private struct QuickSwitcherView: View {
 
   @State private var query = ""
   @State private var selection: QuickSwitcher.Row.ID?
-  /// Each tile's and chip's frame, for ↑↓ to find the chip rows as they wrap.
-  @State private var frames: [QuickSwitcher.Row.ID: CGRect] = [:]
+  /// Each tile's and chip's frame, for ↑↓ to find the chip rows as they wrap. Held by reference,
+  /// so a frame that moves doesn't render the panel again and feed back into the layout.
+  @State private var frames = Frames()
+  /// The tiles' row, taller when its scroller shows.
+  @State private var tilesHeight: CGFloat = 168
   /// The pointer when the panel opened or an arrow key last moved the selection. A tile that
   /// shows or scrolls under a still pointer reports a hover, which mustn't take the selection.
   @State private var keyedPointer = NSEvent.mouseLocation
@@ -97,6 +100,12 @@ private struct QuickSwitcherView: View {
   @FocusState private var isSearchFocused: Bool
   @Environment(\.openWindow) private var openWindow
   @Environment(\.openSettings) private var openSettings
+
+  private static let space = "switcher"
+
+  private final class Frames {
+    var byRow: [QuickSwitcher.Row.ID: CGRect] = [:]
+  }
 
   private var results: QuickSwitcher.Results {
     QuickSwitcher.results(
@@ -143,7 +152,7 @@ private struct QuickSwitcherView: View {
             }
             // Many matching groups would push the panel past the bottom of the screen: the results
             // (tiles, the gap and chips) stay within 400 pt.
-            .frame(maxHeight: results.workspaces.isEmpty ? 400 : 400 - 168 - 16)
+            .frame(maxHeight: results.workspaces.isEmpty ? 400 : 400 - tilesHeight - 16)
             .fixedSize(horizontal: false, vertical: true)
             .onChange(of: selection) { proxy.scrollTo(selection) }
           }
@@ -152,6 +161,8 @@ private struct QuickSwitcherView: View {
     }
     .padding(20)
     .frame(width: QuickSwitcherPanel.width, alignment: .leading)
+    // The panel's own space: a window resize doesn't move the frames measured in it.
+    .coordinateSpace(.named(Self.space))
     .background(HUDMaterial())
     .clipShape(.rect(cornerRadius: 26))
     .fixedSize(horizontal: false, vertical: true)
@@ -180,7 +191,7 @@ private struct QuickSwitcherView: View {
             case .upArrow: .up
             default: .down
             }
-          selection = QuickSwitcher.move(selection, direction, in: results, frames: frames)
+          selection = QuickSwitcher.move(selection, direction, in: results, frames: frames.byRow)
           keyedPointer = NSEvent.mouseLocation
           return .handled
         }
@@ -207,6 +218,7 @@ private struct QuickSwitcherView: View {
       }
       .onChange(of: selection) { proxy.scrollTo(selection) }
     }
+    .onGeometryChange(for: CGFloat.self, of: \.size.height) { tilesHeight = $0 }
   }
 
   private func tile(_ row: QuickSwitcher.Row, _ workspace: Workspace) -> some View {
@@ -268,7 +280,9 @@ private struct QuickSwitcherView: View {
     .help(row.disabledReason ?? "")
     .accessibilityHint(row.disabledReason ?? "")
     .accessibilityAddTraits(row.id == selection ? .isSelected : [])
-    .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }) { frames[row.id] = $0 }
+    .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .named(Self.space)) }) {
+      frames.byRow[row.id] = $0
+    }
     .id(row.id)
   }
 
