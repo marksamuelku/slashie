@@ -58,7 +58,8 @@ struct WorkspaceGridTests {
     #expect(chips.folded == folded)
   }
 
-  // 36 pt icons; "+<n>" 13 pt wide ("+1"), 21 pt ("+10"), 6 pt after the last icon.
+  // 36 pt icons; "+<n>" 13 pt wide ("+1"), 21 pt ("+10") or 23 pt ("+44"), 6 pt after the
+  // last icon.
   @Test(arguments: [
     (3, 0.0, 300.0, 3, 6.0),
     (5, 0, 156, 5, 6),
@@ -67,6 +68,8 @@ struct WorkspaceGridTests {
     (6, 13, 170, 5, 8),
     (6, 13, 132, 5, 17),
     (15, 21, 132, 5, 19),
+    (49, 23, 132, 5, 20),
+    (49, 23, 128, 4, 15),
     (6, 13, 110, 4, 18),
     (6, 13, 40, 1, 6),
   ])
