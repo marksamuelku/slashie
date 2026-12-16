@@ -77,8 +77,9 @@ struct IconPicker: View {
           Image(systemName: symbol)
             .frame(width: 32, height: 32)
             .background(
-              symbol == icon ? Color(.secondaryContainer) : .clear, in: .rect(cornerRadius: 6)
+              symbol == icon ? Color(.card) : .clear, in: .rect(cornerRadius: 6)
             )
+            .foregroundStyle(symbol == icon ? Color.accentColor : .primary)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

@@ -24,16 +24,16 @@ struct AppItemSheet: View {
     VStack(alignment: .leading, spacing: 24) {
       HStack(spacing: 12) {
         AppIcon(url: app.url, size: 40)
-        Text(app.name).font(.headlineMd)
+        Text(app.name).font(.title2.bold())
       }
 
       ScrollViewReader { proxy in
         VStack(alignment: .leading, spacing: 8) {
-          Text("Opens With").font(.titleMd)
+          Text("Opens With").font(.headline)
           if app.opens.isEmpty {
             Text("Nothing yet: the app opens on its own.")
-              .font(.bodySm)
-              .foregroundStyle(Color(.onSurfaceVariant))
+              .font(.callout)
+              .foregroundStyle(.secondary)
           } else {
             // Scrolls past about six rows, so a long list can't push Done off the screen.
             ScrollView {
@@ -53,17 +53,17 @@ struct AppItemSheet: View {
                       app.opens.removeAll { $0 == url }
                     }
                     .labelStyle(.iconOnly)
-                    .buttonStyle(IconButtonStyle())
+                    .buttonStyle(.borderless)
                     .help("Remove")
                   }
-                  .font(.bodySm)
+                  .font(.callout)
                   .padding(4)
                   .background(
-                    isSelected ? Color(.surfaceContainerLowest) : .clear, in: .rect(cornerRadius: 6)
+                    isSelected ? Color(.card) : .clear, in: .rect(cornerRadius: 6)
                   )
                   .overlay(
                     RoundedRectangle(cornerRadius: 6)
-                      .strokeBorder(isSelected ? Color(.outlineVariant) : .clear)
+                      .strokeBorder(isSelected ? Color(.cardBorder) : .clear)
                   )
                 }
               }
@@ -83,8 +83,8 @@ struct AppItemSheet: View {
             Label(
               "Enter a web address, like example.com/board.", systemImage: "exclamationmark.circle"
             )
-            .font(.bodySm)
-            .foregroundStyle(Color(.error))
+            .font(.callout)
+            .foregroundStyle(.red)
           }
         }
         // On the section, not the list: the list doesn't exist yet when the first adds create it.
@@ -97,7 +97,7 @@ struct AppItemSheet: View {
       }
 
       VStack(alignment: .leading, spacing: 8) {
-        Text("Note").font(.titleMd)
+        Text("Note").font(.headline)
         // A TextEditor, not a vertical TextField: Return in that field runs Done instead of
         // starting a new line.
         TextEditor(text: $app.note)
@@ -118,10 +118,10 @@ struct AppItemSheet: View {
                 .accessibilityHidden(true)
             }
           }
-          .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 6))
+          .background(Color(nsColor: .textBackgroundColor), in: .rect(cornerRadius: 6))
           .overlay {
             RoundedRectangle(cornerRadius: 6)
-              .strokeBorder(isNoteFocused ? Color.accentColor : Color(.outlineVariant))
+              .strokeBorder(isNoteFocused ? Color.accentColor : Color(nsColor: .separatorColor))
           }
           .accessibilityLabel("Note")
       }
@@ -131,13 +131,12 @@ struct AppItemSheet: View {
         Button("Cancel", role: .cancel) { dismiss() }
           .keyboardShortcut(.cancelAction)
         Button("Done", action: done)
-          .buttonStyle(PrimaryButtonStyle())
+          .buttonStyle(.borderedProminent)
           .keyboardShortcut(.defaultAction)
       }
     }
     .padding(24)
     .frame(width: 520)
-    .background(Color(.neutralBg))
   }
 
   private func done() {

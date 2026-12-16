@@ -103,16 +103,16 @@ final class PermissionHelper: NSObject {
     super.init()
 
     title.font = .systemFont(ofSize: 14, weight: .semibold)
-    title.textColor = NSColor(resource: .neutralText)
+    title.textColor = .labelColor
     subtitle.font = .systemFont(ofSize: 12)
-    subtitle.textColor = NSColor(resource: .onSurfaceVariant)
+    subtitle.textColor = .secondaryLabelColor
     let closeButton = NSHostingView(
       rootView: Button { [unowned self] in
         close()
       } label: {
         Image(systemName: "xmark")
       }
-      .buttonStyle(IconButtonStyle())
+      .buttonStyle(.borderless)
       .help("Close")
       .accessibilityLabel("Close"))
 
@@ -137,8 +137,8 @@ final class PermissionHelper: NSObject {
     let background = NSBox()
     background.boxType = .custom
     background.titlePosition = .noTitle
-    background.fillColor = NSColor(resource: .neutralBg)
-    background.borderColor = NSColor(resource: .outlineVariant)
+    background.fillColor = .windowBackgroundColor
+    background.borderColor = .separatorColor
     background.borderWidth = 1
     background.cornerRadius = 12
     background.contentViewMargins = .zero
@@ -282,10 +282,10 @@ private final class DragTile: NSStackView, NSDraggingSource {
     super.init(frame: .zero)
     let name = NSTextField(labelWithString: AppInfo.name)
     name.font = .systemFont(ofSize: 14, weight: .semibold)
-    name.textColor = NSColor(resource: .neutralText)
+    name.textColor = .labelColor
     let grip = NSImageView(
       image: NSImage(systemSymbolName: "line.3.horizontal", accessibilityDescription: nil)!)
-    grip.contentTintColor = NSColor(resource: .onSurfaceVariant)
+    grip.contentTintColor = .secondaryLabelColor
     icon.widthAnchor.constraint(equalToConstant: 40).isActive = true
     icon.heightAnchor.constraint(equalToConstant: 40).isActive = true
     addView(icon, in: .leading)
@@ -303,10 +303,10 @@ private final class DragTile: NSStackView, NSDraggingSource {
 
   override func draw(_ dirtyRect: NSRect) {
     let border = NSBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), xRadius: 8, yRadius: 8)
-    NSColor(resource: .surfaceContainerLowest).setFill()
+    NSColor(resource: .card).setFill()
     border.fill()
     border.setLineDash([4, 3], count: 2, phase: 0)
-    NSColor(resource: .onSurfaceVariant).setStroke()
+    NSColor.secondaryLabelColor.setStroke()
     border.stroke()
   }
 
