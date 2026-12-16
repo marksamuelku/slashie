@@ -34,6 +34,10 @@ struct WorkspaceGrid: View {
             }
             .id(workspace.id)
           }
+          NewTile(kind: .newWorkspace) { hub.requestNewWorkspace() }
+            .frame(height: 292)
+          NewTile(kind: .capture) { hub.requestCapture(saveTo: hub.selection) }
+            .frame(height: 292)
         }
         .padding(Self.inset)
         // On the grid, not the scroll view: a legacy scroll bar takes its width from the columns.
@@ -92,6 +96,22 @@ struct WorkspaceGrid: View {
   /// minimum wide, the gap between them, inside the inset.
   nonisolated static func columns(fitting width: CGFloat) -> Int {
     max(1, Int((width - 2 * inset + gap) / (minimumColumnWidth + gap)))
+  }
+
+  static let chipSpacing: CGFloat = 6
+
+  /// How many group chips, `widths` wide, fit a row `width` wide, and how many fold into a last
+  /// chip `overflowWidth` wide. None with one group. A first chip too wide for the row folds too,
+  /// so the row is never cut.
+  nonisolated static func chips(
+    widths: [CGFloat], overflowWidth: CGFloat, fitting width: CGFloat
+  ) -> (shown: Int, folded: Int) {
+    guard widths.count > 1 else { return (0, 0) }
+    // The chips before the k-th, each with the gap after it.
+    let lead = widths.reduce(into: [CGFloat(0)]) { $0.append($0.last! + $1 + chipSpacing) }
+    if lead[widths.count] - chipSpacing <= width { return (widths.count, 0) }
+    let shown = lead.indices.dropLast().last { lead[$0] + overflowWidth <= width } ?? 0
+    return (shown, widths.count - shown)
   }
 
   /// "<n> apps · <n> tabs", then the browser and profile ("Google Chrome · Client A", "Safari") or
@@ -173,8 +193,12 @@ private struct WorkspaceTile: View {
         .foregroundStyle(.secondary)
         .lineLimit(1)
         .padding(.top, 2)
+      GroupChips(workspace: workspace, hub: hub)
+        // Reserved with one group too, so names line up along a row of tiles.
+        .frame(height: 22)
+        .padding(.top, 10)
       actions
-        .padding(.top, 14)
+        .padding(.top, 12)
     }
     .padding(20)
     .frame(height: 292)
@@ -270,5 +294,155 @@ private struct WorkspaceTile: View {
     } else {
       button.buttonStyle(.bordered)
     }
+  }
+}
+
+/// A tile's launch-group chips, each launching its group, on one line: those that don't fit fold
+/// into a last "+<n>" chip whose menu lists them.
+private struct GroupChips: View {
+  let workspace: Workspace
+  let hub: Hub
+
+  @State private var widths: [LaunchGroup.ID: CGFloat] = [:]
+  @State private var overflowWidth: CGFloat = 0
+  @State private var rowWidth: CGFloat = 0
+
+  var body: some View {
+    let groups = workspace.groups
+    let measured = groups.compactMap { widths[$0.id] }
+    // Nothing shows until every chip is measured, rather than a row that overflows for a frame.
+    let chips =
+      measured.count == groups.count
+      ? WorkspaceGrid.chips(widths: measured, overflowWidth: overflowWidth, fitting: rowWidth)
+      : (shown: 0, folded: 0)
+    HStack(spacing: WorkspaceGrid.chipSpacing) {
+      ForEach(groups.prefix(chips.shown)) { chip($0) }
+      if chips.folded > 0 {
+        overflow(groups.suffix(chips.folded))
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .onGeometryChange(for: CGFloat.self) {
+      $0.size.width
+    } action: {
+      rowWidth = $0
+    }
+    .background(alignment: .leading) {
+      // Every chip at its own width, and the widest "+<n>", unseen, for the row to fit.
+      HStack {
+        ForEach(groups) { group in
+          chip(group)
+            .fixedSize()
+            .onGeometryChange(for: CGFloat.self) {
+              $0.size.width
+            } action: {
+              widths[group.id] = $0
+            }
+        }
+        overflow(groups[...])
+          .fixedSize()
+          .onGeometryChange(for: CGFloat.self) {
+            $0.size.width
+          } action: {
+            overflowWidth = $0
+          }
+      }
+      .hidden()
+      .accessibilityHidden(true)
+    }
+    .buttonStyle(.bordered)
+    .buttonBorderShape(.capsule)
+    .controlSize(.small)
+  }
+
+  private func chip(_ group: LaunchGroup) -> some View {
+    let canLaunch = group.items.contains(where: \.isEnabled)
+    return Button(group.name, systemImage: "play.fill") { hub.open(workspace, group: group.id) }
+      .imageScale(.small)
+      .disabled(!canLaunch)
+      .help(canLaunch ? "Launch Group" : "Turn on an app or tab in this group to open")
+      .accessibilityLabel(Text(verbatim: "Launch \(group.name)"))
+  }
+
+  private func overflow(_ folded: ArraySlice<LaunchGroup>) -> some View {
+    Menu {
+      ForEach(folded) { group in
+        Button(group.name, systemImage: "play.fill") { hub.open(workspace, group: group.id) }
+          .disabled(!group.items.contains(where: \.isEnabled))
+      }
+    } label: {
+      Text(verbatim: "+\(folded.count)")
+    }
+    .menuIndicator(.hidden)
+    .accessibilityLabel("More Launch Groups")
+  }
+}
+
+/// A dashed tile that starts a workspace: New Workspace or Capture Current Session. It takes no
+/// selection; the empty state shows the Capture tile selected, and ↩ clicks it.
+struct NewTile: View {
+  enum Kind { case newWorkspace, capture }
+
+  let kind: Kind
+  var isSelected = false
+  let action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
+      VStack(spacing: 6) {
+        Image(systemName: kind == .capture ? "camera.viewfinder" : "plus")
+          .font(.system(size: 24, weight: .light))
+          .padding(.bottom, 2)
+        Text(kind == .capture ? "Capture Current Session" : "New Workspace")
+          .font(.title3.weight(.semibold))
+          .foregroundStyle(.primary)
+        Text(kind == .capture ? "Save what’s open now" : "Pick its apps and tabs")
+        Text(verbatim: kind == .capture ? "⌥⌘N" : "⌘N")
+          .font(.subheadline)
+      }
+      .foregroundStyle(.secondary)
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+      .contentShape(.rect(cornerRadius: 16))
+    }
+    .buttonStyle(.plain)
+    .background {
+      if isSelected {
+        RoundedRectangle(cornerRadius: 16).fill(Color(.cardSelected))
+      }
+    }
+    .overlay {
+      if isSelected {
+        RoundedRectangle(cornerRadius: 16).strokeBorder(Color.accentColor, lineWidth: 2.5)
+      } else {
+        RoundedRectangle(cornerRadius: 16)
+          .strokeBorder(
+            Color(nsColor: .separatorColor), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+      }
+    }
+  }
+}
+
+/// The grid with no workspaces: Capture Current Session, shown selected, and New Workspace.
+struct EmptyWorkspaceGrid: View {
+  let hub: Hub
+
+  var body: some View {
+    VStack(spacing: 28) {
+      VStack(spacing: 6) {
+        Text("Make your first workspace")
+          .font(.title.bold())
+        Text("A workspace opens one job’s apps and tabs in one click.")
+          .foregroundStyle(.secondary)
+      }
+      .multilineTextAlignment(.center)
+      HStack(spacing: 18) {
+        NewTile(kind: .capture, isSelected: true) { hub.requestCapture(saveTo: nil) }
+          .keyboardShortcut(.defaultAction)
+          .frame(width: 314, height: 240)
+        NewTile(kind: .newWorkspace) { hub.requestNewWorkspace() }
+          .frame(width: 314, height: 240)
+      }
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
   }
 }
