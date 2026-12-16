@@ -98,7 +98,7 @@ struct WorkspaceGrid: View {
     max(1, Int((width - 2 * inset + gap) / (minimumColumnWidth + gap)))
   }
 
-  static let chipSpacing: CGFloat = 6
+  nonisolated static let chipSpacing: CGFloat = 6
 
   /// How many group chips, `widths` wide, fit a row `width` wide, and how many fold into a last
   /// chip `overflowWidth` wide. None with one group. A first chip too wide for the row folds too,
