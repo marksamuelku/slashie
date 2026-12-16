@@ -292,7 +292,7 @@ struct WorkspaceEditor: View {
     LazyVGrid(
       columns: [GridItem(.adaptive(minimum: 240), spacing: 14, alignment: .top)], spacing: 14
     ) {
-      BrowserProfileCard(browserProfile: $workspace.browserProfile)
+      BrowserProfileCard(browserProfile: $workspace.browserProfile, hub: hub)
       HStack(alignment: .firstTextBaseline) {
         Text("Hotkey").font(.titleMd).foregroundStyle(Color(.neutralText))
         Spacer()

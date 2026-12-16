@@ -12,7 +12,7 @@ docs/decisions/, not here.
 One native macOS app (SwiftUI, with AppKit where SwiftUI falls short), built from `project.yml`
 by XcodeGen. Today it is the hub window, where workspaces are created, edited, saved and opened,
 a Settings window that lists browser profiles and the workspaces using each, turns launch at
-login on and off through `SMAppService` (read from the system, not stored), turns the active workspace's name in the menu bar on and off, sets the "When opening a workspace" default, and sets the hotkeys, a Welcome to Slashie window shown in place of the hub on a first launch, a menu bar item and its popover, a global hotkey per workspace, and the quick switcher. The parts listed as planned don't exist yet; a PR
+login on and off through `SMAppService` (read from the system, not stored), turns the active workspace's name in the menu bar on and off, sets the "When opening a workspace" default, turns Sparkle's automatic update checks on and off (its own setting, not a copy), and sets the hotkeys, a Welcome to Slashie window shown in place of the hub on a first launch, a menu bar item and its popover, a global hotkey per workspace, and the quick switcher. The parts listed as planned don't exist yet; a PR
 that adds one moves it from planned to real.
 
 ## Parts
@@ -28,12 +28,12 @@ that adds one moves it from planned to real.
 | Profile detection | `Slashie/BrowserProfiles.swift` | finding installed Chromium browsers (Chrome, Brave, Edge) and reading their profiles |
 | Global hotkeys | `Slashie/Hotkey.swift`, `Slashie/GlobalHotkeys.swift`, `Slashie/HotkeyRecorder.swift` | a workspace's or the quick switcher's key combo and its defaults, registering every combo with Carbon (`docs/decisions/0006-global-hotkeys-with-carbon.md`), and the recorder the editor and Settings › Shortcuts share |
 | Quick switcher | `Slashie/QuickSwitcher.swift`, `Slashie/QuickSwitcherPanel.swift` | the results for a query and how the selection moves (pure functions), and the floating panel its hotkey or ⌘K in the hub shows: non-activating, so it takes the keys while the app the person was in stays frontmost |
-| Menu bar popover | `Slashie/MenuBarPopover.swift` | the menu bar item, with the active workspace's name when Settings turns it on, and its window: the workspaces, filtered, each with its Open button |
+| Menu bar popover | `Slashie/MenuBarPopover.swift` | the menu bar item, with the active workspace's name when Settings turns it on, and its window: the workspaces as tiles, filtered, each opening its workspace on a click, and "Capture Current Session…" |
 | Window layout | `Slashie/WindowLayout.swift`, `Slashie/WindowLayoutCard.swift` | the connected displays, where a saved window frame goes (a pure placement function), reading and setting apps' front windows through Accessibility, and the editor's Window Layout card |
 | Session capture | `Slashie/Capture.swift`, `Slashie/CaptureTabs.swift`, `Slashie/CaptureSheet.swift` | reading the running apps and their front windows, and each running Chromium browser's tabs by profile: its windows over Apple Events (ScriptingBridge, by process ID) joined to its Accessibility windows, whose titles name the profile (`docs/decisions/0010-chromium-tabs-per-profile-window.md`); which apps and tabs are listed and checked, the join, and how a capture merges into a workspace (pure functions); `SessionCapture`, the scan, checks and picked profile behind a capture, and the new workspace built from them; and the Capture Current Session sheet, which shows a `SessionCapture` and saves it |
 | Switch behavior | `Slashie/SwitchBehavior.swift`, `Slashie/SwitchBehaviorCard.swift` | keep, hide or quit others; which running apps opening a workspace hides or quits, and which browser profile windows it minimizes or closes (pure functions); the editor's "When Opening This Workspace" card and the Accessibility note it shares with Settings |
-| Onboarding | `Slashie/Onboarding.swift`, `Slashie/OnboardingView.swift`, `Slashie/WelcomeAnimation.swift` | whether the welcome window shows at launch, the Full Disk Access row's state and each screen's primary button (pure functions), the window's screens, and the Welcome screen's looping animation |
-| Updates | `Slashie/SlashieApp.swift`, `project.yml` | Sparkle 2's updater, started once launch finishes (except in a test run), the app menu's "Check for Updates…", and the feed URL and public EdDSA key in `Info.plist` |
+| Onboarding | `Slashie/Onboarding.swift`, `Slashie/OnboardingView.swift`, `Slashie/WelcomeAnimation.swift` | whether the welcome window shows at launch, the Full Disk Access row's state, each screen's primary button and Try It's rows (pure functions), the window's screens (Try It ticks from what the hub records reaching: the menu bar popover, the quick switcher, a workspace's hotkey), and the Welcome screen's looping animation |
+| Updates | `Slashie/SlashieApp.swift`, `project.yml` | Sparkle 2's updater, started once launch finishes (except in a test run), the "Check for Updates…" button the app menu and Settings › General share, and the feed URL and public EdDSA key in `Info.plist` |
 | Permission helper | `Slashie/PermissionHelper.swift` | the panel beside System Settings that Slashie is dragged from into a permission's list, and each permission's pane, copy and grant check |
 | Tests | `SlashieTests/` | Swift Testing tests, hosted in the app |
 | Build | `project.yml`, `Makefile` | the Xcode project spec and the one-word commands |
@@ -107,7 +107,7 @@ from the GitHub release. The release workflow writes that cask after each releas
 
 ## Flows
 
-Settings reads browser profiles when its Browser Profiles tab first appears, on "Rescan
+Settings reads browser profiles when its Browsers tab first appears, on "Rescan
 Browsers" and whenever Slashie becomes active again: a browser whose app or `Local State` is
 missing is left out, one whose file macOS refuses asks for Full Disk Access with a button to
 System Settings, one whose file can't be decoded or read otherwise shows a note in its row, and

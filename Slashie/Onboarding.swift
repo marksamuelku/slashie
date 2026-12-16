@@ -18,14 +18,16 @@ enum Onboarding {
     case name
     case apps
     case tabs
+    case tryIt
 
-    var showsBack: Bool { self != .welcome }
+    var showsBack: Bool { self != .welcome && self != .tryIt }
 
     var primaryTitle: String {
       switch self {
       case .welcome: "Get Started"
       case .permissions, .name, .apps: "Continue"
       case .tabs: "Create Workspace"
+      case .tryIt: "Done"
       }
     }
   }
@@ -35,10 +37,40 @@ enum Onboarding {
   ) -> Bool {
     switch step {
     // A job can be tabs only.
-    case .welcome, .permissions, .apps: true
+    case .welcome, .permissions, .apps, .tryIt: true
     case .name: (try? Workspace.validatedName(name, excluding: nil, among: workspaces).get()) != nil
     case .tabs: capture.canSave
     }
+  }
+
+  /// Where Try It's rows tick. Only the hotkey opens the workspace: opening it again from the
+  /// popover or the switcher would add a browser window of tabs that are already open.
+  enum Reached: Hashable {
+    case menuBarPopover
+    case quickSwitcher
+    /// Keyed by workspace, so after Make Another the first workspace's hotkey doesn't tick the
+    /// second's row.
+    case hotkey(Workspace.ID)
+  }
+
+  struct TryItRow {
+    let title: String
+    let reached: Reached
+  }
+
+  /// A hotkey row is left out when there is no hotkey, or when it is in `taken`: another app holds
+  /// the combo, so pressing it would never tick the row.
+  static func tryItRows(
+    for workspace: Workspace, quickSwitcher: Hotkey?, taken: Set<GlobalHotkeys.Owner>
+  ) -> [TryItRow] {
+    var rows = [TryItRow(title: "Click the Slashie icon in the menu bar", reached: .menuBarPopover)]
+    if let hotkey = workspace.hotkey, !taken.contains(.workspace(workspace.id)) {
+      rows.append(TryItRow(title: "Press \(hotkey)", reached: .hotkey(workspace.id)))
+    }
+    if let quickSwitcher, !taken.contains(.quickSwitcher) {
+      rows.append(TryItRow(title: "Press \(quickSwitcher)", reached: .quickSwitcher))
+    }
+    return rows
   }
 
   /// The Full Disk Access row. `Permission.fullDiskAccess.isGranted` can't tell Granted from Not

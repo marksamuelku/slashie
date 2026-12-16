@@ -50,11 +50,11 @@ struct OnboardingTests {
     #expect(Onboarding.FullDiskAccess(browsers) == state)
   }
 
-  @Test func `back shows on every screen but Welcome, and Tabs creates the workspace`() {
-    #expect(Onboarding.Step.allCases.map(\.showsBack) == [false, true, true, true, true])
+  @Test func `back shows on every screen but Welcome and Try It, and Tabs creates the workspace`() {
+    #expect(Onboarding.Step.allCases.map(\.showsBack) == [false, true, true, true, true, false])
     #expect(
       Onboarding.Step.allCases.map(\.primaryTitle) == [
-        "Get Started", "Continue", "Continue", "Continue", "Create Workspace",
+        "Get Started", "Continue", "Continue", "Continue", "Create Workspace", "Done",
       ])
   }
 
@@ -74,8 +74,8 @@ struct OnboardingTests {
   }
 
   @MainActor
-  @Test(arguments: [Onboarding.Step.welcome, .permissions, .apps])
-  func `welcome, permissions and apps always continue`(step: Onboarding.Step) {
+  @Test(arguments: [Onboarding.Step.welcome, .permissions, .apps, .tryIt])
+  func `welcome, permissions, apps and try it always continue`(step: Onboarding.Step) {
     #expect(
       Onboarding.isPrimaryEnabled(
         on: step, name: "", among: [], capture: SessionCapture(savingTo: nil)))
@@ -113,5 +113,29 @@ struct OnboardingTests {
     #expect(
       Onboarding.isPrimaryEnabled(on: .tabs, name: "Client A", among: [], capture: capture)
         == isEnabled)
+  }
+
+  private static let hotkey = Hotkey.defaults[0]
+  private static let switcher = Hotkey.quickSwitcherDefault
+
+  @Test(
+    arguments: [
+      // The workspace's hotkey, the switcher's, which didn't register; the rows after the menu bar's.
+      (hotkey, switcher, [], ["Press \(hotkey)", "Press \(switcher)"]),
+      (nil, switcher, [], ["Press \(switcher)"]),
+      (hotkey, nil, [], ["Press \(hotkey)"]),
+      (hotkey, switcher, [.workspace(workspace.id)], ["Press \(switcher)"]),
+      (hotkey, switcher, [.quickSwitcher], ["Press \(hotkey)"]),
+    ] as [(Hotkey?, Hotkey?, Set<GlobalHotkeys.Owner>, [String])])
+  func `try it leaves out a hotkey row with no hotkey or one that didn't register`(
+    hotkey: Hotkey?, switcher: Hotkey?, taken: Set<GlobalHotkeys.Owner>, rows: [String]
+  ) {
+    var workspace = Self.workspace
+    workspace.hotkey = hotkey
+
+    let titles = Onboarding.tryItRows(for: workspace, quickSwitcher: switcher, taken: taken)
+      .map(\.title)
+
+    #expect(titles == ["Click the Slashie icon in the menu bar"] + rows)
   }
 }

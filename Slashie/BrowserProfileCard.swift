@@ -3,6 +3,9 @@ import SwiftUI
 /// The editor's card for picking the browser profile a workspace opens its tabs in.
 struct BrowserProfileCard: View {
   @Binding var browserProfile: BrowserTarget?
+  let hub: Hub
+
+  @Environment(\.openSettings) private var openSettings
 
   @State private var browsers = ChromiumBrowser.detectInstalled()
 
@@ -41,8 +44,11 @@ struct BrowserProfileCard: View {
             .foregroundStyle(Color(.warning))
           // Only where Settings explains the line: it shows unreadable browsers, nothing else.
           if warning.isExplainedInSettings {
-            SettingsLink { Text("Show in Settings") }
-              .buttonStyle(SecondaryButtonStyle())
+            Button("Show in Settings") {
+              hub.settingsTab = .browsers
+              openSettings()
+            }
+            .buttonStyle(SecondaryButtonStyle())
           }
         }
       }

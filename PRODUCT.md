@@ -49,10 +49,11 @@ or a quick switcher.
 - Onboards new users: what it does, the Accessibility and Full Disk Access permissions (asked up
   front; Automation is asked per browser by macOS on first use), then the first workspace, named
   by the person and made from the apps and tabs open now.
-- Settings: browser profile mapping, launch at login, active workspace in the menu bar,
-  shortcuts, the "When opening a workspace" default. Browser profiles need Full Disk Access:
-  macOS refuses another app's profile files without it, so a refused browser says so and opens
-  System Settings at that permission, with a helper to drag Slashie into its list.
+- Settings: launch at login, active workspace in the menu bar, the "When opening a workspace"
+  default, automatic update checks, browser profile mapping and shortcuts. Browser profiles need
+  Full Disk Access: macOS refuses another app's profile files without it, so a refused browser
+  says so and opens System Settings at that permission, with a helper to drag Slashie into its
+  list.
 - Updates itself in the app (Sparkle 2). Installs with Homebrew from the project's own tap, or
   from the disk image each release ships; until notarization, the disk image needs System Settings
   › Open Anyway on first launch.
