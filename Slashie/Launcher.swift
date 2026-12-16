@@ -84,7 +84,7 @@ struct LaunchPlan {
         else {
           fail(
             items,
-            "Couldn’t check that the \(browser.rawValue) profile still exists. Settings › Browser Profiles says why."
+            "Couldn’t check that the \(browser.rawValue) profile still exists. Settings › Browsers says why."
           )
           continue
         }
