@@ -110,6 +110,7 @@ private struct WorkspaceTile: View {
   let open: () -> Void
 
   @State private var isHovered = false
+  @Environment(\.colorScheme) private var colorScheme
 
   var body: some View {
     let canOpen = workspace.items.contains(where: \.isEnabled)
@@ -122,19 +123,15 @@ private struct WorkspaceTile: View {
     Button(action: open) {
       VStack(alignment: .leading, spacing: 0) {
         HStack(alignment: .top) {
-          HStack(spacing: -4) {
-            ForEach(workspace.apps.prefix(4), id: \.item.id) { AppIcon(url: $0.app.url, size: 24) }
-            if workspace.apps.count > 4 {
-              Text(verbatim: "+\(workspace.apps.count - 4)")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .padding(.leading, 10)
-            }
+          // Beside a long hotkey, the icons give way rather than the key.
+          ViewThatFits(in: .horizontal) {
+            icons(upTo: 4)
+            icons(upTo: 3)
+            icons(upTo: 2)
           }
-          .fixedSize()
           Spacer(minLength: 0)
           if let hotkey = workspace.hotkey {
-            Text(hotkey.description).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+            Text(hotkey.description).font(.subheadline).foregroundStyle(.secondary).fixedSize()
           }
         }
         Spacer(minLength: 0)
@@ -146,10 +143,11 @@ private struct WorkspaceTile: View {
       }
       .padding(12)
       .frame(maxWidth: .infinity, minHeight: 118, maxHeight: 118, alignment: .leading)
-      .background(
-        Color(isActive || (isHovered && canOpen) ? .cardSelected : .card),
-        in: .rect(cornerRadius: 14)
-      )
+      .background {
+        RoundedRectangle(cornerRadius: 14)
+          .fill(Color(isActive || (isHovered && canOpen) ? .cardSelected : .card))
+          .shadow(color: .black.opacity(colorScheme == .light ? 0.08 : 0), radius: 0.5, y: 1)
+      }
       .overlay {
         RoundedRectangle(cornerRadius: 14)
           .strokeBorder(
@@ -164,6 +162,19 @@ private struct WorkspaceTile: View {
     .help(canOpen ? "Open this workspace’s apps and tabs" : "Turn on an app or tab to open")
     .accessibilityLabel(Text(verbatim: "Open \(workspace.name)"))
     .accessibilityValue(line)
+  }
+
+  private func icons(upTo count: Int) -> some View {
+    HStack(spacing: -4) {
+      ForEach(workspace.apps.prefix(count), id: \.item.id) { AppIcon(url: $0.app.url, size: 24) }
+      if workspace.apps.count > count {
+        Text(verbatim: "+\(workspace.apps.count - count)")
+          .font(.callout)
+          .foregroundStyle(.secondary)
+          .padding(.leading, 10)
+      }
+    }
+    .fixedSize()
   }
 }
 

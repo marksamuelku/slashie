@@ -67,8 +67,9 @@ never listed under a guessed profile.
 
 ### Starting a capture
 
-- File › "Capture Current Session…" (⌥⌘N) and the quick switcher's "Capture Current Session"
-  command open the sheet. From the quick switcher, the hub window comes forward first.
+- File › "Capture Current Session…" (⌥⌘N), the quick switcher's "Capture Current Session"
+  command and the menu bar popover's "Capture Current Session…" open the sheet. From the quick
+  switcher and the popover, the hub window comes forward first.
 - The sheet reads the session when it opens. "Rescan Windows" (secondary button with
   `arrow.clockwise`) reads it again and resets every checkbox to its default.
 
