@@ -68,6 +68,13 @@ struct HubView: View {
       // The window reopens on the grid. Opening on the editor, AppKit would focus the name field
       // with its text selected, where a stray key replaces the name.
       .onDisappear(perform: hub.windowClosed)
+      // AppKit focuses the name field when the window opens on the editor (a menu command from a
+      // closed window), with its text selected: a stray key would replace the name, and quitting
+      // saves it. The window isn't key yet when the app opens in the background, so it's found by
+      // the Window scene's id, not as the key window.
+      .onAppear {
+        NSApp.windows.first { $0.identifier?.rawValue == "hub" }?.makeFirstResponder(nil)
+      }
   }
 
   @ViewBuilder private var content: some View {

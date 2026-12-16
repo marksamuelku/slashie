@@ -14,9 +14,10 @@ struct WorkspaceGridTests {
   @Test(arguments: [
     (
       BrowserTarget?.some(.chromium(.chrome, profileDirectory: "Profile 1")),
-      "Google Chrome · Client A"
+      "Chrome · Client A"
     ),
-    (.chromium(.chrome, profileDirectory: "Profile 2"), "Google Chrome · Profile 2"),
+    (.chromium(.chrome, profileDirectory: "Profile 2"), "Chrome · Profile 2"),
+    (.chromium(.edge, profileDirectory: "Default"), "Edge · Default"),
     (.safari, "Safari"),
     (nil, "No browser profile"),
   ])

@@ -71,8 +71,11 @@ struct SlashieApp: App {
           .disabled(isHubWindow != true || hub.isPresenting)
       }
       CommandMenu("Workspace") {
+        // Opens the hub too: with it closed, the editor would wait unseen for it to reopen.
         Button("Edit Workspace") {
-          if let id = hub.selection { hub.edit(id) }
+          guard let id = hub.selection else { return }
+          openWindow(id: "hub")
+          hub.edit(id)
         }
         .keyboardShortcut("e")
         .disabled(!hub.canEditWorkspace)

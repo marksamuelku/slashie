@@ -108,7 +108,14 @@ struct WorkspaceGrid: View {
     case .chromium(let browser, let directory):
       let profiles = browsers.first { $0.browser == browser }.flatMap { try? $0.profiles.get() }
       let name = profiles?.first { $0.directory == directory }?.name ?? directory
-      return "\(counts) · \(browser.rawValue) · \(name)"
+      // Short: the summary is one line, and it ends with the profile name.
+      let browserName =
+        switch browser {
+        case .chrome: "Chrome"
+        case .brave: "Brave"
+        case .edge: "Edge"
+        }
+      return "\(counts) · \(browserName) · \(name)"
     case .safari:
       return "\(counts) · Safari"
     case nil:
