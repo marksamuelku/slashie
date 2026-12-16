@@ -22,10 +22,13 @@ workspace's browser profile, or the capture's picked one), decided by the mainta
   note or button asks for the grant on its account.
 - It reads a copy, made in a temporary folder and removed after: the browser holds its file under
   SQLite's exclusive lock while it runs. A journal beside the file is copied too, so SQLite rolls
-  back a write the browser hadn't finished. Only the copy is opened with SQLite; the browser's own
-  file is never written.
-- A page matches as Chromium stores it, so a page the browser never visited has no favicon. Of
-  the page's bitmaps, the one nearest 32 px is shown at 16 pt.
+  back a write the browser hadn't finished. Chromium keeps this database in rollback-journal
+  mode (`sql::Database` leaves WAL off unless asked, and the favicon database never asks), so
+  there is no `-wal` file to copy. Only the copy is opened with SQLite; the browser's own file is
+  never written.
+- A page matches as Chromium stores it (an empty path as "/", the host in lowercase, no default
+  port), so a page the browser never visited has no favicon. Of the page's bitmaps, the one
+  nearest 32 px is shown at 16 pt.
 - With no favicon (no grant, Safari, no profile, a page never visited) the row shows the `globe`
   symbol.
 

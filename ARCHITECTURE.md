@@ -96,7 +96,8 @@ Tab favicons are read, never written, from the `Favicons` SQLite database in the
 profile a list's tabs open in, under the same grant (`docs/decisions/0015-favicons-from-the-browser.md`).
 The file and any `Favicons-journal` beside it are copied to a temporary folder, since the running
 browser holds the file under an exclusive lock, and the copy is removed after the read. Each tab's
-address is looked up as Chromium stores it (an empty path as "/", the host in lowercase), and the
+address is looked up as Chromium stores it (an empty path as "/", the host in lowercase, no
+default port), and the
 bitmap nearest 32 px is shown at 16 pt. The editor reads it for its workspace's tabs, and the
 capture sheet and onboarding's Tabs screen for the picked profile's, each time the tabs or the
 profile change. A refused, missing or unreadable file gives no favicons, and the rows show the
