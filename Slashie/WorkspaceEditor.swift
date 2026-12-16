@@ -9,6 +9,8 @@ struct WorkspaceEditor: View {
   @FocusState private var isNameFocused: Bool
   @FocusState private var focusedGroup: LaunchGroup.ID?
   @State private var displays = Display.connected()
+  /// The content's width as if no scroll bar showed, which sets how many cards share a row.
+  @State private var width: CGFloat = 0
 
   /// With one group the editor shows no group UI.
   private var isGrouped: Bool { workspace.groups.count > 1 }
@@ -18,7 +20,7 @@ struct WorkspaceEditor: View {
       ScrollView {
         VStack(alignment: .leading, spacing: 20) {
           header
-          CardRows(spacing: 14, columns: Self.settingColumns) {
+          CardRows(spacing: 14, columns: Self.settingColumns(width: width)) {
             BrowserProfileCard(browserProfile: $workspace.browserProfile, hub: hub)
             EditorCard("Hotkey", symbol: "keyboard") {
               HotkeyRecorder(
@@ -34,6 +36,13 @@ struct WorkspaceEditor: View {
           launchGroups
         }
         .padding(24)
+      }
+      // The scroll view's own width, scroll bar included: read inside it, a legacy scroll bar
+      // that shows only for the narrower layout gave two layouts at one window width.
+      .onGeometryChange(for: CGFloat.self) {
+        $0.size.width - 48
+      } action: {
+        width = $0
       }
       // A new group lands at the end, maybe out of view. Scrolling and focusing in the same
       // update as the press that added it does neither: the new card isn't laid out yet.
@@ -130,8 +139,9 @@ struct WorkspaceEditor: View {
             .buttonStyle(.borderless)
         }
       }
-      let groups = workspace.groups.count
-      CardRows(spacing: 16, columns: { Self.groupColumns(groups: groups, width: $0) }) {
+      CardRows(
+        spacing: 16, columns: Self.groupColumns(groups: workspace.groups.count, width: width)
+      ) {
         ForEach(workspace.groups) { group in
           LaunchGroupCard(
             group: group, workspace: $workspace, hub: hub, displays: displays,
@@ -207,11 +217,11 @@ extension View {
   }
 }
 
-/// Cards laid out `columns(width)` to a row, of equal width, each as tall as the tallest in its
+/// Cards laid out `columns` to a row, of equal width, each as tall as the tallest in its
 /// row. A card fills the height it is given only if it is flexible (`maxHeight: .infinity`).
 struct CardRows: Layout {
   let spacing: CGFloat
-  let columns: @Sendable (CGFloat) -> Int
+  let columns: Int
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     let width = proposal.replacingUnspecifiedDimensions().width
@@ -237,14 +247,14 @@ struct CardRows: Layout {
   }
 
   private func cellWidth(_ width: CGFloat) -> CGFloat {
-    let count = CGFloat(columns(width))
+    let count = CGFloat(columns)
     return (width - spacing * (count - 1)) / count
   }
 
   private func rows(width: CGFloat, subviews: Subviews) -> [(
     subviews: Subviews.SubSequence, height: CGFloat
   )] {
-    let count = columns(width)
+    let count = columns
     let cell = ProposedViewSize(width: cellWidth(width), height: nil)
     return stride(from: 0, to: subviews.count, by: count).map { start in
       let row = subviews[start..<min(start + count, subviews.count)]
