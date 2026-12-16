@@ -23,10 +23,10 @@ struct IconPicker: View {
     } label: {
       Image(systemName: icon)
         .font(.system(size: size * 0.45))
-        .foregroundStyle(Color(.primary))
+        .foregroundStyle(.tint)
         .frame(width: size, height: size)
-        .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color(.outlineVariant)))
+        // `icon-tile`: 14 pt on the editor's 56 pt tile.
+        .cardBackground(cornerRadius: size / 4)
     }
     .buttonStyle(.plain)
     .help("Change Icon")

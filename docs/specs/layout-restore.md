@@ -25,39 +25,40 @@ Mockup: `docs/design/mockups/hub.html`, the inspector. Builds on the stored shap
 - Frames are saved two ways: by "Save Window Layout" in the editor, and by capturing into a
   workspace (`capture-session.md`).
 - Without the Accessibility permission, apps and tabs open as they do today, nothing is placed,
-  and the inspector says why.
+  and the Window Layout card says why.
 
 ## What the person sees and does
 
-### The inspector's Window Layout card
+### The editor's Window Layout card
 
-A card under the Browser Profile card, in the inspector's card style:
+The fourth of the editor's setting cards (`desk-redesign.md`), in `DESIGN.md`'s editor card style:
 
-- Title "Window Layout" (`title-md`), then the description "Places each app’s front window where
-  it was saved." (`body-sm`, `on-surface-variant`).
-- A status line in `mono-sm`: "3 of 4 apps have a saved position", or "No saved positions yet"
-  when none has one.
-- "Save Window Layout" (secondary button): reads the front window of each of the workspace's apps
-  that is running and has a window, and saves its frame. Apps that aren't running keep the frame
-  they had, if any. A front window in full screen or minimized is skipped, as opening leaves it
-  alone: its app keeps the frame it had, if any. It is disabled, in the card and the Workspace
-  menu, while it reads the frames.
-- After saving, the status line reads "Saved 3 apps. 1 wasn’t running." for about 3 s, then goes
-  back to the count. "Saved 3 apps." when every app was running. Skipped apps follow, by name:
-  "Saved 2 apps. 1 wasn’t running. Skipped Safari (full screen), Notes (minimized)."
-- "Forget Layout" (secondary button, shown only when an app has a saved frame) removes every saved
-  frame in the workspace after asking: "Forget the window layout of “<workspace>”?", text "Its apps
-  will open wherever they open on their own.", buttons "Forget Layout" and "Cancel".
+- The heading "Window Layout" (`rectangle.split.2x1`).
+- "Save Window Layout" and "Forget Layout", both bordered, side by side where the card is wide
+  enough, else stacked.
+- One line in secondary text: "Places each app’s front window where it was saved." while no app
+  has a saved frame; once one has, the count, "3 of 4 apps have a saved position".
+- "Save Window Layout" reads the front window of each of the workspace's apps that is running and
+  has a window, and saves its frame. Apps that aren't running keep the frame they had, if any. A
+  front window in full screen or minimized is skipped, as opening leaves it alone: its app keeps
+  the frame it had, if any. It is disabled, in the card and the Workspace menu, while it reads the
+  frames.
+- After saving, the line reads "Saved 3 apps. 1 wasn’t running." for about 3 s, then goes back to
+  the count. "Saved 3 apps." when every app was running. Skipped apps follow, by name: "Saved 2
+  apps. 1 wasn’t running. Skipped Safari (full screen), Notes (minimized)."
+- "Forget Layout" is disabled while no app has a saved frame. It removes every saved frame in the
+  workspace after asking: "Forget the window layout of “<workspace>”?", text "Its apps will open
+  wherever they open on their own.", buttons "Forget Layout" and "Cancel".
 - The same two commands are in the Workspace menu: "Save Window Layout" and "Forget Window
   Layout…".
 
 ### Without Accessibility
 
-- The card's status line is replaced by the note "Window layout and hiding need Accessibility.
-  Apps and tabs still open without it." with a warning symbol, and an "Open System Settings"
-  button that opens the permission helper for Accessibility.
+- Under the line, the note "Window layout and hiding need Accessibility. Apps and tabs still open
+  without it." with a warning symbol, and an "Open System Settings" button that opens the
+  permission helper for Accessibility.
 - "Save Window Layout" is disabled, with the tooltip "Needs Accessibility". "Forget Layout" stays
-  enabled.
+  enabled while an app has a saved frame.
 - The card checks the permission again whenever Slashie becomes active, so the note goes once the
   person grants it.
 - Opening a workspace without the permission places nothing and shows no extra message: the card
@@ -192,7 +193,7 @@ Unit tests over pure code, in the test file named for the source file that holds
   named.
 - A full-screen or minimized front window is skipped when saving; any other saves its frame.
 
-QA (no grant on a QA build): the inspector shows the Accessibility note and its button, Save
+QA (no grant on a QA build): the Window Layout card shows the Accessibility note and its button, Save
 Window Layout is disabled, opening a workspace still opens its apps and tabs, Forget Layout asks
 and clears.
 
