@@ -22,7 +22,7 @@ inspector's "Focus Mode on Launch"). Builds on the stored shape in `launch-group
 
 - Settings › General has a "When opening a workspace" picker: Keep Others Open (the default),
   Hide Others, Quit Others.
-- Each workspace's inspector has the same choice with a fourth option, "Default", which is
+- Each workspace's editor has the same choice with a fourth option, "Default", which is
   what every workspace starts with.
 - Opening a whole workspace applies its behavior: its own override, else the global default.
 - "Others" are the apps and browser profile windows of every other workspace, not every running
@@ -37,7 +37,7 @@ inspector's "Focus Mode on Launch"). Builds on the stored shape in `launch-group
 - An installed web app's window is never minimized or closed.
 - Launch Group never hides or quits anything.
 - Without Accessibility, Hide Others hides nothing, and Quit Others quits apps but leaves browser
-  windows open. Settings and the inspector say so.
+  windows open. Settings and the editor say so.
 
 ## What the person sees and does
 
@@ -54,11 +54,11 @@ inspector's "Focus Mode on Launch"). Builds on the stored shape in `launch-group
   Menu Bar", in its own section titled "Switching". General is the first of Settings' three tabs,
   before Browsers and Shortcuts.
 
-### The inspector
+### The editor
 
 - A card titled "When Opening This Workspace", with a pop-up picker: "Default (Keep Open)",
   where the parenthesis names the current global default in short ("Keep Open", "Hide" or
-  "Quit") so the label fits the 288 pt inspector, then a divider, then "Keep Others Open", "Hide
+  "Quit") so the label fits the editor's setting card, then a divider, then "Keep Others Open", "Hide
   Others", "Quit Others".
 - The same Accessibility note as in Settings shows under it when the effective behavior is Hide
   Others or Quit Others and the grant is missing.
@@ -198,7 +198,7 @@ Unit tests over the pure function, one case per rule:
 - The effective behavior is the override, else the default; an unknown stored value decodes as no
   override.
 
-QA (no grant on a QA build): the Settings picker and its Accessibility note, the inspector picker
+QA (no grant on a QA build): the Settings picker and its Accessibility note, the editor's picker
 and its default label, and Hide Others hiding nothing without the grant. QA doesn't run Quit Others:
 it matches apps by bundle identifier across the Mac, so it would also quit the person's own copy.
 

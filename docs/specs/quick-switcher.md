@@ -88,7 +88,7 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
   Workspace menu's Edit Workspace is off then.
 - esc, the hotkey again, or Slashie losing focus closes the panel and runs nothing. The app that
   was frontmost before stays frontmost.
-- While a hotkey recorder listens (inspector or Settings), the quick switcher's hotkey goes to the
+- While a hotkey recorder listens (editor or Settings), the quick switcher's hotkey goes to the
   recorder, as a workspace hotkey does.
 
 ### Settings › Shortcuts

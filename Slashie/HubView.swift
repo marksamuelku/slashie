@@ -181,11 +181,11 @@ struct OpenToastView: View {
     } icon: {
       Image(systemName: toast.failed.isEmpty ? "arrow.up.forward.app" : "exclamationmark.triangle")
     }
-    .font(.bodySm)
-    .foregroundStyle(Color(.neutralBg))
+    .font(.callout)
+    .foregroundStyle(Color(nsColor: .windowBackgroundColor))
     .padding(.horizontal, 16)
     .padding(.vertical, 12)
-    .background(Color(.neutralText), in: .rect(cornerRadius: 6))
+    .background(Color(nsColor: .textColor), in: .rect(cornerRadius: 6))
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(Text(toast.message))
     // As wide as the floating panel's toast at most: the check for a covered hub corner only
@@ -206,24 +206,27 @@ private struct ProblemBanner: View {
   var body: some View {
     HStack(spacing: 12) {
       Image(systemName: "exclamationmark.triangle")
-        .foregroundStyle(Color(.warning))
+        .foregroundStyle(.orange)
       Text(message)
-        .font(.bodySm)
-        .foregroundStyle(Color(.neutralText))
+        .font(.callout)
         .frame(maxWidth: .infinity, alignment: .leading)
       if case .unreadable(let aside?) = problem {
         Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([aside]) }
       }
-      Button("Dismiss", systemImage: "xmark", action: dismiss)
-        .labelStyle(.iconOnly)
-        .buttonStyle(IconButtonStyle())
-        .help("Dismiss")
+      Button(action: dismiss) {
+        Label("Dismiss", systemImage: "xmark")
+          .labelStyle(.iconOnly)
+          .frame(width: 32, height: 32)
+          .contentShape(.rect)
+      }
+      .buttonStyle(.borderless)
+      .help("Dismiss")
     }
     .padding(.horizontal, 16)
     .padding(.vertical, 8)
     // A colour background reaches into the safe area by default, which here is under the toolbar.
-    .background(Color(.surfaceContainerHigh), ignoresSafeAreaEdges: [])
-    .overlay(alignment: .bottom) { Color(.outlineVariant).frame(height: 1) }
+    .background(.bar, ignoresSafeAreaEdges: [])
+    .overlay(alignment: .bottom) { Divider() }
   }
 
   private var message: String {

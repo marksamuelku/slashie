@@ -40,11 +40,11 @@ struct SwitchAccessibilityNote: View {
         "Hiding and closing browser windows need Accessibility.",
         systemImage: "exclamationmark.triangle"
       )
-      .font(.bodySm)
-      .foregroundStyle(Color(.warning))
+      .font(.callout)
+      .foregroundStyle(.orange)
       .fixedSize(horizontal: false, vertical: true)
       Button("Open System Settings") { PermissionHelper.open(.accessibility) }
-        .buttonStyle(SecondaryButtonStyle())
+        .buttonStyle(.bordered)
     }
   }
 }

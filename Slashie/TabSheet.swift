@@ -10,7 +10,7 @@ struct TabSheet: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
-      Text("Add Tab").font(.headlineMd)
+      Text("Add Tab").font(.title2.bold())
       Form {
         TextField("Title", text: $title, prompt: Text("Optional; the site’s address if empty"))
         VStack(alignment: .leading, spacing: 4) {
@@ -21,8 +21,8 @@ struct TabSheet: View {
             Label(
               "Enter a web address, like example.com/board.", systemImage: "exclamationmark.circle"
             )
-            .font(.bodySm)
-            .foregroundStyle(Color(.error))
+            .font(.callout)
+            .foregroundStyle(.red)
           }
         }
       }
@@ -31,13 +31,12 @@ struct TabSheet: View {
         Button("Cancel", role: .cancel) { dismiss() }
           .keyboardShortcut(.cancelAction)
         Button("Add Tab", action: submit)
-          .buttonStyle(PrimaryButtonStyle())
+          .buttonStyle(.borderedProminent)
           .keyboardShortcut(.defaultAction)
       }
     }
     .padding(24)
     .frame(width: 440)
-    .background(Color(.neutralBg))
   }
 
   private func submit() {

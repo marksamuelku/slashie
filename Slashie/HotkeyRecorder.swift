@@ -24,16 +24,15 @@ struct HotkeyRecorder: View {
         // so startRecording ignores it while a monitor is installed. Esc cancels.
         Button(action: startRecording) {
           Text(label)
-            .font(hotkey == nil || monitor != nil ? .bodySm : .monoSm)
-            .foregroundStyle(
-              Color(hotkey == nil && monitor == nil ? .onSurfaceVariant : .neutralText)
-            )
+            .font(.callout)
+            .monospacedDigit()
+            .foregroundStyle(hotkey == nil && monitor == nil ? .secondary : .primary)
             .padding(.horizontal, 12)
             .padding(.vertical, 4)
             .background(Color(nsColor: .textBackgroundColor), in: .rect(cornerRadius: 6))
             .overlay(
               RoundedRectangle(cornerRadius: 6)
-                .strokeBorder(Color(monitor == nil ? .outlineVariant : .primary))
+                .strokeBorder(monitor == nil ? Color(nsColor: .separatorColor) : .accentColor)
             )
         }
         .buttonStyle(.plain)
@@ -49,15 +48,15 @@ struct HotkeyRecorder: View {
           }
           .labelStyle(.iconOnly)
           .buttonStyle(.plain)
-          .foregroundStyle(Color(.onSurfaceVariant))
+          .foregroundStyle(.secondary)
           .help("Clear Hotkey")
           .accessibilityLabel(Text(verbatim: "Clear hotkey for \(name)"))
         }
       }
       if let message = problem ?? (hub.hotkeys.taken.contains(owner) ? takenMessage : nil) {
         Label(message, systemImage: "exclamationmark.triangle")
-          .font(.bodySm)
-          .foregroundStyle(Color(.warning))
+          .font(.callout)
+          .foregroundStyle(.orange)
       }
     }
     .onChange(of: controlActiveState) { if controlActiveState != .key { stopRecording() } }
