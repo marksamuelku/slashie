@@ -522,8 +522,6 @@ private struct TryItStep: View {
   let hub: Hub
   let workspace: Workspace
 
-  @Environment(\.colorScheme) private var colorScheme
-
   var body: some View {
     VStack(spacing: 18) {
       Image(systemName: workspace.icon)
@@ -533,7 +531,6 @@ private struct TryItStep: View {
         .background {
           RoundedRectangle(cornerRadius: 14)
             .fill(Color(.card))
-            .shadow(color: .black.opacity(colorScheme == .light ? 0.08 : 0), radius: 0.5, y: 1)
         }
         .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(Color(.cardBorder)) }
         .padding(.top, 16)

@@ -230,8 +230,6 @@ private struct WorkspaceTile: View {
     .background {
       RoundedRectangle(cornerRadius: 16)
         .fill(Color(isSelected ? .cardSelected : .card))
-        // The 1 pt shadow DESIGN.md gives cards in light; dark's window swallows it.
-        .shadow(color: .black.opacity(0.08), radius: 0.5, y: 1)
     }
     .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color(.cardBorder)))
     .overlay {

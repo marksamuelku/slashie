@@ -30,7 +30,7 @@ struct HotkeyRecorder: View {
             )
             .padding(.horizontal, 12)
             .padding(.vertical, 4)
-            .background(Color(.surfaceContainer), in: .rect(cornerRadius: 6))
+            .background(Color(nsColor: .textBackgroundColor), in: .rect(cornerRadius: 6))
             .overlay(
               RoundedRectangle(cornerRadius: 6)
                 .strokeBorder(Color(monitor == nil ? .outlineVariant : .primary))

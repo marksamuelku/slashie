@@ -209,13 +209,10 @@ struct EditorCard<Content: View>: View {
 }
 
 extension View {
-  /// `DESIGN.md`'s card: the `card` fill and `card-border` hairline, with a 1 pt shadow that only
-  /// shows in light.
+  /// `DESIGN.md`'s card: the `card` fill and `card-border` hairline.
   func cardBackground(cornerRadius: CGFloat) -> some View {
     background {
-      RoundedRectangle(cornerRadius: cornerRadius)
-        .fill(Color(.card))
-        .shadow(color: .black.opacity(0.08), radius: 0.5, y: 1)
+      RoundedRectangle(cornerRadius: cornerRadius).fill(Color(.card))
     }
     .overlay(RoundedRectangle(cornerRadius: cornerRadius).strokeBorder(Color(.cardBorder)))
   }

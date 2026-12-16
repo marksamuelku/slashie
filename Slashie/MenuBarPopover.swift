@@ -111,7 +111,6 @@ private struct WorkspaceTile: View {
   let open: () -> Void
 
   @State private var isHovered = false
-  @Environment(\.colorScheme) private var colorScheme
 
   var body: some View {
     let canOpen = workspace.items.contains(where: \.isEnabled)
@@ -147,7 +146,6 @@ private struct WorkspaceTile: View {
       .background {
         RoundedRectangle(cornerRadius: 14)
           .fill(Color(isActive || (isHovered && canOpen) ? .cardSelected : .card))
-          .shadow(color: .black.opacity(colorScheme == .light ? 0.08 : 0), radius: 0.5, y: 1)
       }
       .overlay {
         RoundedRectangle(cornerRadius: 14)
