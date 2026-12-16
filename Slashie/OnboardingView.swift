@@ -403,6 +403,8 @@ private struct AppsStep: View {
 private struct TabsStep: View {
   let capture: SessionCapture
   let name: String
+  /// The picked profile's, keyed by the tab's address.
+  @State private var favicons: [String: NSImage] = [:]
 
   var body: some View {
     VStack(spacing: 18) {
@@ -470,19 +472,19 @@ private struct TabsStep: View {
 
   private func list(_ tabs: [CapturedTab]) -> some View {
     let listings = TabListing.listings(tabs, savingTo: nil)
+    let request = FaviconRequest(profile: capture.profile, pages: tabs.map(\.address))
     return RowBox {
       ForEach(Array(tabs.enumerated()), id: \.offset) { index, tab in
         if index > 0 { Divider() }
         row(tab, isWebPage: listings[index] != .notWebPage, at: index)
       }
     }
+    .task(id: request) { favicons = await Favicons.images(for: request) }
   }
 
   private func row(_ tab: CapturedTab, isWebPage: Bool, at index: Int) -> some View {
     HStack(spacing: 10) {
-      // Stands in for the favicon until the app can read one (#260).
-      Image(systemName: "globe")
-        .foregroundStyle(.secondary)
+      FaviconImage(image: favicons[tab.address])
         .frame(width: 16)
         .accessibilityHidden(true)
       Text(verbatim: tab.displayTitle).lineLimit(1)

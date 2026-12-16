@@ -15,6 +15,8 @@ struct CaptureSheet: View {
   /// The scroll view's width and its content's; they differ by the legacy scroll bar showing.
   @State private var scrollWidth: CGFloat = 0
   @State private var contentWidth: CGFloat = 0
+  /// The picked profile's, keyed by the tab's address.
+  @State private var favicons: [String: NSImage] = [:]
   @Environment(\.dismiss) private var dismiss
 
   init(hub: Hub, saveTo: Workspace.ID?) {
@@ -252,12 +254,14 @@ struct CaptureSheet: View {
         if let open = session.profiles.first(where: { $0.target == profile }) {
           if let tabs = open.tabs {
             let listings = TabListing.listings(tabs, savingTo: picked)
+            let request = FaviconRequest(profile: profile, pages: tabs.map(\.address))
             list {
               ForEach(Array(zip(tabs, listings).enumerated()), id: \.offset) { index, tab in
                 if index > 0 { Divider() }
                 tabRow(tab.0, listing: tab.1, at: index)
               }
             }
+            .task(id: request) { favicons = await Favicons.images(for: request) }
           } else {
             warning(
               "Slashie isn’t allowed to read \(open.browser.rawValue)’s tabs. Turn it on in System Settings › Privacy & Security › Automation."
@@ -295,9 +299,8 @@ struct CaptureSheet: View {
   private func tabRow(_ tab: CapturedTab, listing: TabListing, at index: Int) -> some View {
     HStack(spacing: 10) {
       HStack(alignment: .firstTextBaseline, spacing: 8) {
-        // No favicon yet (#260): the symbol takes its place, centred in the apps' icon column.
-        Image(systemName: "globe")
-          .foregroundStyle(.secondary)
+        // Centred in the apps' icon column.
+        FaviconImage(image: favicons[tab.address])
           .frame(width: 28)
           .accessibilityHidden(true)
         Text(verbatim: tab.displayTitle)

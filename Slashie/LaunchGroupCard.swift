@@ -7,6 +7,8 @@ struct LaunchGroupCard: View {
   @Binding var workspace: Workspace
   let hub: Hub
   let displays: [Display]
+  /// Keyed by the tab's address.
+  let favicons: [String: NSImage]
   var focusedGroup: FocusState<LaunchGroup.ID?>.Binding
 
   private var isGrouped: Bool { workspace.groups.count > 1 }
@@ -155,7 +157,10 @@ struct LaunchGroupCard: View {
     }
     ForEach(group.tabs, id: \.item.id) { item, tab in
       Divider()
-      TabRow(tab: tab, isEnabled: enabledBinding(item), problem: hub.openFailures[item.id]) {
+      TabRow(
+        tab: tab, favicon: favicons[tab.url.absoluteString], isEnabled: enabledBinding(item),
+        problem: hub.openFailures[item.id]
+      ) {
         itemMenu(item, among: group.tabs.map(\.item.id))
       }
       .draggable(item.id.uuidString)
@@ -243,6 +248,7 @@ private struct AppRow<Menu: View>: View {
 /// One tab in a group card, on its own line under the apps.
 private struct TabRow<Menu: View>: View {
   let tab: TabItem
+  let favicon: NSImage?
   @Binding var isEnabled: Bool
   let problem: String?
   @ViewBuilder let menu: Menu
@@ -255,10 +261,9 @@ private struct TabRow<Menu: View>: View {
     HStack(spacing: 10) {
       ItemCheckbox(name: name, isEnabled: $isEnabled)
       HStack(alignment: .firstTextBaseline, spacing: 8) {
-        // No favicon yet (#260): the symbol takes its place, centred in the apps' icon column.
-        Image(systemName: "globe")
+        // Centred in the apps' icon column.
+        FaviconImage(image: favicon)
           .font(.system(size: 14))
-          .foregroundStyle(.secondary)
           .frame(width: 32)
           .accessibilityHidden(true)
         // No priority over the address: a long title and a long address share the row, so
