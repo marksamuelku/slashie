@@ -95,7 +95,7 @@ struct LauncherTests {
 
   @Test(
     arguments: [
-      (nil, "Choose a browser profile in the inspector to open tabs."),
+      (nil, "Choose a browser profile in the workspace’s editor to open tabs."),
       (.chromium(.edge, profileDirectory: "Default"), "Microsoft Edge isn’t installed."),
       (
         .chromium(.chrome, profileDirectory: "Profile 9"),

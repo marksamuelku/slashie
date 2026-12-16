@@ -11,8 +11,12 @@ final class Hub {
     didSet {
       nameDraft = selectedWorkspace?.name ?? ""
       refusedName = nil
+      if selection == nil { isEditing = false }
     }
   }
+  /// The window shows the selected workspace's editor in place of the grid. Not saved: the window
+  /// opens on the grid at each launch.
+  private(set) var isEditing = false
   /// The selected workspace's name as typed in the editor. It lives here, not in the editor, so
   /// every action that reads the workspace (duplicate, selecting another) saves it first.
   var nameDraft: String
@@ -31,24 +35,30 @@ final class Hub {
   /// The capture sheet is up; nil while it is closed.
   var capture: CaptureRequest?
   /// The group the tab sheet adds to; nil while the sheet is closed.
-  var addingTabTo: LaunchGroup.ID?
+  var addingTabTo: LaunchGroup.ID? {
+    didSet { if addingTabTo != nil { showEditor() } }
+  }
   var editingApp: Item?
   var pendingDeletion: Workspace?
   /// The group "Delete Group…" asks about.
-  var pendingGroupDeletion: LaunchGroup?
+  var pendingGroupDeletion: LaunchGroup? {
+    didSet { if pendingGroupDeletion != nil { showEditor() } }
+  }
   /// The group name being typed in the editor. It lives here, like `nameDraft`, so selecting
   /// another workspace or quitting saves it; until then, menus and dialogs show the saved name.
   var groupNameDraft: (group: LaunchGroup.ID, name: String)?
   /// The group whose name field the editor focuses next: a new group's, or one picked to rename
   /// from a menu.
-  var groupNameToFocus: LaunchGroup.ID?
+  var groupNameToFocus: LaunchGroup.ID? {
+    didSet { if groupNameToFocus != nil { showEditor() } }
+  }
   /// The workspace whose window layout waits on the Forget confirmation.
   var pendingLayoutForget: Workspace?
   /// The last Save Window Layout, which the Window Layout card reports for about 3 s.
   var layoutSave: LayoutSave?
   /// The workspaces whose Save Window Layout is still reading frames.
   var savingLayouts: Set<Workspace.ID> = []
-  /// Read again whenever Slashie becomes active, so the inspector's note goes once the person
+  /// Read again whenever Slashie becomes active, so the editor's note goes once the person
   /// grants it.
   var isAccessibilityGranted = Permission.accessibility.isGranted
   /// Why each item didn't open, from the last open that included it.
@@ -172,6 +182,12 @@ final class Hub {
 
   /// The menu bar's commands on the selected workspace can run.
   var canEditSelection: Bool { selection != nil && !isPresenting }
+
+  /// Workspace › Edit Workspace: on the grid, with a tile selected.
+  var canEditWorkspace: Bool { canEditSelection && !isEditing }
+
+  /// Workspace › Show All Workspaces: in the editor.
+  var canShowAllWorkspaces: Bool { isEditing && !isPresenting }
 
   init(
     store: WorkspaceStore, settings: AppSettings,
@@ -362,6 +378,35 @@ final class Hub {
     return true
   }
 
+  /// Shows the editor for `id`, selecting it. Does nothing while the name field holds a refused
+  /// name, unless `id` is the workspace already selected. Returns false when it did nothing.
+  @discardableResult func edit(_ id: Workspace.ID) -> Bool {
+    guard selection == id || select(id) else { return false }
+    isEditing = true
+    return true
+  }
+
+  /// The tab sheet, the group delete dialog and the group name fields are the editor's: asked for
+  /// from the Workspace menu on the grid, they bring the editor up. Shown on the grid, nothing
+  /// would present them, and the sheet left pending would disable every menu command.
+  private func showEditor() {
+    if selection != nil { isEditing = true }
+  }
+
+  /// The hub window closed: it reopens on the grid. A refused typed name is dropped, as there is
+  /// no editor left to correct it in.
+  func windowClosed() {
+    if !commitName() { revertName() }
+    isEditing = false
+  }
+
+  /// Back to the grid, with the edited workspace still selected. Does nothing while the name field
+  /// holds a refused name, so the typed text and its error stay.
+  func showAllWorkspaces() {
+    guard commitName() else { return }
+    isEditing = false
+  }
+
   /// Opens every group of `workspace`, or only `group` ("Launch Group"), which never hides or
   /// quits anything.
   func open(_ workspace: Workspace, group: LaunchGroup.ID? = nil) {
@@ -544,11 +589,14 @@ final class Hub {
     store.workspaces[index] = updated
   }
 
-  /// Selects the workspace `offset` rows away in the sidebar; past either end the selection stays.
+  /// Selects the workspace `offset` tiles away in the grid, or the first with none selected; past
+  /// either end the selection stays.
   func moveSelection(by offset: Int) {
-    guard let index = store.workspaces.firstIndex(where: { $0.id == selection }),
-      store.workspaces.indices.contains(index + offset)
-    else { return }
+    guard let index = store.workspaces.firstIndex(where: { $0.id == selection }) else {
+      if let first = store.workspaces.first { select(first.id) }
+      return
+    }
+    guard store.workspaces.indices.contains(index + offset) else { return }
     select(store.workspaces[index + offset].id)
   }
 

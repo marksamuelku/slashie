@@ -69,7 +69,7 @@ struct LaunchPlan {
       let urls = tabs.map(\.tab.url)
       switch browserProfile {
       case nil:
-        fail(items, "Choose a browser profile in the inspector to open tabs.")
+        fail(items, "Choose a browser profile in the workspace’s editor to open tabs.")
       case .safari:
         self.tabs.append(.safari(urls: urls, items: items, display: group.display))
       case .chromium(let browser, let directory):
@@ -112,7 +112,7 @@ extension LaunchPlan {
   /// Starts the apps at once and the tab windows one after another, and returns. `failed` gets
   /// each item that doesn't open: the planned failures right away, the rest as macOS reports them.
   /// A group's tabs window goes to its target display. Without Accessibility no window is placed,
-  /// and nothing says so here: the inspector does.
+  /// and nothing says so here: the editor does.
   @MainActor func run(failed: @escaping @MainActor (Item.ID, String) -> Void) {
     for (item, message) in failures { failed(item, message) }
     let displays = Display.connected()

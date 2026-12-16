@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The inspector's card for what opening this workspace does to the others.
+/// The editor's card for what opening this workspace does to the others.
 struct SwitchBehaviorCard: View {
   @Binding var switchBehavior: SwitchBehavior?
   let hub: Hub

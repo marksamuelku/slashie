@@ -43,6 +43,7 @@ struct SlashieApp: App {
         }
         .focusedSceneValue(\.isHubWindow, true)
     }
+    .defaultSize(width: 1280, height: 800)
     .defaultLaunchBehavior(showsOnboarding ? .suppressed : .automatic)
     .commands {
       CommandGroup(after: .appInfo) {
@@ -70,6 +71,18 @@ struct SlashieApp: App {
           .disabled(isHubWindow != true || hub.isPresenting)
       }
       CommandMenu("Workspace") {
+        // Opens the hub too: with it closed, the editor would wait unseen for it to reopen.
+        Button("Edit Workspace") {
+          guard let id = hub.selection else { return }
+          openWindow(id: "hub")
+          hub.edit(id)
+        }
+        .keyboardShortcut("e")
+        .disabled(!hub.canEditWorkspace)
+        Button("Show All Workspaces", action: hub.showAllWorkspaces)
+          .keyboardShortcut("[")
+          .disabled(!hub.canShowAllWorkspaces)
+        Divider()
         Button("Open Workspace") {
           if let workspace = hub.selectedWorkspace { hub.open(workspace) }
         }

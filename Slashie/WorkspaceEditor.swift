@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The hub's content pane for one workspace.
+/// The hub's editor for one workspace, which replaces the grid in the window.
 struct WorkspaceEditor: View {
   @Binding var workspace: Workspace
   @Bindable var hub: Hub
@@ -27,6 +27,11 @@ struct WorkspaceEditor: View {
       }
       ScrollViewReader { proxy in
         List {
+          // In the list, so they scroll with the groups: above it, they leave the groups no room
+          // in a short window.
+          settingCards
+            .listRowSeparator(.hidden)
+            .padding(.bottom, 8)
           ForEach(workspace.groups) { group in
             groupSections(group)
           }
@@ -43,6 +48,10 @@ struct WorkspaceEditor: View {
           Task {
             proxy.scrollTo(id, anchor: .top)
             focusedGroup = id
+            // Asked for from the grid, the editor is still being pushed in, and the List drops a
+            // scroll made during the push: the focused field stayed off-screen.
+            try? await Task.sleep(for: .seconds(0.3))
+            proxy.scrollTo(id, anchor: .top)
           }
         }
       }
@@ -276,6 +285,25 @@ struct WorkspaceEditor: View {
             workspace.items.contains(where: \.isEnabled)
               ? "Open this workspace’s apps and tabs (⌘O)" : "Turn on an app or tab to open")
       }
+    }
+  }
+
+  private var settingCards: some View {
+    LazyVGrid(
+      columns: [GridItem(.adaptive(minimum: 240), spacing: 14, alignment: .top)], spacing: 14
+    ) {
+      BrowserProfileCard(browserProfile: $workspace.browserProfile, hub: hub)
+      HStack(alignment: .firstTextBaseline) {
+        Text("Hotkey").font(.titleMd).foregroundStyle(Color(.neutralText))
+        Spacer()
+        HotkeyRecorder(
+          owner: .workspace(workspace.id), name: workspace.name, hotkey: workspace.hotkey, hub: hub)
+      }
+      .padding(12)
+      .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 6))
+      .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(.outlineVariant)))
+      SwitchBehaviorCard(switchBehavior: $workspace.switchBehavior, hub: hub)
+      WindowLayoutCard(workspace: workspace, hub: hub)
     }
   }
 
