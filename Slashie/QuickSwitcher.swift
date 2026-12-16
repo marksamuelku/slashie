@@ -150,15 +150,15 @@ enum QuickSwitcher {
     return best
   }
 
-  /// The first selectable row, or none.
+  /// The first enabled row, else the first dimmed tile, or none.
   static func firstSelection(in rows: [Row]) -> Row.ID? {
-    rows.first(where: \.isSelectable)?.id
+    (rows.first(where: \.isEnabled) ?? rows.first(where: \.isSelectable))?.id
   }
 
   /// The next selectable row from `selection`, over the tiles' row and the chips' rows as they wrap
   /// (`frames`, laid out). ←→ stay in the row; ↑↓ go to the next row with a selectable one, onto
   /// the one nearest across. With none that way the selection stays; a selection no longer listed
-  /// goes to the first selectable row.
+  /// goes to the first selection.
   static func move(
     _ selection: Row.ID?, _ direction: Direction, in results: Results,
     frames: [Row.ID: CGRect]

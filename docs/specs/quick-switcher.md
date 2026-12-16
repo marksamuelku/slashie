@@ -32,7 +32,8 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
 - The search row on top: the `magnifyingglass` symbol, the field (20 pt text) with the
   placeholder "Search workspaces, groups and commands", and on the right the hint "↩ Open · ⌘E
   Edit · esc Close". The panel has no footer and no section headers.
-- Opening it again shows an empty field and selects the first result, a disabled tile included.
+- Opening it again shows an empty field and selects the first result that can run; with none, the
+  first disabled tile.
 
 ### Tiles and chips
 

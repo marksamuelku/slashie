@@ -242,9 +242,13 @@ struct QuickSwitcherTests {
     #expect(QuickSwitcher.workspaceToEdit(nil, in: results) == nil)
   }
 
-  @Test func `the first selection is the first tile or enabled chip, or none`() {
+  @Test func `the first selection is the first enabled row, else the first dimmed tile, or none`() {
     let acme = Self.workspace("Acme", enabled: false)
+    let globex = Self.workspace("Globex")
 
+    #expect(
+      QuickSwitcher.firstSelection(in: Self.results("", [acme, globex]).rows)
+        == .workspace(globex.id))
     #expect(
       QuickSwitcher.firstSelection(in: Self.results("acme", [acme]).rows) == .workspace(acme.id))
     let focusMode = QuickSwitcher.results(
