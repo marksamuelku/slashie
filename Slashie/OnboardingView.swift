@@ -372,11 +372,7 @@ private struct AppsStep: View {
 
   /// The running apps at their default checks, then the added ones not running now, checked.
   private func scan() async {
-    let capture = capture
-    guard await capture.scanApps(reading: CapturedApp.readSession),
-      // Help › Welcome to Slashie can start the window over meanwhile, with a list of its own.
-      capture === entries.capture
-    else { return }
+    guard await capture.scanApps(reading: CapturedApp.readSession) else { return }
     list(entries.addedApps)
   }
 
