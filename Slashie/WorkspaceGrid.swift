@@ -374,7 +374,7 @@ private struct GroupChips: View {
       Text(verbatim: "+\(folded.count)")
     }
     .menuIndicator(.hidden)
-    .accessibilityLabel("More Launch Groups")
+    .accessibilityLabel("^[\(folded.count) more launch group](inflect: true)")
   }
 }
 
