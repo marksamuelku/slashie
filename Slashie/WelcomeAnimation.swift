@@ -134,7 +134,6 @@ struct WelcomeAnimation: View {
       }
     }
 
-    /// Generic glyph tiles: the Hard limits rule out real apps' icons.
     var apps: [(symbol: String, color: Color)] {
       switch self {
       case .a: [("envelope", .blue), ("calendar", .red), ("message", .purple)]
