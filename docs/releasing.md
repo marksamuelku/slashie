@@ -2,12 +2,13 @@
 
 A pushed tag `v<version>` runs `.github/workflows/release.yml`. It builds the app, signs it with
 the stable certificate, checks it against `.github/release-requirement.txt`, and publishes a
-GitHub release holding `Slashie-<version>.zip`, `Slashie-<version>.dmg` and `appcast.xml`. Every
-copy of the app reads the appcast of the latest release
-(`docs/decisions/0011-appcast-on-github-releases.md`). Last, it writes `Casks/slashie.rb` in
-`marksamuelku/homebrew-tap` for that release. The zip is what the cask and the appcast point at;
-the disk image is for a manual install, built with dmgbuild from `docs/design/dmg/`
-(`docs/decisions/0013-disk-image-with-dmgbuild.md`).
+GitHub release holding `Slashie-<version>.zip`, `Slashie-<version>.dmg` and `appcast.xml`. The
+release body is `docs/releases/v<version>.md`, and the appcast item embeds the same file, so
+Sparkle's update window shows what changed before someone installs. Every copy of the app reads
+the appcast of the latest release (`docs/decisions/0011-appcast-on-github-releases.md`). Last, it
+writes `Casks/slashie.rb` in `marksamuelku/homebrew-tap` for that release. The zip is what the
+cask and the appcast point at; the disk image is for a manual install, built with dmgbuild from
+`docs/design/dmg/` (`docs/decisions/0013-disk-image-with-dmgbuild.md`).
 
 The tap's cask is `.github/slashie.rb` with the release's `version` and the zip's `sha256` filled
 in, rewritten whole on every release: change the cask in this repository, never in the tap, where
@@ -15,14 +16,17 @@ the next release overwrites a hand edit.
 
 ## Cut a release
 
-Tag a commit on an up-to-date `main` and push the tag:
+1. Write the release notes in `docs/releases/v<version>.md` (`docs/releases/v0.2.0.md` for
+   `v0.2.0`), in the format below, and merge them to `main`. A tag without that file, or with an
+   empty one, fails the run before the build.
+2. Tag a commit on an up-to-date `main` that holds the notes, and push the tag:
 
-```sh
-git switch main && git pull
-git tag v0.2.0
-git push origin v0.2.0
-gh run watch
-```
+   ```sh
+   git switch main && git pull
+   git tag v0.2.0
+   git push origin v0.2.0
+   gh run watch
+   ```
 
 - Only a plain `vMAJOR.MINOR.PATCH` tag releases. The tag without its `v` is both the version
   and the build number: `v1.0.11` gives `1.0.11 (1.0.11)`
@@ -30,7 +34,8 @@ gh run watch
   `v1.0.11-rc.1`, fails the run before it builds anything.
 - Each release needs a higher version than the last, or Sparkle never offers it.
 - A run that fails before "Publish" publishes nothing. Fix the cause, then move the tag:
-  `git push --delete origin v0.2.0 && git tag -d v0.2.0`, and tag again.
+  `git push --delete origin v0.2.0 && git tag -d v0.2.0`, and tag again. For missing notes, the
+  new tag goes on the commit that adds them.
 - A run that fails at "Update the Homebrew cask" has already published the release, but the tap
   still names the previous one, and a rerun stops at "Publish". Fix the cause (an expired
   `HOMEBREW_TAP_TOKEN`, most likely), then take the release back and tag the released commit
@@ -43,6 +48,24 @@ gh run watch
   That holds only for the newest release: the tap's last commit is the newest release's cask, so
   reverting it to take back an older release puts the tap on the wrong version. To take back an
   older release, delete it and leave the tap alone; the tap already names a newer one.
+
+### Release notes
+
+People read the notes in Sparkle's update window and on the GitHub release page, so write them
+for someone who uses Slashie, not for the code:
+
+```md
+### Workspaces
+- **Faster opening:** apps open in parallel, so a large workspace opens in about half the time.
+
+### Settings
+- **Update checks:** choose how often Slashie looks for updates.
+```
+
+- No `#` title: GitHub and Sparkle each show their own.
+- `###` groups, each holding `- ` bullets. Inline Markdown only: bold, code, links.
+- User-facing wording. No PR numbers, issue numbers, code symbols or file paths. No real names
+  (`PRODUCT.md`'s Hard limits).
 
 ## Secrets
 
