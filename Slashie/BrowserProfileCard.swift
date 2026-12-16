@@ -36,7 +36,7 @@ struct BrowserProfileCard: View {
       if let warning {
         Label(warning.message, systemImage: "exclamationmark.triangle")
           .font(.callout)
-          .foregroundStyle(.orange)
+          .labelStyle(.warning)
         // Only where Settings explains the line: it shows unreadable browsers, nothing else.
         if warning.isExplainedInSettings {
           Button("Show in Settings") {

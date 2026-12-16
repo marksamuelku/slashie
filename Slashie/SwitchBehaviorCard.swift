@@ -41,7 +41,7 @@ struct SwitchAccessibilityNote: View {
         systemImage: "exclamationmark.triangle"
       )
       .font(.callout)
-      .foregroundStyle(.orange)
+      .labelStyle(.warning)
       .fixedSize(horizontal: false, vertical: true)
       Button("Open System Settings") { PermissionHelper.open(.accessibility) }
         .buttonStyle(.bordered)

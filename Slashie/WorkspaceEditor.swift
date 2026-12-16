@@ -115,7 +115,7 @@ struct WorkspaceEditor: View {
         if let nameError = hub.nameError {
           Label(nameError.message, systemImage: "exclamationmark.circle")
             .font(.callout)
-            .foregroundStyle(.red)
+            .labelStyle(.error)
         } else if hub.activeWorkspace == workspace.id {
           HStack(spacing: 6) {
             Circle().fill(.green).frame(width: 7, height: 7)

@@ -34,7 +34,7 @@ struct NewWorkspaceSheet: View {
           if let refusal, refusal.name == name {
             Label(refusal.error.message, systemImage: "exclamationmark.circle")
               .font(.callout)
-              .foregroundStyle(.red)
+              .labelStyle(.error)
           }
         }
       }
