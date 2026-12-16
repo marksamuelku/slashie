@@ -265,6 +265,30 @@ struct CaptureTests {
     #expect(await capture.scanApps { [Self.captured("Mail")] })
   }
 
+  @MainActor @Test func `a tabs scan started while one runs reads nothing`() async {
+    let capture = SessionCapture(savingTo: nil)
+    capture.list(SessionTabs(), browsers: [])
+    let (reads, reader) = AsyncStream.makeStream(of: SessionTabs.self)
+    let first = Task {
+      await capture.scanTabs {
+        for await session in reads { return session }
+        return SessionTabs()
+      }
+    }
+    while capture.session != nil { await Task.yield() }
+
+    var secondRead = false
+    await capture.scanTabs {
+      secondRead = true
+      return SessionTabs()
+    }
+    reader.yield(Self.session())
+    await first.value
+
+    #expect(!secondRead)
+    #expect(capture.session?.profiles.isEmpty == false)
+  }
+
   @MainActor
   @Test(arguments: [
     // Whether it saves into a workspace, the profile the Tabs section starts on, its checks.

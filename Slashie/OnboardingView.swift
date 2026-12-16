@@ -415,8 +415,10 @@ private struct TabsStep: View {
         HStack(spacing: 8) {
           if capture.session?.profiles.isEmpty == false { profilePicker }
           Spacer()
-          Button("Rescan", systemImage: "arrow.clockwise") { Task { await capture.scanTabs() } }
-            .disabled(capture.session == nil)
+          Button("Rescan", systemImage: "arrow.clockwise") {
+            Task { await capture.scanTabs(reading: SessionTabs.read) }
+          }
+          .disabled(capture.session == nil)
         }
         content
       }
@@ -425,7 +427,7 @@ private struct TabsStep: View {
     }
     // Only the first time: Back then Continue keeps the profile and checks.
     .task {
-      if capture.session == nil { await capture.scanTabs() }
+      if capture.session == nil { await capture.scanTabs(reading: SessionTabs.read) }
     }
   }
 

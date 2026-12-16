@@ -80,6 +80,7 @@ final class SessionCapture {
   /// The checked tabs of `profile`, by their place in its list.
   var checkedTabs: Set<Int> = []
   private var isScanningApps = false
+  private var isScanningTabs = false
 
   struct Row {
     let app: CapturedApp
@@ -134,11 +135,15 @@ final class SessionCapture {
     return true
   }
 
-  /// Reads the tabs again, the profile and checks back at their defaults; the apps stay as they
-  /// are.
-  func scanTabs() async {
+  /// Reads the tabs again with `read`, the profile and checks back at their defaults; the apps
+  /// stay as they are. While an earlier tabs scan runs it reads nothing: the earlier one would
+  /// land last and reset the profile and checks picked in between.
+  func scanTabs(reading read: () async -> SessionTabs) async {
+    guard !isScanningTabs else { return }
+    isScanningTabs = true
+    defer { isScanningTabs = false }
     session = nil
-    list(await SessionTabs.read(), browsers: ChromiumBrowser.detectInstalled())
+    list(await read(), browsers: ChromiumBrowser.detectInstalled())
   }
 
   /// Lists `apps`, each at its default check.
