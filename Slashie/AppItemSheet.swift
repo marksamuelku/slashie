@@ -35,7 +35,7 @@ struct AppItemSheet: View {
               .font(.callout)
               .foregroundStyle(.secondary)
           } else {
-            // Scrolls past 240 pt, so a long list can't push Done off the screen.
+            // Scrolls past about six rows, so a long list can't push Done off the screen.
             ScrollView {
               VStack(alignment: .leading, spacing: 0) {
                 ForEach(app.opens, id: \.self) { url in
@@ -49,10 +49,14 @@ struct AppItemSheet: View {
                     Text(url.displayName).lineLimit(1).truncationMode(.middle)
                       .accessibilityAddTraits(isSelected ? .isSelected : [])
                     Spacer()
-                    Button("Remove \(url.displayName)", systemImage: "trash") {
+                    Button {
                       app.opens.removeAll { $0 == url }
+                    } label: {
+                      Label("Remove \(url.displayName)", systemImage: "trash")
+                        .labelStyle(.iconOnly)
+                        .frame(width: 32, height: 32)
+                        .contentShape(.rect)
                     }
-                    .labelStyle(.iconOnly)
                     .buttonStyle(.borderless)
                     .help("Remove")
                   }

@@ -213,10 +213,14 @@ private struct ProblemBanner: View {
       if case .unreadable(let aside?) = problem {
         Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([aside]) }
       }
-      Button("Dismiss", systemImage: "xmark", action: dismiss)
-        .labelStyle(.iconOnly)
-        .buttonStyle(.borderless)
-        .help("Dismiss")
+      Button(action: dismiss) {
+        Label("Dismiss", systemImage: "xmark")
+          .labelStyle(.iconOnly)
+          .frame(width: 32, height: 32)
+          .contentShape(.rect)
+      }
+      .buttonStyle(.borderless)
+      .help("Dismiss")
     }
     .padding(.horizontal, 16)
     .padding(.vertical, 8)

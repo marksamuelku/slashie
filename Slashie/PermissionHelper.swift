@@ -111,6 +111,8 @@ final class PermissionHelper: NSObject {
         close()
       } label: {
         Image(systemName: "xmark")
+          .frame(width: 32, height: 32)
+          .contentShape(.rect)
       }
       .buttonStyle(.borderless)
       .help("Close")
