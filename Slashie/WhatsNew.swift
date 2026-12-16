@@ -26,13 +26,14 @@ enum WhatsNew {
     .flatMap { try? String(contentsOf: $0, encoding: .utf8) }
     .map(blocks) ?? []
 
-  /// A fresh install has neither finished onboarding nor recorded a version. Someone upgrading
-  /// from a build without `lastSeenVersion` has finished onboarding, so they see the notes.
+  /// Never shows while onboarding isn't completed, so Welcome shows alone: on a fresh install,
+  /// or after an update when onboarding was quit before it ended. Someone upgrading from a build
+  /// without `lastSeenVersion` has finished onboarding, so they see the notes.
   static func launch(
     version: String, lastSeen: String?, onboardingCompleted: Bool, hasNotes: Bool
   ) -> Launch {
     if lastSeen == version { return .nothing }
-    if lastSeen == nil && !onboardingCompleted { return .record }
+    if !onboardingCompleted { return .record }
     return hasNotes ? .show : .record
   }
 

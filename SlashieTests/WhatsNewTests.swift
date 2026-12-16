@@ -8,6 +8,8 @@ import Testing
     arguments: [
       // A fresh install.
       (nil, false, true, WhatsNew.Launch.record),
+      // Quit during onboarding, then updated: Welcome shows alone.
+      ("0.1.0", false, true, .record),
       // An upgrade from 0.1.0, which had no lastSeenVersion.
       (nil, true, true, .show),
       ("0.1.0", true, true, .show),
