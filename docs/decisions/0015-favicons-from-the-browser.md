@@ -22,7 +22,8 @@ workspace's browser profile, or the capture's picked one), decided by the mainta
   note or button asks for the grant on its account.
 - It reads a copy, made in a temporary folder and removed after: the browser holds its file under
   SQLite's exclusive lock while it runs. A journal beside the file is copied too, so SQLite rolls
-  back a write the browser hadn't finished. Read only; the browser's own file is never opened.
+  back a write the browser hadn't finished. Only the copy is opened with SQLite; the browser's own
+  file is never written.
 - A page matches as Chromium stores it, so a page the browser never visited has no favicon. Of
   the page's bitmaps, the one nearest 32 px is shown at 16 pt.
 - With no favicon (no grant, Safari, no profile, a page never visited) the row shows the `globe`
