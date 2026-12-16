@@ -31,6 +31,12 @@ jobs:
             exit 1
           fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the release notes
+        run: |
+          if ! grep -q '[^[:space:]]' "docs/releases/$GITHUB_REF_NAME.md"; then
+            echo "::error::docs/releases/$GITHUB_REF_NAME.md is missing or empty. Nothing was built or published: commit the notes, then tag again."
+            exit 1
+          fi
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode_26.6.app
       - name: Install XcodeGen
@@ -85,14 +91,18 @@ jobs:
         run: |
           mkdir dist
           ditto -c -k --keepParent "$APP" "dist/Slashie-${GITHUB_REF_NAME#v}.zip"
+          # Embedded: without --embed-release-notes the item links to this file, which Publish
+          # never uploads.
+          cp "docs/releases/$GITHUB_REF_NAME.md" "dist/Slashie-${GITHUB_REF_NAME#v}.md"
           echo "$SPARKLE_PRIVATE_KEY" \
             | .build/Release/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_appcast \
-              --ed-key-file - -o appcast.xml \
+              --ed-key-file - -o appcast.xml --embed-release-notes \
               --download-url-prefix "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/" \
               dist
           # A key that isn't SUPublicEDKey's pair only warns, and writes an item every copy of
           # the app refuses.
           grep -q 'sparkle:edSignature=' appcast.xml
+          grep -q '<description' appcast.xml
       # dmgbuild writes the window layout into the image's .DS_Store itself, so nothing scripts
       # Finder on the runner (0013). Built outside dist: generate_appcast reads disk images too.
       - name: Disk image
@@ -117,7 +127,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" dist/*.zip Slashie-*.dmg appcast.xml --verify-tag \
-            --title "Slashie ${GITHUB_REF_NAME#v}"
+            --title "Slashie ${GITHUB_REF_NAME#v}" --notes-file "docs/releases/$GITHUB_REF_NAME.md"
       # After Publish, so the cask never names a zip that isn't up. The tap's cask is rewritten
       # whole from .github/slashie.rb: a hand edit in the tap is lost.
       - name: Update the Homebrew cask
