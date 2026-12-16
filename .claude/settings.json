@@ -7,7 +7,7 @@
       "Bash(make test *)",
       "Bash(make lint *)",
       "Bash(make fmt *)",
-      "Bash(make build)",
+      "Bash(make build *)",
       "Bash(bash *agent-kit/*start-ticket/setup-worktree.sh*)",
       "Bash(bash *agent-kit/*verify/upload-media.sh*)",
       "Bash(gh pr ready *)",
