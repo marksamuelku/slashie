@@ -247,9 +247,12 @@ private struct TabRow<Menu: View>: View {
   let problem: String?
   @ViewBuilder let menu: Menu
 
+  /// The title, or the address for a tab saved with no title.
+  private var name: String { tab.title.isEmpty ? tab.url.displayAddress : tab.title }
+
   var body: some View {
     HStack(spacing: 10) {
-      ItemCheckbox(name: tab.title, isEnabled: $isEnabled)
+      ItemCheckbox(name: name, isEnabled: $isEnabled)
       HStack(alignment: .firstTextBaseline, spacing: 8) {
         // No favicon yet (#260): the symbol takes its place, centred in the apps' icon column.
         Image(systemName: "globe")
@@ -259,7 +262,7 @@ private struct TabRow<Menu: View>: View {
           .accessibilityHidden(true)
         // No priority over the address: a long title and a long address share the row, so
         // neither shrinks to a stub.
-        Text(tab.title)
+        if !tab.title.isEmpty { Text(tab.title) }
         Text(tab.url.displayAddress)
           .font(.subheadline)
           .foregroundStyle(.secondary)
@@ -269,7 +272,7 @@ private struct TabRow<Menu: View>: View {
       .lineLimit(1)
       .opacity(isEnabled ? 1 : 0.5)
       if let problem { ProblemMark(message: problem) }
-      ItemMenu(name: tab.title) { menu }
+      ItemMenu(name: name) { menu }
     }
     .frame(height: 32)
     .contentShape(.rect)
