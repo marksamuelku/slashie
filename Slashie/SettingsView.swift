@@ -262,9 +262,7 @@ private struct ProfileRow: View {
   var body: some View {
     HStack(spacing: 10) {
       if let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleIdentifier) {
-        Image(nsImage: NSWorkspace.shared.icon(forFile: app.path(percentEncoded: false)))
-          .resizable()
-          .frame(width: 24, height: 24)
+        AppIcon(url: app, size: 24)
       }
       VStack(alignment: .leading, spacing: 2) {
         Text(title).lineLimit(1)
