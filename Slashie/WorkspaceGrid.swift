@@ -98,7 +98,7 @@ struct WorkspaceGrid: View {
     max(1, Int((width - 2 * inset + gap) / (minimumColumnWidth + gap)))
   }
 
-  static let chipSpacing: CGFloat = 6
+  nonisolated static let chipSpacing: CGFloat = 6
 
   /// How many group chips, `widths` wide, fit a row `width` wide, and how many fold into a last
   /// chip `overflowWidth` wide. None with one group. A first chip too wide for the row folds too,
@@ -112,6 +112,31 @@ struct WorkspaceGrid: View {
     if lead[widths.count] - chipSpacing <= width { return (widths.count, 0) }
     let shown = lead.indices.dropLast().last { lead[$0] + overflowWidth <= width } ?? 0
     return (shown, widths.count - shown)
+  }
+
+  nonisolated static let appIconSize: CGFloat = 36
+  nonisolated static let appCountSpacing: CGFloat = 6
+  /// 6 pt when the row has room; at most 20, enough for 5 icons and a two-digit "+<n>" on the
+  /// narrowest selected tile.
+  nonisolated static let appIconOverlap: ClosedRange<CGFloat> = 6...20
+
+  /// How many of `count` app icons a row `width` wide shows, and how far they overlap: at most 5,
+  /// overlapped no further than the row needs, and fewer only when even the tightest overlap
+  /// doesn't fit. `countWidth(n)` is the width of "+n". Past one icon and its count, the row is cut.
+  nonisolated static func appIcons(
+    count: Int, countWidth: (Int) -> CGFloat, fitting width: CGFloat
+  ) -> (shown: Int, overlap: CGFloat) {
+    for shown in stride(from: min(5, count), through: 2, by: -1) {
+      let rest = count - shown
+      let countRoom = rest > 0 ? appCountSpacing + countWidth(rest) : 0
+      // Whole points, so a fraction past the row's width can't clip the "+<n>".
+      let overlap = ((appIconSize * CGFloat(shown) + countRoom - width) / CGFloat(shown - 1))
+        .rounded(.up)
+      if overlap <= appIconOverlap.upperBound {
+        return (shown, max(overlap, appIconOverlap.lowerBound))
+      }
+    }
+    return (min(1, count), appIconOverlap.lowerBound)
   }
 
   /// "<n> apps · <n> tabs", then the browser and profile ("Google Chrome · Client A", "Safari") or
@@ -205,8 +230,6 @@ private struct WorkspaceTile: View {
     .background {
       RoundedRectangle(cornerRadius: 16)
         .fill(Color(isSelected ? .cardSelected : .card))
-        // The 1 pt shadow DESIGN.md gives cards in light; dark's window swallows it.
-        .shadow(color: .black.opacity(0.08), radius: 0.5, y: 1)
     }
     .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color(.cardBorder)))
     .overlay {
@@ -237,7 +260,7 @@ private struct WorkspaceTile: View {
 
   private var actions: some View {
     HStack(spacing: 8) {
-      appIcons
+      AppIconRow(apps: workspace.apps)
       if isSelected {
         Button("Edit") { hub.edit(workspace.id) }
           .buttonStyle(.bordered)
@@ -250,40 +273,6 @@ private struct WorkspaceTile: View {
     .frame(minHeight: 36)
   }
 
-  /// At most 5 icons, then "+<n>". Where the tile has no room for them beside Edit and Open, the
-  /// icons overlap more, and only then do fewer show, so the count is never cut. Overlapped, 5
-  /// icons fit the narrowest tile: a "+1" never takes the place of one icon.
-  private var appIcons: some View {
-    ViewThatFits(in: .horizontal) {
-      appIcons(showing: 5, overlap: 6)
-      appIcons(showing: 5, overlap: 16)
-      appIcons(showing: 4, overlap: 16)
-      appIcons(showing: 3, overlap: 16)
-      appIcons(showing: 2, overlap: 16)
-      appIcons(showing: 1, overlap: 16)
-    }
-    .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
-    // Past even one icon and its count, Edit and Open keep their width.
-    .clipped()
-  }
-
-  private func appIcons(showing limit: Int, overlap: CGFloat) -> some View {
-    let apps = workspace.apps
-    let shown = min(limit, apps.count)
-    return HStack(spacing: -overlap) {
-      ForEach(apps.prefix(shown), id: \.item.id) { _, app in
-        AppIcon(url: app.url, size: 36)
-      }
-      if apps.count > shown {
-        Text("+\(apps.count - shown)")
-          .font(.callout)
-          .foregroundStyle(.secondary)
-          .padding(.leading, overlap + 6)
-      }
-    }
-    .fixedSize()
-  }
-
   @ViewBuilder private var openButton: some View {
     let button = Button("Open", systemImage: "play.fill") { hub.open(workspace) }
       .disabled(!canOpen)
@@ -294,6 +283,72 @@ private struct WorkspaceTile: View {
     } else {
       button.buttonStyle(.bordered)
     }
+  }
+}
+
+/// A tile's app icons, at most 5, then "+<n>" for the rest. They overlap only as far as the room
+/// beside Edit and Open needs, and only past the tightest overlap do fewer show, so the count is
+/// never cut.
+private struct AppIconRow: View {
+  let apps: [(item: Item, app: AppItem)]
+
+  @State private var rowWidth: CGFloat?
+  /// Each "+<n>" the row may show, by n.
+  @State private var countWidths: [Int: CGFloat] = [:]
+
+  var body: some View {
+    // What "+<n>" reads after 5 icons, 4, and so on down to 1.
+    let rests = (1..<max(1, apps.count)).suffix(5)
+    // Nothing shows until the row and every count are measured, rather than a row cut for a frame.
+    let fit: (shown: Int, overlap: CGFloat)? =
+      if let rowWidth, rests.allSatisfy({ countWidths[$0] != nil }) {
+        WorkspaceGrid.appIcons(
+          count: apps.count, countWidth: { countWidths[$0]! }, fitting: rowWidth)
+      } else {
+        nil
+      }
+    HStack(spacing: WorkspaceGrid.appCountSpacing) {
+      if let fit {
+        HStack(spacing: -fit.overlap) {
+          ForEach(apps.prefix(fit.shown), id: \.item.id) { _, app in
+            AppIcon(url: app.url, size: WorkspaceGrid.appIconSize)
+          }
+        }
+        if apps.count > fit.shown {
+          count(apps.count - fit.shown)
+        }
+      }
+    }
+    .fixedSize()
+    .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+    .onGeometryChange(for: CGFloat.self) {
+      $0.size.width
+    } action: {
+      rowWidth = $0
+    }
+    .background(alignment: .leading) {
+      HStack {
+        ForEach(rests, id: \.self) { rest in
+          count(rest)
+            .fixedSize()
+            .onGeometryChange(for: CGFloat.self) {
+              $0.size.width
+            } action: {
+              countWidths[rest] = $0
+            }
+        }
+      }
+      .hidden()
+      .accessibilityHidden(true)
+    }
+    // Past even one icon and its count, Edit and Open keep their width.
+    .clipped()
+  }
+
+  private func count(_ rest: Int) -> some View {
+    Text(verbatim: "+\(rest)")
+      .font(.callout)
+      .foregroundStyle(.secondary)
   }
 }
 

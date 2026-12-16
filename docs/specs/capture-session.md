@@ -4,7 +4,8 @@ Covers `PRODUCT.md`: "Captures the current session: running apps, their front wi
 the tabs of each Chromium profile window, saved into a new or an existing workspace after the user
 picks what to keep."
 
-Mockup: `docs/design/mockups/capture-session.html`. Builds on `launch-groups.md` (groups) and
+Mockup: `docs/design/mockups/desk/capture-sheet-dark.png` for the look, and
+`docs/design/mockups/capture-session.html` for the flow. Builds on `launch-groups.md` (groups) and
 `layout-restore.md` (saved frames).
 
 ## End state
@@ -70,13 +71,14 @@ never listed under a guessed profile.
 - File › "Capture Current Session…" (⌥⌘N), the quick switcher's "Capture Current Session"
   command and the menu bar popover's "Capture Current Session…" open the sheet. From the quick
   switcher and the popover, the hub window comes forward first.
-- The sheet reads the session when it opens. "Rescan Windows" (secondary button with
+- The sheet reads the session when it opens. "Rescan Windows" (bordered button with
   `arrow.clockwise`) reads it again and resets every checkbox to its default.
 
 ### The sheet
 
-A sheet at most 672 pt wide, titled "Capture Current Session" (`headline-md`) with the
-`camera.viewfinder` symbol, and "Rescan Windows" on the right of the title row.
+An opaque sheet 640 pt wide (at most 672), titled "Capture Current Session" (`title2`, bold)
+with the `camera.viewfinder` symbol in the accent colour, and "Rescan Windows" on the right of the
+title row. "Save To", "Name" and "Group" are right-aligned labels before their controls.
 
 - **Save To** picker: "New Workspace", a divider, then each workspace by name. Defaults to New
   Workspace, or to the selected workspace when the sheet opens from the hub with one selected.
@@ -84,18 +86,20 @@ A sheet at most 672 pt wide, titled "Capture Current Session" (`headline-md`) wi
   ("Enter a name.", "A workspace with this name already exists.").
 - With an existing workspace of two or more groups picked, a "Group" picker follows, listing its
   groups, defaulting to the first.
-- **Apps** section, header "Apps" (`title-lg`) with "3 of 4 selected" (`mono-sm`). Each row: the
-  app's icon, its name, its front window's title as the secondary line, then its position in
-  `mono-sm` on the right ("Studio Display · 1280 × 1390"), then a checkbox.
+- **Apps** section, header "Apps" (`headline`) with "3 of 4 selected" on the right, the apps in a
+  grouped box. Each row: the app's icon, its name, its front window's title as the secondary
+  line, then its position in secondary text with tabular figures on the right ("Studio Display ·
+  1280 × 1390"), then a checkbox.
   - A minimized front window reads "Minimized", one in full screen "Full screen", and an app with
     no window "No window": none of them saves a frame. A full-screen frame would reopen stretched
     over the visible frame, as Save Window Layout skips it (`layout-restore.md`).
   - Without Accessibility, the position reads "Position needs Accessibility" and no window title
     shows.
   - An app the picked workspace already lists says "In workspace" before its position.
-- **Tabs** section, header "Tabs" with a profile picker on the right listing each Chromium
-  profile that has a window open ("Chrome · Acme Work"), plus "None". The tabs of every window of
-  the picked profile are listed in window order, one row each: title, URL in `mono-sm`, checkbox.
+- **Tabs** section, header "Tabs" with, on the right, "2 of 3 selected" while tabs are listed and
+  a profile picker listing each Chromium profile that has a window open ("Chrome · Acme Work"),
+  plus "None". The tabs of every window of the picked profile are listed in window order in a
+  grouped box, one row each: title, URL in secondary text, checkbox.
   - Defaults to the picked workspace's own profile when it has a window open; else the profile of
     the frontmost Chromium window; else None.
   - When the picked workspace already has a profile, the picker is fixed to it: a workspace has one
@@ -110,7 +114,7 @@ A sheet at most 672 pt wide, titled "Capture Current Session" (`headline-md`) wi
   - A tab the picked workspace already has (same URL) says "In workspace" and is unchecked.
 - **Save window positions** checkbox, on by default, under the lists. Off, no frame is saved or
   changed.
-- Footer: "Cancel" and the primary "Create Workspace" (New Workspace) or "Update Workspace"
+- Footer: "Cancel" and the prominent "Create Workspace" (New Workspace) or "Update Workspace"
   (existing). It is disabled while the session is being read, when nothing is checked, or when
   the new name is refused.
 

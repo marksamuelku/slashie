@@ -372,11 +372,7 @@ private struct AppsStep: View {
 
   /// The running apps at their default checks, then the added ones not running now, checked.
   private func scan() async {
-    let capture = capture
-    guard await capture.scanApps(reading: CapturedApp.readSession),
-      // Help › Welcome to Slashie can start the window over meanwhile, with a list of its own.
-      capture === entries.capture
-    else { return }
+    guard await capture.scanApps(reading: CapturedApp.readSession) else { return }
     list(entries.addedApps)
   }
 
@@ -415,8 +411,10 @@ private struct TabsStep: View {
         HStack(spacing: 8) {
           if capture.session?.profiles.isEmpty == false { profilePicker }
           Spacer()
-          Button("Rescan", systemImage: "arrow.clockwise") { Task { await capture.scanTabs() } }
-            .disabled(capture.session == nil)
+          Button("Rescan", systemImage: "arrow.clockwise") {
+            Task { await capture.scanTabs(reading: SessionTabs.read) }
+          }
+          .disabled(capture.session == nil)
         }
         content
       }
@@ -425,7 +423,7 @@ private struct TabsStep: View {
     }
     // Only the first time: Back then Continue keeps the profile and checks.
     .task {
-      if capture.session == nil { await capture.scanTabs() }
+      if capture.session == nil { await capture.scanTabs(reading: SessionTabs.read) }
     }
   }
 
@@ -524,8 +522,6 @@ private struct TryItStep: View {
   let hub: Hub
   let workspace: Workspace
 
-  @Environment(\.colorScheme) private var colorScheme
-
   var body: some View {
     VStack(spacing: 18) {
       Image(systemName: workspace.icon)
@@ -535,7 +531,6 @@ private struct TryItStep: View {
         .background {
           RoundedRectangle(cornerRadius: 14)
             .fill(Color(.card))
-            .shadow(color: .black.opacity(colorScheme == .light ? 0.08 : 0), radius: 0.5, y: 1)
         }
         .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(Color(.cardBorder)) }
         .padding(.top, 16)

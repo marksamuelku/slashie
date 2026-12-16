@@ -251,6 +251,13 @@ final class Hub {
     selection = workspace.id
   }
 
+  /// New Workspace's Create: adds `workspace` and opens its editor, where its tabs are added. A
+  /// capture saves without opening anything.
+  func create(_ workspace: Workspace) {
+    add(workspace)
+    edit(workspace.id)
+  }
+
   private func syncHotkeys() {
     hotkeys.sync(store.workspaces, quickSwitcher: settings.quickSwitcherHotkey)
   }

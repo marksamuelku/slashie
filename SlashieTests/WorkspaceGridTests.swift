@@ -57,4 +57,28 @@ struct WorkspaceGridTests {
     #expect(chips.shown == shown)
     #expect(chips.folded == folded)
   }
+
+  // 36 pt icons; "+<n>" 13 pt wide ("+1"), 21 pt ("+10") or 23 pt ("+44"), 6 pt after the
+  // last icon.
+  @Test(arguments: [
+    (3, 0.0, 300.0, 3, 6.0),
+    (5, 0, 156, 5, 6),
+    (5, 0, 152, 5, 7),
+    (6, 13, 175, 5, 6),
+    (6, 13, 170, 5, 8),
+    (6, 13, 132, 5, 17),
+    (15, 21, 132, 5, 19),
+    (49, 23, 132, 5, 20),
+    (49, 23, 128, 4, 15),
+    (6, 13, 110, 4, 18),
+    (6, 13, 40, 1, 6),
+  ])
+  func `a tile's icon row shows 5 icons, overlapped only as far as the row needs`(
+    apps: Int, countWidth: Double, row: Double, shown: Int, overlap: Double
+  ) {
+    let icons = WorkspaceGrid.appIcons(
+      count: apps, countWidth: { _ in CGFloat(countWidth) }, fitting: CGFloat(row))
+    #expect(icons.shown == shown)
+    #expect(icons.overlap == CGFloat(overlap))
+  }
 }

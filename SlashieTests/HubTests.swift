@@ -407,6 +407,13 @@ import Testing
     #expect(hub.selectedWorkspace?.name == "Hooli")
   }
 
+  @Test func `creating a workspace opens its editor`() {
+    hub.create(Workspace(name: "Hooli", icon: "briefcase"))
+
+    #expect(hub.selectedWorkspace?.name == "Hooli")
+    #expect(hub.isEditing)
+  }
+
   @Test func `deleting a group asks first only when it has items`() throws {
     hub.addGroup()
     hub.addGroup()
