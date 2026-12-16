@@ -5,7 +5,8 @@ import Testing
 @testable import Slashie
 
 /// A `Favicons` database with Chromium's schema: `example.com/` has a 16 px and a 32 px bitmap,
-/// `docs.example.com/guide` a 64 px one and an empty one.
+/// `docs.example.com/guide` a 64 px one and an empty one. `example.com/a?x=1|2` shares the first
+/// icon.
 private func makeDatabase() throws -> URL {
   let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
   try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -24,7 +25,7 @@ private func makeDatabase() throws -> URL {
     INSERT INTO favicons(id, url) VALUES (1, 'https://example.com/favicon.ico'),
       (2, 'https://docs.example.com/icon.png');
     INSERT INTO icon_mapping(page_url, icon_id) VALUES ('https://example.com/', 1),
-      ('https://docs.example.com/guide', 2);
+      ('https://docs.example.com/guide', 2), ('https://example.com/a?x=1|2', 1);
     INSERT INTO favicon_bitmaps(icon_id, image_data, width) VALUES (1, X'16', 16), (1, X'32', 32),
       (2, X'64', 64), (2, X'', 32);
     """
@@ -51,10 +52,14 @@ private func makeDatabase() throws -> URL {
   let database = try makeDatabase()
 
   let images = await Favicons.read(
-    ["https://EXAMPLE.com", "https://example.com:443"], from: database)
+    ["https://EXAMPLE.com", "https://example.com:443", "https://example.com/a?x=1|2"],
+    from: database)
 
   #expect(
-    images == ["https://EXAMPLE.com": Data([0x32]), "https://example.com:443": Data([0x32])])
+    images == [
+      "https://EXAMPLE.com": Data([0x32]), "https://example.com:443": Data([0x32]),
+      "https://example.com/a?x=1|2": Data([0x32]),
+    ])
 }
 
 @Test func readsNothingFromAMissingOrNonDatabaseFile() async throws {

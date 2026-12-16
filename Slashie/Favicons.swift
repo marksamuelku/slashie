@@ -23,9 +23,10 @@ enum Favicons {
   }
 
   /// The image data of each page's bitmap nearest 32 px, read from a copy of `database`, since
-  /// the browser keeps its own file under an exclusive lock. A page matches as Chromium stores
-  /// it: an empty path is "/", the host in lowercase, no default port. Empty when the database can't be read; a
-  /// missing file and a refusal for want of Full Disk Access are expected, and not logged.
+  /// the browser keeps its own file under an exclusive lock. A page matches as given, or as
+  /// Chromium stores it: an empty path is "/", the host in lowercase, no default port. Empty when
+  /// the database can't be read; a missing file and a refusal for want of Full Disk Access are
+  /// expected, and not logged.
   @concurrent static func read(_ pages: [String], from database: URL) async -> [String: Data] {
     let folder = URL.temporaryDirectory.appending(path: "favicons-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: folder) }
@@ -58,7 +59,7 @@ enum Favicons {
         db,
         """
         SELECT b.image_data FROM icon_mapping m JOIN favicon_bitmaps b ON b.icon_id = m.icon_id
-        WHERE m.page_url = ? AND length(b.image_data) > 0 ORDER BY abs(b.width - 32) LIMIT 1
+        WHERE m.page_url IN (?1, ?2) AND length(b.image_data) > 0 ORDER BY abs(b.width - 32) LIMIT 1
         """, -1, &statement, nil) == SQLITE_OK
     else {
       log.error(
@@ -70,8 +71,10 @@ enum Favicons {
     for page in Set(pages) {
       sqlite3_reset(statement)
       // SQLITE_TRANSIENT: SQLite copies the text, which Swift frees once the call returns.
-      sqlite3_bind_text(
-        statement, 1, stored(page), -1, unsafeBitCast(-1, to: sqlite3_destructor_type.self))
+      let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
+      // As given too: `URL` percent-encodes query characters Chromium keeps as they are (`|`).
+      sqlite3_bind_text(statement, 1, page, -1, transient)
+      sqlite3_bind_text(statement, 2, stored(page), -1, transient)
       switch sqlite3_step(statement) {
       case SQLITE_ROW:
         images[page] = Data(
