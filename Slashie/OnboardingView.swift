@@ -42,11 +42,11 @@ struct OnboardingView: View {
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
       footer
     }
-    // 540 pt with the 32 pt title bar.
+    // Grows up under the hidden title bar, so the header shares its row with the window buttons.
+    .frame(maxHeight: .infinity)
+    .ignoresSafeArea(.container, edges: .top)
+    // The window adds the title bar's 32 pt to this, for 540 pt in all.
     .frame(width: 720, height: 508)
-    // The title bar's own background is a band that matches nothing below it; hidden, the window
-    // shows through.
-    .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
     .onReceive(
       NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)
     ) { _ in
@@ -124,23 +124,31 @@ struct OnboardingView: View {
   }
 
   private var header: some View {
-    HStack(spacing: 7) {
-      ForEach(1...6, id: \.self) { index in
-        Circle()
-          .fill(Color(nsColor: index == entries.step.rawValue ? .labelColor : .tertiaryLabelColor))
-          .frame(width: 7, height: 7)
+    VStack(spacing: 10) {
+      // Stands in for the hidden title bar's title; VoiceOver reads the window's own.
+      Text("Welcome to Slashie").fontWeight(.semibold).accessibilityHidden(true)
+      HStack(spacing: 7) {
+        ForEach(1...6, id: \.self) { index in
+          Circle()
+            .fill(
+              Color(nsColor: index == entries.step.rawValue ? .labelColor : .tertiaryLabelColor)
+            )
+            .frame(width: 7, height: 7)
+        }
       }
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel("Step \(entries.step.rawValue) of 6")
     }
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel("Step \(entries.step.rawValue) of 6")
     .frame(maxWidth: .infinity)
-    .overlay(alignment: .trailing) {
+    .overlay(alignment: .topTrailing) {
       Button("Skip", action: close)
         .buttonStyle(.borderless)
         .foregroundStyle(.secondary)
     }
     .padding(.horizontal, 18)
-    .padding(.vertical, 8)
+    .padding(.top, 8)
+    .padding(.bottom, 4)
+    .gesture(WindowDragGesture())
   }
 
   private var footer: some View {
@@ -213,23 +221,21 @@ private struct PermissionsStep: View {
   var body: some View {
     VStack(spacing: 18) {
       StepTitle(title: "Two permissions help", text: "Both are optional.")
-      GroupBox {
-        VStack(spacing: 0) {
-          PermissionRow(
-            symbol: "accessibility", title: "Accessibility", line: "Saves where windows sit."
-          ) {
-            if isAccessibilityGranted { granted } else { grantButton(.accessibility) }
-          }
-          Divider()
-          PermissionRow(
-            symbol: "lock.shield", title: "Full Disk Access", line: "Finds your browser profiles."
-          ) {
-            switch Onboarding.FullDiskAccess(browsers) {
-            case .granted: granted
-            case .notGranted: grantButton(.fullDiskAccess)
-            case .notNeededYet:
-              Text("Not Needed Yet").foregroundStyle(.secondary)
-            }
+      RowBox {
+        PermissionRow(
+          symbol: "accessibility", title: "Accessibility", line: "Saves where windows sit."
+        ) {
+          if isAccessibilityGranted { granted } else { grantButton(.accessibility) }
+        }
+        Divider()
+        PermissionRow(
+          symbol: "lock.shield", title: "Full Disk Access", line: "Finds your browser profiles."
+        ) {
+          switch Onboarding.FullDiskAccess(browsers) {
+          case .granted: granted
+          case .notGranted: grantButton(.fullDiskAccess)
+          case .notNeededYet:
+            Text("Not Needed Yet").foregroundStyle(.secondary)
           }
         }
       }
@@ -288,12 +294,22 @@ private struct NameStep: View {
       StepTitle(
         title: "Name a job", text: "Open its apps and tabs first. Slashie saves what’s open.")
       VStack(alignment: .leading, spacing: 6) {
+        // A rounded-border field ignores the large control size and stays 24 pt tall, so the
+        // 36 pt field the mockup draws is a plain field in its own border and focus ring.
         TextField("Name", text: $entries.name, prompt: Text("Client A"))
-          .textFieldStyle(.roundedBorder)
-          .controlSize(.large)
+          .textFieldStyle(.plain)
+          .font(.title3.weight(.regular))
           .labelsHidden()
-          .frame(width: 360)
           .focused($isFocused)
+          .padding(.horizontal, 10)
+          .frame(width: 360, height: 36)
+          .background(Color(nsColor: .textBackgroundColor), in: .rect(cornerRadius: 8))
+          .overlay {
+            RoundedRectangle(cornerRadius: 8)
+              .strokeBorder(
+                isFocused ? Color.accentColor.opacity(0.6) : Color(nsColor: .separatorColor),
+                lineWidth: isFocused ? 3 : 1)
+          }
         if let refusal {
           Label(refusal.message, systemImage: "exclamationmark.circle")
             .font(.callout)
@@ -317,15 +333,15 @@ private struct AppsStep: View {
       StepTitle(title: "Which apps are part of \(name)?")
       VStack(alignment: .leading, spacing: 10) {
         if let rows = capture.rows {
-          if rows.isEmpty {
-            Text("No apps are open.").foregroundStyle(.secondary)
-          } else {
-            GroupBox {
-              ScrollingWhenLong {
-                ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
-                  if index > 0 { Divider() }
-                  self.row(row, at: index)
-                }
+          RowBox {
+            if rows.isEmpty {
+              Text("No apps are open.")
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, minHeight: 38)
+            } else {
+              ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                if index > 0 { Divider() }
+                self.row(row, at: index)
               }
             }
           }
@@ -427,7 +443,11 @@ private struct TabsStep: View {
           )
         }
       } else if session.profiles.isEmpty, session.notes.isEmpty {
-        Text("No Chrome, Brave or Edge window is open.").foregroundStyle(.secondary)
+        RowBox {
+          Text("No Chrome, Brave or Edge window is open.")
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, minHeight: 38)
+        }
       }
       ForEach(session.notes, id: \.self) { note in
         VStack(alignment: .leading, spacing: 8) {
@@ -455,12 +475,10 @@ private struct TabsStep: View {
 
   private func list(_ tabs: [CapturedTab]) -> some View {
     let listings = TabListing.listings(tabs, savingTo: nil)
-    return GroupBox {
-      ScrollingWhenLong {
-        ForEach(Array(tabs.enumerated()), id: \.offset) { index, tab in
-          if index > 0 { Divider() }
-          row(tab, isWebPage: listings[index] != .notWebPage, at: index)
-        }
+    return RowBox {
+      ForEach(Array(tabs.enumerated()), id: \.offset) { index, tab in
+        if index > 0 { Divider() }
+        row(tab, isWebPage: listings[index] != .notWebPage, at: index)
       }
     }
   }
@@ -526,15 +544,13 @@ private struct TryItStep: View {
         .padding(.top, 16)
         .accessibilityHidden(true)
       StepTitle(title: "\(workspace.name) is ready", text: "Open it from anywhere.")
-      GroupBox {
-        VStack(spacing: 0) {
-          let rows = Onboarding.tryItRows(
-            for: workspace, quickSwitcher: hub.settings.quickSwitcherHotkey,
-            taken: hub.hotkeys.taken)
-          ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
-            if index > 0 { Divider() }
-            self.row(row, isDone: hub.reached.contains(row.reached))
-          }
+      RowBox {
+        let rows = Onboarding.tryItRows(
+          for: workspace, quickSwitcher: hub.settings.quickSwitcherHotkey,
+          taken: hub.hotkeys.taken)
+        ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+          if index > 0 { Divider() }
+          self.row(row, isDone: hub.reached.contains(row.reached))
         }
       }
       .frame(width: 440)
@@ -557,17 +573,23 @@ private struct TryItStep: View {
   }
 }
 
-/// Rows that hug their content in a grouped box, and scroll once they outgrow the window.
-private struct ScrollingWhenLong<Rows: View>: View {
+/// A grouped box of rows that hugs them, and scrolls once they outgrow the window.
+private struct RowBox<Rows: View>: View {
   @ViewBuilder let rows: Rows
 
   var body: some View {
-    ViewThatFits(in: .vertical) {
-      VStack(spacing: 0) { rows }
-      ScrollView {
-        VStack(spacing: 0) { rows }
+    GroupBox {
+      ViewThatFits(in: .vertical) {
+        column
+        ScrollView { column }
+          .scrollBounceBehavior(.basedOnSize)
       }
-      .scrollBounceBehavior(.basedOnSize)
     }
+  }
+
+  /// The box's own inset is about 5 pt; the mockups draw rows and dividers 15 pt in.
+  private var column: some View {
+    VStack(spacing: 0) { rows }
+      .padding(.horizontal, 10)
   }
 }

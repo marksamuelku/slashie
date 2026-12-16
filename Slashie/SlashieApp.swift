@@ -131,6 +131,7 @@ struct SlashieApp: App {
     Window("Welcome to Slashie", id: "onboarding") {
       OnboardingView(hub: hub, starts: onboardingStarts)
     }
+    .windowStyle(.hiddenTitleBar)
     .windowResizability(.contentSize)
     .defaultLaunchBehavior(showsOnboarding ? .presented : .suppressed)
     // Restored, a window reopened from Help would show again at a launch the rule says it shouldn't.
