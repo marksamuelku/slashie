@@ -7,7 +7,7 @@ colors:
   accent: "#0A84FF"
   light-accent: "#007AFF"
   window-background: "#1E1E1E"
-  light-window-background: "#ECECEC"
+  light-window-background: "#FFFFFF"
   label: "#FFFFFFD9"
   light-label: "#000000D9"
   secondary-label: "#FFFFFF8C"
@@ -24,9 +24,9 @@ colors:
   light-error: "#FF3B30"
   # App-owned: the only colour sets the app defines itself (Assets.xcassets).
   card: "#FFFFFF0D"
-  light-card: "#FFFFFF"
+  light-card: "#0000000D"
   card-selected: "#FFFFFF17"
-  light-card-selected: "#FFFFFF"
+  light-card-selected: "#00000017"
   card-border: "#FFFFFF14"
   light-card-border: "#0000001A"
 typography:
@@ -135,7 +135,9 @@ The app draws with system colours, so it follows light and dark, Increase Contra
 Transparency and the person's accent colour without branching on any of them.
 
 - Window: the system window background. Nothing paints a background under the toolbar, whose
-  own background is hidden. This is what removed the grey bar (`desk-redesign.md`).
+  own background is hidden. This is what removed the grey bar (`desk-redesign.md`). In light it
+  is white; the mockups in `docs/design/mockups/desk/` draw it #ECECEC, but the app uses the
+  system's.
 - Text: label, secondary label (summaries, counts, URLs, card headings) and tertiary label
   (inactive progress dots, empty checklist circles).
 - Accent: the person's system accent colour (`Color.accentColor`). The app sets no accent colour
@@ -145,7 +147,8 @@ Transparency and the person's accent colour without branching on any of them.
   `systemOrange`, errors `systemRed`, each with a symbol and a line.
 - `card`, `card-selected` and `card-border` are the app's own colour sets, for tiles, editor
   cards and launch-group cards. In dark they are translucent white over the window; in light
-  they are white with a hairline and a 1 px shadow. Nothing else gets an app colour.
+  they are translucent black, a faint grey on the white window, as in System Settings. Both
+  with a hairline. Nothing else gets an app colour.
 - Sheets, popovers and the quick switcher use system materials; the menu bar popover and the
   quick switcher are translucent, sheets are opaque.
 - Text meets WCAG AA (4.5:1 for body, 3:1 for 18 px+ or bold 14 px+). White on the accent
@@ -217,8 +220,8 @@ numbers line up. Section headers are in title case, never uppercase.
 ## Elevation & Depth
 
 Depth comes from the system: window, sheet, popover and panel shadows, and materials. Cards sit
-flat on the window: in dark mode a translucent fill and a hairline, in light mode white with a
-hairline and a 1 px shadow. The selected tile adds a 2.5 pt accent ring, not a shadow.
+flat on the window: a translucent fill and a hairline, white in dark mode and black in light,
+with no shadow. The selected tile adds a 2.5 pt accent ring, not a shadow.
 
 ## Shapes
 
