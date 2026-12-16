@@ -11,6 +11,7 @@ struct WorkspaceEditor: View {
   @State private var displays = Display.connected()
   /// The content's width as if no scroll bar showed, which sets how many cards share a row.
   @State private var width: CGFloat = 0
+  @State private var favicons: [String: NSImage] = [:]
 
   /// With one group the editor shows no group UI.
   private var isGrouped: Bool { workspace.groups.count > 1 }
@@ -145,13 +146,19 @@ struct WorkspaceEditor: View {
         ForEach(workspace.groups) { group in
           LaunchGroupCard(
             group: group, workspace: $workspace, hub: hub, displays: displays,
-            focusedGroup: $focusedGroup
+            favicons: favicons, focusedGroup: $focusedGroup
           )
           .id(group.id)
         }
       }
     }
     .padding(.top, 8)
+    .loadingFavicons(faviconRequest, into: $favicons)
+  }
+
+  private var faviconRequest: FaviconRequest {
+    FaviconRequest(
+      profile: workspace.browserProfile, pages: workspace.tabs.map(\.tab.url.absoluteString))
   }
 
   /// Four setting cards to a row, two below 1000 pt.

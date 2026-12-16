@@ -23,7 +23,8 @@ or a quick switcher.
 
 - Keeps workspaces: native apps (each with optional documents, folders or URLs to open with it
   and a free-form note), one Chromium browser profile (Chrome, Brave, Edge) and its saved tabs.
-  Safari opens tabs in its default profile only.
+  Safari opens tabs in its default profile only. A tab shows the favicon its Chromium profile
+  already saved, read on the Mac with Full Disk Access, never fetched from the web.
 - Opens a whole workspace in one click from the hub window, with its apps launched, its tabs
   opened in its browser profile and its windows placed where they were saved.
 - Splits a workspace into launch groups. Every item belongs to exactly one group; a workspace
