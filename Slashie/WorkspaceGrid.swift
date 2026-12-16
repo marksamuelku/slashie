@@ -420,15 +420,18 @@ private struct GroupChips: View {
   }
 
   private func overflow(_ folded: ArraySlice<LaunchGroup>) -> some View {
-    Menu {
-      ForEach(folded) { group in
-        Button(group.name, systemImage: "play.fill") { hub.open(workspace, group: group.id) }
-          .disabled(!group.items.contains(where: \.isEnabled))
-      }
+    let launches = ForEach(folded) { group in
+      Button(group.name, systemImage: "play.fill") { hub.open(workspace, group: group.id) }
+        .disabled(!group.items.contains(where: \.isEnabled))
+    }
+    return Menu {
+      launches
     } label: {
       Text(verbatim: "+\(folded.count)")
     }
     .menuIndicator(.hidden)
+    // Without its own, the chip's AXShowMenu and right-click open the tile's context menu.
+    .contextMenu { launches }
     .accessibilityLabel("^[\(folded.count) more launch group](inflect: true)")
   }
 }
