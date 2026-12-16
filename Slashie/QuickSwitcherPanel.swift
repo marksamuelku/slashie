@@ -225,6 +225,9 @@ private struct QuickSwitcherView: View {
 
   private func tile(_ row: QuickSwitcher.Row, _ workspace: Workspace) -> some View {
     let isSelected = row.id == selection
+    // A selected disabled tile keeps its fill and ring at full strength. Drawn outside the button,
+    // as a disabled button dims its whole label, and the ring all but vanished against the tile.
+    let cardOpacity = row.isEnabled || isSelected ? 1 : 0.5
     return selectable(row) {
       VStack(alignment: .leading, spacing: 2) {
         HStack(spacing: -4) {
@@ -244,13 +247,18 @@ private struct QuickSwitcherView: View {
       }
       .padding(14)
       .frame(width: 168, height: 168, alignment: .leading)
-      .background(Color(isSelected ? .cardSelected : .card), in: .rect(cornerRadius: 16))
-      .overlay {
-        RoundedRectangle(cornerRadius: 16)
-          .strokeBorder(
-            isSelected ? Color.accentColor : Color(.cardBorder), lineWidth: isSelected ? 2.5 : 1)
-      }
+      .opacity(row.isEnabled ? 1 : 0.5)
       .contentShape(.rect(cornerRadius: 16))
+    }
+    .background(
+      Color(isSelected ? .cardSelected : .card).opacity(cardOpacity), in: .rect(cornerRadius: 16)
+    )
+    .overlay {
+      RoundedRectangle(cornerRadius: 16)
+        .strokeBorder(
+          isSelected ? Color.accentColor : Color(.cardBorder), lineWidth: isSelected ? 2.5 : 1
+        )
+        .opacity(cardOpacity)
     }
     // Continuous, so a pointer resting on a tile when the panel opens selects it once it moves.
     // Chips don't select on hover: the Edit chip would go, and the chips move under the pointer.
@@ -269,6 +277,7 @@ private struct QuickSwitcherView: View {
   {
     selectable(row) {
       ChipLabel(symbol: symbol, name: name, shortcut: shortcut, isSelected: row.id == selection)
+        .opacity(row.isEnabled ? 1 : 0.5)
     }
   }
 
@@ -281,7 +290,6 @@ private struct QuickSwitcherView: View {
     }
     .buttonStyle(.plain)
     .disabled(!row.isEnabled)
-    .opacity(row.isEnabled ? 1 : 0.5)
     .help(row.disabledReason ?? "")
     .accessibilityHint(row.disabledReason ?? "")
     .accessibilityAddTraits(row.id == selection ? .isSelected : [])

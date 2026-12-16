@@ -361,7 +361,8 @@ changes:
   shortcut.
 - One selection across tiles and chips, with the accent ring. ←→ move within a row and ↑↓ move
   between rows. A disabled tile or chip is dimmed. A disabled tile can still be selected, so Edit
-  and ⌘E reach it; a disabled chip is skipped. Its reason ("Nothing turned on to open", "Open a
+  and ⌘E reach it, with the accent ring and the selected fill at full strength and only its
+  content dimmed; a disabled chip is skipped. Its reason ("Nothing turned on to open", "Open a
   workspace first", "Needs Accessibility") is its tooltip and accessibility hint, in place of a
   secondary line.
 - **Edit:** while a workspace tile is selected, the first chip is "Edit <workspace>…". It, or ⌘E,

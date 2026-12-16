@@ -45,8 +45,10 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
 - One selection across tiles and chips, with the accent ring. ←→ move within a row (the tiles, or
   one line of chips as they wrap) and ↑↓ move to the next row, onto the tile or chip nearest
   across. A disabled tile or chip is dimmed. A disabled tile can still be selected, so Edit and ⌘E
-  reach it; ↵ on it beeps. A disabled chip is skipped. Its reason ("Nothing turned on to open",
-  "Open a workspace first", "Needs Accessibility") is its tooltip and accessibility hint.
+  reach it; ↵ on it beeps. Selected, it keeps the accent ring and the selected fill at full
+  strength, and only its content stays dimmed. A disabled chip is skipped. Its reason ("Nothing
+  turned on to open", "Open a workspace first", "Needs Accessibility") is its tooltip and
+  accessibility hint.
 - **Edit:** while a workspace tile is selected, the first chip is "Edit <workspace>…" (after
   `display`). It, or ⌘E, brings the hub forward on that workspace's editor and closes the panel.
   It takes no selection: the arrows pass it by, and with a chip selected it is gone and ⌘E does
