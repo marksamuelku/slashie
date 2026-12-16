@@ -13,7 +13,6 @@ extension Font {
   static let titleMd = Font.system(size: 14, weight: .semibold)
   static let bodySm = Font.system(size: 12)
   static let labelLg = Font.system(size: 13, weight: .semibold)
-  static let labelSm = Font.system(size: 11, weight: .semibold)
   static let monoSm = Font.system(size: 12, weight: .medium, design: .monospaced)
 }
 

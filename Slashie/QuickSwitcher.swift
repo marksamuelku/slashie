@@ -39,7 +39,7 @@ enum QuickSwitcher {
   enum Row: Identifiable {
     case workspace(Workspace)
     case group(LaunchGroup, in: Workspace)
-    /// A command that can't run carries why, in place of its secondary line.
+    /// A command that can't run carries why.
     case command(Command, disabledReason: String?)
 
     enum ID: Hashable {
@@ -56,8 +56,8 @@ enum QuickSwitcher {
       }
     }
 
-    /// Why the row can't run, shown in place of its secondary line; nil when it can. A workspace
-    /// or group opens only with an item turned on.
+    /// Why the row can't run, its tooltip and accessibility hint; nil when it can. A workspace or
+    /// group opens only with an item turned on.
     var disabledReason: String? {
       switch self {
       case .workspace(let workspace):
@@ -77,7 +77,13 @@ enum QuickSwitcher {
     var groups: [Row]
     var commands: [Row]
 
-    var rows: [Row] { workspaces + groups + commands }
+    /// The launch groups and commands, shown as chips under the workspace tiles.
+    var chips: [Row] { groups + commands }
+    var rows: [Row] { workspaces + chips }
+  }
+
+  enum Direction {
+    case left, right, up, down
   }
 
   /// `workspaces` in sidebar order. An empty query lists everything but the launch groups. Focus
@@ -143,13 +149,43 @@ enum QuickSwitcher {
     rows.first(where: \.isEnabled)?.id
   }
 
-  /// The next enabled row up (`step` -1) or down (1) from `selection`. With none that way the
-  /// selection stays; a selection no longer listed goes to the first enabled row.
-  static func move(_ selection: Row.ID?, by step: Int, in rows: [Row]) -> Row.ID? {
-    guard let index = rows.firstIndex(where: { $0.id == selection }) else {
-      return firstSelection(in: rows)
+  /// The next enabled row from `selection`, over the tiles' row and the chips' rows as they wrap
+  /// (`frames`, laid out). ←→ stay in the row; ↑↓ go to the next row with an enabled one, onto the
+  /// one nearest across. With none that way the selection stays; a selection no longer listed goes
+  /// to the first enabled row.
+  static func move(
+    _ selection: Row.ID?, _ direction: Direction, in results: Results,
+    frames: [Row.ID: CGRect]
+  ) -> Row.ID? {
+    // Chips not laid out yet count as one row.
+    let chipRows = Dictionary(grouping: results.chips) { frames[$0.id]?.minY ?? 0 }
+      .sorted { $0.key < $1.key }.map(\.value)
+    let rows = ([results.workspaces] + chipRows).filter { !$0.isEmpty }
+    guard let selection,
+      let rowIndex = rows.firstIndex(where: { $0.contains { $0.id == selection } }),
+      let index = rows[rowIndex].firstIndex(where: { $0.id == selection })
+    else { return firstSelection(in: results.rows) }
+    let row = rows[rowIndex]
+    switch direction {
+    case .left, .right:
+      let ahead = direction == .right ? Array(row[(index + 1)...]) : row[..<index].reversed()
+      return ahead.first(where: \.isEnabled)?.id ?? selection
+    case .up, .down:
+      let ahead = direction == .down ? Array(rows[(rowIndex + 1)...]) : rows[..<rowIndex].reversed()
+      let x = frames[selection]?.midX ?? 0
+      let distance = { (row: Row) in abs((frames[row.id]?.midX ?? 0) - x) }
+      return ahead.lazy.map { $0.filter(\.isEnabled) }.first { !$0.isEmpty }?
+        .min { distance($0) < distance($1) }?.id ?? selection
     }
-    let ahead = step > 0 ? Array(rows[(index + 1)...]) : rows[..<index].reversed()
-    return ahead.first(where: \.isEnabled)?.id ?? selection
+  }
+
+  /// The workspace "Edit <workspace>…" and ⌘E edit: the selected tile's, none while a chip is
+  /// selected.
+  static func workspaceToEdit(_ selection: Row.ID?, in results: Results) -> Workspace? {
+    for case .workspace(let workspace) in results.workspaces
+    where Row.ID.workspace(workspace.id) == selection {
+      return workspace
+    }
+    return nil
   }
 }
