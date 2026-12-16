@@ -1,4 +1,4 @@
-# 0015. Tab favicons from the browser's own Favicons database
+# 0016. Tab favicons from the browser's own Favicons database
 
 - **Date:** 2026-12-17
 - **Status:** accepted

@@ -113,7 +113,7 @@ The maintainer's complaint was "too much text", so the budget is a rule, not a g
 - One row per tab of every window of the picked profile, in window order: favicon, title and
   checkbox, the URL as the row's tooltip. A tab with no favicon (no Full Disk Access, a page the
   profile never visited) shows the `globe` symbol
-  (`docs/decisions/0015-favicons-from-the-browser.md`). Checked by default, except a tab
+  (`docs/decisions/0016-favicons-from-the-browser.md`). Checked by default, except a tab
   `capture-session.md` lists dimmed ("Not a web page") or unchecked (a repeated URL).
 - "Rescan" reads the tabs again, as on Apps.
 - With no Chromium window open: "No Chrome, Brave or Edge window is open." The notes for a missing

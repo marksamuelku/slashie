@@ -26,7 +26,7 @@ that adds one moves it from planned to real.
 | Launcher | `Slashie/Launcher.swift` | the launch plan (what opens, with which arguments, in which profile, and what can't) as plain data, and running it |
 | Design tokens | `Slashie/Assets.xcassets`, `Slashie/Tokens.swift` | `DESIGN.md`'s app-owned colours (one colour set per token, light and dark) and the tile title's type size; system colours and text styles are used by their own names |
 | Profile detection | `Slashie/BrowserProfiles.swift` | finding installed Chromium browsers (Chrome, Brave, Edge) and reading their profiles |
-| Favicons | `Slashie/Favicons.swift` | reading tab favicons from a copy of a Chromium profile's `Favicons` database (`docs/decisions/0015-favicons-from-the-browser.md`), and the tab rows' favicon, or the `globe` symbol when there is none |
+| Favicons | `Slashie/Favicons.swift` | reading tab favicons from a copy of a Chromium profile's `Favicons` database (`docs/decisions/0016-favicons-from-the-browser.md`), and the tab rows' favicon, or the `globe` symbol when there is none |
 | Global hotkeys | `Slashie/Hotkey.swift`, `Slashie/GlobalHotkeys.swift`, `Slashie/HotkeyRecorder.swift` | a workspace's or the quick switcher's key combo and its defaults, registering every combo with Carbon (`docs/decisions/0006-global-hotkeys-with-carbon.md`), and the recorder the editor and Settings › Shortcuts share |
 | Quick switcher | `Slashie/QuickSwitcher.swift`, `Slashie/QuickSwitcherPanel.swift` | the results for a query and how the selection moves (pure functions), and the floating panel its hotkey or ⌘K in the hub shows: non-activating, so it takes the keys while the app the person was in stays frontmost |
 | Menu bar popover | `Slashie/MenuBarPopover.swift` | the menu bar item, with the active workspace's name when Settings turns it on, and its window: the workspaces as tiles, filtered, each opening its workspace on a click, and "Capture Current Session…" |
@@ -97,7 +97,7 @@ Full Disk Access (`docs/decisions/0002-full-disk-access.md`); only that privacy 
 asks for it, not an ordinary file-mode one (`docs/decisions/0003-full-disk-access-on-eperm-only.md`).
 
 Tab favicons are read, never written, from the `Favicons` SQLite database in the folder of the
-profile a list's tabs open in, under the same grant (`docs/decisions/0015-favicons-from-the-browser.md`).
+profile a list's tabs open in, under the same grant (`docs/decisions/0016-favicons-from-the-browser.md`).
 The file and any `Favicons-journal` beside it are copied to a temporary folder, since the running
 browser holds the file under an exclusive lock, and the copy is removed after the read. Each tab's
 address is looked up as given and as Chromium stores it (an empty path as "/", the host in

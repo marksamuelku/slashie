@@ -11,7 +11,7 @@ struct FaviconRequest: Hashable {
 }
 
 /// Tab favicons, read from the Chromium profile's own `Favicons` database: Slashie never fetches
-/// one from the web (`docs/decisions/0015-favicons-from-the-browser.md`).
+/// one from the web (`docs/decisions/0016-favicons-from-the-browser.md`).
 enum Favicons {
   /// The favicon of each requested page the profile has one for, keyed by the page as given.
   /// Empty for Safari and for no profile, which have no database Slashie reads.
