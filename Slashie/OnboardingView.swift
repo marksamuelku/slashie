@@ -14,13 +14,13 @@ struct OnboardingView: View {
 
   var body: some View {
     let step = entries.step
-    VStack(alignment: .leading, spacing: 0) {
+    VStack(spacing: 0) {
       header
       Group {
         switch step {
         case .welcome:
-          VStack(alignment: .leading, spacing: 24) {
-            WelcomeAnimation().frame(maxWidth: .infinity)
+          VStack(spacing: 18) {
+            WelcomeAnimation()
             StepTitle(
               title: "One click opens a whole job.",
               text: "Its apps, browser profile and tabs, together.")
@@ -37,12 +37,16 @@ struct OnboardingView: View {
           }
         }
       }
-      .padding(24)
-      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+      .padding(.horizontal, 48)
+      .padding(.top, 25)
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
       footer
     }
-    .frame(width: 720, height: 640)
-    .background(Color(.neutralBg))
+    // Grows up under the hidden title bar, so the header shares its row with the window buttons.
+    .frame(maxHeight: .infinity)
+    .ignoresSafeArea(.container, edges: .top)
+    // The window adds the title bar's 32 pt to this, for 540 pt in all.
+    .frame(width: 720, height: 508)
     .onReceive(
       NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)
     ) { _ in
@@ -120,25 +124,31 @@ struct OnboardingView: View {
   }
 
   private var header: some View {
-    HStack(spacing: 8) {
-      HStack(spacing: 8) {
+    VStack(spacing: 10) {
+      // Stands in for the hidden title bar's title; VoiceOver reads the window's own.
+      Text("Welcome to Slashie").fontWeight(.semibold).accessibilityHidden(true)
+      HStack(spacing: 7) {
         ForEach(1...6, id: \.self) { index in
           Circle()
-            .fill(Color(index == entries.step.rawValue ? .neutralText : .outlineVariant))
-            .frame(width: 8, height: 8)
+            .fill(
+              Color(nsColor: index == entries.step.rawValue ? .labelColor : .tertiaryLabelColor)
+            )
+            .frame(width: 7, height: 7)
         }
       }
       .accessibilityElement(children: .ignore)
       .accessibilityLabel("Step \(entries.step.rawValue) of 6")
-      Spacer()
-      Button("Skip", action: close)
-        .buttonStyle(.plain)
-        .font(.labelLg)
-        .foregroundStyle(Color(.onSurfaceVariant))
     }
-    .padding(.horizontal, 24)
-    .padding(.vertical, 16)
-    .overlay(alignment: .bottom) { Divider().overlay(Color(.outlineVariant)) }
+    .frame(maxWidth: .infinity)
+    .overlay(alignment: .topTrailing) {
+      Button("Skip", action: close)
+        .buttonStyle(.borderless)
+        .foregroundStyle(.secondary)
+    }
+    .padding(.horizontal, 18)
+    .padding(.top, 8)
+    .padding(.bottom, 4)
+    .gesture(WindowDragGesture())
   }
 
   private var footer: some View {
@@ -146,14 +156,12 @@ struct OnboardingView: View {
     return HStack(spacing: 8) {
       if step == .tryIt {
         Button("Make Another") { entries = Entries(step: .name) }
-          .buttonStyle(SecondaryButtonStyle())
       }
       Spacer()
       if step.showsBack {
         Button("Back") {
           if let previous = Onboarding.Step(rawValue: step.rawValue - 1) { entries.step = previous }
         }
-        .buttonStyle(SecondaryButtonStyle())
       }
       Button(step.primaryTitle) {
         switch step {
@@ -162,15 +170,16 @@ struct OnboardingView: View {
         default: if let next = Onboarding.Step(rawValue: step.rawValue + 1) { entries.step = next }
         }
       }
-      .buttonStyle(PrimaryButtonStyle())
+      .buttonStyle(.borderedProminent)
       .keyboardShortcut(.defaultAction)
       .disabled(
         !Onboarding.isPrimaryEnabled(
           on: step, name: entries.name, among: hub.store.workspaces, capture: entries.capture))
     }
-    .padding(.horizontal, 24)
-    .padding(.vertical, 16)
-    .overlay(alignment: .top) { Divider().overlay(Color(.outlineVariant)) }
+    .buttonStyle(.bordered)
+    .controlSize(.large)
+    .padding(.horizontal, 20)
+    .frame(height: 64)
   }
 }
 
@@ -192,13 +201,14 @@ private struct StepTitle: View {
   var text: String?
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
+    VStack(spacing: 6) {
       // A long name in Apps' title would push the list out of the fixed-height window.
-      Text(title).font(.headlineLg).foregroundStyle(Color(.neutralText)).lineLimit(2)
+      Text(title).font(.title.bold()).lineLimit(2)
       if let text {
-        Text(text).font(.bodySm).foregroundStyle(Color(.onSurfaceVariant))
+        Text(text).foregroundStyle(.secondary)
       }
     }
+    .multilineTextAlignment(.center)
     .fixedSize(horizontal: false, vertical: true)
   }
 }
@@ -209,15 +219,15 @@ private struct PermissionsStep: View {
   @State private var browsers = ChromiumBrowser.detectInstalled()
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 16) {
+    VStack(spacing: 18) {
       StepTitle(title: "Two permissions help", text: "Both are optional.")
-      VStack(spacing: 0) {
+      RowBox {
         PermissionRow(
           symbol: "accessibility", title: "Accessibility", line: "Saves where windows sit."
         ) {
           if isAccessibilityGranted { granted } else { grantButton(.accessibility) }
         }
-        Divider().overlay(Color(.outlineVariant))
+        Divider()
         PermissionRow(
           symbol: "lock.shield", title: "Full Disk Access", line: "Finds your browser profiles."
         ) {
@@ -225,11 +235,12 @@ private struct PermissionsStep: View {
           case .granted: granted
           case .notGranted: grantButton(.fullDiskAccess)
           case .notNeededYet:
-            Text("Not Needed Yet").font(.labelLg).foregroundStyle(Color(.onSurfaceVariant))
+            Text("Not Needed Yet").foregroundStyle(.secondary)
           }
         }
       }
-      .card()
+      .frame(width: 520)
+      .padding(.top, 10)
     }
     // A grant made in System Settings shows on return.
     .onReceive(
@@ -240,14 +251,12 @@ private struct PermissionsStep: View {
   }
 
   private var granted: some View {
-    Label("Granted", systemImage: "checkmark.circle.fill")
-      .font(.labelLg)
-      .foregroundStyle(Color(.success))
+    Label("Granted", systemImage: "checkmark")
+      .foregroundStyle(.green)
   }
 
   private func grantButton(_ permission: Permission) -> some View {
     Button("Grant Access") { PermissionHelper.open(permission) }
-      .buttonStyle(SecondaryButtonStyle())
   }
 }
 
@@ -258,21 +267,20 @@ private struct PermissionRow<Status: View>: View {
   @ViewBuilder let status: Status
 
   var body: some View {
-    HStack(spacing: 12) {
+    HStack(spacing: 10) {
       Image(systemName: symbol)
-        .font(.system(size: 18))
-        .foregroundStyle(Color(.onSecondaryContainer))
-        .frame(width: 40, height: 40)
-        .background(Color(.secondaryContainer), in: .rect(cornerRadius: 8))
+        .font(.title3)
+        .foregroundStyle(Color.accentColor)
+        .frame(width: 28)
         .accessibilityHidden(true)
-      VStack(alignment: .leading, spacing: 4) {
-        Text(title).font(.titleMd).foregroundStyle(Color(.neutralText))
-        Text(line).font(.bodySm).foregroundStyle(Color(.onSurfaceVariant))
+      VStack(alignment: .leading, spacing: 2) {
+        Text(title)
+        Text(line).font(.subheadline).foregroundStyle(.secondary)
       }
       Spacer()
       status.fixedSize()
     }
-    .padding(12)
+    .padding(.vertical, 8)
   }
 }
 
@@ -283,21 +291,23 @@ private struct NameStep: View {
   @FocusState private var isFocused: Bool
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 16) {
+    VStack(spacing: 18) {
       StepTitle(
         title: "Name a job", text: "Open its apps and tabs first. Slashie saves what’s open.")
-      VStack(alignment: .leading, spacing: 4) {
+      VStack(alignment: .leading, spacing: 6) {
         TextField("Name", text: $entries.name, prompt: Text("Client A"))
           .textFieldStyle(.roundedBorder)
+          .font(.title3.weight(.regular))
           .labelsHidden()
-          .frame(width: 320)
           .focused($isFocused)
+          .frame(width: 360)
         if let refusal {
           Label(refusal.message, systemImage: "exclamationmark.circle")
-            .font(.bodySm)
-            .foregroundStyle(Color(.error))
+            .font(.callout)
+            .foregroundStyle(.red)
         }
       }
+      .padding(.top, 15)
     }
     .onAppear { isFocused = true }
     .onChange(of: entries.name) { entries.isNameEdited = true }
@@ -311,34 +321,33 @@ private struct AppsStep: View {
   private var capture: SessionCapture { entries.capture }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 16) {
-      HStack(alignment: .firstTextBaseline, spacing: 8) {
-        StepTitle(title: "Which apps are part of \(name)?")
-        Spacer(minLength: 16)
-        Button("Add App…", action: addApps)
-          .buttonStyle(SecondaryButtonStyle())
-        Button("Rescan", systemImage: "arrow.clockwise") { Task { await scan() } }
-          .buttonStyle(SecondaryButtonStyle())
-          .disabled(capture.rows == nil)
-      }
-      if let rows = capture.rows {
-        if rows.isEmpty {
-          Text("No apps are open.").font(.bodySm).foregroundStyle(Color(.onSurfaceVariant))
-        } else {
-          ScrollView {
-            VStack(spacing: 0) {
+    VStack(spacing: 18) {
+      StepTitle(title: "Which apps are part of \(name)?")
+      VStack(alignment: .leading, spacing: 10) {
+        if let rows = capture.rows {
+          RowBox {
+            if rows.isEmpty {
+              Text("No apps are open.")
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, minHeight: 38)
+            } else {
               ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
-                if index > 0 { Divider().overlay(Color(.outlineVariant)) }
+                if index > 0 { Divider() }
                 self.row(row, at: index)
               }
             }
           }
-          .scrollBounceBehavior(.basedOnSize)
-          .card()
+        } else {
+          ProgressView().controlSize(.small)
         }
-      } else {
-        ProgressView().controlSize(.small)
+        HStack(spacing: 8) {
+          Button("Add App…", action: addApps)
+          Button("Rescan", systemImage: "arrow.clockwise") { Task { await scan() } }
+            .disabled(capture.rows == nil)
+        }
       }
+      .frame(width: 520, alignment: .leading)
+      .padding(.top, 8)
     }
     // Only the first time: Back then Continue keeps the checks.
     .task {
@@ -347,9 +356,9 @@ private struct AppsStep: View {
   }
 
   private func row(_ row: SessionCapture.Row, at index: Int) -> some View {
-    HStack(spacing: 8) {
-      AppIcon(url: row.app.url, size: 24)
-      Text(verbatim: row.app.name).font(.titleMd).lineLimit(1)
+    HStack(spacing: 10) {
+      AppIcon(url: row.app.url, size: 28)
+      Text(verbatim: row.app.name).lineLimit(1)
       Spacer(minLength: 12)
       Toggle(
         row.app.name,
@@ -358,7 +367,7 @@ private struct AppsStep: View {
       .toggleStyle(.checkbox)
       .labelsHidden()
     }
-    .padding(12)
+    .frame(minHeight: 38)
   }
 
   /// The running apps at their default checks, then the added ones not running now, checked.
@@ -400,45 +409,53 @@ private struct TabsStep: View {
   let name: String
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 16) {
-      HStack(alignment: .firstTextBaseline, spacing: 8) {
-        StepTitle(title: "Which tabs are part of \(name)?")
-        Spacer(minLength: 16)
-        if capture.session?.profiles.isEmpty == false { profilePicker }
-        Button("Rescan", systemImage: "arrow.clockwise") { Task { await capture.scanTabs() } }
-          .buttonStyle(SecondaryButtonStyle())
-          .disabled(capture.session == nil)
-      }
-      if let session = capture.session {
-        if let open = session.profiles.first(where: { $0.target == capture.profile }) {
-          if let tabs = open.tabs {
-            list(tabs)
-          } else {
-            warning(
-              "Slashie isn’t allowed to read \(open.browser.rawValue)’s tabs. Turn it on in System Settings › Privacy & Security › Automation."
-            )
-          }
-        } else if session.profiles.isEmpty, session.notes.isEmpty {
-          Text("No Chrome, Brave or Edge window is open.")
-            .font(.bodySm)
-            .foregroundStyle(Color(.onSurfaceVariant))
+    VStack(spacing: 18) {
+      StepTitle(title: "Which tabs are part of \(name)?")
+      VStack(alignment: .leading, spacing: 10) {
+        HStack(spacing: 8) {
+          if capture.session?.profiles.isEmpty == false { profilePicker }
+          Spacer()
+          Button("Rescan", systemImage: "arrow.clockwise") { Task { await capture.scanTabs() } }
+            .disabled(capture.session == nil)
         }
-        ForEach(session.notes, id: \.self) { note in
-          VStack(alignment: .leading, spacing: 8) {
-            warning(note.message)
-            if let permission = note.permission {
-              Button("Open System Settings") { PermissionHelper.open(permission) }
-                .buttonStyle(SecondaryButtonStyle())
-            }
-          }
-        }
-      } else {
-        ProgressView().controlSize(.small)
+        content
       }
+      .frame(width: 520, alignment: .leading)
+      .padding(.top, 8)
     }
     // Only the first time: Back then Continue keeps the profile and checks.
     .task {
       if capture.session == nil { await capture.scanTabs() }
+    }
+  }
+
+  @ViewBuilder private var content: some View {
+    if let session = capture.session {
+      if let open = session.profiles.first(where: { $0.target == capture.profile }) {
+        if let tabs = open.tabs {
+          list(tabs)
+        } else {
+          warning(
+            "Slashie isn’t allowed to read \(open.browser.rawValue)’s tabs. Turn it on in System Settings › Privacy & Security › Automation."
+          )
+        }
+      } else if session.profiles.isEmpty, session.notes.isEmpty {
+        RowBox {
+          Text("No Chrome, Brave or Edge window is open.")
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, minHeight: 38)
+        }
+      }
+      ForEach(session.notes, id: \.self) { note in
+        VStack(alignment: .leading, spacing: 8) {
+          warning(note.message)
+          if let permission = note.permission {
+            Button("Open System Settings") { PermissionHelper.open(permission) }
+          }
+        }
+      }
+    } else {
+      ProgressView().controlSize(.small)
     }
   }
 
@@ -455,24 +472,25 @@ private struct TabsStep: View {
 
   private func list(_ tabs: [CapturedTab]) -> some View {
     let listings = TabListing.listings(tabs, savingTo: nil)
-    return ScrollView {
-      VStack(spacing: 0) {
-        ForEach(Array(tabs.enumerated()), id: \.offset) { index, tab in
-          if index > 0 { Divider().overlay(Color(.outlineVariant)) }
-          row(tab, isWebPage: listings[index] != .notWebPage, at: index)
-        }
+    return RowBox {
+      ForEach(Array(tabs.enumerated()), id: \.offset) { index, tab in
+        if index > 0 { Divider() }
+        row(tab, isWebPage: listings[index] != .notWebPage, at: index)
       }
     }
-    .scrollBounceBehavior(.basedOnSize)
-    .card()
   }
 
   private func row(_ tab: CapturedTab, isWebPage: Bool, at index: Int) -> some View {
-    HStack(spacing: 8) {
-      Text(verbatim: tab.displayTitle).font(.titleMd).lineLimit(1)
+    HStack(spacing: 10) {
+      // Stands in for the favicon until the app can read one (#260).
+      Image(systemName: "globe")
+        .foregroundStyle(.secondary)
+        .frame(width: 16)
+        .accessibilityHidden(true)
+      Text(verbatim: tab.displayTitle).lineLimit(1)
       Spacer(minLength: 12)
       if !isWebPage {
-        Text("Not a web page").font(.bodySm).foregroundStyle(Color(.onSurfaceVariant))
+        Text("Not a web page").font(.subheadline).foregroundStyle(.secondary)
       }
       Toggle(
         tab.displayTitle,
@@ -490,15 +508,15 @@ private struct TabsStep: View {
       .labelsHidden()
       .disabled(!isWebPage)
     }
-    .padding(12)
+    .frame(minHeight: 38)
     .opacity(isWebPage ? 1 : 0.5)
     .help(tab.address)
   }
 
   private func warning(_ text: String) -> some View {
     Label(text, systemImage: "exclamationmark.triangle")
-      .font(.bodySm)
-      .foregroundStyle(Color(.warning))
+      .font(.callout)
+      .foregroundStyle(.orange)
   }
 }
 
@@ -506,40 +524,69 @@ private struct TryItStep: View {
   let hub: Hub
   let workspace: Workspace
 
+  @Environment(\.colorScheme) private var colorScheme
+
   var body: some View {
-    VStack(alignment: .leading, spacing: 16) {
+    VStack(spacing: 18) {
+      Image(systemName: workspace.icon)
+        .font(.system(size: 30))
+        .foregroundStyle(Color.accentColor)
+        .frame(width: 64, height: 64)
+        .background {
+          RoundedRectangle(cornerRadius: 14)
+            .fill(Color(.card))
+            .shadow(color: .black.opacity(colorScheme == .light ? 0.08 : 0), radius: 0.5, y: 1)
+        }
+        .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(Color(.cardBorder)) }
+        .padding(.top, 16)
+        .accessibilityHidden(true)
       StepTitle(title: "\(workspace.name) is ready", text: "Open it from anywhere.")
-      VStack(spacing: 0) {
+      RowBox {
         let rows = Onboarding.tryItRows(
           for: workspace, quickSwitcher: hub.settings.quickSwitcherHotkey,
           taken: hub.hotkeys.taken)
         ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
-          if index > 0 { Divider().overlay(Color(.outlineVariant)) }
+          if index > 0 { Divider() }
           self.row(row, isDone: hub.reached.contains(row.reached))
         }
       }
-      .card()
+      .frame(width: 440)
     }
   }
 
   private func row(_ row: Onboarding.TryItRow, isDone: Bool) -> some View {
-    HStack(spacing: 12) {
-      Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
-        .font(.system(size: 18))
-        .foregroundStyle(Color(isDone ? .success : .outlineVariant))
-      Text(row.title).font(.titleMd).foregroundStyle(Color(.neutralText))
+    HStack(spacing: 10) {
+      Image(systemName: isDone ? "checkmark" : "circle")
+        .font(.system(size: 16, weight: isDone ? .bold : .regular))
+        .foregroundStyle(Color(nsColor: isDone ? .systemGreen : .tertiaryLabelColor))
+        .frame(width: 18)
+      Text(row.title)
       Spacer()
     }
-    .padding(12)
+    .frame(minHeight: 44)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(row.title)
     .accessibilityValue(isDone ? "Done" : "Not done")
   }
 }
 
-extension View {
-  fileprivate func card() -> some View {
-    background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 8))
-      .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color(.outlineVariant)))
+/// A grouped box of rows that hugs them, and scrolls once they outgrow the window.
+private struct RowBox<Rows: View>: View {
+  @ViewBuilder let rows: Rows
+
+  var body: some View {
+    GroupBox {
+      ViewThatFits(in: .vertical) {
+        column
+        ScrollView { column }
+          .scrollBounceBehavior(.basedOnSize)
+      }
+    }
+  }
+
+  /// The box's own inset is about 5 pt; the mockups draw rows and dividers 15 pt in.
+  private var column: some View {
+    VStack(spacing: 0) { rows }
+      .padding(.horizontal, 10)
   }
 }

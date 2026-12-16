@@ -44,18 +44,23 @@ The maintainer's complaint was "too much text", so the budget is a rule, not a g
 
 ### The window
 
-- A window 720 pt wide, titled "Welcome to Slashie", `neutral-bg`, not resizable.
-- A header row: six progress dots, the current one `neutral-text`, the others `outline-variant`,
-  then "Skip" (plain button) on the right. The dots aren't buttons: later screens need the
-  earlier ones' answers.
-- A footer: "Back" (secondary) and the screen's primary button. Back is hidden on Welcome and on
-  Try It. ↩ presses the primary button when it is enabled; esc does nothing.
+- A window 720 × 540 pt, titled "Welcome to Slashie", on the system window background, not
+  resizable. The title bar draws no background of its own.
+- A header row: six progress dots, the current one in the label colour, the others in tertiary
+  label, then "Skip" (borderless, secondary) on the right. The dots aren't buttons: later screens
+  need the earlier ones' answers.
+- A footer, 64 pt tall: "Back" (bordered) and the screen's primary button (prominent). Back is
+  hidden on Welcome and on Try It. ↩ presses the primary button when it is enabled; esc does
+  nothing.
+- Titles use `title`, bold, centred; the line under a title uses `body`, secondary.
+- Rows (permissions, apps, tabs, Try It's checklist) sit in a grouped box, 520 pt wide (440 on
+  Try It).
 - Back keeps what was entered: the name, the checked apps, the picked profile and checked tabs.
 
 ### 1. Welcome
 
 - An animation fills the top of the screen (see **The Welcome animation**).
-- Title (`headline-lg`): "One click opens a whole job."
+- Title: "One click opens a whole job."
 - Line: "Its apps, browser profile and tabs, together."
 - Primary: "Get Started".
 
@@ -64,11 +69,11 @@ The maintainer's complaint was "too much text", so the budget is a rule, not a g
 - Title: "Two permissions help".
 - Line: "Both are optional."
 - An **Accessibility** row: the `accessibility` symbol, "Accessibility", and "Saves where windows
-  sit." On the right, "Granted" with a check mark in `success`, or a "Grant Access" secondary
+  sit." On the right, "Granted" with a check mark in `systemGreen`, or a "Grant Access" bordered
   button that opens the permission helper for Accessibility.
 - A **Full Disk Access** row: the `lock.shield` symbol, "Full Disk Access", and "Finds your
   browser profiles." On the right, "Granted", "Grant Access" (opens the permission helper for Full
-  Disk Access), or "Not Needed Yet" in `on-surface-variant` when no installed Chromium browser has
+  Disk Access), or "Not Needed Yet" in secondary label when no installed Chromium browser has
   a `Local State` file on this Mac (see **Full Disk Access state**).
 - Both rows are read again whenever Slashie becomes active: the permission helper brings Slashie
   back to the front on the grant.
@@ -91,10 +96,10 @@ The maintainer's complaint was "too much text", so the budget is a rule, not a g
   with an `.app` bundle, except Slashie and the browsers, in launch order): the app's icon, its
   name, a checkbox. Every app is checked except Finder. No window title or position: the window
   frames are saved without being shown.
-- "Add App…" (secondary) opens a file panel on `/Applications` for one or more `.app` bundles,
-  each added checked. "Rescan" (secondary, `arrow.clockwise`) reads the running apps again and
+- "Add App…" (bordered, under the list) opens a file panel on `/Applications` for one or more `.app` bundles,
+  each added checked. "Rescan" (bordered, `arrow.clockwise`) reads the running apps again and
   resets the checks; added apps stay.
-- With no app listed: "No apps are open." in `on-surface-variant` in place of the list.
+- With no app listed: "No apps are open." in secondary label in place of the list.
 - Primary: "Continue". It is always enabled: a job can be tabs only.
 
 ### 5. Tabs
@@ -104,8 +109,9 @@ The maintainer's complaint was "too much text", so the budget is a rule, not a g
 - A profile picker listing each Chromium profile that has a window open ("Chrome · Work"), plus
   "None", defaulting as `capture-session.md`'s **Defaults** says for a new workspace: the profile
   of the frontmost Chromium window, else None.
-- One row per tab of every window of the picked profile, in window order: title and checkbox, the
-  URL as the row's tooltip. Checked by default, except a tab `capture-session.md` lists dimmed
+- One row per tab of every window of the picked profile, in window order: favicon, title and
+  checkbox, the URL as the row's tooltip. Until favicons can be read (#260), a `globe` symbol
+  stands in for the favicon. Checked by default, except a tab `capture-session.md` lists dimmed
   ("Not a web page") or unchecked (a repeated URL).
 - "Rescan" reads the tabs again, as on Apps.
 - With no Chromium window open: "No Chrome, Brave or Edge window is open." The notes for a missing
@@ -127,7 +133,7 @@ opens.
 
 - Title: "<name> is ready".
 - Line: "Open it from anywhere."
-- A checklist, each row an empty circle that turns into a check mark in `success` once done:
+- A checklist, each row an empty circle that turns into a check mark in `systemGreen` once done:
   - "Click the Slashie icon in the menu bar": done when the menu bar popover shows.
   - "Press ⌃⌥⌘1", with the workspace's own hotkey: done when the hotkey is pressed, which opens
     the workspace. The row is left out when the workspace has no hotkey, or when its hotkey didn't
@@ -139,7 +145,9 @@ opens.
   opening the workspace from it.
 - The window stays open while the person tries each row; the rows show their state when the
   person comes back to it.
-- "Make Another" (secondary) goes back to Name with the field empty and every check reset; the
+- The new workspace's icon shows in a 64 pt tile above the title. It is decorative and hidden
+  from VoiceOver.
+- "Make Another" (bordered, on the left of the footer) goes back to Name with the field empty and every check reset; the
   next Try It is about the new workspace.
 - Primary: "Done". It closes the window and opens the hub with the workspace selected.
 
@@ -155,8 +163,9 @@ opens.
 A SwiftUI animation, no video, image sequence or new dependency, about 6 s, looping:
 
 - Two workspace chips side by side, "Client A" and "Client B", made-up names as the Hard limits
-  require.
-- Under them, a small desktop: a menu bar strip and an empty area.
+  require. They are capsules; the highlighted one has the accent ring.
+- Under them, a small desktop: a menu bar strip and an empty area, on a soft gradient standing in
+  for a desktop picture.
 - "Client A" highlights as if clicked. Three app tiles (SF Symbols in rounded squares, no real
   app icons) and a browser window with three tabs slide into place on the desktop with the
   `surface-enter` timing, staggered.
