@@ -5,18 +5,19 @@ import SwiftUI
 struct WhatsNewView: View {
   let settings: AppSettings
 
-  @State private var notesHeight: CGFloat = 0
+  @State private var position = ScrollPosition(edge: .top)
   @Environment(\.dismissWindow) private var dismissWindow
 
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
       Text("What's new in Slashie \(WhatsNew.version)").font(.title2).bold()
-      // Sized to the notes up to 600 pt, then it scrolls.
-      ScrollView {
-        notes.onGeometryChange(for: CGFloat.self, of: \.size.height) { notesHeight = $0 }
+      // Sized in layout, not from a measured height: a window opened at launch is placed
+      // before a measurement lands, and then grew past the bottom of the screen.
+      UpToHeight(maxHeight: 600) {
+        ScrollView { notes }
+          .scrollBounceBehavior(.basedOnSize)
+          .scrollPosition($position)
       }
-      .scrollBounceBehavior(.basedOnSize)
-      .frame(height: min(notesHeight, 600))
       HStack {
         Spacer()
         Button("Continue") { dismissWindow() }
@@ -33,7 +34,11 @@ struct WhatsNewView: View {
     .padding(20)
     .frame(width: 520)
     // Recorded when the window opens: a launch that never showed it shows it at the next one.
-    .onAppear { settings.lastSeenVersion = WhatsNew.version }
+    .onAppear {
+      settings.lastSeenVersion = WhatsNew.version
+      // The window keeps its view when closed, so a reopen would show the old scroll position.
+      position.scrollTo(edge: .top)
+    }
   }
 
   private var notes: some View {
@@ -55,5 +60,21 @@ struct WhatsNewView: View {
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .fixedSize(horizontal: false, vertical: true)
+  }
+}
+
+/// Its content's ideal height up to `maxHeight`; past that the content gets `maxHeight`.
+private struct UpToHeight: Layout {
+  let maxHeight: CGFloat
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    let ideal = subviews[0].sizeThatFits(ProposedViewSize(width: proposal.width, height: nil))
+    return CGSize(width: ideal.width, height: min(ideal.height, maxHeight))
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    subviews[0].place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
   }
 }
