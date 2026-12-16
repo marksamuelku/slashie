@@ -34,6 +34,7 @@ that adds one moves it from planned to real.
 | Switch behavior | `Slashie/SwitchBehavior.swift`, `Slashie/SwitchBehaviorCard.swift` | keep, hide or quit others; which running apps opening a workspace hides or quits, and which browser profile windows it minimizes or closes (pure functions); the editor's "When Opening This Workspace" card and the Accessibility note it shares with Settings |
 | Onboarding | `Slashie/Onboarding.swift`, `Slashie/OnboardingView.swift`, `Slashie/WelcomeAnimation.swift` | whether the welcome window shows at launch, the Full Disk Access row's state, each screen's primary button and Try It's rows (pure functions), the window's screens (Try It ticks from what the hub records reaching: the menu bar popover, the quick switcher, a workspace's hotkey), and the Welcome screen's looping animation |
 | Updates | `Slashie/SlashieApp.swift`, `project.yml` | Sparkle 2's updater, started once launch finishes (except in a test run), the "Check for Updates…" button the app menu and Settings › General share, and the feed URL and public EdDSA key in `Info.plist` |
+| What's New | `Slashie/WhatsNew.swift`, `Slashie/WhatsNewView.swift`, `project.yml` | the release notes the build copies from `docs/releases/v<version>.md` into the app (empty between releases), parsing them into headings, bullets and paragraphs, and whether the window opens at launch (pure functions); the What's New in Slashie window, which the app menu reopens |
 | Permission helper | `Slashie/PermissionHelper.swift` | the panel beside System Settings that Slashie is dragged from into a permission's list, and each permission's pane, copy and grant check |
 | Tests | `SlashieTests/` | Swift Testing tests, hosted in the app |
 | Build | `project.yml`, `Makefile` | the Xcode project spec and the one-word commands |
@@ -68,7 +69,8 @@ A test run (the app hosting the tests) uses a temporary file instead, never this
 App-wide settings live in `settings.json` beside it, one JSON object, also written only by the
 app (`docs/decisions/0008-app-settings-in-their-own-file.md`). Today it holds
 `showsActiveWorkspaceInMenuBar` (default `false`), `switchBehavior` (default `"keep"`),
-`onboardingCompleted` (default `false`; set once onboarding is finished, skipped or closed, or a launch finds the workspaces file unreadable or holding a workspace) and
+`onboardingCompleted` (default `false`; set once onboarding is finished, skipped or closed, or a launch finds the workspaces file unreadable or holding a workspace),
+`lastSeenVersion` (absent until set; the version whose What's New window last opened, or that a launch recorded without opening it: while onboarding isn't completed, or in a build with no notes) and
 `quickSwitcherHotkey` (a hotkey's JSON shape, `null` once cleared; absent means ⌃⌥Space, unless a
 workspace already holds ⌃⌥Space, when the switcher starts cleared and `null` is saved). A missing key, or one whose value can't be
 decoded, takes its default and the others keep theirs; a file that isn't a JSON object is renamed
