@@ -259,7 +259,7 @@ private struct TabRow<Menu: View>: View {
           .accessibilityHidden(true)
         Text(tab.title)
           .layoutPriority(1)
-        Text(tab.url.displayName)
+        Text(tab.url.displayAddress)
           .font(.subheadline)
           .foregroundStyle(.secondary)
           .truncationMode(.middle)
