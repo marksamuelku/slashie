@@ -32,7 +32,7 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
 - The search row on top: the `magnifyingglass` symbol, the field (20 pt text) with the
   placeholder "Search workspaces, groups and commands", and on the right the hint "↩ Open · ⌘E
   Edit · esc Close". The panel has no footer and no section headers.
-- Opening it again shows an empty field and selects the first result.
+- Opening it again shows an empty field and selects the first result, a disabled tile included.
 
 ### Tiles and chips
 
@@ -44,7 +44,8 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
 - The tiles, the gap under them and the chips stay within 400 pt; past that, the chips scroll.
 - One selection across tiles and chips, with the accent ring. ←→ move within a row (the tiles, or
   one line of chips as they wrap) and ↑↓ move to the next row, onto the tile or chip nearest
-  across. A disabled tile or chip is dimmed and skipped. Its reason ("Nothing turned on to open",
+  across. A disabled tile or chip is dimmed. A disabled tile can still be selected, so Edit and ⌘E
+  reach it; ↵ on it beeps. A disabled chip is skipped. Its reason ("Nothing turned on to open",
   "Open a workspace first", "Needs Accessibility") is its tooltip and accessibility hint.
 - **Edit:** while a workspace tile is selected, the first chip is "Edit <workspace>…" (after
   `display`). It, or ⌘E, brings the hub forward on that workspace's editor and closes the panel.
@@ -75,7 +76,7 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
 - Within each kind, names that start with the query come first, then names with a word that
   starts with it, then names that contain it; ties keep sidebar or table order.
 - No match: the panel shows "No results for “<query>”" under the search row.
-- An arrow with nothing enabled that way leaves the selection where it is.
+- An arrow with no tile or enabled chip that way leaves the selection where it is.
 
 ### Opening and closing
 
@@ -120,7 +121,7 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
 
 - No workspaces: no tiles; the commands show.
 - A workspace with no browser profile and no apps still lists, disabled, with "Nothing turned on
-  to open" as its tooltip.
+  to open" as its tooltip. It can be selected and edited, not opened.
 - A query matching a workspace's name and one of its groups' names lists both.
 - A workspace deleted while the panel is open is gone the next time the results update.
 - Two launch groups with one name in two workspaces each show their own workspace.
@@ -154,8 +155,8 @@ Unit tests over pure code:
   group results.
 - Focus Mode disabled with no active workspace, and without Accessibility.
 - A workspace or group with nothing enabled is disabled.
-- The selection moves across tiles and chip rows, skipping disabled ones and stopping at the
-  ends; ⌘E only on a workspace tile.
+- The selection moves across tiles and chip rows, landing on disabled tiles, skipping disabled
+  chips and stopping at the ends; ⌘E only on a workspace tile, a disabled one included.
 - The quick switcher's hotkey decodes from the settings file, defaults to ⌃⌥Space when absent,
   stays cleared when `null`, starts cleared when absent and a workspace holds ⌃⌥Space, and a
   workspace can't take its combo.
