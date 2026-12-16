@@ -12,6 +12,9 @@ struct CaptureSheet: View {
   @State private var group: LaunchGroup.ID?
   /// The name last refused, on one line, and why. Its error shows while the field still holds it.
   @State private var refusal: (name: String, error: Workspace.NameError)?
+  /// The scroll view's width and its content's; they differ by the legacy scroll bar showing.
+  @State private var scrollWidth: CGFloat = 0
+  @State private var contentWidth: CGFloat = 0
   @Environment(\.dismiss) private var dismiss
 
   init(hub: Hub, saveTo: Workspace.ID?) {
@@ -24,26 +27,29 @@ struct CaptureSheet: View {
   private var picked: Workspace? { hub.store.workspaces.first { $0.id == saveTo } }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 24) {
+    VStack(alignment: .leading, spacing: 16) {
       HStack {
-        Label("Capture Current Session", systemImage: "camera.viewfinder").font(.headlineMd)
+        Label {
+          Text("Capture Current Session").font(.title2).bold()
+        } icon: {
+          Image(systemName: "camera.viewfinder").font(.title2).foregroundStyle(.tint)
+        }
         Spacer()
         Button("Rescan Windows", systemImage: "arrow.clockwise") { Task { await capture.scan() } }
-          .buttonStyle(SecondaryButtonStyle())
+          .buttonStyle(.bordered)
           .disabled(capture.rows == nil || capture.session == nil)
       }
 
       ScrollView {
-        VStack(alignment: .leading, spacing: 24) {
+        VStack(alignment: .leading, spacing: 16) {
           destination
 
           VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-              Text("Apps").font(.titleLg)
+              Text("Apps").font(.headline)
+              Spacer()
               if let rows = capture.rows {
-                Text("\(rows.filter(\.isChecked).count) of \(rows.count) selected")
-                  .font(.monoSm)
-                  .foregroundStyle(Color(.onSurfaceVariant))
+                count(rows.filter(\.isChecked).count, of: rows.count)
               }
             }
             apps
@@ -51,8 +57,15 @@ struct CaptureSheet: View {
 
           VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-              Text("Tabs").font(.titleLg)
+              Text("Tabs").font(.headline)
               Spacer()
+              if let open = capture.session?.profiles.first(where: {
+                $0.target == capture.profile
+              }),
+                let tabs = open.tabs
+              {
+                count(capture.checkedTabs.count, of: tabs.count)
+              }
               if capture.session != nil { profilePicker }
             }
             tabsList
@@ -62,36 +75,58 @@ struct CaptureSheet: View {
             .toggleStyle(.checkbox)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .onGeometryChange(for: CGFloat.self) {
+          $0.size.width
+        } action: {
+          contentWidth = $0
+        }
       }
+      .onGeometryChange(for: CGFloat.self) {
+        $0.size.width
+      } action: {
+        scrollWidth = $0
+      }
+      // A legacy scroll bar, while one shows, takes its width from the lists. Moved into the
+      // sheet's margin, it leaves them ending where the title row does. Measured rather than read
+      // from the scroll bar setting: with the lists fitting, no scroll bar shows.
+      .padding(.trailing, contentWidth - scrollWidth)
 
       HStack {
         Spacer()
         Button("Cancel", role: .cancel) { dismiss() }
           .keyboardShortcut(.cancelAction)
         Button(saveTo == nil ? "Create Workspace" : "Update Workspace", action: save)
-          .buttonStyle(PrimaryButtonStyle())
+          .buttonStyle(.borderedProminent)
           .keyboardShortcut(.defaultAction)
           .disabled(!capture.canSave || (saveTo == nil && refusal?.name == name))
       }
     }
-    .padding(24)
+    .padding(20)
     // A fixed height, the hub's smallest: a sheet that grew after the scan stayed where it was
     // presented and ran off the bottom of a 13-inch screen, buttons and all.
-    .frame(width: 672, height: 520)
-    .background(Color(.neutralBg))
+    .frame(width: 640, height: 520)
     .task { await capture.scan() }
   }
 
+  private func count(_ checked: Int, of all: Int) -> some View {
+    Text("\(checked) of \(all) selected")
+      .font(.callout)
+      .foregroundStyle(.secondary)
+      .monospacedDigit()
+  }
+
   @ViewBuilder private var destination: some View {
-    Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 12) {
+    Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 10) {
       GridRow {
-        Text("Save To").font(.labelLg)
+        Text("Save To").gridColumnAlignment(.trailing)
         Picker("Save To", selection: $saveTo) {
           Text("New Workspace").tag(Workspace.ID?.none)
           Divider()
           ForEach(hub.store.workspaces) { Text(verbatim: $0.name).tag(Optional($0.id)) }
         }
         .labelsHidden()
+        // As wide as the Name field at most: a pop-up is as wide as its longest name.
+        .frame(maxWidth: 264, alignment: .leading)
         .onChange(of: saveTo) {
           group = nil
           hub.capture?.saveTo = saveTo
@@ -101,7 +136,7 @@ struct CaptureSheet: View {
       if let picked {
         if picked.groups.count > 1 {
           GridRow {
-            Text("Group").font(.labelLg)
+            Text("Group")
             Picker("Group", selection: $group) {
               ForEach(picked.groups) { group in
                 Text(verbatim: group.name)
@@ -109,19 +144,21 @@ struct CaptureSheet: View {
               }
             }
             .labelsHidden()
+            .frame(maxWidth: 264, alignment: .leading)
           }
         }
       } else {
         GridRow(alignment: .firstTextBaseline) {
-          Text("Name").font(.labelLg)
+          Text("Name")
           VStack(alignment: .leading, spacing: 4) {
             TextField("Name", text: $name, prompt: Text("Workspace Name"))
               .textFieldStyle(.roundedBorder)
               .labelsHidden()
+              .frame(width: 264)
             if let refusal, refusal.name == name {
               Label(refusal.error.message, systemImage: "exclamationmark.circle")
-                .font(.bodySm)
-                .foregroundStyle(Color(.error))
+                .font(.callout)
+                .foregroundStyle(.red)
             }
           }
         }
@@ -132,13 +169,11 @@ struct CaptureSheet: View {
   @ViewBuilder private var apps: some View {
     if let rows = capture.rows {
       if rows.isEmpty {
-        Text("No other apps are open.")
-          .font(.bodySm)
-          .foregroundStyle(Color(.onSurfaceVariant))
+        Text("No other apps are open.").foregroundStyle(.secondary)
       } else {
         list {
           ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
-            if index > 0 { Color(.outlineVariant).frame(height: 1) }
+            if index > 0 { Divider() }
             self.row(row, at: index)
           }
         }
@@ -150,24 +185,25 @@ struct CaptureSheet: View {
 
   private func row(_ row: SessionCapture.Row, at index: Int) -> some View {
     let app = row.app
-    return HStack(spacing: 8) {
-      AppIcon(url: app.url, size: 24)
-      VStack(alignment: .leading, spacing: 2) {
-        Text(verbatim: app.name).font(.titleMd).lineLimit(1)
+    return HStack(spacing: 10) {
+      AppIcon(url: app.url, size: 28)
+      VStack(alignment: .leading, spacing: 1) {
+        Text(verbatim: app.name).lineLimit(1)
         if let title = app.window.title, !title.isEmpty {
           Text(verbatim: title)
-            .font(.bodySm)
-            .foregroundStyle(Color(.onSurfaceVariant))
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
             .lineLimit(1)
         }
       }
       Spacer(minLength: 12)
       if picked?.lists(app.url) == true {
-        Text("In workspace").font(.bodySm).foregroundStyle(Color(.primary))
+        Text("In workspace").font(.callout).foregroundStyle(.tint)
       }
       Text(verbatim: app.window.position)
-        .font(.monoSm)
-        .foregroundStyle(Color(.onSurfaceVariant))
+        .font(.callout)
+        .foregroundStyle(.secondary)
+        .monospacedDigit()
         .lineLimit(1)
       Toggle(
         app.name,
@@ -176,13 +212,15 @@ struct CaptureSheet: View {
       .toggleStyle(.checkbox)
       .labelsHidden()
     }
-    .padding(12)
+    .frame(minHeight: 44)
   }
 
   private func list(@ViewBuilder rows: () -> some View) -> some View {
-    VStack(spacing: 0) { rows() }
-      .background(Color(.surfaceContainerLowest), in: .rect(cornerRadius: 6))
-      .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color(.outlineVariant)))
+    GroupBox {
+      VStack(spacing: 0) { rows() }
+        // The box's own inset is about 5 pt; the mockup draws rows and dividers 15 pt in.
+        .padding(.horizontal, 10)
+    }
   }
 
   /// Fixed to the workspace's own profile when it has one: a workspace has one profile, and
@@ -209,15 +247,14 @@ struct CaptureSheet: View {
       let profile = capture.profile
       if profile == .safari {
         Text("Slashie can’t read Safari’s tabs. Add them in the workspace editor.")
-          .font(.bodySm)
-          .foregroundStyle(Color(.onSurfaceVariant))
+          .foregroundStyle(.secondary)
       } else {
         if let open = session.profiles.first(where: { $0.target == profile }) {
           if let tabs = open.tabs {
             let listings = TabListing.listings(tabs, savingTo: picked)
             list {
               ForEach(Array(zip(tabs, listings).enumerated()), id: \.offset) { index, tab in
-                if index > 0 { Color(.outlineVariant).frame(height: 1) }
+                if index > 0 { Divider() }
                 tabRow(tab.0, listing: tab.1, at: index)
               }
             }
@@ -230,19 +267,16 @@ struct CaptureSheet: View {
           !session.notes.contains(where: { $0.browser == browser })
         {
           Text(verbatim: "No window of \(profile.label(among: capture.browsers)) is open.")
-            .font(.bodySm)
-            .foregroundStyle(Color(.onSurfaceVariant))
+            .foregroundStyle(.secondary)
         } else if profile == nil, session.profiles.isEmpty, session.notes.isEmpty {
           Text("No Chrome, Brave or Edge window is open.")
-            .font(.bodySm)
-            .foregroundStyle(Color(.onSurfaceVariant))
+            .foregroundStyle(.secondary)
         }
         ForEach(session.notes, id: \.self) { note in
           VStack(alignment: .leading, spacing: 8) {
             warning(note.message)
             if let permission = note.permission {
               Button("Open System Settings") { PermissionHelper.open(permission) }
-                .buttonStyle(SecondaryButtonStyle())
             }
           }
         }
@@ -254,25 +288,31 @@ struct CaptureSheet: View {
 
   private func warning(_ text: String) -> some View {
     Label(text, systemImage: "exclamationmark.triangle")
-      .font(.bodySm)
-      .foregroundStyle(Color(.warning))
+      .font(.callout)
+      .foregroundStyle(.orange)
   }
 
   private func tabRow(_ tab: CapturedTab, listing: TabListing, at index: Int) -> some View {
-    HStack(spacing: 8) {
-      VStack(alignment: .leading, spacing: 2) {
-        Text(verbatim: tab.displayTitle).font(.titleMd).lineLimit(1)
+    HStack(spacing: 10) {
+      HStack(alignment: .firstTextBaseline, spacing: 8) {
+        // No favicon yet (#260): the symbol takes its place, centred in the apps' icon column.
+        Image(systemName: "globe")
+          .foregroundStyle(.secondary)
+          .frame(width: 28)
+          .accessibilityHidden(true)
+        Text(verbatim: tab.displayTitle)
         Text(verbatim: tab.address)
-          .font(.monoSm)
-          .foregroundStyle(Color(.onSurfaceVariant))
-          .lineLimit(1)
+          .font(.subheadline)
+          .foregroundStyle(.secondary)
+          .truncationMode(.middle)
       }
+      .lineLimit(1)
       Spacer(minLength: 12)
       switch listing {
       case .notWebPage:
-        Text("Not a web page").font(.bodySm).foregroundStyle(Color(.onSurfaceVariant))
+        Text("Not a web page").font(.callout).foregroundStyle(.secondary)
       case .inWorkspace:
-        Text("In workspace").font(.bodySm).foregroundStyle(Color(.primary))
+        Text("In workspace").font(.callout).foregroundStyle(.tint)
       case .repeated, .new:
         EmptyView()
       }
@@ -292,7 +332,7 @@ struct CaptureSheet: View {
       .labelsHidden()
       .disabled(listing == .notWebPage)
     }
-    .padding(12)
+    .frame(minHeight: 34)
     .opacity(listing == .notWebPage ? 0.5 : 1)
   }
 
