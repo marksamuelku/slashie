@@ -289,34 +289,18 @@ private struct NameStep: View {
   let refusal: Workspace.NameError?
 
   @FocusState private var isFocused: Bool
-  @Environment(\.appearsActive) private var appearsActive
 
   var body: some View {
     VStack(spacing: 18) {
       StepTitle(
         title: "Name a job", text: "Open its apps and tabs first. Slashie saves what’s open.")
       VStack(alignment: .leading, spacing: 6) {
-        // A rounded-border field ignores the large control size and stays 24 pt tall, so the
-        // 36 pt field the mockup draws is a plain field in its own border and focus ring.
         TextField("Name", text: $entries.name, prompt: Text("Client A"))
-          .textFieldStyle(.plain)
+          .textFieldStyle(.roundedBorder)
           .font(.title3.weight(.regular))
           .labelsHidden()
           .focused($isFocused)
-          .padding(.horizontal, 10)
-          .frame(width: 360, height: 36)
-          // The padding around the text takes a click too, as a native field's bezel does.
-          .contentShape(.rect(cornerRadius: 8))
-          .onTapGesture { isFocused = true }
-          .background(Color(nsColor: .textBackgroundColor), in: .rect(cornerRadius: 8))
-          .overlay {
-            // As a native ring, shown only while the window is key.
-            let showsRing = isFocused && appearsActive
-            RoundedRectangle(cornerRadius: 8)
-              .strokeBorder(
-                showsRing ? Color.accentColor.opacity(0.6) : Color(nsColor: .separatorColor),
-                lineWidth: showsRing ? 3 : 1)
-          }
+          .frame(width: 360)
         if let refusal {
           Label(refusal.message, systemImage: "exclamationmark.circle")
             .font(.callout)
