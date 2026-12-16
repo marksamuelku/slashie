@@ -255,7 +255,7 @@ private struct QuickSwitcherView: View {
     // Continuous, so a pointer resting on a tile when the panel opens selects it once it moves.
     // Chips don't select on hover: the Edit chip would go, and the chips move under the pointer.
     .onContinuousHover { phase in
-      if case .active = phase, row.isEnabled, NSEvent.mouseLocation != keyedPointer {
+      if case .active = phase, NSEvent.mouseLocation != keyedPointer {
         selection = row.id
       }
     }
