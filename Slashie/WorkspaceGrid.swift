@@ -219,25 +219,27 @@ private struct WorkspaceTile: View {
     .frame(minHeight: 36)
   }
 
-  /// At most 5 icons, then "+<n>". Fewer show where the tile has no room for 5 beside Edit and
-  /// Open, so the count is never cut.
+  /// At most 5 icons, then "+<n>". Where the tile has no room for them beside Edit and Open, the
+  /// icons overlap more, and only then do fewer show, so the count is never cut. Overlapped, 5
+  /// icons fit the narrowest tile: a "+1" never takes the place of one icon.
   private var appIcons: some View {
     ViewThatFits(in: .horizontal) {
-      appIcons(showing: 5)
-      appIcons(showing: 4)
-      appIcons(showing: 3)
-      appIcons(showing: 2)
-      appIcons(showing: 1)
+      appIcons(showing: 5, overlap: 6)
+      appIcons(showing: 5, overlap: 16)
+      appIcons(showing: 4, overlap: 16)
+      appIcons(showing: 3, overlap: 16)
+      appIcons(showing: 2, overlap: 16)
+      appIcons(showing: 1, overlap: 16)
     }
     .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
     // Past even one icon and its count, Edit and Open keep their width.
     .clipped()
   }
 
-  private func appIcons(showing limit: Int) -> some View {
+  private func appIcons(showing limit: Int, overlap: CGFloat) -> some View {
     let apps = workspace.apps
     let shown = min(limit, apps.count)
-    return HStack(spacing: -6) {
+    return HStack(spacing: -overlap) {
       ForEach(apps.prefix(shown), id: \.item.id) { _, app in
         AppIcon(url: app.url, size: 36)
       }
@@ -245,7 +247,7 @@ private struct WorkspaceTile: View {
         Text("+\(apps.count - shown)")
           .font(.callout)
           .foregroundStyle(.secondary)
-          .padding(.leading, 12)
+          .padding(.leading, overlap + 6)
       }
     }
     .fixedSize()
