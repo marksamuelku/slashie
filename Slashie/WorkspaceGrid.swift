@@ -392,6 +392,8 @@ struct NewTile: View {
       VStack(spacing: 6) {
         Image(systemName: kind == .capture ? "camera.viewfinder" : "plus")
           .font(.system(size: 24, weight: .light))
+          // One height for both symbols, so the two tiles' titles share a baseline.
+          .frame(height: 28)
           .padding(.bottom, 2)
         Text(kind == .capture ? "Capture Current Session" : "New Workspace")
           .font(.title3.weight(.semibold))
