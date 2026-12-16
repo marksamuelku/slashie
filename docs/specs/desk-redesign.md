@@ -360,9 +360,11 @@ changes:
   "<workspace> › <group>" after `display`. A command chip shows its symbol, its name and its
   shortcut.
 - One selection across tiles and chips, with the accent ring. ←→ move within a row and ↑↓ move
-  between rows. A disabled tile or chip is dimmed and skipped. Its reason ("Nothing turned on to
-  open", "Open a workspace first", "Needs Accessibility") is its tooltip and accessibility hint,
-  in place of a secondary line.
+  between rows. A disabled tile or chip is dimmed. A disabled tile can still be selected, so Edit
+  and ⌘E reach it, with the accent ring and the selected fill at full strength and only its
+  content dimmed; a disabled chip is skipped. Its reason ("Nothing turned on to open", "Open a
+  workspace first", "Needs Accessibility") is its tooltip and accessibility hint, in place of a
+  secondary line.
 - **Edit:** while a workspace tile is selected, the first chip is "Edit <workspace>…". It, or ⌘E,
   brings the hub forward on that workspace's editor and closes the panel. ⌘E does nothing while
   a chip is selected.
@@ -464,8 +466,8 @@ Unit tests over pure code, next to the code they cover:
 - The editor's subtitle with one group and with three.
 - Settings › General: the "Checked <when>." and "Not checked yet." lines.
 - Settings › Browsers: "Used by …" and "Not used".
-- The quick switcher's selection moving through tiles and chip rows, skipping disabled ones, and
-  ⌘E only on a workspace tile.
+- The quick switcher's selection moving through tiles and chip rows, landing on disabled tiles,
+  skipping disabled chips, and ⌘E only on a workspace tile.
 - Menu enabled states: Edit Workspace off in the editor and with no selection; Show All
   Workspaces off on the grid.
 

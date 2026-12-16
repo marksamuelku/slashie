@@ -69,6 +69,12 @@ enum QuickSwitcher {
     }
 
     var isEnabled: Bool { disabledReason == nil }
+
+    /// A disabled workspace tile still takes the selection, dimmed, so Edit can reach it: editing
+    /// is how its items get turned on. A disabled chip is skipped.
+    var isSelectable: Bool {
+      if case .workspace = self { true } else { isEnabled }
+    }
   }
 
   /// Each section's rows, in the order the panel lists them.
@@ -144,15 +150,15 @@ enum QuickSwitcher {
     return best
   }
 
-  /// The first enabled row, or none when every row is disabled.
+  /// The first enabled row, else the first dimmed tile, or none.
   static func firstSelection(in rows: [Row]) -> Row.ID? {
-    rows.first(where: \.isEnabled)?.id
+    (rows.first(where: \.isEnabled) ?? rows.first(where: \.isSelectable))?.id
   }
 
-  /// The next enabled row from `selection`, over the tiles' row and the chips' rows as they wrap
-  /// (`frames`, laid out). ←→ stay in the row; ↑↓ go to the next row with an enabled one, onto the
-  /// one nearest across. With none that way the selection stays; a selection no longer listed goes
-  /// to the first enabled row.
+  /// The next selectable row from `selection`, over the tiles' row and the chips' rows as they wrap
+  /// (`frames`, laid out). ←→ stay in the row; ↑↓ go to the next row with a selectable one, onto
+  /// the one nearest across. With none that way the selection stays; a selection no longer listed
+  /// goes to the first selection.
   static func move(
     _ selection: Row.ID?, _ direction: Direction, in results: Results,
     frames: [Row.ID: CGRect]
@@ -169,12 +175,12 @@ enum QuickSwitcher {
     switch direction {
     case .left, .right:
       let ahead = direction == .right ? Array(row[(index + 1)...]) : row[..<index].reversed()
-      return ahead.first(where: \.isEnabled)?.id ?? selection
+      return ahead.first(where: \.isSelectable)?.id ?? selection
     case .up, .down:
       let ahead = direction == .down ? Array(rows[(rowIndex + 1)...]) : rows[..<rowIndex].reversed()
       let x = frames[selection]?.midX ?? 0
       let distance = { (row: Row) in abs((frames[row.id]?.midX ?? 0) - x) }
-      return ahead.lazy.map { $0.filter(\.isEnabled) }.first { !$0.isEmpty }?
+      return ahead.lazy.map { $0.filter(\.isSelectable) }.first { !$0.isEmpty }?
         .min { distance($0) < distance($1) }?.id ?? selection
     }
   }

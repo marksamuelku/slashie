@@ -176,24 +176,26 @@ struct QuickSwitcherTests {
   }
 
   @Test(arguments: [
-    // ←→ stay in their row and skip disabled tiles and chips; nothing wraps.
-    ("Globex", QuickSwitcher.Direction.left, "Globex"),
-    ("Globex", .right, "Initech"),
+    // ←→ stay in their row and land on dimmed tiles but skip disabled chips; nothing wraps.
+    ("Acme", QuickSwitcher.Direction.left, "Acme"),
+    ("Globex", .left, "Acme"),
+    ("Globex", .right, "Hooli"),
     ("Initech", .right, "Initech"),
     ("Capture Current Session", .right, "Focus Mode: Hide Other Workspaces"),
     ("Focus Mode: Hide Other Workspaces", .right, "Focus Mode: Hide Other Workspaces"),
     ("Open Slashie Window", .left, "Open Settings"),
-    // ↑↓ go to the next row, onto the enabled tile or chip nearest across, and stop at the ends.
+    // ↑↓ go to the next row, onto the tile or enabled chip nearest across, and stop at the ends.
     ("Globex", .up, "Globex"),
+    ("Hooli", .down, "Focus Mode: Hide Other Workspaces"),
     ("Globex", .down, "Capture Current Session"),
     ("Initech", .down, "Focus Mode: Hide Other Workspaces"),
-    ("New Workspace", .up, "Globex"),
+    ("New Workspace", .up, "Acme"),
     ("Focus Mode: Hide Other Workspaces", .up, "Initech"),
     ("Focus Mode: Hide Other Workspaces", .down, "Open Slashie Window"),
     ("Open Settings", .up, "New Workspace"),
     ("Open Settings", .down, "Open Settings"),
   ])
-  func `the selection moves across tiles and chip rows, skipping disabled ones`(
+  func `the selection moves across tiles and chip rows, skipping disabled chips`(
     from: String, direction: QuickSwitcher.Direction, to: String
   ) {
     let results = Self.movingResults()
@@ -234,21 +236,27 @@ struct QuickSwitcherTests {
     #expect(
       QuickSwitcher.workspaceToEdit(Self.id("Initech", in: results), in: results)?.name
         == "Initech")
+    #expect(
+      QuickSwitcher.workspaceToEdit(Self.id("Acme", in: results), in: results)?.name == "Acme")
     #expect(QuickSwitcher.workspaceToEdit(.command(.newWorkspace), in: results) == nil)
     #expect(QuickSwitcher.workspaceToEdit(nil, in: results) == nil)
   }
 
-  @Test func `the first selection is the first enabled row, or none`() {
+  @Test func `the first selection is the first enabled row, else the first dimmed tile, or none`() {
     let acme = Self.workspace("Acme", enabled: false)
     let globex = Self.workspace("Globex")
 
     #expect(
       QuickSwitcher.firstSelection(in: Self.results("", [acme, globex]).rows)
         == .workspace(globex.id))
-    #expect(QuickSwitcher.firstSelection(in: Self.results("acme", [acme]).rows) == nil)
+    #expect(
+      QuickSwitcher.firstSelection(in: Self.results("acme", [acme]).rows) == .workspace(acme.id))
+    let focusMode = QuickSwitcher.results(
+      for: "focus", workspaces: [acme], active: nil, isAccessibilityGranted: true)
+    #expect(QuickSwitcher.firstSelection(in: focusMode.rows) == nil)
   }
 
-  @Test func `a selection no longer listed moves to the first enabled row`() {
+  @Test func `a selection no longer listed moves to the first selection`() {
     let globex = Self.workspace("Globex")
 
     #expect(
