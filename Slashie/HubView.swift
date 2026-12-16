@@ -104,23 +104,12 @@ struct HubView: View {
           : Text("^[\(hub.store.workspaces.count) workspace](inflect: true)")
       )
       .toolbar {
-        // Not a text field: the grid has no filter, and search is the quick switcher's.
-        ToolbarItem(placement: .principal) {
-          Button(action: hub.toggleQuickSwitcher) {
-            HStack(spacing: 6) {
-              Image(systemName: "magnifyingglass")
-              // A Spacer here drops the whole item from the toolbar.
-              Text("Search")
-                .frame(maxWidth: .infinity, alignment: .leading)
-              Text(verbatim: "⌘K")
-            }
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, 8)
-            .frame(width: 300, height: 28)
-            .background(.quaternary, in: .rect(cornerRadius: 8))
-            .contentShape(.rect(cornerRadius: 8))
-          }
-          .buttonStyle(.plain)
+        // The system's glass capsule would wrap the field's own fill in a second shape.
+        if #available(macOS 26, *) {
+          ToolbarItem(placement: .principal) { searchField }
+            .sharedBackgroundVisibility(.hidden)
+        } else {
+          ToolbarItem(placement: .principal) { searchField }
         }
         ToolbarItemGroup(placement: .primaryAction) {
           Button("Capture Current Session", systemImage: "camera.viewfinder") {
@@ -133,6 +122,25 @@ struct HubView: View {
       }
       .transition(.push(from: .leading))
     }
+  }
+
+  /// Not a text field: the grid has no filter, and search is the quick switcher's.
+  private var searchField: some View {
+    Button(action: hub.toggleQuickSwitcher) {
+      HStack(spacing: 6) {
+        Image(systemName: "magnifyingglass")
+        // A Spacer here drops the whole toolbar item.
+        Text("Search")
+          .frame(maxWidth: .infinity, alignment: .leading)
+        Text(verbatim: "⌘K")
+      }
+      .foregroundStyle(.secondary)
+      .padding(.horizontal, 8)
+      .frame(width: 300, height: 28)
+      .background(.quaternary, in: .rect(cornerRadius: 8))
+      .contentShape(.rect(cornerRadius: 8))
+    }
+    .buttonStyle(.plain)
   }
 }
 
