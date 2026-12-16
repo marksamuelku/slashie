@@ -157,6 +157,55 @@ struct WorkspaceTests {
     #expect(group.items.map(\.id) == [tabs[2].id, app.id, tabs[0].id, tabs[1].id])
   }
 
+  @Test func `moving an item up or down swaps it with the next one of its kind`() throws {
+    let apps = Self.items("Notes", "Mail")
+    let tabs = try (1...2).map {
+      Item(
+        kind: .tab(TabItem(title: "\($0)", url: try #require(URL(string: "https://e.com/\($0)")))))
+    }
+    var group = LaunchGroup(items: [apps[0], tabs[0], apps[1], tabs[1]])
+
+    group.moveItem(apps[1].id, by: -1)
+    #expect(group.items.map(\.id) == [apps[1].id, tabs[0].id, apps[0].id, tabs[1].id])
+
+    group.moveItem(tabs[0].id, by: 1)
+    #expect(group.items.map(\.id) == [apps[1].id, tabs[1].id, apps[0].id, tabs[0].id])
+
+    // Past either end of its kind nothing moves.
+    group.moveItem(apps[1].id, by: -1)
+    group.moveItem(tabs[0].id, by: 1)
+    #expect(group.items.map(\.id) == [apps[1].id, tabs[1].id, apps[0].id, tabs[0].id])
+  }
+
+  @Test func `a tab dropped on a tab of its group takes that tab's place`() throws {
+    let tabs = try (1...3).map {
+      Item(
+        kind: .tab(TabItem(title: "\($0)", url: try #require(URL(string: "https://e.com/\($0)")))))
+    }
+    var workspace = Workspace(
+      name: "Acme", icon: "briefcase", groups: [LaunchGroup(items: tabs)])
+
+    workspace.dropItem(tabs[0].id, onTab: tabs[2].id)
+    #expect(workspace.groups[0].items.map(\.id) == [tabs[1].id, tabs[2].id, tabs[0].id])
+
+    workspace.dropItem(tabs[0].id, onTab: tabs[1].id)
+    #expect(workspace.groups[0].items.map(\.id) == [tabs[0].id, tabs[1].id, tabs[2].id])
+  }
+
+  @Test func `an item dropped on a tab of another group goes to the end of that group`() throws {
+    let tab = Item(
+      kind: .tab(TabItem(title: "Board", url: try #require(URL(string: "https://e.com/board")))))
+    let (main, morning) = (Self.items("Notes"), Self.items("Slack"))
+    var workspace = Workspace(
+      name: "Acme", icon: "briefcase",
+      groups: [LaunchGroup(items: main), LaunchGroup(name: "Morning", items: [tab] + morning)])
+
+    workspace.dropItem(main[0].id, onTab: tab.id)
+
+    #expect(workspace.groups[0].items.isEmpty)
+    #expect(workspace.groups[1].items == [tab] + morning + main)
+  }
+
   static func items(_ names: String...) -> [Item] {
     names.map {
       Item(kind: .app(AppItem(url: URL(filePath: "/Applications/\($0).app"), name: $0)))

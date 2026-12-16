@@ -57,6 +57,19 @@ struct Workspace: Codable, Identifiable, Hashable {
     }
   }
 
+  /// Drops the item `id` on the tab row `target`: a tab from the same group takes the target's
+  /// place, as a row dragged in a list does; anything else goes to the end of the target's group.
+  mutating func dropItem(_ id: Item.ID, onTab target: Item.ID) {
+    guard let group = groups.firstIndex(where: { $0.items.contains { $0.id == target } }) else {
+      return
+    }
+    let tabs = groups[group].tabs.map(\.item.id)
+    guard let from = tabs.firstIndex(of: id), let to = tabs.firstIndex(of: target) else {
+      return moveItem(id, to: groups[group].id)
+    }
+    groups[group].moveTabs(fromOffsets: [from], toOffset: to > from ? to + 1 : to)
+  }
+
   /// "Group 2", "Group 3" and so on: the first number no group in this workspace uses.
   var nextGroupName: String {
     let names = Set(groups.map(\.name))
@@ -185,6 +198,17 @@ struct LaunchGroup: Codable, Identifiable, Hashable {
   }
   var tabs: [(item: Item, tab: TabItem)] {
     items.compactMap { if case .tab(let tab) = $0.kind { ($0, tab) } else { nil } }
+  }
+
+  /// Swaps an item with the one of its kind (app or tab) `offset` places away, as the editor lists
+  /// apps and tabs apart; past either end nothing moves.
+  mutating func moveItem(_ id: Item.ID, by offset: Int) {
+    guard let index = items.firstIndex(where: { $0.id == id }) else { return }
+    let isTab = { (item: Item) in if case .tab = item.kind { true } else { false } }
+    let slots = items.indices.filter { isTab(items[$0]) == isTab(items[index]) }
+    let position = slots.firstIndex(of: index)! + offset
+    guard slots.indices.contains(position) else { return }
+    items.swapAt(index, slots[position])
   }
 
   /// Reorders tabs among the positions tabs already hold, leaving apps where they are: the
