@@ -25,3 +25,4 @@ meaning changes. Alphabetical.
 | Target display | The display a launch group's windows open on; "Any Display" when none is set. | monitor, screen |
 | What's New | The window that shows a release's notes, once at the first launch after an update and from the app menu. | changelog, release notes window |
 | Workspace | One job's saved environment: items, launch groups, browser profile, layout, hotkey. | job, profile, context |
+| Workspace link | `slashie://open/<workspace>`, which opens a workspace from another launcher (Raycast, Alfred, Terminal); it only opens. | URL command, deep link |
