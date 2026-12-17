@@ -70,34 +70,24 @@ enum QuickSwitcher {
 
     var isEnabled: Bool { disabledReason == nil }
 
-    /// A disabled workspace tile still takes the selection, dimmed, so Edit can reach it: editing
-    /// is how its items get turned on. A disabled chip is skipped.
+    /// A disabled workspace row still takes the selection, dimmed, so ⌘E can reach it: editing
+    /// is how its items get turned on. A disabled group or command is skipped.
     var isSelectable: Bool {
       if case .workspace = self { true } else { isEnabled }
     }
   }
 
-  /// Each section's rows, in the order the panel lists them.
-  struct Results {
-    var workspaces: [Row]
-    var groups: [Row]
-    var commands: [Row]
-
-    /// The launch groups and commands, shown as chips under the workspace tiles.
-    var chips: [Row] { groups + commands }
-    var rows: [Row] { workspaces + chips }
-  }
-
   enum Direction {
-    case left, right, up, down
+    case up, down
   }
 
-  /// `workspaces` in sidebar order. An empty query lists everything but the launch groups. Focus
-  /// Mode keeps workspace `active`, so it needs one still listed, and Accessibility to hide.
+  /// The workspaces (in sidebar order), then the launch groups, then the commands. An empty query
+  /// lists everything but the launch groups. Focus Mode keeps workspace `active`, so it needs one
+  /// still listed, and Accessibility to hide.
   static func results(
     for query: String, workspaces: [Workspace], active: Workspace.ID?,
     isAccessibilityGranted: Bool
-  ) -> Results {
+  ) -> [Row] {
     let query = query.trimmingCharacters(in: .whitespaces)
     let focusModeReason: String? =
       if !workspaces.contains(where: { $0.id == active }) {
@@ -109,14 +99,14 @@ enum QuickSwitcher {
       }
     let groups = workspaces.filter { $0.groups.count >= 2 }
       .flatMap { workspace in workspace.groups.map { (group: $0, workspace: workspace) } }
-    return Results(
-      workspaces: ranked(workspaces, query) { [$0.name] }.map(Row.workspace),
-      groups: query.isEmpty
-        ? []
-        : ranked(groups, query) { [$0.group.name, $0.workspace.name] }
-          .map { .group($0.group, in: $0.workspace) },
-      commands: ranked(Command.allCases, query) { [$0.name] }
-        .map { .command($0, disabledReason: $0 == .focusMode ? focusModeReason : nil) })
+    var rows = ranked(workspaces, query) { [$0.name] }.map(Row.workspace)
+    if !query.isEmpty {
+      rows += ranked(groups, query) { [$0.group.name, $0.workspace.name] }
+        .map { .group($0.group, in: $0.workspace) }
+    }
+    return rows
+      + ranked(Command.allCases, query) { [$0.name] }
+      .map { .command($0, disabledReason: $0 == .focusMode ? focusModeReason : nil) }
   }
 
   /// The items with a name matching `query`: names starting with it, then names with a word
@@ -150,46 +140,24 @@ enum QuickSwitcher {
     return best
   }
 
-  /// The first enabled row, else the first dimmed tile, or none.
+  /// The first enabled row, else the first dimmed workspace, or none.
   static func firstSelection(in rows: [Row]) -> Row.ID? {
     (rows.first(where: \.isEnabled) ?? rows.first(where: \.isSelectable))?.id
   }
 
-  /// The next selectable row from `selection`, over the tiles' row and the chips' rows as they wrap
-  /// (`frames`, laid out). ←→ stay in the row; ↑↓ go to the next row with a selectable one, onto
-  /// the one nearest across. With none that way the selection stays; a selection no longer listed
-  /// goes to the first selection.
-  static func move(
-    _ selection: Row.ID?, _ direction: Direction, in results: Results,
-    frames: [Row.ID: CGRect]
-  ) -> Row.ID? {
-    // Chips not laid out yet count as one row.
-    let chipRows = Dictionary(grouping: results.chips) { frames[$0.id]?.minY ?? 0 }
-      .sorted { $0.key < $1.key }.map(\.value)
-    let rows = ([results.workspaces] + chipRows).filter { !$0.isEmpty }
-    guard let selection,
-      let rowIndex = rows.firstIndex(where: { $0.contains { $0.id == selection } }),
-      let index = rows[rowIndex].firstIndex(where: { $0.id == selection })
-    else { return firstSelection(in: results.rows) }
-    let row = rows[rowIndex]
-    switch direction {
-    case .left, .right:
-      let ahead = direction == .right ? Array(row[(index + 1)...]) : row[..<index].reversed()
-      return ahead.first(where: \.isSelectable)?.id ?? selection
-    case .up, .down:
-      let ahead = direction == .down ? Array(rows[(rowIndex + 1)...]) : rows[..<rowIndex].reversed()
-      let x = frames[selection]?.midX ?? 0
-      let distance = { (row: Row) in abs((frames[row.id]?.midX ?? 0) - x) }
-      return ahead.lazy.map { $0.filter(\.isSelectable) }.first { !$0.isEmpty }?
-        .min { distance($0) < distance($1) }?.id ?? selection
+  /// The next selectable row from `selection` that way; at either end the selection stays. A
+  /// selection no longer listed goes to the first selection.
+  static func move(_ selection: Row.ID?, _ direction: Direction, in rows: [Row]) -> Row.ID? {
+    guard let index = rows.firstIndex(where: { $0.id == selection }) else {
+      return firstSelection(in: rows)
     }
+    let ahead = direction == .down ? Array(rows[(index + 1)...]) : rows[..<index].reversed()
+    return ahead.first(where: \.isSelectable)?.id ?? selection
   }
 
-  /// The workspace "Edit <workspace>…" and ⌘E edit: the selected tile's, none while a chip is
-  /// selected.
-  static func workspaceToEdit(_ selection: Row.ID?, in results: Results) -> Workspace? {
-    for case .workspace(let workspace) in results.workspaces
-    where Row.ID.workspace(workspace.id) == selection {
+  /// The workspace ⌘E edits: the selected row's, none while a group or command is selected.
+  static func workspaceToEdit(_ selection: Row.ID?, in rows: [Row]) -> Workspace? {
+    for case .workspace(let workspace) in rows where Row.ID.workspace(workspace.id) == selection {
       return workspace
     }
     return nil
