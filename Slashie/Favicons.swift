@@ -91,12 +91,12 @@ enum Favicons {
     return images
   }
 
-  /// `URL.webPage` without the scheme's default port, which Chromium drops and `webPage` keeps.
+  /// `URL.pageParts` without the scheme's default port, which Chromium drops and `pageParts` keeps.
   /// `unescapingQuery` restores the query characters `URL` escapes and Chromium keeps, as the
   /// URL Standard's query percent-encode set leaves them: a saved tab's `?a|b` is `?a%7Cb`. They
   /// stay escaped in another candidate, since a page typed with `%7C` is another page.
   private static func stored(_ page: String, unescapingQuery: Bool = false) -> String {
-    guard var parts = URL(string: page)?.webPage else { return page }
+    guard var parts = URL(string: page)?.pageParts else { return page }
     if parts.port == ["http": 80, "https": 443][parts.scheme ?? ""] { parts.port = nil }
     guard let string = parts.string else { return page }
     guard unescapingQuery, let query = parts.rangeOfQuery else { return string }
