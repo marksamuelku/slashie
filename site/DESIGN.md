@@ -181,8 +181,8 @@ Menlo with ligatures off.
   `h3` to -0.04em on page titles.
 - Body is 16 px at 1.6; ledes are 18 px in muted.
 - Ghost words: each inner page's header carries a word in 88–200 px Poppins 700 at white 85%
-  (Install, Privacy, New, Support). The hero carries the workspace's name in solid white, and the
-  closing band "Slashie" at white 50%.
+  (Install, Privacy, New, Support, 404). The hero carries the workspace's name in solid white, and
+  the closing band "Slashie" at white 50%.
 
 ## Layout
 
@@ -272,3 +272,4 @@ Mac where its windows fly into place and its tabs open, a toast reading "Opening
 - Copy says what the person can see or do, plainly. No self-praise ("feels native", "seamless").
 - Zero third-party requests: no analytics, trackers, external fonts, scripts or media. The Privacy
   page's "This website" section must stay true.
+- The 404 page reuses the inner page header, with "404" as its ghost word.

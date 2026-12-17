@@ -33,6 +33,7 @@ The site must make a visitor do three things:
    itself loads nothing from anywhere else.
 
 Pages: Home (`index.html`), Install, Privacy, What's New and Support.
+A not-found page (`404.html`) answers any missing address.
 
 ## Capabilities and Constraints
 
