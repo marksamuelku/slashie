@@ -1,3 +1,4 @@
 {
-  "projectRoots": ["site"]
+  "projectRoots": ["site"],
+  "stalenessCheck": false
 }
