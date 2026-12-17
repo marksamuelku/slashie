@@ -1,0 +1,37 @@
+import Foundation
+import Testing
+
+@testable import Slashie
+
+struct WorkspaceLinkTests {
+  @Test(
+    arguments: [
+      ("slashie://open/Acme%20Co", "Acme Co"),
+      ("slashie://open/R%C3%A9sum%C3%A9", "Résumé"),
+      ("slashie://open/Ops%2FInfra", "Ops/Infra"),
+      ("slashie://open/%20Acme%20", "Acme"),
+      ("slashie://open/", nil),
+      ("slashie://edit/Acme", nil),
+    ] as [(String, String?)])
+  func `an open link gives the whole decoded name; any other link none`(
+    link: String, name: String?
+  ) throws {
+    #expect(WorkspaceLink.name(in: try #require(URL(string: link))) == name)
+  }
+
+  @Test(
+    arguments: [
+      ("acme", "Acme"),
+      ("resume", "Resume"),
+      ("Résumé", "Résumé"),
+      ("RÉSUMÉ", "Resume"),
+      ("Globex", nil),
+    ] as [(String, String?)])
+  func `a name matches ignoring case and diacritics, an exact match first`(
+    query: String, matched: String?
+  ) {
+    let workspaces = ["Acme", "Resume", "Résumé"].map { Workspace(name: $0, icon: "briefcase") }
+
+    #expect(WorkspaceLink.workspace(named: query, among: workspaces)?.name == matched)
+  }
+}

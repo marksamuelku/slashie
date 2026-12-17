@@ -179,7 +179,9 @@ struct OpenToastView: View {
       }
       .lineLimit(1)
     } icon: {
-      Image(systemName: toast.failed.isEmpty ? "arrow.up.forward.app" : "exclamationmark.triangle")
+      Image(
+        systemName: toast.failed.isEmpty && !toast.isUnknownName
+          ? "arrow.up.forward.app" : "exclamationmark.triangle")
     }
     .font(.callout)
     .foregroundStyle(Color(nsColor: .windowBackgroundColor))

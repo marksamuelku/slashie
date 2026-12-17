@@ -1,3 +1,4 @@
+import AppIntents
 import Sparkle
 import SwiftUI
 
@@ -37,7 +38,10 @@ struct SlashieApp: App {
       onboardingCompleted: settings.onboardingCompleted, hasNotes: !WhatsNew.bundled.isEmpty)
     showsWhatsNew = launch == .show
     if launch == .record { settings.lastSeenVersion = WhatsNew.version }
-    _hub = State(initialValue: Hub(store: store, settings: settings))
+    let hub = Hub(store: store, settings: settings)
+    _hub = State(initialValue: hub)
+    // Before launch finishes: an intent run from Shortcuts can launch the app and arrive at once.
+    AppDependencyManager.shared.add(dependency: hub)
   }
 
   var body: some Scene {
@@ -180,6 +184,19 @@ struct SlashieApp: App {
             openWindow(id: "whats-new")
           }
         }
+        // The label is the one view alive at every launch, with the hub window closed too.
+        .onAppear {
+          appDelegate.openLink = { url in
+            hub.openLink(url) {
+              openWindow(id: "hub")
+              NSApp.activate()
+            }
+          }
+        }
+        // Siri and Spotlight learn the phrase "Open <workspace> in Slashie" per name.
+        .onChange(of: hub.store.workspaces.map(\.name), initial: true) {
+          SlashieShortcuts.updateAppShortcutParameters()
+        }
     }
     .menuBarExtraStyle(.window)
   }
@@ -188,6 +205,25 @@ struct SlashieApp: App {
 @MainActor private final class AppDelegate: NSObject, NSApplicationDelegate {
   let updaterController = SPUStandardUpdaterController(
     startingUpdater: false, updaterDelegate: nil, userDriverDelegate: nil)
+  /// Set as the menu bar label appears. A link that launches Slashie arrives before that, and
+  /// waits.
+  var openLink: ((URL) -> Void)? {
+    didSet {
+      for url in waitingLinks { openLink?(url) }
+      waitingLinks = []
+    }
+  }
+  private var waitingLinks: [URL] = []
+
+  // Here, not in a view's onOpenURL: SwiftUI handed a link to neither the menu bar label nor a
+  // closed hub.
+  func application(_ application: NSApplication, open urls: [URL]) {
+    guard let openLink else {
+      waitingLinks += urls
+      return
+    }
+    for url in urls { openLink(url) }
+  }
 
   // Started any earlier, Sparkle's "check automatically?" prompt opens before the launch window
   // and SwiftUI then opens neither the hub nor onboarding. A test run hosts the tests in the app:

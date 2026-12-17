@@ -42,17 +42,23 @@ targets:
       properties:
         SUFeedURL: https://github.com/marksamuelku/slashie/releases/latest/download/appcast.xml
         SUPublicEDKey: QuMOalj9YfpyPk6G6PyV2t3AOJw54wDuaKX53/n+CCk=
+        # slashie://open/<workspace>, for launchers (docs/decisions/0017-links-only-open.md).
+        CFBundleURLTypes:
+          - CFBundleURLName: dev.marksamuelku.Slashie
+            CFBundleURLSchemes: [slashie]
     # Debug only: its defaults domain outlives every throwaway QA home, so Sparkle would ask on
-    # every Debug launch after the first. Info properties above can't vary by configuration, and
+    # every Debug launch after the first. Debug also answers slashie-debug:// instead, so a
+    # launcher's slashie:// link never reaches a Debug build in place of the installed app. Info properties above can't vary by configuration, and
     # Xcode ignores INFOPLIST_KEY_ settings for keys it doesn't know. Debug's INFOPLIST_FILE
     # reads this copy; editing the built Info.plist instead made every build re-sign the app.
     preBuildScripts:
-      - name: Debug Info.plist with Sparkle's automatic checks off
+      - name: Debug Info.plist with Sparkle's automatic checks off and its own URL scheme
         inputFiles: [$(SRCROOT)/Slashie/Info.plist]
         outputFiles: [$(DERIVED_FILE_DIR)/Info-Debug.plist]
         script: |
           cp "$SCRIPT_INPUT_FILE_0" "$SCRIPT_OUTPUT_FILE_0"
           plutil -replace SUEnableAutomaticChecks -bool NO "$SCRIPT_OUTPUT_FILE_0"
+          plutil -replace CFBundleURLTypes.0.CFBundleURLSchemes -json '["slashie-debug"]' "$SCRIPT_OUTPUT_FILE_0"
     # The What's New window's notes, empty in a build between releases, which has none. No
     # declared input: Xcode fails a phase whose input is missing. The output is declared so the
     # signature covers a changed copy, and an unchanged one isn't rewritten, so the app isn't
