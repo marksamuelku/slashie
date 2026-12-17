@@ -95,11 +95,11 @@ enum Favicons {
 
   /// `URL.pageParts` without the scheme's default port, which Chromium drops and `pageParts` keeps.
   /// The page is parsed as saving parses it, so a captured address gets its saved spelling: a
-  /// lenient parse escapes the `%20` beside a `|` again. An address saving refuses, which only a
-  /// hand-edited file holds (`dev_box.example.com`), gets the lenient parse. `unescapingQuery`
-  /// restores the query characters `URL` escapes and Chromium keeps, as the URL Standard's query
-  /// percent-encode set leaves them: a saved tab's `?a|b` is `?a%7Cb`. They stay escaped in
-  /// another candidate, since a page typed with `%7C` is another page.
+  /// lenient parse escapes the `%20` beside a `|` again. An address saving refuses
+  /// (`dev_box.example.com`, in a hand-edited file or an open tab) gets the lenient parse.
+  /// `unescapingQuery` restores the query characters `URL` escapes and Chromium keeps, as the URL
+  /// Standard's query percent-encode set leaves them: a saved tab's `?a|b` is `?a%7Cb`. They stay
+  /// escaped in another candidate, since a page typed with `%7C` is another page.
   private static func stored(_ page: String, unescapingQuery: Bool = false) -> String {
     guard var parts = (TabItem.validatedURL(page) ?? URL(string: page))?.pageParts else {
       return page
