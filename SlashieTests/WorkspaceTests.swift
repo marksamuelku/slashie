@@ -104,6 +104,16 @@ struct WorkspaceTests {
   }
 
   @Test(arguments: [
+    ("example.com/?x=%20", "example.com/?x="),
+    ("example.com/?q=a|b&x=%20", "example.com/?q=a|b&x="),
+    ("example.com/?x=a%20b", "example.com/?x=a b"),
+  ])
+  func `blank tab title is the address trimmed`(address: String, expected: String) throws {
+    let url = try #require(TabItem.validatedURL(address))
+    #expect(TabItem.validatedTitle("", for: url) == expected)
+  }
+
+  @Test(arguments: [
     ("dup.example.com", "dup.example.com", true),
     ("dup.example.com/", "dup.example.com", true),
     ("dup.example.com", "dup.example.com/", true),
