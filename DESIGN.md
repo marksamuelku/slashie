@@ -114,6 +114,8 @@ components:
     padding: "14px 16px 10px"
 ---
 
+This is the app's design. The website's is site/DESIGN.md.
+
 <!--
 Follows the DESIGN.md format spec:
 https://raw.githubusercontent.com/google-labs-code/design.md/main/docs/spec.md
