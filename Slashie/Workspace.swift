@@ -306,11 +306,12 @@ struct TabItem: Codable, Hashable {
 
   /// The title on one line, each run of line breaks and the spaces or tabs around it made one
   /// space, so the tab row shows all of it. When nothing but whitespace is left, the site's address
-  /// without its scheme, http or https: the row's address line already shows the scheme.
+  /// without its scheme, http or https (the row's address line already shows the scheme), made
+  /// one line the same way: the address shows `%20` decoded, so it can end in a space.
   static func validatedTitle(_ text: String, for url: URL) -> String {
     let title = text.oneLine
     return title.isEmpty
-      ? url.displayAddress.replacing(/^https?:\/\//.ignoresCase(), with: "") : title
+      ? url.displayAddress.replacing(/^https?:\/\//.ignoresCase(), with: "").oneLine : title
   }
 
   /// An http(s) URL with a host; a bare `example.com/path` gets `https://`. A one-word host
