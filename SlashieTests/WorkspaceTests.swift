@@ -70,6 +70,8 @@ struct WorkspaceTests {
     ("example.com/?q=a|b&x=%20", "https://example.com/?q=a%7Cb&x=%20"),
     ("example.com/?q=100%|%20", "https://example.com/?q=100%25%7C%20"),
     ("example.com/#a#b%20|", "https://example.com/#a%23b%20%7C"),
+    ("\u{301}example.com", nil),
+    ("example.com/a#\u{301}b#c", "https://example.com/a#%CC%81b%23c"),
     ("example.com:", nil),
     ("example.com:99999999999999999999999", nil),
     ("bücher.de:8080", "https://xn--bcher-kva.de:8080"),

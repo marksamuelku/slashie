@@ -332,15 +332,19 @@ struct TabItem: Codable, Hashable {
     // The lenient parse escapes every "%" once anything after the host needs escaping, so a
     // "|" beside "%20" would save "%2520". Escaping that part first leaves it nothing to do; the
     // host stays raw for the parser to turn into punycode (bücher.de) or read as IPv6.
-    let afterScheme = full.firstRange(of: "://")!.upperBound
-    let pathStart = full[afterScheme...].firstIndex { "/?#".contains($0) } ?? full.endIndex
-    let escaped = full[pathStart...]
+    // Scalars, not characters: a combining accent after "/", "#" or "%" joins it into one
+    // character, which would hide the delimiter.
+    let scalars = full.unicodeScalars
+    let afterScheme = scalars.firstRange(of: "://".unicodeScalars)!.upperBound
+    let pathStart =
+      scalars[afterScheme...].firstIndex { "/?#".unicodeScalars.contains($0) } ?? scalars.endIndex
+    let escaped = scalars[pathStart...]
       .split(separator: "#", maxSplits: 1, omittingEmptySubsequences: false)
       .map {
-        $0.replacing(/%(?![0-9A-Fa-f]{2})/, with: "%25")
+        String($0).replacing(/%(?![0-9A-Fa-f]{2})/.matchingSemantics(.unicodeScalar), with: "%25")
           .addingPercentEncoding(withAllowedCharacters: .urlFragmentAllowed.union(["%"]))!
       }
-    guard let url = URL(string: full[..<pathStart] + escaped.joined(separator: "#")),
+    guard let url = URL(string: String(scalars[..<pathStart]) + escaped.joined(separator: "#")),
       let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme),
       let encodedHost = URLComponents(url: url, resolvingAgainstBaseURL: false)?.encodedHost,
       let host = url.host(percentEncoded: false)?.lowercased(),
