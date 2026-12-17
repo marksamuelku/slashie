@@ -1,8 +1,10 @@
 # Slashie
 
-A native macOS workspace launcher for people juggling several jobs or clients. Save each job's
-apps, Chromium browser profile and tabs as a workspace, then open all of it in one click, from
-the menu bar or with a hotkey.
+Slashie is a free, open-source Mac app that saves each job as a workspace and opens its apps,
+browser profile and tabs in one click. Open a workspace from the menu bar, with its hotkey or from
+the quick switcher. It needs macOS 15 or later.
+
+Website: https://marksamuelku.github.io/slashie/
 
 What it does is in [PRODUCT.md](PRODUCT.md).
 
