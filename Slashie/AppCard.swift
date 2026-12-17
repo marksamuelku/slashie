@@ -16,17 +16,19 @@ extension URL {
   /// A web URL as a person reads it: the host and path in Unicode, not punycode and %-escapes.
   var displayAddress: String {
     var shown = self
-    // The formatter drops a path, query or fragment whose escapes aren't UTF-8 ("%aB"), so that
-    // part's "%" is escaped: it shows as typed, not decoded.
+    // The formatter drops a path, query or fragment whose escapes aren't UTF-8 ("%aB"), so such
+    // a part keeps every escape, shown as typed. Elsewhere "%25" alone stays an escape, or a valid
+    // "%25aB" would read the same as that raw "%aB".
+    func escaped(_ part: String, decodes: Bool) -> String {
+      decodes ? part.replacing("%25", with: "%2525") : part.replacing("%", with: "%25")
+    }
     if var parts = URLComponents(url: self, resolvingAgainstBaseURL: false) {
-      if parts.path.isEmpty {
-        parts.percentEncodedPath = parts.percentEncodedPath.replacing("%", with: "%25")
+      parts.percentEncodedPath = escaped(parts.percentEncodedPath, decodes: !parts.path.isEmpty)
+      if let query = parts.percentEncodedQuery {
+        parts.percentEncodedQuery = escaped(query, decodes: parts.query != nil)
       }
-      if parts.query == nil, let query = parts.percentEncodedQuery {
-        parts.percentEncodedQuery = query.replacing("%", with: "%25")
-      }
-      if parts.fragment == nil, let fragment = parts.percentEncodedFragment {
-        parts.percentEncodedFragment = fragment.replacing("%", with: "%25")
+      if let fragment = parts.percentEncodedFragment {
+        parts.percentEncodedFragment = escaped(fragment, decodes: parts.fragment != nil)
       }
       shown = parts.url ?? self
     }
