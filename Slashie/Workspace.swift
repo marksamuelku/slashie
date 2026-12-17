@@ -285,11 +285,33 @@ struct WindowFrame: Codable, Hashable {
 }
 
 extension URL {
-  /// Equal for two URLs of one web page: an empty path and "/" are one page (`example.com` and
-  /// `example.com/`), and so are schemes and hosts that differ only in case
-  /// (`HTTPS://EXAMPLE.com`) or by a host's trailing dot (`example.com.`); any other difference is
-  /// another.
+  /// Equal for two URLs of one web page: `pageParts` with each escape's hex digits uppercased
+  /// (`%7c` and `%7C` are one character); any other difference is another page.
   var webPage: URLComponents? {
+    guard var parts = pageParts else { return nil }
+    // Bytes, not a regex: a regex is built on every call, 20 times slower, and the capture sheet
+    // compares every pair of open and saved tab on each render.
+    func uppercasingEscapes(_ text: String) -> String {
+      var bytes = Array(text.utf8)
+      for i in bytes.indices.dropLast(2) where bytes[i] == UInt8(ascii: "%") {
+        let digits = i + 1...i + 2
+        guard bytes[digits].allSatisfy({ Character(UnicodeScalar($0)).isHexDigit }) else {
+          continue
+        }
+        for j in digits where bytes[j] >= UInt8(ascii: "a") { bytes[j] -= 32 }
+      }
+      return String(decoding: bytes, as: UTF8.self)
+    }
+    parts.percentEncodedPath = uppercasingEscapes(parts.percentEncodedPath)
+    parts.percentEncodedQuery = parts.percentEncodedQuery.map(uppercasingEscapes)
+    parts.percentEncodedFragment = parts.percentEncodedFragment.map(uppercasingEscapes)
+    return parts
+  }
+
+  /// The URL with an empty path made "/" (`example.com` and `example.com/` are one page), its
+  /// scheme and host lowercased (`HTTPS://EXAMPLE.com`) and a host's trailing dot dropped
+  /// (`example.com.`). Escapes keep their case, as Chromium stores them.
+  var pageParts: URLComponents? {
     guard var parts = URLComponents(url: self, resolvingAgainstBaseURL: false) else { return nil }
     if parts.path.isEmpty { parts.path = "/" }
     parts.scheme = parts.scheme?.lowercased()

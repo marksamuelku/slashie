@@ -121,6 +121,8 @@ struct WorkspaceTests {
     ("dup.example.com/board", "DUP.example.com/board", true),
     ("dup.example.com/board", "HTTPS://dup.example.com/board", true),
     ("dup.example.com/board", "dup.example.com./board", true),
+    ("dup.example.com/?q=a%7Cb&x=%20", "dup.example.com/?q=a%7cb&x=%20", true),
+    ("dup.example.com/a%2fb#%7C", "dup.example.com/a%2Fb#%7c", true),
     ("dup.example.com/board", "http://dup.example.com/board", false),
     ("dup.example.com/board", "dup.example.com/Board", false),
     ("dup.example.com/a", "dup.example.com/a/", false),
