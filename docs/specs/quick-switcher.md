@@ -53,7 +53,7 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
 - **Edit:** while a workspace row is selected, its right side shows "⌘E Edit" beside the hotkey.
   It, or ⌘E, brings the hub forward on that workspace's editor and closes the panel. With a group
   or command selected, ⌘E does nothing.
-- Hovering a row selects it; a click runs it.
+- Hovering a row selects it, except a disabled group or command; a click runs it.
 
 ### Commands
 

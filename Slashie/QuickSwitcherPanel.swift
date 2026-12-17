@@ -89,8 +89,9 @@ private struct QuickSwitcherView: View {
 
   @State private var query = ""
   @State private var selection: QuickSwitcher.Row.ID?
-  /// The pointer when the panel opened or an arrow key last moved the selection. A row that
-  /// shows or scrolls under a still pointer reports a hover, which mustn't take the selection.
+  /// The pointer when the panel opened, an arrow key last moved the selection, or the query last
+  /// changed. A row that shows or scrolls under a still pointer reports a hover, which mustn't
+  /// take the selection.
   @State private var keyedPointer = NSEvent.mouseLocation
   /// Read when the panel shows, not the hub's copy: the panel doesn't make Slashie active, which is
   /// when the hub reads it again.
@@ -137,7 +138,10 @@ private struct QuickSwitcherView: View {
       selection = QuickSwitcher.firstSelection(in: rows)
       isSearchFocused = true
     }
-    .onChange(of: query) { selection = QuickSwitcher.firstSelection(in: self.rows) }
+    .onChange(of: query) {
+      selection = QuickSwitcher.firstSelection(in: self.rows)
+      keyedPointer = NSEvent.mouseLocation
+    }
   }
 
   private func searchRow(_ rows: [QuickSwitcher.Row]) -> some View {
@@ -181,10 +185,9 @@ private struct QuickSwitcherView: View {
       runButton(row) {
         HStack(spacing: 10) {
           icon(row)
-            .font(.title3)
             .foregroundStyle(.secondary)
             .frame(width: 24, height: 24)
-          Text(name).font(.title3).lineLimit(1)
+          Text(name).lineLimit(1)
           Spacer(minLength: 8)
         }
         .padding(.leading, 12)
@@ -220,11 +223,11 @@ private struct QuickSwitcherView: View {
     .frame(height: Self.rowHeight)
     // A selected disabled row keeps its fill and ring at full strength: only its content dims.
     .background(
-      isSelected ? AnyShapeStyle(.quaternary) : AnyShapeStyle(.clear), in: .rect(cornerRadius: 10)
+      isSelected ? AnyShapeStyle(.quaternary) : AnyShapeStyle(.clear), in: .rect(cornerRadius: 6)
     )
     .overlay {
       if isSelected {
-        RoundedRectangle(cornerRadius: 10).strokeBorder(Color.accentColor, lineWidth: 2)
+        RoundedRectangle(cornerRadius: 6).strokeBorder(Color.accentColor, lineWidth: 2)
       }
     }
     // Continuous, so a pointer resting on a row when the panel opens selects it once it moves.

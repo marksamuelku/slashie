@@ -232,8 +232,8 @@ own app icon, tabs their favicon.
 - **Menu bar popover:** system popover material. A search field, workspace tiles in two columns
   (the active one ringed), and a footer with a text button and icon buttons.
 - **Quick switcher:** HUD material, `panel` radius. A search row with the key hints, then one
-  list of 44 pt rows (icon, name, hotkey or shortcut) for workspaces, launch groups and commands.
-  One accent-ring selection.
+  list of 44 pt rows (icon, name in `body`, hotkey or shortcut) for workspaces, launch groups
+  and commands. One accent-ring selection, on the `control` radius.
 - **Toast:** bottom-right, on the system HUD material, for "Opening …" feedback. It disappears
   after about 3 s. At most 512 pt wide, on one line: a long workspace name is truncated in the
   middle, and the counts after it stay whole.
