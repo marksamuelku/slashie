@@ -8,7 +8,9 @@ import Testing
 /// `docs.example.com/guide` a 64 px one and an empty one. `example.com/a?x=1|2` shares the first
 /// icon, `example.com/b?x=1%7C2` the second. `example.com/c?x=1|2` and `example.com/c?x=1%7C2` have
 /// rows of their own, for the first icon and the second, as do `example.com/d?x=a%20b|c` and
-/// `example.com/d?x=a%20b%7Cc`. `example.com/e?x=1%7c2` and `dev_box.example.com/` have the first.
+/// `example.com/d?x=a%20b%7Cc`, as do `dev_box.example.com/q?x=1|2` and
+/// `dev_box.example.com/q?x=1%7C2`. `example.com/e?x=1%7c2` and `dev_box.example.com/` have the
+/// first.
 private func makeDatabase() throws -> URL {
   let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
   try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -31,7 +33,8 @@ private func makeDatabase() throws -> URL {
       ('https://example.com/b?x=1%7C2', 2), ('https://example.com/c?x=1|2', 1),
       ('https://example.com/c?x=1%7C2', 2), ('https://example.com/d?x=a%20b|c', 1),
       ('https://example.com/d?x=a%20b%7Cc', 2), ('https://example.com/e?x=1%7c2', 1),
-      ('https://dev_box.example.com/', 1);
+      ('https://dev_box.example.com/', 1), ('https://dev_box.example.com/q?x=1|2', 1),
+      ('https://dev_box.example.com/q?x=1%7C2', 2);
     INSERT INTO favicon_bitmaps(icon_id, image_data, width) VALUES (1, X'16', 16), (1, X'32', 32),
       (2, X'64', 64), (2, X'', 32);
     """
@@ -96,6 +99,18 @@ private func makeDatabase() throws -> URL {
   let images = await Favicons.read([page], from: database)
 
   #expect(images == [page: Data([0x32])])
+}
+
+@Test func prefersTheRowOfThePageARefusedAddressOpens() async throws {
+  let database = try makeDatabase()
+  // An open tab, as the browser shows it.
+  let captured = "https://dev_box.example.com/q?x=1|2"
+  // A hand-edited tab, as loading the file escapes it.
+  let saved = "https://dev_box.example.com/q?x=1%7C2"
+
+  let images = await Favicons.read([captured, saved], from: database)
+
+  #expect(images == [captured: Data([0x32]), saved: Data([0x64])])
 }
 
 @Test func prefersTheRowOfThePageASavedTabOpens() async throws {
