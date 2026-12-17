@@ -20,7 +20,11 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RELEASES = "https://github.com/marksamuelku/slashie/releases/tag/"
 LIST = re.compile(r'(<div class="prose">\n).*?(\n    </div>\n  </main>)', re.S)
-INLINE = re.compile(r"`([^`]+)`|\*\*(.+?)\*\*|\[([^\]]+)\]\((https://[^)\s]+)\)")
+INLINE = re.compile(r"`([^`]+)`|\*\*(.+?)\*\*|\[([^\]]+)\]\((https://(?:[^()\s]|\([^()\s]*\))+)\)")
+# What the app renders and the site would show as raw marks: italics, strikethrough, a link that
+# isn't https, an autolink, an entity, a backslash escape. A lone [ or ] is text in both.
+UNSUPPORTED = re.compile(r"[*`]|(?<!\w)_|_(?!\w)|~~|\]\(|<[A-Za-z][\w+.-]*:|&#?\w+;|\\[!-/:-@\[-`{-~]")
+VERSION = re.compile(r"v\d+\.\d+\.\d+")
 
 
 class NotesError(Exception):
@@ -36,6 +40,8 @@ def inline(text, where):
             out.append(f"<code>{html.escape(code, quote=False)}</code>")
         elif bold is not None:
             out.append(f"<strong>{inline(bold, where)}</strong>")
+        elif text[: m.start()].endswith("!"):
+            raise NotesError(f"{where}: unsupported Markdown image")
         else:
             out.append(f'<a href="{html.escape(url)}">{inline(label, where)}</a>')
         end = m.end()
@@ -44,9 +50,7 @@ def inline(text, where):
 
 
 def plain(text, where):
-    # Left over from inline Markdown the subset doesn't have (italics, a link to a relative path),
-    # which the app would render and the site would show as raw marks.
-    if m := re.search(r"[*`\[\]]|(?<!\w)_|_(?!\w)", text):
+    if m := UNSUPPORTED.search(text):
         raise NotesError(f"{where}: unsupported Markdown {m.group()!r}")
     return html.escape(text, quote=False)
 
@@ -55,16 +59,24 @@ def entry(path):
     lines = path.read_text(encoding="utf-8").splitlines()
     numbered = [(f"{path}:{n}", line) for n, line in enumerate(lines, 1) if line.strip()]
     blocks = []
+    if not numbered:
+        raise NotesError(f"{path}: empty notes")
     for is_bullet, group in itertools.groupby(numbered, lambda item: item[1].startswith("- ")):
         if is_bullet:
-            items = [f"          <li>{inline(line[2:].strip(), where)}</li>" for where, line in group]
+            items = [f"          <li>{inline(content(line, 2, where), where)}</li>" for where, line in group]
             blocks.append("        <ul>\n" + "\n".join(items) + "\n        </ul>")
             continue
         for where, line in group:
             if not line.startswith("### "):
                 raise NotesError(f"{where}: only ### headings and - bullets are supported: {line}")
-            blocks.append(f"        <h3>{inline(line[4:].strip(), where)}</h3>")
+            blocks.append(f"        <h3>{inline(content(line, 4, where), where)}</h3>")
     return blocks
+
+
+def content(line, marker, where):
+    if not (rest := line[marker:].strip()):
+        raise NotesError(f"{where}: nothing after {line.strip()!r}")
+    return rest
 
 
 def article(tag, date, blocks):
@@ -80,13 +92,20 @@ def article(tag, date, blocks):
 
 
 def generate(notes, page):
+    if not notes.is_dir():
+        raise NotesError(f"{notes}: no such folder")
     # creatordate is the tagger's date, or the tagged commit's for a lightweight tag.
     refs = subprocess.run(
         ["git", "for-each-ref", "--format=%(refname:short) %(creatordate:short)", "refs/tags/v*"],
-        cwd=notes, capture_output=True, text=True, check=True,
-    ).stdout
-    dates = dict(line.split() for line in refs.splitlines())
-    checked = {p.stem: entry(p) for p in notes.glob("v*.md")}
+        cwd=notes, capture_output=True, text=True,
+    )
+    if refs.returncode:
+        raise NotesError(f"{notes}: can't read tags: {refs.stderr.strip()}")
+    dates = dict(line.split() for line in refs.stdout.splitlines())
+    files = sorted(notes.glob("v*.md"))
+    if bad := [p for p in files if not VERSION.fullmatch(p.stem)]:
+        raise NotesError(f"{bad[0]}: name it v<major>.<minor>.<patch>.md, as release tags are")
+    checked = {p.stem: entry(p) for p in files}
     released = sorted(
         (tag for tag in checked if tag in dates),
         key=lambda tag: tuple(int(n) for n in tag[1:].split(".")),

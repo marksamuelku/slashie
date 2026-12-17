@@ -31,11 +31,13 @@ class WhatsNewTests(unittest.TestCase):
         for tag in ["v0.9.0", "v0.10.0", "v1.0.0"]:
             subprocess.run([*git, "tag", tag], check=True)
 
-    def run_script(self, notes):
+    def run_script(self, notes, folder=None):
         for name, text in notes.items():
             (self.notes / name).write_text(text, encoding="utf-8")
         return subprocess.run(
-            [sys.executable, "-I", SCRIPT, self.notes, self.page], capture_output=True, text=True
+            [sys.executable, "-I", SCRIPT, folder or self.notes, self.page],
+            capture_output=True,
+            text=True,
         )
 
     def test_lists_tagged_notes_newest_first(self):
@@ -65,6 +67,39 @@ class WhatsNewTests(unittest.TestCase):
             page,
         )
 
+    def test_keeps_lone_brackets_as_text(self):
+        result = self.run_script({"v1.0.0.md": "- Show All Workspaces (⌘[) goes back, ⌘] forward.\n"})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("<li>Show All Workspaces (⌘[) goes back, ⌘] forward.</li>", self.page.read_text(encoding="utf-8"))
+
+    def test_keeps_parentheses_in_a_link(self):
+        result = self.run_script({"v1.0.0.md": "- [wiki](https://en.wikipedia.org/wiki/Foo_(bar)) here\n"})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(
+            '<li><a href="https://en.wikipedia.org/wiki/Foo_(bar)">wiki</a> here</li>',
+            self.page.read_text(encoding="utf-8"),
+        )
+
+    def test_fails_on_empty_notes(self):
+        result = self.run_script({"v1.0.0.md": "\n"})
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("v1.0.0.md: empty notes", result.stderr)
+
+    def test_reports_bad_input_without_a_traceback(self):
+        cases = {
+            "a notes file not named for a release tag": (self.notes, {"vnext.md": "- Fine.\n"}, "vnext.md"),
+            "a folder outside git": (self.notes / "plain", {}, "can't read tags"),
+            "a missing folder": (self.notes / "missing", {}, "no such folder"),
+        }
+        (self.notes / "plain").mkdir()
+        (self.notes / "plain" / ".git").write_text("not a repository")
+        for case, (folder, notes, message) in cases.items():
+            with self.subTest(case):
+                result = self.run_script(notes, folder)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(message, result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+
     def test_fails_on_untagged_notes_too(self):
         result = self.run_script({"v1.0.0.md": "- Fine.\n", "v2.0.0.md": "- Fine.\n1. Numbered\n"})
         self.assertNotEqual(result.returncode, 0)
@@ -84,7 +119,9 @@ class WhatsNewTests(unittest.TestCase):
 
     def test_fails_on_markdown_outside_the_subset(self):
         lines = ["#### Deep heading", "1. Numbered", "A paragraph.", "- *italic*", "- _italic_",
-                 "- [x](docs.md)", "- [x](http://example.com)"]
+                 "- [x](docs.md)", "- [x](http://example.com)", "- ~~old~~", "- <https://x.com>",
+                 "- ![alt](https://x.com/a.png)", "- caf&eacute;", "- &#233;", "- \\*not bold\\*",
+                 "### ", "- "]
         for line in lines:
             with self.subTest(line=line):
                 result = self.run_script({"v1.0.0.md": f"### Fixes\n{line}\n"})
