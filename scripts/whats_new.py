@@ -2,8 +2,8 @@
 
 Only notes whose tag v<version> exists are listed, so the site never announces a version people
 can't install. Every notes file is checked, tagged or not, against the Markdown subset the app's
-What's New window and the site both render the same: `### ` headings and `- ` bullets, with inline
-bold, code and https links. Anything else stops the run, naming the file and line, so a bad file
+What's New window and the site both render the same: plain `### ` headings and `- ` bullets, with
+inline bold, code and https links. Anything else stops the run, naming the file and line, so a bad file
 fails when it merges, not at its release.
 
 Usage: python3 -I scripts/whats_new.py [notes folder] [page]
@@ -20,10 +20,14 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RELEASES = "https://github.com/marksamuelku/slashie/releases/tag/"
 LIST = re.compile(r'(<div class="prose">\n).*?(\n    </div>\n  </main>)', re.S)
-INLINE = re.compile(r"`([^`]+)`|\*\*(.+?)\*\*|\[([^\]]+)\]\((https://(?:[^()\s]|\([^()\s]*\))+)\)")
+INLINE = re.compile(r"`([^`]+)`|\*\*(?=\S)(.+?)(?<=\S)\*\*|\[([^\]]+)\]\((https://(?:[^()\s]|\([^()\s]*\))+)\)")
 # What the app renders and the site would show as raw marks: italics, strikethrough, a link that
-# isn't https, an autolink, an entity, a backslash escape. A lone [ or ] is text in both.
-UNSUPPORTED = re.compile(r"[*`]|(?<!\w)_|_(?!\w)|~~|\]\(|<[A-Za-z][\w+.-]*:|&#?\w+;|\\[!-/:-@\[-`{-~]")
+# isn't https, an autolink, a bare address it links, an entity, a backslash escape. A lone [ or ],
+# and a ~ that strikes nothing (~2 s, ~/Library), are text in both.
+UNSUPPORTED = re.compile(
+    r"[*`]|(?<!\w)_|_(?!\w)|~(?=\S)[^~]*(?<=\S)~|\]\(|<[A-Za-z][\w+.-]*:|https?://|www\.|[\w.+-]+@[\w-]+\.\w"
+    r"|&#?\w+;|\\[!-/:-@\[-`{-~]"
+)
 VERSION = re.compile(r"v\d+\.\d+\.\d+")
 
 
@@ -42,6 +46,8 @@ def inline(text, where):
             out.append(f"<strong>{inline(bold, where)}</strong>")
         elif text[: m.start()].endswith("!"):
             raise NotesError(f"{where}: unsupported Markdown image")
+        elif re.search(r"&#?\w+;|\\", url):
+            raise NotesError(f"{where}: unsupported entity or escape in {url}")
         else:
             out.append(f'<a href="{html.escape(url)}">{inline(label, where)}</a>')
         end = m.end()
@@ -56,7 +62,14 @@ def plain(text, where):
 
 
 def entry(path):
-    lines = path.read_text(encoding="utf-8").splitlines()
+    try:
+        notes = path.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        raise NotesError(f"{path}: not UTF-8") from None
+    # The app reads the mark as text, so its first line is no heading or bullet there.
+    if notes.startswith("\ufeff"):
+        raise NotesError(f"{path}: starts with a byte order mark; save it as UTF-8 without one")
+    lines = notes.splitlines()
     numbered = [(f"{path}:{n}", line) for n, line in enumerate(lines, 1) if line.strip()]
     blocks = []
     if not numbered:
@@ -69,7 +82,8 @@ def entry(path):
         for where, line in group:
             if not line.startswith("### "):
                 raise NotesError(f"{where}: only ### headings and - bullets are supported: {line}")
-            blocks.append(f"        <h3>{inline(content(line, 4, where), where)}</h3>")
+            # The app shows a heading as plain text, inline marks included.
+            blocks.append(f"        <h3>{plain(content(line, 4, where), where)}</h3>")
     return blocks
 
 
@@ -124,5 +138,5 @@ if __name__ == "__main__":
     page = args[1] if len(args) > 1 else ROOT / "site/whats-new.html"
     try:
         generate(notes, page)
-    except NotesError as error:
+    except (NotesError, OSError) as error:
         sys.exit(f"error: {error}")

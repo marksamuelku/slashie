@@ -71,9 +71,10 @@ not for the code:
 ```
 
 - No `#` title: GitHub and Sparkle each show their own.
-- The Markdown subset, which the app and the website both follow: `###` groups, each holding `- `
-  bullets, and inline only bold, code and `https` links. The website is stricter than the app:
-  anything else (a `####` heading, a numbered list, a paragraph, italics) stops its deploy,
+- The Markdown subset, which the app and the website both follow: `###` groups in plain text,
+  each holding `- ` bullets, and in bullets only bold, code and `https` links. The website is
+  stricter than the app: anything else (a `####` heading, a numbered list, a paragraph, italics,
+  a bare web address) stops its deploy,
   naming the file and line. It checks every notes file, released or not, so a bad file fails the
   deploy that runs when it merges to `main`.
 - A release appears on the website when its tag is published, not when its notes merge:

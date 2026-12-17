@@ -80,6 +80,32 @@ class WhatsNewTests(unittest.TestCase):
             self.page.read_text(encoding="utf-8"),
         )
 
+    def test_keeps_tildes_that_strike_nothing(self):
+        result = self.run_script({"v1.0.0.md": "- ~2 s instead of ~10 s, in ~/Library.\n"})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("<li>~2 s instead of ~10 s, in ~/Library.</li>", self.page.read_text(encoding="utf-8"))
+
+    def test_fails_on_a_file_the_app_reads_differently(self):
+        for case, data, message in [
+            ("not UTF-8", b"- caf\xe9\n", "v1.0.0.md: not UTF-8"),
+            ("byte order mark", "\ufeff### Fixes\n- One.\n".encode(), "byte order mark"),
+        ]:
+            with self.subTest(case):
+                (self.notes / "v1.0.0.md").write_bytes(data)
+                result = self.run_script({})
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(message, result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+
+    def test_reports_a_bad_page_without_a_traceback(self):
+        (self.notes / "v1.0.0.md").write_text("- One.\n", encoding="utf-8")
+        for case, page in [("missing", self.notes / "missing.html"), ("folder", self.notes)]:
+            with self.subTest(case):
+                result = subprocess.run(
+                    [sys.executable, "-I", SCRIPT, self.notes, page], capture_output=True, text=True
+                )
+                self.assertTrue(result.stderr.startswith("error: "), result.stderr)
+
     def test_fails_on_empty_notes(self):
         result = self.run_script({"v1.0.0.md": "\n"})
         self.assertNotEqual(result.returncode, 0)
@@ -121,7 +147,10 @@ class WhatsNewTests(unittest.TestCase):
         lines = ["#### Deep heading", "1. Numbered", "A paragraph.", "- *italic*", "- _italic_",
                  "- [x](docs.md)", "- [x](http://example.com)", "- ~~old~~", "- <https://x.com>",
                  "- ![alt](https://x.com/a.png)", "- caf&eacute;", "- &#233;", "- \\*not bold\\*",
-                 "### ", "- "]
+                 "### ", "- ", "### **Bold** heading", "### See [docs](https://x.com)", "### `code`",
+                 "- Read https://example.com/docs.", "- www.example.com", "- someone@example.com",
+                 "- ~tilde~ is struck", "- ** spaced ** is bold", "- **bold **",
+                 "- [q](https://x.com/a?b=1&amp;c=2)", "- [x](https://x.com/a\\_b)"]
         for line in lines:
             with self.subTest(line=line):
                 result = self.run_script({"v1.0.0.md": f"### Fixes\n{line}\n"})
