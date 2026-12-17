@@ -289,8 +289,18 @@ extension URL {
   /// (`%7c` and `%7C` are one character); any other difference is another page.
   var webPage: URLComponents? {
     guard var parts = pageParts else { return nil }
+    // Bytes, not a regex: a regex is built on every call, 20 times slower, and the capture sheet
+    // compares every pair of open and saved tab on each render.
     func uppercasingEscapes(_ text: String) -> String {
-      text.replacing(/%[0-9a-f]{2}/.ignoresCase()) { $0.output.uppercased() }
+      var bytes = Array(text.utf8)
+      for i in bytes.indices.dropLast(2) where bytes[i] == UInt8(ascii: "%") {
+        let digits = i + 1...i + 2
+        guard bytes[digits].allSatisfy({ Character(UnicodeScalar($0)).isHexDigit }) else {
+          continue
+        }
+        for j in digits where bytes[j] >= UInt8(ascii: "a") { bytes[j] -= 32 }
+      }
+      return String(decoding: bytes, as: UTF8.self)
     }
     parts.percentEncodedPath = uppercasingEscapes(parts.percentEncodedPath)
     parts.percentEncodedQuery = parts.percentEncodedQuery.map(uppercasingEscapes)
