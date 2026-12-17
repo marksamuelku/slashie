@@ -40,6 +40,7 @@ that adds one moves it from planned to real.
 | Tests | `SlashieTests/` | Swift Testing tests, hosted in the app |
 | Build | `project.yml`, `Makefile` | the Xcode project spec and the one-word commands |
 | Release | `.github/workflows/release.yml`, `.github/release-requirement.txt`, `.github/slashie.rb`, `.github/dmgbuild-requirements.txt`, `docs/design/dmg/`, `docs/releases/`, `docs/releasing.md` | turning a pushed tag `v<version>` into a signed GitHub release with the zip, the disk image and `appcast.xml`, checked against the pinned designated requirement, then writing the Homebrew cask for that release to the tap |
+| Website | `site/`, `.github/workflows/pages.yml` | the public website: static HTML, CSS and JavaScript with its fonts and images, no build step and no runtime dependencies, published to GitHub Pages by `pages.yml` on each push to `main` that changes `site/` |
 | Mockups | `docs/design/mockups/` | HTML prototypes of the eight v1 screens (reference only) |
 
 ## Data

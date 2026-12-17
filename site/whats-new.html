@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Slashie release notes: what’s new in each version</title>
+  <meta name="description" content="Release notes for Slashie, the free Mac workspace launcher: what changed in each version.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Slashie">
+  <meta property="og:title" content="Slashie release notes: what’s new in each version">
+  <meta property="og:description" content="Release notes for Slashie, the free Mac workspace launcher: what changed in each version.">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#f4f4f6">
+  <link rel="icon" href="assets/slashie-symbol.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preload" href="fonts/poppins-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.classList.add("js")</script>
+</head>
+<body style="--page-bg:#f4f4f6">
+  <a class="skip" href="#main">Skip to content</a>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="g-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></symbol>
+  <symbol id="g-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
+  <symbol id="g-chat" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="g-code" viewBox="0 0 24 24"><path d="M8.5 8l-4 4 4 4M15.5 8l4 4-4 4M13.5 5.5l-3 13"/></symbol>
+  <symbol id="g-term" viewBox="0 0 24 24"><path d="M5 7l5 5-5 5M12.5 17h7"/></symbol>
+  <symbol id="g-notes" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol>
+  <symbol id="g-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></symbol>
+  <symbol id="g-down" viewBox="0 0 24 24"><path d="M12 4v11M6.5 10l5.5 5.5 5.5-5.5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+  <header class="page-head" style="--tint:#faf1d6">
+    <nav class="nav" aria-label="Main">
+      <a class="logo" href="index.html"><svg viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M16 112 A88 88 0 0 1 192 112 Z"/><path d="M64 144 A88 88 0 0 0 240 144 Z"/></svg>Slashie</a>
+      <ul class="links"><li><a href="index.html">Home</a></li><li><a href="install.html">Install</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="whats-new.html" aria-current="page">What’s New</a></li><li><a href="support.html">Support</a></li></ul>
+      <a class="btn" href="https://github.com/marksamuelku/slashie/releases/latest"><svg><use href="#g-down"/></svg><span>Download<span class="long"> for Mac</span></span></a>
+    </nav>
+    <div class="page-head-inner" id="main">
+      <h1>What’s New</h1>
+      <p>What changed in each release. After an update, Slashie also shows what changed in its What’s New window; the app menu’s What’s New shows it again.</p>
+    </div>
+    <span class="ghost" aria-hidden="true">New</span>
+  </header>
+  <main class="page">
+    <div class="prose">
+      <article class="release" aria-labelledby="v011">
+        <div class="release-head"><h2 id="v011">v0.1.1</h2><span class="pill">Not released yet</span></div>
+
+        <h3>Workspaces</h3>
+        <ul>
+          <li><strong>Tiles:</strong> the main window shows your workspaces as tiles, with each one’s app icons, hotkey and groups. Press Return to open the selected workspace; double-click a tile to edit it.</li>
+          <li><strong>Editor:</strong> Edit Workspace (⌘E) opens a workspace’s apps, tabs and settings in the whole window. Show All Workspaces (⌘[) goes back.</li>
+          <li><strong>Tab icons:</strong> tabs show their site’s icon, read from your browser on this Mac with the Full Disk Access Slashie already asks for.</li>
+          <li><strong>Accent colour:</strong> selection and highlights follow your Mac’s accent colour, in light and dark.</li>
+          <li><strong>Menu bar:</strong> the menu bar popover shows your workspaces as tiles.</li>
+          <li><strong>Quick switcher:</strong> press ⌃⌥Space to search workspaces, groups and commands, and ⌘E to edit the selected workspace, even one with everything turned off. While you type, ←/→ move the cursor in the search.</li>
+          <li><strong>Settings:</strong> split into General, Browsers and Shortcuts, with a switch for automatic update checks.</li>
+        </ul>
+
+        <h3>Getting started</h3>
+        <ul>
+          <li><strong>Welcome:</strong> a short tour asks for permissions on one page, then builds your first workspace from the apps and tabs you have open.</li>
+          <li><strong>Try it:</strong> a checklist shows the three ways to open a workspace: the menu bar, its hotkey and the quick switcher. Help › Welcome to Slashie shows it again.</li>
+        </ul>
+
+        <h3>Updates</h3>
+        <ul>
+          <li><strong>What’s New:</strong> after an update, Slashie shows what changed. The app menu’s What’s New shows it again.</li>
+        </ul>
+
+        <h3>Fixes</h3>
+        <ul>
+          <li>Status text in light mode is darker and easier to read.</li>
+          <li>VoiceOver reads a workspace’s hotkey in the menu bar popover.</li>
+          <li>Browser messages point to Settings › Browsers.</li>
+          <li>A saved tab whose address has a <code>|</code> in it shows its site’s icon.</li>
+        </ul>
+      </article>
+
+      <article class="release" aria-labelledby="v010">
+        <div class="release-head"><h2 id="v010">v0.1.0</h2><span>14 December 2026</span></div>
+        <p>First release.</p>
+      </article>
+    </div>
+  </main>
+
+  <footer>
+    <div class="foot">
+      <a class="logo" href="index.html"><svg viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M16 112 A88 88 0 0 1 192 112 Z"/><path d="M64 144 A88 88 0 0 0 240 144 Z"/></svg>Slashie</a>
+      <p style="margin:0">Free and open source, MIT licence. Needs macOS 15 or later.</p>
+      <ul>
+        <li><a href="https://github.com/marksamuelku/slashie">Source on GitHub</a></li>
+        <li><a href="https://github.com/marksamuelku/slashie/issues">Issues</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+      </ul>
+    </div>
+  </footer>
+  
+</body>
+</html>
