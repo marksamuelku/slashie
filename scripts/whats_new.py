@@ -50,7 +50,8 @@ def plain(text, where):
     return html.escape(text, quote=False)
 
 
-def entry(path, tag, date):
+def entry(path, date):
+    tag = path.stem
     lines = path.read_text(encoding="utf-8").splitlines()
     numbered = [(f"{path}:{n}", line) for n, line in enumerate(lines, 1) if line.strip()]
     blocks = []
@@ -83,7 +84,7 @@ def generate(notes, page):
     dates = dict(line.split() for line in refs.splitlines())
     released = [p for p in notes.glob("v*.md") if p.stem in dates]
     released.sort(key=lambda p: tuple(int(n) for n in p.stem[1:].split(".")), reverse=True)
-    entries = "\n\n".join(entry(p, p.stem, dates[p.stem]) for p in released)
+    entries = "\n\n".join(entry(p, dates[p.stem]) for p in released)
     text, count = LIST.subn(lambda m: m[1] + entries + m[2], page.read_text(encoding="utf-8"))
     if count != 1:
         raise NotesError(f"{page}: no release list to replace")
