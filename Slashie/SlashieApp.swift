@@ -57,6 +57,9 @@ struct SlashieApp: App {
     }
     .defaultSize(width: 1280, height: 800)
     .defaultLaunchBehavior(showsOnboarding ? .suppressed : .automatic)
+    // A link goes to the app delegate, which opens the hub only for a name with no workspace.
+    // Without this, SwiftUI also brings the hub up for every link.
+    .handlesExternalEvents(matching: [])
     .commands {
       CommandGroup(after: .appInfo) {
         CheckForUpdatesButton(updater: appDelegate.updaterController.updater)
@@ -163,12 +166,14 @@ struct SlashieApp: App {
     .defaultLaunchBehavior(showsOnboarding ? .presented : .suppressed)
     // Restored, a window reopened from Help would show again at a launch the rule says it shouldn't.
     .restorationBehavior(.disabled)
+    .handlesExternalEvents(matching: [])
     Window("What's New in Slashie", id: "whats-new") {
       WhatsNewView(settings: hub.settings)
     }
     .windowResizability(.contentSize)
     // Restored, it would show again at the next launch.
     .restorationBehavior(.disabled)
+    .handlesExternalEvents(matching: [])
     Settings {
       SettingsView(hub: hub, updater: appDelegate.updaterController.updater)
     }

@@ -156,7 +156,8 @@ The menu bar popover's Open and a workspace's hotkey run the same open, and mark
 active until another opens. So do the two launcher entry points, which beep instead for a workspace
 with nothing enabled, as a hotkey does. A `slashie://open/<workspace>` link (`slashie-debug://` in
 Debug builds) reaches the app delegate's `application(_:open:)`: SwiftUI hands it to no view while
-the hub is closed. A link that launches Slashie arrives before the menu bar label appears, and
+the hub is closed, and every window scene declines links, or SwiftUI would also bring one up for
+each. A link that launches Slashie arrives before the menu bar label appears, and
 waits until the label hands the delegate its handler, which can open the hub window. A name with
 no workspace opens the hub and shows the toast "No workspace named “<name>”". The Open Workspace
 intent runs in the app, launching it if needed, and reaches the one live hub through

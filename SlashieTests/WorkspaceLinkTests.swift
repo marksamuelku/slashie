@@ -9,7 +9,7 @@ struct WorkspaceLinkTests {
       ("slashie://open/Acme%20Co", "Acme Co"),
       ("slashie://open/R%C3%A9sum%C3%A9", "Résumé"),
       ("slashie://open/Ops%2FInfra", "Ops/Infra"),
-      ("slashie://open/%20Acme%20", "Acme"),
+      ("slashie://open/%20Acme%0A%20Co%20", "Acme Co"),
       ("slashie://open/", nil),
       ("slashie://edit/Acme", nil),
     ] as [(String, String?)])

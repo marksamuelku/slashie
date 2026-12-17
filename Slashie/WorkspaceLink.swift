@@ -4,13 +4,13 @@ import Foundation
 /// with. It only opens: no link creates, edits or deletes anything
 /// (`docs/decisions/0017-links-only-open.md`).
 enum WorkspaceLink {
-  /// The workspace name an open link gives, percent-decoded and trimmed; nil for any other link.
-  /// The scheme isn't checked: macOS hands Slashie only its own, and Debug builds have their own.
+  /// The workspace name an open link gives, percent-decoded and on one line, as saved names are;
+  /// nil for any other link. The scheme isn't checked: macOS hands Slashie only its own, and Debug
+  /// builds have their own.
   static func name(in url: URL) -> String? {
     guard url.host() == "open" else { return nil }
     // The whole path, not its last component: a name can hold an encoded slash.
-    let name = url.path(percentEncoded: false).dropFirst()
-      .trimmingCharacters(in: .whitespacesAndNewlines)
+    let name = String(url.path(percentEncoded: false).dropFirst()).oneLine
     return name.isEmpty ? nil : name
   }
 
