@@ -16,6 +16,8 @@ const DEPTH = { word: 0.4, "screen-layer": 0.15, tiles: 0.55, corner: 0.75 };
 
 let current = 0;
 let busy = false;
+// The slide last chosen during a wipe, shown once the wipe ends.
+let queued = null;
 let lastInput = -Infinity;
 let paused = false;
 
@@ -42,7 +44,11 @@ function select(i) {
 }
 
 function go(i, dir) {
-  if (busy || i === current) return;
+  if (busy) {
+    queued = [i, dir];
+    return;
+  }
+  if (i === current) return;
   const from = slides[current];
   const to = slides[i];
   select(i);
@@ -75,6 +81,9 @@ function go(i, dir) {
     for (const [el] of [...out, ...into]) el.style.transform = "";
     to.style.zIndex = "";
     busy = false;
+    const next = queued;
+    queued = null;
+    if (next) go(...next);
   });
 }
 
@@ -98,14 +107,15 @@ picker.addEventListener("keydown", (e) => {
   const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
   if (!step) return;
   e.preventDefault();
-  if (busy) return;
-  const i = (current + slides.length + step) % slides.length;
+  const i = (tiles.indexOf(document.activeElement) + slides.length + step) % slides.length;
   userGo(i, step);
   tiles[i].focus();
 });
 
 let down = null;
 hero.addEventListener("pointerdown", (e) => (down = e.target.closest("a, button") ? null : [e.clientX, e.clientY]));
+// A touch scroll cancels the pointer, so its start mustn't turn the next pointerup into a swipe.
+addEventListener("pointercancel", () => (down = null));
 addEventListener("pointerup", (e) => {
   if (!down) return;
   const dx = e.clientX - down[0];

@@ -108,6 +108,14 @@ components:
     textColor: "#ffffff"
     rounded: "{rounded.cmd}"
     padding: "14px 14px 14px 20px"
+  cmd-button:
+    backgroundColor: "#ffffff"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.full}"
+    padding: "9px 16px"
+    width: "6em"
+  cmd-button-hover:
+    backgroundColor: "rgba(255, 255, 255, 0.82)"
   pill:
     backgroundColor: "{colors.butter}"
     rounded: "{rounded.full}"
@@ -190,13 +198,15 @@ Menlo with ligatures off.
 - Sections are 96 px apart.
 - Breakpoints: at 1100 px the nav wraps (links move to a scrolling second row) and the hero stacks
   (picker first, then copy, then the download button); at 1060 px two-column grids go to one
-  column; at 520 px the nav links spread across the row.
+  column; at 520 px the nav links spread across the row. Where they still don't fit (below about
+  345 px), the row scrolls, and a link focused with Tab scrolls into view with room for its focus
+  ring.
 - No horizontal overflow at any width; the root clips it.
 
 ## Elevation & Depth
 
-Flat by default: cards are outlined with a 1 px ink-12% ring, not shadowed. Shadows belong to the
-drawn things in the hero (the Mac screen, its windows, its toast, the floating app icons) and to
+Flat by default: cards are outlined with a 1 px ink-12% ring, not shadowed. Shadows are neutral
+black, never tinted, and belong to the drawn things in the hero (the Mac screen, its windows, its toast, the floating app icons) and to
 the selected workspace tile.
 
 ## Shapes
@@ -222,12 +232,14 @@ White, 24 px radius, 26 px padding, a hairline ring. The "ways to open" cards pu
 ### Navigation
 
 Logo, then the five page links as rounded pills (white 45% on hover, 75% for the current page,
-marked `aria-current="page"`), then the download button.
+marked `aria-current="page"`), then the download button. The logo fades to 70% opacity on hover.
 
 ### Command box
 
 An ink box holding a command in Menlo and a white Copy button, which reads "Copied" for 1.6 s
-after a click.
+after the last click. When the clipboard refuses, it reads "Failed" for 1.6 s and selects the
+command, so ⌘C copies it. The button is 6em wide whatever it reads, so the command beside it
+doesn't move, and turns white 82% on hover.
 
 ### Hero slider
 

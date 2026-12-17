@@ -38,13 +38,14 @@
   <header class="page-head" style="--tint:#ece6f4">
     <nav class="nav" aria-label="Main">
       <a class="logo" href="index.html"><svg viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M16 112 A88 88 0 0 1 192 112 Z"/><path d="M64 144 A88 88 0 0 0 240 144 Z"/></svg>Slashie</a>
-      <ul class="links"><li><a href="index.html">Home</a></li><li><a href="install.html">Install</a></li><li><a href="privacy.html" aria-current="page">Privacy</a></li><li><a href="whats-new.html">What’s New</a></li><li><a href="support.html">Support</a></li></ul>
+      <ul class="links" onfocusin="event.target.scrollIntoView({block: 'nearest', inline: 'nearest'})"><li><a href="index.html">Home</a></li><li><a href="install.html">Install</a></li><li><a href="privacy.html" aria-current="page">Privacy</a></li><li><a href="whats-new.html">What’s New</a></li><li><a href="support.html">Support</a></li></ul>
       <a class="btn" href="https://github.com/marksamuelku/slashie/releases/latest"><svg><use href="#g-down"/></svg><span>Download<span class="long"> for Mac</span></span></a>
     </nav>
     <div class="page-head-inner" id="main">
       <h1>Privacy</h1>
       <p>Nothing leaves your Mac except Sparkle’s update check against the project’s appcast. No telemetry, no analytics, no account, no sign-in, no server.</p>
     </div>
+    <!-- impeccable-disable-next-line low-contrast -- decorative ghost word, aria-hidden (WCAG 1.4.3 exempts decoration) -->
     <span class="ghost" aria-hidden="true">Privacy</span>
   </header>
   <main class="page">
