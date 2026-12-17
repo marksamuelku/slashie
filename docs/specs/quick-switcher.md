@@ -49,9 +49,9 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
   instead, except a bare ← with the caret at the start and a bare → with the caret at the end,
   with no text selected; with ⇧, ⌘, ⌥ or ⌃ held they always move the caret. A field with only
   spaces counts as empty. ↑↓ always move to the next row, onto the tile or chip nearest across. A
-  disabled tile or chip is dimmed. A disabled tile can still be selected, so Edit and ⌘E reach it; ↵ on it
-  beeps. Selected, it keeps the accent ring and the selected fill at full
-  strength, and only its content stays dimmed. A disabled chip is skipped. Its reason ("Nothing
+  disabled tile or chip is dimmed. A disabled tile can still be selected, so Edit and ⌘E reach it;
+  ↵ on it beeps. Selected, it keeps the accent ring and the selected fill at full strength, and
+  only its content stays dimmed. A disabled chip is skipped. Its reason ("Nothing
   turned on to open", "Open a workspace first", "Needs Accessibility") is its tooltip and
   accessibility hint.
 - **Edit:** while a workspace tile is selected, the first chip is "Edit <workspace>…" (after
