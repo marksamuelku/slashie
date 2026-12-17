@@ -1,9 +1,10 @@
 """Writes the release list in site/whats-new.html from docs/releases/v<version>.md.
 
 Only notes whose tag v<version> exists are listed, so the site never announces a version people
-can't install. The notes use the Markdown subset the app's What's New window reads: `### `
-headings and `- ` bullets, with inline bold, code and links. Anything else stops the run, naming
-the file and line, because it would also render wrong in the app.
+can't install. Every notes file is checked, tagged or not, against the Markdown subset the app's
+What's New window and the site both render the same: `### ` headings and `- ` bullets, with inline
+bold, code and https links. Anything else stops the run, naming the file and line, so a bad file
+fails when it merges, not at its release.
 
 Usage: python3 -I scripts/whats_new.py [notes folder] [page]
 """
@@ -45,13 +46,12 @@ def inline(text, where):
 def plain(text, where):
     # Left over from inline Markdown the subset doesn't have (italics, a link to a relative path),
     # which the app would render and the site would show as raw marks.
-    if m := re.search(r"[*`\[\]]", text):
+    if m := re.search(r"[*`\[\]]|(?<!\w)_|_(?!\w)", text):
         raise NotesError(f"{where}: unsupported Markdown {m.group()!r}")
     return html.escape(text, quote=False)
 
 
-def entry(path, date):
-    tag = path.stem
+def entry(path):
     lines = path.read_text(encoding="utf-8").splitlines()
     numbered = [(f"{path}:{n}", line) for n, line in enumerate(lines, 1) if line.strip()]
     blocks = []
@@ -64,6 +64,10 @@ def entry(path, date):
             if not line.startswith("### "):
                 raise NotesError(f"{where}: only ### headings and - bullets are supported: {line}")
             blocks.append(f"        <h3>{inline(line[4:].strip(), where)}</h3>")
+    return blocks
+
+
+def article(tag, date, blocks):
     day = datetime.date.fromisoformat(date)
     return (
         f'      <article class="release" aria-labelledby="{tag}">\n'
@@ -82,9 +86,13 @@ def generate(notes, page):
         cwd=notes, capture_output=True, text=True, check=True,
     ).stdout
     dates = dict(line.split() for line in refs.splitlines())
-    released = [p for p in notes.glob("v*.md") if p.stem in dates]
-    released.sort(key=lambda p: tuple(int(n) for n in p.stem[1:].split(".")), reverse=True)
-    entries = "\n\n".join(entry(p, dates[p.stem]) for p in released)
+    checked = {p.stem: entry(p) for p in notes.glob("v*.md")}
+    released = sorted(
+        (tag for tag in checked if tag in dates),
+        key=lambda tag: tuple(int(n) for n in tag[1:].split(".")),
+        reverse=True,
+    )
+    entries = "\n\n".join(article(tag, dates[tag], checked[tag]) for tag in released)
     text, count = LIST.subn(lambda m: m[1] + entries + m[2], page.read_text(encoding="utf-8"))
     if count != 1:
         raise NotesError(f"{page}: no release list to replace")

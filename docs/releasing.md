@@ -41,6 +41,8 @@ the next release overwrites a hand edit.
 - A run that fails before "Publish" publishes nothing. Fix the cause, then move the tag:
   `git push --delete origin v0.2.0 && git tag -d v0.2.0`, and tag again. For missing notes, the
   new tag goes on the commit that adds them.
+- A run that fails at "Update the website" has published the release and the cask; only the
+  website lacks the notes. Fix the cause, then `gh workflow run pages.yml --ref main`.
 - A run that fails at "Update the Homebrew cask" has already published the release, but the tap
   still names the previous one, and a rerun stops at "Publish". Fix the cause (an expired
   `HOMEBREW_TAP_TOKEN`, most likely), then take the release back and tag the released commit
@@ -70,9 +72,10 @@ not for the code:
 
 - No `#` title: GitHub and Sparkle each show their own.
 - The Markdown subset, which the app and the website both follow: `###` groups, each holding `- `
-  bullets, and inline only bold, code and `https` links. Anything else (a `####` heading, a
-  numbered list, a paragraph, italics) stops the website's deploy, naming the file and line,
-  because it would render wrong in the app too.
+  bullets, and inline only bold, code and `https` links. The website is stricter than the app:
+  anything else (a `####` heading, a numbered list, a paragraph, italics) stops its deploy,
+  naming the file and line. It checks every notes file, released or not, so a bad file fails the
+  deploy that runs when it merges to `main`.
 - A release appears on the website when its tag is published, not when its notes merge:
   `scripts/whats_new.py` lists only notes whose tag `v<version>` exists, newest version first,
   each under the anchor `v<version>`. The site never announces a version people can't install.

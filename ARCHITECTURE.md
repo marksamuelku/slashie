@@ -130,8 +130,8 @@ update window, and publishes it as the GitHub release body with one line added t
 release's entry on the website. Then it starts `pages.yml` on `main`, where
 `scripts/whats_new.py` turns every notes file whose tag exists into an entry in
 `site/whats-new.html`, newest version first, anchored `v<version>` and linked to its GitHub
-release. A notes file outside the subset fails that run, naming the file and line, and the site
-stays as it was.
+release. A notes file outside the subset, tagged or not, fails that run, naming the file and
+line, and the site stays as it was.
 
 ## Flows
 

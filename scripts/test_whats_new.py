@@ -65,14 +65,27 @@ class WhatsNewTests(unittest.TestCase):
             page,
         )
 
+    def test_fails_on_untagged_notes_too(self):
+        result = self.run_script({"v1.0.0.md": "- Fine.\n", "v2.0.0.md": "- Fine.\n1. Numbered\n"})
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("v2.0.0.md:2", result.stderr)
+        self.assertEqual(self.page.read_text(encoding="utf-8"), PAGE)
+
+    def test_keeps_underscores_inside_words(self):
+        result = self.run_script({"v1.0.0.md": "- snake_case stays.\n"})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("<li>snake_case stays.</li>", self.page.read_text(encoding="utf-8"))
+
     def test_rerun_changes_nothing(self):
         self.run_script({"v1.0.0.md": "### Fixes\n- One.\n"})
         once = self.page.read_text(encoding="utf-8")
         self.run_script({})
         self.assertEqual(self.page.read_text(encoding="utf-8"), once)
 
-    def test_fails_on_markdown_the_app_does_not_read(self):
-        for line in ["#### Deep heading", "1. Numbered", "A paragraph.", "- *italic*", "- [x](docs.md)"]:
+    def test_fails_on_markdown_outside_the_subset(self):
+        lines = ["#### Deep heading", "1. Numbered", "A paragraph.", "- *italic*", "- _italic_",
+                 "- [x](docs.md)", "- [x](http://example.com)"]
+        for line in lines:
             with self.subTest(line=line):
                 result = self.run_script({"v1.0.0.md": f"### Fixes\n{line}\n"})
                 self.assertNotEqual(result.returncode, 0)
