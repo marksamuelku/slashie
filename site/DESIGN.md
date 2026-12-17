@@ -260,7 +260,7 @@ Mac where its windows fly into place and its tabs open, a toast reading "Opening
 
 ### Don't:
 
-- Don't add a dark appearance, a build step, a framework or a third-party request.
+- Don't add a dark appearance or a third-party request.
 - Don't use the app's tokens (system colours, SF Pro text styles) here, or this file's in the app.
 - Don't show a real app's icon or a real company's name.
 
