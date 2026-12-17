@@ -10,10 +10,10 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
 
 ## End state
 
-- ⌃⌥Space, from any app, shows the quick switcher: a floating panel with a search field, the
-  workspaces as tiles, and the launch groups and commands as chips under them.
+- ⌃⌥Space, from any app, shows the quick switcher: a floating panel with a search field and,
+  under it, one list of the workspaces, launch groups and commands.
 - ⌘K in the hub window shows the same panel.
-- Typing filters the results; the arrow keys move the selection; ↵ runs it; ⌘E edits the selected
+- Typing filters the results; ↑↓ move the selection; ↵ runs it; ⌘E edits the selected
   workspace; esc, the hotkey again, or a click outside closes the panel.
 - A workspace result opens the workspace (Open Workspace, with its switch behavior). A launch
   group result opens that group (Launch Group). A command result runs the command.
@@ -33,29 +33,27 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
   placeholder "Search workspaces, groups and commands", and on the right the hint "↩ Open · ⌘E
   Edit · esc Close". The panel has no footer and no section headers.
 - Opening it again shows an empty field and selects the first result that can run; with none, the
-  first disabled tile.
+  first disabled workspace.
 
-### Tiles and chips
+### The list
 
-- **Workspaces** are a row of tiles, 168 × 168 pt, 14 pt apart, scrolling sideways. A tile has its
-  app icons (at most 4, then "+<n>"), its name and its hotkey.
-- **Launch groups and commands** are chips under the tiles, wrapping: the groups first, then the
-  commands. A group chip reads "<workspace> › <group>" after `display`. A command chip shows its
-  symbol, its name and its shortcut.
-- The tiles, the gap under them and the chips stay within 400 pt; past that, the chips scroll.
-- One selection across tiles and chips, with the accent ring. ←→ move within a row (the tiles, or
-  one line of chips as they wrap) and ↑↓ move to the next row, onto the tile or chip nearest
-  across. A disabled tile or chip is dimmed. A disabled tile can still be selected, so Edit and ⌘E
-  reach it; ↵ on it beeps. Selected, it keeps the accent ring and the selected fill at full
-  strength, and only its content stays dimmed. A disabled chip is skipped. Its reason ("Nothing
-  turned on to open", "Open a workspace first", "Needs Accessibility") is its tooltip and
-  accessibility hint.
-- **Edit:** while a workspace tile is selected, the first chip is "Edit <workspace>…" (after
-  `display`). It, or ⌘E, brings the hub forward on that workspace's editor and closes the panel.
-  It takes no selection: the arrows pass it by, and with a chip selected it is gone and ⌘E does
-  nothing.
-- A tile or chip can be clicked to run it. Hovering a tile selects it; hovering a chip doesn't, as
-  the Edit chip would go and the chips move under the pointer.
+- Under the search row, one vertical list of rows: the workspaces, then the launch groups (only
+  while something is typed), then the commands. No section headers, no tiles, no chips.
+- A row is 44 pt tall: an icon on the left (a workspace's first enabled app icon, else its own
+  symbol; a group's `square.stack`; a command's own symbol), the name (a group reads "<workspace> ›
+  <group>"), and on the right the hotkey or shortcut in secondary text. The list shows up to 8
+  rows, then scrolls.
+- One selection, with the accent ring. ↑↓ move it, stopping at the ends. ←→ always belong to the
+  search field's caret.
+- A disabled row is dimmed. A disabled workspace can still be selected, so ⌘E reaches it; ↵ on it
+  beeps. Selected, it keeps the accent ring and the selected fill at full strength, and only its
+  content stays dimmed. A disabled group or command is skipped by ↑↓. Its reason ("Nothing turned
+  on to open", "Open a workspace first", "Needs Accessibility") is its tooltip and accessibility
+  hint.
+- **Edit:** while a workspace row is selected, its right side shows "⌘E Edit" beside the hotkey.
+  It, or ⌘E, brings the hub forward on that workspace's editor and closes the panel. With a group
+  or command selected, ⌘E does nothing.
+- Hovering a row selects it; a click runs it.
 
 ### Commands
 
@@ -79,15 +77,15 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
 - Within each kind, names that start with the query come first, then names with a word that
   starts with it, then names that contain it; ties keep sidebar or table order.
 - No match: the panel shows "No results for “<query>”" under the search row.
-- An arrow with no tile or enabled chip that way leaves the selection where it is.
+- ↑ or ↓ with no selectable row that way leaves the selection where it is.
 
 ### Opening and closing
 
-- ↵ or a click runs the selected tile or chip and closes the panel. A workspace opens with the
+- ↵ or a click runs the selected row and closes the panel. A workspace opens with the
   same toast and switch behavior as Open Workspace; a group as Launch Group.
-- The workspace or group must have an enabled item: otherwise its tile or chip is disabled with "Nothing
+- The workspace or group must have an enabled item: otherwise its row is disabled with "Nothing
   turned on to open", and ↵ beeps.
-- "Edit <workspace>…" or ⌘E closes the panel, brings the hub forward and shows that workspace's
+- "⌘E Edit" or ⌘E closes the panel, brings the hub forward and shows that workspace's
   editor. With a sheet up in the hub, the hub comes forward and the editor doesn't change, as the
   Workspace menu's Edit Workspace is off then.
 - esc, the hotkey again, or Slashie losing focus closes the panel and runs nothing. The app that
@@ -122,7 +120,7 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
 
 ## Edge cases
 
-- No workspaces: no tiles; the commands show.
+- No workspaces: the list starts with the commands.
 - A workspace with no browser profile and no apps still lists, disabled, with "Nothing turned on
   to open" as its tooltip. It can be selected and edited, not opened.
 - A query matching a workspace's name and one of its groups' names lists both.
@@ -142,7 +140,9 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
   "Open".
 - "Open Preferences & Browser Profiles" becomes "Open Settings".
 - "Create New Workspace" becomes "New Workspace", the menu item's name.
-- The Desk mockup's Focus Mode chip reads "Focus Mode"; the chip keeps the command's full name.
+- The Desk mockup's Focus Mode chip reads "Focus Mode"; the row keeps the command's full name.
+- Both mockups show the workspaces as tiles and the rest as chips, moved through with all four
+  arrows; the switcher is one list, moved through with ↑↓ (#307).
 - Focus Mode's "⌘⇧F" shortcut is left out: there is no such shortcut in the app.
 - Launch group results are added: `PRODUCT.md` says the switcher finds launch groups.
 - The mockup's window chrome around the panel is left out.
@@ -158,14 +158,14 @@ Unit tests over pure code:
   group results.
 - Focus Mode disabled with no active workspace, and without Accessibility.
 - A workspace or group with nothing enabled is disabled.
-- The selection moves across tiles and chip rows, landing on disabled tiles, skipping disabled
-  chips and stopping at the ends; ⌘E only on a workspace tile, a disabled one included.
+- ↑↓ move through the list, landing on disabled workspaces, skipping disabled groups and commands
+  and stopping at the ends; ⌘E only on a workspace row, a disabled one included.
 - The quick switcher's hotkey decodes from the settings file, defaults to ⌃⌥Space when absent,
   stays cleared when `null`, starts cleared when absent and a workspace holds ⌃⌥Space, and a
   workspace can't take its combo.
 
-QA (no grants on a QA build): ⌘K in the hub opens the panel; typing filters; the arrows, ↵, ⌘E
-and esc work;
+QA (no grants on a QA build): ⌘K in the hub opens the panel; typing filters; ↑↓, ←→ in the field,
+↵, ⌘E and esc work;
 a workspace result opens it with the toast; a group result opens only the group; Settings ›
 Shortcuts rebinds and clears the switcher's hotkey. QA doesn't press ⌃⌥Space: a key posted to the
 QA process doesn't go through Carbon's hotkey dispatch, and a key posted system-wide could reach

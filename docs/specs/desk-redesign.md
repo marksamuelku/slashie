@@ -354,20 +354,17 @@ changes:
 - A floating panel 680 pt wide, on the HUD material, 26 pt radius, placed as today.
 - The search row: `magnifyingglass`, the field (20 pt text), and on the right the hint "↩ Open ·
   ⌘E Edit · esc Close". The panel has no footer.
-- **Workspaces** are a row of tiles, 168 × 168 pt, 14 pt apart, scrolling sideways. A tile has
-  its app icons (at most 4), its name and its hotkey.
-- **Launch groups and commands** are chips under the tiles, wrapping. A group chip reads
-  "<workspace> › <group>" after `display`. A command chip shows its symbol, its name and its
-  shortcut.
-- One selection across tiles and chips, with the accent ring. ←→ move within a row and ↑↓ move
-  between rows. A disabled tile or chip is dimmed. A disabled tile can still be selected, so Edit
-  and ⌘E reach it, with the accent ring and the selected fill at full strength and only its
-  content dimmed; a disabled chip is skipped. Its reason ("Nothing turned on to open", "Open a
-  workspace first", "Needs Accessibility") is its tooltip and accessibility hint, in place of a
-  secondary line.
-- **Edit:** while a workspace tile is selected, the first chip is "Edit <workspace>…". It, or ⌘E,
-  brings the hub forward on that workspace's editor and closes the panel. ⌘E does nothing while
-  a chip is selected.
+- Under the search row, one vertical list of 44 pt rows: the workspaces, then the launch groups
+  (while typing), then the commands. A row has an icon, its name, and on the right its hotkey or
+  shortcut in secondary text. Up to 8 rows show, then the list scrolls.
+- One selection with the accent ring; ↑↓ move it, ←→ stay with the search field. A disabled row is
+  dimmed. A disabled workspace can still be selected, so ⌘E reaches it, with the accent ring and
+  the selected fill at full strength and only its content dimmed; a disabled group or command is
+  skipped. Its reason ("Nothing turned on to open", "Open a workspace first", "Needs
+  Accessibility") is its tooltip and accessibility hint, in place of a secondary line.
+- **Edit:** while a workspace row is selected, its right side shows "⌘E Edit" beside the hotkey.
+  It, or ⌘E, brings the hub forward on that workspace's editor and closes the panel. ⌘E does
+  nothing while a group or command is selected.
 - No match: "No results for “<query>”", as today.
 
 ### Onboarding
@@ -450,6 +447,8 @@ changes:
 - The mockups use made-up glyph tiles for apps. The app shows each app's own icon from the
   system.
 - The quick switcher mockup shows the panel over a wallpaper, without the app behind it.
+- `quick-switcher-dark.png` still shows the old grid: workspace tiles with chips under them. The
+  switcher is one list of rows (#307).
 - Both sheet mockups show Client A selected behind the sheet while Save To reads "New
   Workspace". Opened with a tile selected, Save To defaults to that workspace.
 - The editor's Duplicate button is drawn with a document glyph; it is
@@ -466,8 +465,8 @@ Unit tests over pure code, next to the code they cover:
 - The editor's subtitle with one group and with three.
 - Settings › General: the "Checked <when>." and "Not checked yet." lines.
 - Settings › Browsers: "Used by …" and "Not used".
-- The quick switcher's selection moving through tiles and chip rows, landing on disabled tiles,
-  skipping disabled chips, and ⌘E only on a workspace tile.
+- The quick switcher's selection moving through the list with ↑↓, landing on disabled
+  workspaces, skipping disabled groups and commands, and ⌘E only on a workspace row.
 - Menu enabled states: Edit Workspace off in the editor and with no selection; Show All
   Workspaces off on the grid.
 
