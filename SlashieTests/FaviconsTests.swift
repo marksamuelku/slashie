@@ -79,12 +79,13 @@ private func makeDatabase() throws -> URL {
 
 @Test func prefersTheRowOfThePageASavedTabOpens() async throws {
   let database = try makeDatabase()
-  let saved = try #require(TabItem.validatedURL("https://example.com/c?x=1|2")).absoluteString
+  let captured = "https://example.com/c?x=1|2"
+  let saved = try #require(TabItem.validatedURL(captured)).absoluteString
 
-  let images = await Favicons.read([saved], from: database)
+  let images = await Favicons.read([captured, saved], from: database)
 
   // The `|` row's 32 px bitmap is nearer 32 px, but the tab opens the `%7C` page.
-  #expect(images == [saved: Data([0x64])])
+  #expect(images == [captured: Data([0x64]), saved: Data([0x64])])
 }
 
 @Test func readsNothingFromAMissingOrNonDatabaseFile() async throws {
