@@ -177,12 +177,8 @@ private struct QuickSwitcherView: View {
       case .group(let group, let workspace): ("\(workspace.name) › \(group.name)", nil)
       case .command(let command, _): (command.name, command.shortcut)
       }
-    // Dimmed apart from the Edit button: a disabled workspace's Edit still works.
-    let contentOpacity = row.isEnabled ? 1 : 0.5
-    return HStack(spacing: 10) {
-      Button {
-        run(row)
-      } label: {
+    return HStack(spacing: 0) {
+      runButton(row) {
         HStack(spacing: 10) {
           icon(row)
             .font(.title3)
@@ -191,13 +187,8 @@ private struct QuickSwitcherView: View {
           Text(name).font(.title3).lineLimit(1)
           Spacer(minLength: 8)
         }
-        .frame(maxHeight: .infinity)
-        .contentShape(.rect)
-        .opacity(contentOpacity)
+        .padding(.leading, 12)
       }
-      .buttonStyle(.plain)
-      .disabled(!row.isEnabled)
-      .help(row.disabledReason ?? "")
       .accessibilityHint(row.disabledReason ?? "")
       .accessibilityValue(shortcut ?? "")
       .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -216,15 +207,16 @@ private struct QuickSwitcherView: View {
         .keyboardShortcut("e")
         .accessibilityLabel(Text(verbatim: "Edit \(workspace.name)"))
       }
-      if let shortcut {
-        Text(shortcut)
+      // The Edit button sits between the name and the hotkey, so the hotkey runs the row too.
+      runButton(row) {
+        Text(shortcut ?? "")
           .font(.callout)
           .foregroundStyle(.secondary)
-          .opacity(contentOpacity)
-          .accessibilityHidden(true)
+          .padding(.leading, 10)
+          .padding(.trailing, 12)
       }
+      .accessibilityHidden(true)
     }
-    .padding(.horizontal, 12)
     .frame(height: Self.rowHeight)
     // A selected disabled row keeps its fill and ring at full strength: only its content dims.
     .background(
@@ -237,11 +229,27 @@ private struct QuickSwitcherView: View {
     }
     // Continuous, so a pointer resting on a row when the panel opens selects it once it moves.
     .onContinuousHover { phase in
-      if case .active = phase, NSEvent.mouseLocation != keyedPointer {
+      if case .active = phase, row.isSelectable, NSEvent.mouseLocation != keyedPointer {
         selection = row.id
       }
     }
     .id(row.id)
+  }
+
+  /// Part of `row`, running it on a click. Dimmed when the row is disabled, which leaves the Edit
+  /// button between the two parts at full strength: a disabled workspace can still be edited.
+  private func runButton(_ row: QuickSwitcher.Row, label: () -> some View) -> some View {
+    Button {
+      run(row)
+    } label: {
+      label()
+        .frame(maxHeight: .infinity)
+        .contentShape(.rect)
+        .opacity(row.isEnabled ? 1 : 0.5)
+    }
+    .buttonStyle(.plain)
+    .disabled(!row.isEnabled)
+    .help(row.disabledReason ?? "")
   }
 
   @ViewBuilder private func icon(_ row: QuickSwitcher.Row) -> some View {
