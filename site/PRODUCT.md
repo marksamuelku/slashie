@@ -13,8 +13,9 @@ web
 
 ## Stack
 
-Static HTML, CSS and a little JavaScript in `site/`, hand-written, no build step. Published to
-GitHub Pages by `.github/workflows/pages.yml`.
+Static HTML, CSS and a little JavaScript in `site/`, hand-written except `whats-new.html`'s release
+list, which `scripts/whats_new.py` writes before each deploy. Published to GitHub Pages by
+`.github/workflows/pages.yml`.
 
 ## Users
 
@@ -43,7 +44,8 @@ Pages: Home (`index.html`), Install, Privacy, What's New and Support.
   "seamless").
 - Zero third-party requests: no analytics, trackers, external fonts, scripts or media. The
   Privacy page's "This website" section must stay true.
-- `whats-new.html` is written by hand from `docs/releases/`.
+- `whats-new.html`'s release list is generated from `docs/releases/`, one entry per published tag:
+  change the notes, never the list.
 
 ## Evidence on Hand
 

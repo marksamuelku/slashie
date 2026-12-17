@@ -3,10 +3,15 @@
 A pushed tag `v<version>` runs `.github/workflows/release.yml`. It builds the app, signs it with
 the stable certificate, checks it against `.github/release-requirement.txt`, and publishes a
 GitHub release holding `Slashie-<version>.zip`, `Slashie-<version>.dmg` and `appcast.xml`. The
-release body is `docs/releases/v<version>.md`, and the appcast item embeds the same file, so
-Sparkle's update window shows what changed before someone installs. Every copy of the app reads
-the appcast of the latest release (`docs/decisions/0011-appcast-on-github-releases.md`). Last, it
-writes `Casks/slashie.rb` in `marksamuelku/homebrew-tap` for that release. The zip is what the
+release body is `docs/releases/v<version>.md` plus one line,
+`Also on the website: <site>whats-new.html#v<version>`, where `<site>` is the repository's
+homepage (`gh repo view --json homepageUrl`); with no homepage set, the run fails before it
+publishes. The appcast item embeds the notes file unchanged, so Sparkle's update window shows what
+changed before someone installs, and the app bundles it unchanged for its What's New window.
+Every copy of the app reads the appcast of the latest release
+(`docs/decisions/0011-appcast-on-github-releases.md`). Then it writes `Casks/slashie.rb` in
+`marksamuelku/homebrew-tap` for that release. Last, it starts `.github/workflows/pages.yml`, which
+redeploys the website with the release's notes on What's New. The zip is what the
 cask and the appcast point at; the disk image is for a manual install, built with dmgbuild from
 `docs/design/dmg/` (`docs/decisions/0013-disk-image-with-dmgbuild.md`).
 
@@ -51,8 +56,9 @@ the next release overwrites a hand edit.
 
 ### Release notes
 
-People read the notes in Sparkle's update window and on the GitHub release page, so write them
-for someone who uses Slashie, not for the code:
+People read the notes in Sparkle's update window, the app's What's New window, on the GitHub
+release page and on the website's What's New page, so write them for someone who uses Slashie,
+not for the code:
 
 ```md
 ### Workspaces
@@ -63,7 +69,13 @@ for someone who uses Slashie, not for the code:
 ```
 
 - No `#` title: GitHub and Sparkle each show their own.
-- `###` groups, each holding `- ` bullets. Inline Markdown only: bold, code, links.
+- The Markdown subset, which the app and the website both follow: `###` groups, each holding `- `
+  bullets, and inline only bold, code and `https` links. Anything else (a `####` heading, a
+  numbered list, a paragraph, italics) stops the website's deploy, naming the file and line,
+  because it would render wrong in the app too.
+- A release appears on the website when its tag is published, not when its notes merge:
+  `scripts/whats_new.py` lists only notes whose tag `v<version>` exists, newest version first,
+  each under the anchor `v<version>`. The site never announces a version people can't install.
 - User-facing wording. No PR numbers, issue numbers, code symbols or file paths. No real names
   (`PRODUCT.md`'s Hard limits).
 

@@ -390,7 +390,6 @@ h3 { margin: 0 0 8px; font: 700 19px/1.25 var(--display); letter-spacing: -0.01e
 .release:first-child { border-top: 0; padding-top: 0; }
 .release-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 8px; }
 .release-head h2 { margin: 0; }
-.pill { display: inline-block; padding: 6px 12px; border-radius: 999px; background: var(--butter); font: 500 13px/1 var(--display); }
 .note { margin-top: 20px; padding: 18px 22px; border-radius: 18px; background: rgba(34, 26, 51, 0.05); }
 
 footer { margin-top: 96px; padding: 40px var(--gutter) 48px; border-top: 1px solid var(--line); }

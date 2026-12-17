@@ -1,11 +1,17 @@
-# Publishes site/ to GitHub Pages as it is: no build step. Needs Settings › Pages › Source set to
-# "GitHub Actions". Actions are pinned to a commit; the comment names the release.
+# Publishes site/ to GitHub Pages, after scripts/whats_new.py writes the release list into
+# whats-new.html. Needs Settings › Pages › Source set to "GitHub Actions". Actions are pinned to a
+# commit; the comment names the release.
 name: Pages
 
 on:
   push:
     branches: [main]
-    paths: ['site/**']
+    paths: ['site/**', 'docs/releases/**']
+  # release.yml publishes with GITHUB_TOKEN, which starts no runs here, so it dispatches this
+  # workflow on main instead. This trigger covers a release published by hand, but the
+  # github-pages environment only deploys main, so its run stops at the deploy.
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -24,7 +30,12 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # Full history: the generator lists only notes whose tag exists, dated by the tag.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Write the release list
+        run: python3 -I scripts/whats_new.py
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: site

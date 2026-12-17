@@ -1,0 +1,84 @@
+"""Runs scripts/whats_new.py against fixture notes in a throwaway repository.
+
+Usage: python3 -I scripts/test_whats_new.py
+"""
+
+import pathlib
+import subprocess
+import sys
+import tempfile
+import unittest
+
+SCRIPT = pathlib.Path(__file__).resolve().parent / "whats_new.py"
+PAGE = """<main class="page">
+    <div class="prose">
+      <p>Hand-written entry</p>
+    </div>
+  </main>
+"""
+
+
+class WhatsNewTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.notes = pathlib.Path(temp.name)
+        self.page = self.notes / "whats-new.html"
+        self.page.write_text(PAGE, encoding="utf-8")
+        git = ["git", "-C", temp.name, "-c", "user.name=t", "-c", "user.email=t@t"]
+        subprocess.run([*git, "init", "-q"], check=True)
+        subprocess.run([*git, "-c", "commit.gpgsign=false", "commit", "-q", "--allow-empty", "-m", "c"], check=True)
+        for tag in ["v0.9.0", "v0.10.0", "v1.0.0"]:
+            subprocess.run([*git, "tag", tag], check=True)
+
+    def run_script(self, notes):
+        for name, text in notes.items():
+            (self.notes / name).write_text(text, encoding="utf-8")
+        return subprocess.run(
+            [sys.executable, "-I", SCRIPT, self.notes, self.page], capture_output=True, text=True
+        )
+
+    def test_lists_tagged_notes_newest_first(self):
+        result = self.run_script({
+            "v0.9.0.md": "### Fixes\n- Older.\n",
+            "v0.10.0.md": "### Fixes\n- Newer.\n",
+            "v1.1.0.md": "### Fixes\n- Not tagged.\n",
+        })
+        self.assertEqual(result.returncode, 0, result.stderr)
+        page = self.page.read_text(encoding="utf-8")
+        self.assertLess(page.index('id="v0.10.0"'), page.index('id="v0.9.0"'))
+        self.assertIn('href="https://github.com/marksamuelku/slashie/releases/tag/v0.10.0"', page)
+        self.assertNotIn("v1.1.0", page)
+        self.assertNotIn("Hand-written entry", page)
+
+    def test_converts_inline_markdown_and_escapes_html(self):
+        result = self.run_script({
+            "v1.0.0.md": "### A & B\n"
+            "- **Bold `<code>`:** see [the site](https://example.com/?a=1&b=2) <b>raw</b>\n",
+        })
+        self.assertEqual(result.returncode, 0, result.stderr)
+        page = self.page.read_text(encoding="utf-8")
+        self.assertIn("<h3>A &amp; B</h3>", page)
+        self.assertIn(
+            "<li><strong>Bold <code>&lt;code&gt;</code>:</strong> see "
+            '<a href="https://example.com/?a=1&amp;b=2">the site</a> &lt;b&gt;raw&lt;/b&gt;</li>',
+            page,
+        )
+
+    def test_rerun_changes_nothing(self):
+        self.run_script({"v1.0.0.md": "### Fixes\n- One.\n"})
+        once = self.page.read_text(encoding="utf-8")
+        self.run_script({})
+        self.assertEqual(self.page.read_text(encoding="utf-8"), once)
+
+    def test_fails_on_markdown_the_app_does_not_read(self):
+        for line in ["#### Deep heading", "1. Numbered", "A paragraph.", "- *italic*", "- [x](docs.md)"]:
+            with self.subTest(line=line):
+                result = self.run_script({"v1.0.0.md": f"### Fixes\n{line}\n"})
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("v1.0.0.md:2", result.stderr)
+                self.assertEqual(self.page.read_text(encoding="utf-8"), PAGE)
+
+
+if __name__ == "__main__":
+    unittest.main()
