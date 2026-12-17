@@ -360,8 +360,8 @@ changes:
   "<workspace> › <group>" after `display`. A command chip shows its symbol, its name and its
   shortcut.
 - One selection across tiles and chips, with the accent ring. ←→ move within a row; with text in
-  the field they move the caret in the query, except ← at its start and → at its end with no text
-  selected. ↑↓ always move between rows. A
+  the field they move the caret in the query, except a bare ← at its start and → at its end with
+  no text selected. ↑↓ always move between rows. A
   disabled tile or chip is dimmed. A disabled tile can still be selected, so Edit
   and ⌘E reach it, with the accent ring and the selected fill at full strength and only its
   content dimmed; a disabled chip is skipped. Its reason ("Nothing turned on to open", "Open a

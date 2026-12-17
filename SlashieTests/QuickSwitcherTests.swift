@@ -234,7 +234,20 @@ struct QuickSwitcherTests {
     }
 
     #expect(
-      QuickSwitcher.arrowMovesSelection(direction, query: query, caret: caret) == movesSelection)
+      QuickSwitcher.arrowMovesSelection(
+        direction, query: query, caret: caret, hasModifier: false) == movesSelection)
+  }
+
+  @Test func `an arrow with a modifier stays a text key at the query's ends`() {
+    let query = "acm"
+    let start = query.startIndex..<query.startIndex
+    let end = query.endIndex..<query.endIndex
+
+    #expect(!QuickSwitcher.arrowMovesSelection(.right, query: query, caret: end, hasModifier: true))
+    #expect(
+      !QuickSwitcher.arrowMovesSelection(.left, query: query, caret: start, hasModifier: true))
+    #expect(QuickSwitcher.arrowMovesSelection(.right, query: "", caret: nil, hasModifier: true))
+    #expect(QuickSwitcher.arrowMovesSelection(.down, query: query, caret: end, hasModifier: true))
   }
 
   @Test func `↑↓ pass over a chip row with nothing enabled`() {

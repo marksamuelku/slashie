@@ -197,7 +197,11 @@ private struct QuickSwitcherView: View {
             }
           let range: Range<String.Index>? =
             if case .selection(let range) = caret?.indices { range } else { nil }
-          guard QuickSwitcher.arrowMovesSelection(direction, query: query, caret: range) else {
+          let hasModifier = !press.modifiers.isDisjoint(with: [.shift, .command, .option, .control])
+          guard
+            QuickSwitcher.arrowMovesSelection(
+              direction, query: query, caret: range, hasModifier: hasModifier)
+          else {
             return .ignored
           }
           selection = QuickSwitcher.move(selection, direction, in: results, frames: frames.byRow)

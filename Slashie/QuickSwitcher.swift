@@ -156,17 +156,17 @@ enum QuickSwitcher {
   }
 
   /// Whether an arrow key in the search field moves the selection. While the query has text, ←→
-  /// move the caret, so a typo can be fixed, except ← at its start and → at its end with nothing
-  /// selected, so the rest of a row stays in reach. Only spaces count as empty, as `results` trims
-  /// them. A `caret` not known counts as inside the text.
+  /// move the caret, so a typo can be fixed, except a bare ← at its start and → at its end with
+  /// nothing selected, so the rest of a row stays in reach. Only spaces count as empty, as
+  /// `results` trims them. A `caret` not known counts as inside the text.
   static func arrowMovesSelection(
-    _ direction: Direction, query: String, caret: Range<String.Index>?
+    _ direction: Direction, query: String, caret: Range<String.Index>?, hasModifier: Bool
   ) -> Bool {
     if direction == .up || direction == .down || query.trimmingCharacters(in: .whitespaces).isEmpty
     {
       return true
     }
-    guard let caret, caret.isEmpty else { return false }
+    guard !hasModifier, let caret, caret.isEmpty else { return false }
     return direction == .left
       ? caret.lowerBound == query.startIndex : caret.upperBound == query.endIndex
   }
