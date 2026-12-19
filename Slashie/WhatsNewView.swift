@@ -13,11 +13,11 @@ struct WhatsNewView: View {
       Text("What's new in Slashie \(WhatsNew.version)").font(.title2).bold()
       // Sized in layout, not from a measured height: a window opened at launch is placed
       // before a measurement lands, and then grew past the bottom of the screen.
-      UpToHeight(maxHeight: 600) {
-        ScrollView { notes }
-          .scrollBounceBehavior(.basedOnSize)
-          .scrollPosition($position)
-      }
+      ScrollView { notes }
+        .scrollBounceBehavior(.basedOnSize)
+        .scrollPosition($position)
+        .frame(maxHeight: 600)
+        .fixedSize(horizontal: false, vertical: true)
       HStack {
         if let allReleases = WhatsNew.allReleases(
           website: Bundle.main.object(forInfoDictionaryKey: "SlashieWebsiteURL") as? String,
@@ -88,21 +88,5 @@ private struct NotesImage: View {
         .clipShape(.rect(cornerRadius: 14))
         .accessibilityLabel(alt)
     }
-  }
-}
-
-/// Its content's ideal height up to `maxHeight`; past that the content gets `maxHeight`.
-private struct UpToHeight: Layout {
-  let maxHeight: CGFloat
-
-  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-    let ideal = subviews[0].sizeThatFits(ProposedViewSize(width: proposal.width, height: nil))
-    return CGSize(width: ideal.width, height: min(ideal.height, maxHeight))
-  }
-
-  func placeSubviews(
-    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
-  ) {
-    subviews[0].place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
   }
 }
