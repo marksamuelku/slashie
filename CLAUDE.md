@@ -47,9 +47,12 @@ The one place kit skills and agents read project facts from. Change a fact here,
     app's `CFBundleIdentifier` (`Contents/Info.plist`): a worktree cut before #293 ignores `QA`
     and builds the shared ID with no error. If it isn't `dev.marksamuelku.Slashie.debug.<n>`,
     don't launch: ask the ticket's agent to merge main, and rebuild once it has. Make a throwaway
-    home (`mktemp -d`), write `{"onboardingCompleted": true}` to its
-    `Library/Application Support/Slashie/settings.json` so onboarding doesn't show (skip that when
-    QA tests onboarding itself), and launch that build with it:
+    home (`mktemp -d`), write
+    `{"onboardingCompleted": true, "lastSeenVersion": "<version>"}` to its
+    `Library/Application Support/Slashie/settings.json`, `<version>` the built app's
+    `CFBundleShortVersionString` (`Contents/Info.plist`), so neither onboarding nor What's New
+    shows (leave out `onboardingCompleted` when QA tests onboarding itself, and `lastSeenVersion`
+    when it tests What's New), and launch that build with it:
     `open -n -g --env CFFIXED_USER_HOME=<tmp> .build/DerivedData/Build/Products/Debug/Slashie.app`
     (light appearance: add `--args -NSRequiresAquaSystemAppearance YES`). `-g` keeps it behind the
     person's own apps. Note the new PID; quit only that PID when QA ends.
