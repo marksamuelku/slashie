@@ -191,11 +191,19 @@ class WhatsNewTests(unittest.TestCase):
                 self.assertIn(f"v1.0.0/{missing}", result.stderr)
                 self.assertEqual(self.page.read_text(encoding="utf-8"), PAGE)
 
+    def test_names_an_image_file_that_is_not_a_png(self):
+        for damaged in ["tiles.png", "tiles-dark.png"]:
+            with self.subTest(damaged=damaged):
+                self.write_images("tiles.png", "tiles-dark.png")
+                (self.notes / "v1.0.0" / damaged).write_text("not a picture, but longer than a PNG header")
+                result = self.run_script({"v1.0.0.md": "- Bigger.\n![Tiles](v1.0.0/tiles.png)\n"})
+                self.assertNotEqual(result.returncode, 0)
+                self.assertRegex(result.stderr, rf"^error: .*v1\.0\.0\.md:2: .*v1\.0\.0/{damaged} is not a PNG$")
+                self.assertEqual(self.page.read_text(encoding="utf-8"), PAGE)
+
     def test_fails_on_an_image_line_out_of_format(self):
         self.write_images("tiles.png", "tiles-dark.png")
         self.write_images("tiles.png", "tiles-dark.png", folder="v0.9.0")
-        (self.notes / "v1.0.0" / "text.png").write_text("not a picture")
-        (self.notes / "v1.0.0" / "text-dark.png").write_text("not a picture")
         image = "![Tiles](v1.0.0/tiles.png)"
         for case, notes in {
             "no alt text": "- One.\n![ ](v1.0.0/tiles.png)\n",
@@ -204,7 +212,6 @@ class WhatsNewTests(unittest.TestCase):
             "another host": "- One.\n![Tiles](https://example.com/tiles.png)\n",
             "a path out of the folder": "- One.\n![Tiles](v1.0.0/../tiles.png)\n",
             "text after it": f"- One.\n{image} more\n",
-            "not a PNG": "- One.\n![Tiles](v1.0.0/text.png)\n",
             "under a heading": f"### Tiles\n{image}\n",
             "two on one bullet": f"- One.\n{image}\n{image}\n",
         }.items():
