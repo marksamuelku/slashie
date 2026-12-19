@@ -331,7 +331,7 @@ today's; only the look changes.
 - A right-click or a Control-click on the item opens a menu: "Open Slashie Window", "Capture
   Current Session…", a divider, "Settings…", "Check for Updates…", a divider, "Quit Slashie". Each
   does what the same command does elsewhere, and is disabled in the same cases.
-- **Popover**, 400 pt wide, on the system popover material:
+- **Popover**, 400 pt wide, on Liquid Glass (the system popover material before macOS 26):
   - On top, the field "Jump to Workspace…", which filters by name as today.
   - Then the workspaces as tiles in two columns, 10 pt apart, 118 pt tall, scrolling past
     420 pt. A tile shows its app icons (at most 4, then "+<n>"), its hotkey at the top right,

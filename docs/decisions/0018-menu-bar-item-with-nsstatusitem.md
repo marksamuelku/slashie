@@ -37,8 +37,10 @@ Rejected:
 
 ## Consequences
 
-- Slashie places the panel, highlights the item and closes the panel itself, which `MenuBarExtra`
-  did.
+- Slashie places the panel, draws its background, highlights the item and closes the panel itself,
+  which `MenuBarExtra` did. Its window has Liquid Glass on macOS 27.2, so the panel uses
+  `glassEffect` from macOS 26 and the popover material before. A later change to the system's look
+  has to be followed by hand.
 - The app delegate says not to quit when the last window closes. SwiftUI documents that an app whose
   main scene is a single window quits with it. On macOS 27.2 it stayed running without this; macOS
   15 wasn't tried.

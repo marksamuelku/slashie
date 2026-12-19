@@ -76,7 +76,7 @@ import SwiftUI
     // New each time, so the field opens empty.
     let content = NSHostingController(
       rootView: MenuBarPopover(hub: hub, dismiss: { [weak self] in self?.closePopover() })
-        .background(PanelMaterial(material: .popover, radius: 16))
+        .modifier(PopoverBackground())
         .onExitCommand { [weak self] in self?.closePopover() }
         // On the next turn: resizing the window inside its own layout pass lays it out again.
         .onGeometryChange(for: CGSize.self, of: \.size) { [weak self] size in
@@ -86,7 +86,7 @@ import SwiftUI
     content.sizingOptions = []
     let size = content.sizeThatFits(in: screen.visibleFrame.size)
     topLeft = CGPoint(
-      x: min(itemFrame.minX, screen.visibleFrame.maxX - size.width - 8), y: itemFrame.minY - 4)
+      x: min(itemFrame.minX, screen.visibleFrame.maxX - size.width - 8), y: itemFrame.minY - 2)
     panel.contentViewController = content
     fit(size)
     panel.makeKeyAndOrderFront(nil)
@@ -109,6 +109,21 @@ import SwiftUI
   private final class KeyPanel: NSPanel {
     // A borderless panel refuses key status by default, and with it the filter field's keys.
     override var canBecomeKey: Bool { true }
+  }
+}
+
+/// On macOS 26 and later, the look a `MenuBarExtra` window has there.
+private struct PopoverBackground: ViewModifier {
+  func body(content: Content) -> some View {
+    if #available(macOS 26, *) {
+      content
+        .glassEffect(.regular, in: .rect(cornerRadius: 16))
+        // The glass draws a faint shadow past its corners, which the window's own shadow would
+        // trace as a dark square edge.
+        .clipShape(.rect(cornerRadius: 16))
+    } else {
+      content.background(PanelMaterial(material: .popover, radius: 16))
+    }
   }
 }
 

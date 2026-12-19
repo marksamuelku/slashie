@@ -231,7 +231,8 @@ own app icon, tabs their favicon.
   grouped boxes, a footer with Cancel and the prominent action at the trailing end.
 - **Settings:** the `Settings` scene with toolbar tabs; each tab a grouped `Form`. A row has a
   name, at most one line, and its control at the trailing end.
-- **Menu bar popover:** system popover material. A search field, workspace tiles in two columns
+- **Menu bar popover:** Liquid Glass on macOS 26 and later, as a `MenuBarExtra` window has, and
+  the system popover material before. A search field, workspace tiles in two columns
   (the active one ringed), and a footer with a text button and icon buttons.
   - A tile that can open takes `tertiarySystemFill` over its resting fill on hover, the active one
     included, and shows "Open" with `play.fill` at the bottom right. While the mouse button is
