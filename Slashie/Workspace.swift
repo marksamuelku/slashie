@@ -489,6 +489,13 @@ enum BrowserTarget: Hashable {
   case safari
 
   static let safariBundleIdentifier = "com.apple.Safari"
+
+  var bundleIdentifier: String {
+    switch self {
+    case .chromium(let browser, _): browser.bundleIdentifier
+    case .safari: Self.safariBundleIdentifier
+    }
+  }
 }
 
 // Saved as `{"browser": "<bundle id>", "profileDirectory": "Profile 2"}`, Safari without the
@@ -514,12 +521,9 @@ extension BrowserTarget: Codable {
 
   func encode(to encoder: any Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    switch self {
-    case .chromium(let browser, let profileDirectory):
-      try container.encode(browser.bundleIdentifier, forKey: .browser)
+    try container.encode(bundleIdentifier, forKey: .browser)
+    if case .chromium(_, let profileDirectory) = self {
       try container.encode(profileDirectory, forKey: .profileDirectory)
-    case .safari:
-      try container.encode(Self.safariBundleIdentifier, forKey: .browser)
     }
   }
 }

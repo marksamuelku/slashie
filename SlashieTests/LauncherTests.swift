@@ -68,29 +68,31 @@ struct LauncherTests {
   @Test func `enabled tabs open in order in a new window of the Chromium profile`() {
     var items = tabs
     items[1].isEnabled = false
+    let profile = BrowserTarget.chromium(.chrome, profileDirectory: "Profile 2")
 
     let plan = launchPlan(
-      items, .chromium(.chrome, profileDirectory: "Profile 2"), installed: [.chrome],
-      browsers: chrome(.success([work])))
+      items, profile, installed: [.chrome], browsers: chrome(.success([work])))
 
+    let urls = [tabs[0].tabURL, tabs[2].tabURL]
     #expect(
-      plan.tabs
-        == [
-          .chromium(
-            .chrome,
-            arguments: [
-              "--profile-directory=Profile 2", "--new-window", "https://e.com/one",
-              "https://e.com/three",
-            ],
-            items: [tabs[0].id, tabs[2].id], display: nil)
-        ])
+      plan.tabs == [
+        .init(profile: profile, urls: urls, items: [tabs[0].id, tabs[2].id], display: nil)
+      ])
     #expect(plan.failures.isEmpty)
+    #expect(
+      LaunchPlan.chromiumArguments(profileDirectory: "Profile 2", urls: urls) == [
+        "--profile-directory=Profile 2", "--new-window", "https://e.com/one",
+        "https://e.com/three",
+      ])
   }
 
   @Test func `Safari gets the tab URLs`() {
     let plan = launchPlan(tabs, .safari)
 
-    #expect(plan.tabs == [.safari(urls: tabs.map(\.tabURL), items: tabs.map(\.id), display: nil)])
+    #expect(
+      plan.tabs == [
+        .init(profile: .safari, urls: tabs.map(\.tabURL), items: tabs.map(\.id), display: nil)
+      ])
   }
 
   @Test(
@@ -121,8 +123,10 @@ struct LauncherTests {
       tabs, .chromium(.chrome, profileDirectory: "Profile 2"), installed: [.chrome],
       browsers: chrome(.failure(CocoaError(.fileReadNoPermission))))
 
+    let message =
+      "Couldn’t check that the Google Chrome profile still exists. Settings › Browsers says why."
     #expect(plan.tabs.isEmpty)
-    #expect(plan.failures.count == tabs.count)
+    #expect(plan.failures == Dictionary(uniqueKeysWithValues: tabs.map { ($0.id, message) }))
   }
 
   @Test func `each group with enabled tabs gets its own tab launch, with its target display`() {
@@ -139,8 +143,8 @@ struct LauncherTests {
 
     #expect(
       plan.tabs == [
-        .safari(urls: [tabs[0].tabURL], items: [tabs[0].id], display: nil),
-        .safari(urls: [tabs[2].tabURL], items: [tabs[2].id], display: studio),
+        .init(profile: .safari, urls: [tabs[0].tabURL], items: [tabs[0].id], display: nil),
+        .init(profile: .safari, urls: [tabs[2].tabURL], items: [tabs[2].id], display: studio),
       ])
     #expect(plan.apps.map(\.item) == [slack.id])
   }
