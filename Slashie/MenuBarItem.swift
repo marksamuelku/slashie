@@ -92,7 +92,12 @@ import SwiftUI
       x: min(itemFrame.minX, screen.visibleFrame.maxX - size.width - 8), y: itemFrame.minY - 2)
     panel.contentViewController = content
     fit(size)
-    panel.makeKeyAndOrderFront(nil)
+    // Set by `make screenshots`, which runs while the person types in another app.
+    if UserDefaults.standard.bool(forKey: "popoverLeavesKeys") {
+      panel.orderFrontRegardless()
+    } else {
+      panel.makeKeyAndOrderFront(nil)
+    }
     // On the next turn: the button clears its highlight once its action returns.
     DispatchQueue.main.async { button.highlight(self.panel.isVisible) }
   }

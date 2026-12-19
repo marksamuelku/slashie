@@ -3,6 +3,7 @@
     "id": "038F6C32-F191-5A6E-A89A-F387D56D7F1B",
     "name": "Client A",
     "icon": "briefcase",
+    "iconColor": "blue",
     "groups": [
       {
         "id": "B75DD345-4652-545E-9FB7-EBFBDE00881C",
@@ -153,6 +154,7 @@
     "id": "7A55B7FC-C22A-5F44-A64E-0C36117E8DBA",
     "name": "Client B",
     "icon": "building.2",
+    "iconColor": "purple",
     "groups": [
       {
         "id": "C367C5BF-97B9-5F8A-A315-CBB987DFD187",
@@ -268,6 +270,7 @@
     "id": "28E1D926-32FE-5F49-BB48-42292944CBF1",
     "name": "Side Project",
     "icon": "hammer",
+    "iconColor": "orange",
     "groups": [
       {
         "id": "FE6B3B61-6445-5120-A508-E6D42949CB0B",
