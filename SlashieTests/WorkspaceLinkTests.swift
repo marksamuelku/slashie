@@ -26,12 +26,16 @@ struct WorkspaceLinkTests {
       ("Résumé", "Résumé"),
       ("RÉSUMÉ", "Résumé"),
       ("Ácme", "Acme"),
+      ("old name", "Old\nName"),
+      ("Öld name", "Old\nName"),
       ("Globex", nil),
     ] as [(String, String?)])
-  func `a name matches ignoring case and diacritics, one with its diacritics first`(
+  func `a name matches ignoring case, diacritics and line breaks, one with its diacritics first`(
     query: String, matched: String?
   ) {
-    let workspaces = ["Acme", "Resume", "Résumé"].map { Workspace(name: $0, icon: "briefcase") }
+    let workspaces = ["Acme", "Resume", "Résumé", "Old\nName"].map {
+      Workspace(name: $0, icon: "briefcase")
+    }
 
     #expect(WorkspaceLink.workspace(named: query, among: workspaces)?.name == matched)
   }

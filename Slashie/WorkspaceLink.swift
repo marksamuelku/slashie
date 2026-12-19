@@ -16,11 +16,13 @@ enum WorkspaceLink {
 
   /// The workspace called `name`, ignoring case and diacritics. Names are unique only up to case,
   /// so "Resume" and "Résumé" can both exist: a name differing at most in case wins, then the
-  /// first in grid order.
+  /// first in grid order. Saved names are compared on one line, as `name` is: a hand-edited or old
+  /// workspaces file can hold one with a line break.
   static func workspace(named name: String, among workspaces: [Workspace]) -> Workspace? {
-    workspaces.first { $0.name.compare(name, options: .caseInsensitive) == .orderedSame }
+    workspaces.first { $0.name.oneLine.compare(name, options: .caseInsensitive) == .orderedSame }
       ?? workspaces.first {
-        $0.name.compare(name, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame
+        $0.name.oneLine.compare(name, options: [.caseInsensitive, .diacriticInsensitive])
+          == .orderedSame
       }
   }
 }
