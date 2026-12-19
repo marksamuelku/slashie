@@ -6,13 +6,15 @@ import SwiftUI
 /// (docs/decisions/0018-menu-bar-item-with-nsstatusitem.md).
 @MainActor final class MenuBarItem: NSObject {
   private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-  // Titled, with its title bar hidden, for the system's own corners, border and shadow.
   // Non-activating: the popover takes the keys without bringing Slashie's windows forward.
-  private let panel = NSPanel(
-    contentRect: .zero, styleMask: [.titled, .fullSizeContentView, .nonactivatingPanel],
-    backing: .buffered, defer: true)
+  // Borderless: a hidden title bar still adds its height to the panel.
+  private let panel = KeyPanel(
+    contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered,
+    defer: true)
   private let menu: NSMenu
   private let hub: Hub
+  /// Where the panel's top-left corner stays while the filter changes its height.
+  private var topLeft = CGPoint.zero
 
   var title = "" {
     didSet { item.button?.title = title }
@@ -29,9 +31,9 @@ import SwiftUI
     item.button?.action = #selector(clicked)
     item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
 
-    panel.titleVisibility = .hidden
-    panel.titlebarAppearsTransparent = true
-    panel.isMovable = false
+    panel.isOpaque = false
+    panel.backgroundColor = .clear
+    panel.hasShadow = true
     panel.level = .popUpMenu
     panel.animationBehavior = .none
     panel.hidesOnDeactivate = false
@@ -74,25 +76,39 @@ import SwiftUI
     // New each time, so the field opens empty.
     let content = NSHostingController(
       rootView: MenuBarPopover(hub: hub, dismiss: { [weak self] in self?.closePopover() })
-        .background(PopoverMaterial())
-        .onExitCommand { [weak self] in self?.closePopover() })
-    // The hidden title bar would push the content down.
-    content.safeAreaRegions = []
-    // The panel follows the content's height as the filter changes it.
+        .background(PanelMaterial(material: .popover, radius: 16))
+        .onExitCommand { [weak self] in self?.closePopover() }
+        // On the next turn: resizing the window inside its own layout pass lays it out again.
+        .onGeometryChange(for: CGSize.self, of: \.size) { [weak self] size in
+          DispatchQueue.main.async { self?.fit(size) }
+        })
+    // Sized by `fit`, which keeps the top edge under the item.
+    content.sizingOptions = []
+    let size = content.sizeThatFits(in: screen.visibleFrame.size)
+    topLeft = CGPoint(
+      x: min(itemFrame.minX, screen.visibleFrame.maxX - size.width - 8), y: itemFrame.minY - 4)
     panel.contentViewController = content
-    panel.layoutIfNeeded()
-    panel.setFrameTopLeftPoint(
-      CGPoint(
-        x: min(itemFrame.minX, screen.visibleFrame.maxX - panel.frame.width - 8),
-        y: itemFrame.minY - 4))
+    fit(size)
     panel.makeKeyAndOrderFront(nil)
     // On the next turn: the button clears its highlight once its action returns.
     DispatchQueue.main.async { button.highlight(self.panel.isVisible) }
   }
 
+  private func fit(_ size: CGSize) {
+    panel.setFrame(
+      CGRect(origin: CGPoint(x: topLeft.x, y: topLeft.y - size.height), size: size), display: true)
+    // The shadow follows the content's rounded corners, drawn at the last size.
+    panel.invalidateShadow()
+  }
+
   private func closePopover() {
     panel.orderOut(nil)
     item.button?.highlight(false)
+  }
+
+  private final class KeyPanel: NSPanel {
+    // A borderless panel refuses key status by default, and with it the filter field's keys.
+    override var canBecomeKey: Bool { true }
   }
 }
 
@@ -123,16 +139,4 @@ private struct MenuBarMenu: View {
     Divider()
     Button("Quit Slashie") { NSApp.terminate(nil) }
   }
-}
-
-private struct PopoverMaterial: NSViewRepresentable {
-  func makeNSView(context: Context) -> NSVisualEffectView {
-    let view = NSVisualEffectView()
-    view.material = .popover
-    // Active although Slashie isn't: an inactive material turns opaque.
-    view.state = .active
-    return view
-  }
-
-  func updateNSView(_ view: NSVisualEffectView, context: Context) {}
 }

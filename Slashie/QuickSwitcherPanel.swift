@@ -128,7 +128,7 @@ private struct QuickSwitcherView: View {
       }
       .padding(20)
       .frame(width: QuickSwitcherPanel.width, alignment: .leading)
-      .background(HUDMaterial())
+      .background(PanelMaterial(material: .hudWindow, radius: 26))
       .clipShape(.rect(cornerRadius: 26))
       .fixedSize(horizontal: false, vertical: true)
       .onGeometryChange(for: CGFloat.self, of: \.size.height, action: fit)
@@ -315,15 +315,18 @@ private struct QuickSwitcherView: View {
   }
 }
 
-private struct HUDMaterial: NSViewRepresentable {
+/// The background of a borderless panel, with its corners rounded.
+struct PanelMaterial: NSViewRepresentable {
+  let material: NSVisualEffectView.Material
+  let radius: CGFloat
+
   func makeNSView(context: Context) -> NSVisualEffectView {
     let view = NSVisualEffectView()
-    view.material = .hudWindow
+    view.material = material
     // Active although Slashie isn't: the panel doesn't activate it, and an inactive material
     // turns opaque.
     view.state = .active
     // The blur behind the window ignores SwiftUI's clip shape: only its own mask rounds it.
-    let radius: CGFloat = 26
     view.maskImage = NSImage(
       size: NSSize(width: radius * 2 + 1, height: radius * 2 + 1), flipped: false
     ) { rect in

@@ -39,5 +39,6 @@ Rejected:
 
 - Slashie places the panel, highlights the item and closes the panel itself, which `MenuBarExtra`
   did.
-- SwiftUI no longer keeps the app running for the menu bar item, so the app delegate says not to
-  quit when the last window closes.
+- The app delegate says not to quit when the last window closes. SwiftUI documents that an app whose
+  main scene is a single window quits with it. On macOS 27.2 it stayed running without this; macOS
+  15 wasn't tried.
