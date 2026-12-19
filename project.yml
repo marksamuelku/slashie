@@ -60,8 +60,8 @@ targets:
           cp "$SCRIPT_INPUT_FILE_0" "$SCRIPT_OUTPUT_FILE_0"
           plutil -replace SUEnableAutomaticChecks -bool NO "$SCRIPT_OUTPUT_FILE_0"
           plutil -replace CFBundleURLTypes.0.CFBundleURLSchemes -json '["slashie-debug"]' "$SCRIPT_OUTPUT_FILE_0"
-    # The What's New window's notes and their images, empty in a build between releases, which has
-    # none. No declared input: Xcode fails a phase whose input is missing. The outputs are declared
+    # The What's New window's notes and their images, empty when the build's version has none.
+    # No declared input: Xcode fails a phase whose input is missing. The outputs are declared
     # so the signature covers a changed copy, and an unchanged one isn't rewritten, so the app
     # isn't re-signed every build. The images are checked in the app, where an image line that
     # names another release's folder is missing too.
