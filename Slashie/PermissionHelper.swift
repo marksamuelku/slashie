@@ -222,30 +222,19 @@ final class PermissionHelper: NSObject {
     }
   }
 
-  /// System Settings' largest normal window, in AppKit screen coordinates. Window bounds need no
-  /// Screen Recording grant; titles would.
+  /// System Settings' largest normal window, in AppKit screen coordinates.
   private static func settingsWindow() -> CGRect? {
     guard
       let pid = NSRunningApplication.runningApplications(withBundleIdentifier: settingsBundleID)
         .first?.processIdentifier,
-      let windows = CGWindowListCopyWindowInfo(
-        [.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]],
       let primary = NSScreen.screens.first
     else { return nil }
-    return
-      windows
-      .compactMap { info -> CGRect? in
-        guard
-          info[kCGWindowOwnerPID as String] as? pid_t == pid,
-          info[kCGWindowLayer as String] as? Int == 0,
-          let bounds = info[kCGWindowBounds as String] as? NSDictionary,
-          let rect = CGRect(dictionaryRepresentation: bounds),
-          rect.width >= 320, rect.height >= 240
-        else { return nil }
-        // CG measures from the primary screen's top-left corner, AppKit from its bottom-left.
-        return CGRect(
-          x: rect.minX, y: primary.frame.maxY - rect.maxY, width: rect.width, height: rect.height)
+    return OnScreenWindow.all()
+      .filter {
+        $0.pid == pid && $0.layer == 0 && $0.bounds.width >= 320 && $0.bounds.height >= 240
       }
+      // The flip is its own inverse: here it goes from CG's coordinates to AppKit's.
+      .map { WindowLayout.flipped($0.bounds, primaryHeight: primary.frame.height) }
       .max { $0.width * $0.height < $1.width * $1.height }
   }
 

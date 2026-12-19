@@ -196,22 +196,13 @@ extension LaunchPlan {
     return added.count == 1 ? added.first : nil
   }
 
-  /// The numbers of the browser's on-screen normal windows, across all its processes. Reading
-  /// them needs no Screen Recording grant; titles would.
+  /// The numbers of the browser's on-screen normal windows, across all its processes.
   private static func windows(of bundleIdentifier: String) -> Set<Int> {
     let pids = Set(
       NSRunningApplication.runningApplications(withBundleIdentifier: bundleIdentifier)
         .map(\.processIdentifier))
-    let windows =
-      CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
-      as? [[String: Any]] ?? []
     return Set(
-      windows.compactMap {
-        guard let pid = $0[kCGWindowOwnerPID as String] as? pid_t, pids.contains(pid),
-          $0[kCGWindowLayer as String] as? Int == 0
-        else { return nil }
-        return $0[kCGWindowNumber as String] as? Int
-      })
+      OnScreenWindow.all().filter { $0.layer == 0 && pids.contains($0.pid) }.map(\.number))
   }
 
   @MainActor private static func open(_ tabs: TabLaunch) async -> String? {

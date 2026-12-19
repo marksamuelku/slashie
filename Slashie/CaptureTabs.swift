@@ -279,12 +279,7 @@ extension SessionTabs {
   static func read() async -> SessionTabs {
     var session = SessionTabs()
     let isAccessibilityGranted = Permission.accessibility.isGranted
-    let onScreen =
-      CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
-      as? [[String: Any]] ?? []
-    let onScreenOwners = onScreen.compactMap {
-      $0[kCGWindowLayer as String] as? Int == 0 ? $0[kCGWindowOwnerPID as String] as? pid_t : nil
-    }
+    let onScreenOwners = OnScreenWindow.all().filter { $0.layer == 0 }.map(\.pid)
     var frontProfiles: [pid_t: BrowserTarget] = [:]
     for browser in ChromiumBrowser.allCases {
       guard
