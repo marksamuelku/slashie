@@ -48,7 +48,7 @@ import SwiftUI
         hub: hub, close: { [weak self] in self?.close() },
         // On the next turn: the height arrives during the panel's layout, and resizing the
         // window inside that pass makes AppKit lay it out again, recursively.
-        fit: { height in DispatchQueue.main.async { [weak self] in self?.fit(height: height) } }))
+        fit: { [weak self] height in DispatchQueue.main.async { self?.fit(height: height) } }))
     panel.contentView = content
     content.layoutSubtreeIfNeeded()
     fit(height: content.fittingSize.height)
