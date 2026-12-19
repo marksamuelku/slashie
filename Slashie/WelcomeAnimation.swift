@@ -12,7 +12,7 @@ struct WelcomeAnimation: View {
   var body: some View {
     VStack(spacing: 14) {
       HStack(spacing: 10) {
-        ForEach(Client.allCases, id: \.self) { chip($0) }
+        ForEach([Client.a, .b], id: \.name) { chip($0) }
       }
       desktop
     }
@@ -35,7 +35,7 @@ struct WelcomeAnimation: View {
   }
 
   private func chip(_ chip: Client) -> some View {
-    let isHighlighted = client == chip
+    let isHighlighted = client?.name == chip.name
     return HStack(spacing: 6) {
       Image(systemName: chip.symbol).foregroundStyle(Color.accentColor)
       Text(chip.name)
@@ -56,7 +56,7 @@ struct WelcomeAnimation: View {
     VStack(spacing: 0) {
       Rectangle().fill(.bar).frame(height: 14)
       ZStack {
-        ForEach(Client.allCases, id: \.self) { windows(of: $0) }
+        ForEach([Client.a, .b], id: \.name) { windows(of: $0) }
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -73,7 +73,7 @@ struct WelcomeAnimation: View {
 
   /// Every client's windows stay in the tree, so one leaving and the next arriving animate at once.
   private func windows(of owner: Client) -> some View {
-    let isIn = client == owner
+    let isIn = client?.name == owner.name
     return HStack(alignment: .top, spacing: 24) {
       VStack(spacing: 10) {
         ForEach(Array(owner.apps.enumerated()), id: \.offset) { index, app in
@@ -117,36 +117,20 @@ struct WelcomeAnimation: View {
     .shadow(color: .black.opacity(0.3), radius: 12, y: 8)
   }
 
-  private enum Client: CaseIterable {
-    case a, b
+  private struct Client {
+    let name: String
+    let symbol: String
+    let apps: [(symbol: String, color: Color)]
+    let tabs: [(title: String, color: Color)]
 
-    var name: String {
-      switch self {
-      case .a: "Client A"
-      case .b: "Client B"
-      }
-    }
-
-    var symbol: String {
-      switch self {
-      case .a: "briefcase"
-      case .b: "building.2"
-      }
-    }
-
-    var apps: [(symbol: String, color: Color)] {
-      switch self {
-      case .a: [("envelope", .blue), ("calendar", .red), ("message", .purple)]
-      case .b: [("doc.text", .orange), ("chart.bar", .green), ("paintbrush", .pink)]
-      }
-    }
-
-    var tabs: [(title: String, color: Color)] {
-      switch self {
-      case .a: [("Tasks", .blue), ("Invoices", .green), ("Staging", .orange)]
-      case .b: [("Roadmap", .indigo), ("Designs", .pink), ("Support", .teal)]
-      }
-    }
+    static let a = Client(
+      name: "Client A", symbol: "briefcase",
+      apps: [("envelope", .blue), ("calendar", .red), ("message", .purple)],
+      tabs: [("Tasks", .blue), ("Invoices", .green), ("Staging", .orange)])
+    static let b = Client(
+      name: "Client B", symbol: "building.2",
+      apps: [("doc.text", .orange), ("chart.bar", .green), ("paintbrush", .pink)],
+      tabs: [("Roadmap", .indigo), ("Designs", .pink), ("Support", .teal)])
   }
 }
 
