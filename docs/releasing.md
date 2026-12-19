@@ -92,7 +92,7 @@ not for the code:
 make screenshots VERSION=0.2.0
 ```
 
-It builds the app, launches it twice (light and dark) on the sample data in
+It builds the app, launches it in light and then in dark on the sample data in
 `docs/releases/fixture/`, and writes each shot in `docs/releases/shots.json` to
 `docs/releases/v<version>/<name>.png` and `<name>-dark.png`. It runs in the background: no window
 comes forward and the pointer doesn't move. Before the quick switcher's shots it waits for 10

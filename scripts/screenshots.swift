@@ -253,28 +253,38 @@ func write(_ image: CGImage, to file: URL) throws {
   context.setShadow(
     offset: CGSize(width: 0, height: -20), blur: 60, color: CGColor(gray: 0, alpha: 0.4))
   context.draw(image, in: CGRect(x: margin, y: margin, width: image.width, height: image.height))
-  // Each colour channel to the nearest multiple of 4: too small a change to see, and it takes
-  // about a fifth off the file.
-  let bytes = context.data!.bindMemory(to: UInt8.self, capacity: width * height * 4)
-  for pixel in stride(from: 0, to: width * height * 4, by: 4) {
-    for channel in pixel..<pixel + 3 {
-      // Premultiplied: a channel is never above its alpha.
-      bytes[channel] = min(bytes[pixel + 3], UInt8(min(255, (Int(bytes[channel]) + 2) / 4 * 4)))
+  var data = try png(context.makeImage()!)
+  if data.count > 300_000 {
+    // Each colour channel to the nearest multiple of 4: too small a change to notice, and it takes
+    // about a fifth off the file.
+    let bytes = context.data!.bindMemory(to: UInt8.self, capacity: width * height * 4)
+    for pixel in stride(from: 0, to: width * height * 4, by: 4) {
+      for channel in pixel..<pixel + 3 {
+        // Premultiplied: a channel is never above its alpha.
+        bytes[channel] = min(bytes[pixel + 3], UInt8(min(255, (Int(bytes[channel]) + 2) / 4 * 4)))
+      }
     }
+    data = try png(context.makeImage()!)
   }
-  guard
-    let destination = CGImageDestinationCreateWithURL(
-      file as CFURL, UTType.png.identifier as CFString, 1, nil)
-  else { throw Failure("Could not write \(file.path).") }
-  CGImageDestinationAddImage(destination, context.makeImage()!, nil)
-  guard CGImageDestinationFinalize(destination) else {
-    throw Failure("Could not write \(file.path).")
-  }
-  let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize!
-  print("\(file.relativePath)  \(width)×\(height)  \(size / 1000) KB")
+  try data.write(to: file)
+  print("\(file.relativePath)  \(width)×\(height)  \(data.count / 1000) KB")
+}
+
+func png(_ image: CGImage) throws -> Data {
+  let data = NSMutableData()
+  let destination = CGImageDestinationCreateWithData(
+    data, UTType.png.identifier as CFString, 1, nil)!
+  CGImageDestinationAddImage(destination, image, nil)
+  guard CGImageDestinationFinalize(destination) else { throw Failure("Could not encode a PNG.") }
+  return data as Data
 }
 
 // MARK: - The run
+
+func idleSeconds() -> TimeInterval {
+  CGEventSource.secondsSinceLastEventType(
+    .hidSystemState, eventType: CGEventType(rawValue: ~0)!)
+}
 
 /// Launches the app on a fresh copy of the sample data, takes `shots` in one appearance and quits it.
 func take(_ shots: [Shot], isDark: Bool, scratch: URL, output: URL) throws {
@@ -290,12 +300,21 @@ func take(_ shots: [Shot], isDark: Bool, scratch: URL, output: URL) throws {
   let pid = try launch(home: home, isDark: isDark)
   let slashie = AXUIElementCreateApplication(pid)
   for shot in shots {
+    if shot.window == .quickSwitcher {
+      // The panel takes the keys from the app the person is typing in.
+      print("Leave the keyboard and mouse alone: the quick switcher opens after 10 seconds.")
+      _ = try wait(for: "10 seconds with no input", seconds: 300) {
+        idleSeconds() > 10 ? true : nil
+      }
+    }
+    let start = Date()
     let window = try prepare(shot, in: slashie)
     let image = try capture(window, pid: pid, to: scratch.appending(path: "capture.png"))
     if shot.window == .quickSwitcher {
-      let field = window.first { $0.string(kAXRoleAttribute) == kAXTextFieldRole }
-      guard field?.string(kAXValueAttribute) == shot.query ?? "" else {
-        throw Failure("Something was typed into the quick switcher. Run this again.")
+      // Typing changes the query, and the pointer moving over the panel changes the selected row.
+      guard idleSeconds() > Date().timeIntervalSince(start) else {
+        throw Failure(
+          "The keyboard or mouse was used with the quick switcher open. Run this again.")
       }
       // Pressed again, Search closes the panel, which holds the keyboard until then.
       try searchButton(of: slashie).press()
@@ -318,14 +337,7 @@ func takeShots(version: String, scratch: URL) throws {
       output: output)
   }
   let switcher = shots.filter { $0.window == .quickSwitcher }
-  guard !switcher.isEmpty else { return }
-  // The panel takes the keys from the app the person is typing in.
-  print("Leave the keyboard and mouse alone for 10 seconds: the quick switcher takes the keys.")
-  _ = try wait(for: "10 seconds with no input", seconds: 300) {
-    CGEventSource.secondsSinceLastEventType(
-      .hidSystemState, eventType: CGEventType(rawValue: ~0)!) > 10 ? true : nil
-  }
-  for isDark in [false, true] {
+  for isDark in [false, true] where !switcher.isEmpty {
     try take(switcher, isDark: isDark, scratch: scratch, output: output)
   }
 }
