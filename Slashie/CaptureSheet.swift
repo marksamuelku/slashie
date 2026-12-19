@@ -110,8 +110,9 @@ struct CaptureSheet: View {
     .task { await capture.scan() }
     .onActivation {
       Task {
-        await capture.rescanOnGrant(
-          isGranted: Permission.accessibility.isGranted, scan: capture.scan)
+        await capture.rescanOnGrant(isGranted: Permission.accessibility.isGranted) {
+          await capture.scan()
+        }
       }
     }
   }

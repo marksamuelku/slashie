@@ -75,7 +75,8 @@ never listed under a guessed profile.
   `arrow.clockwise`) reads it again and resets every checkbox to its default.
 - When Accessibility is granted while the sheet is open, the sheet reads the session again once,
   as "Rescan Windows" does, when Slashie next becomes active. Becoming active without a new grant
-  reads nothing, so the person's checks stay.
+  reads nothing, so the person's checks stay. A grant that arrives while the session is still being
+  read starts a new read at that point too, and the earlier read's result is dropped.
 
 ### The sheet
 
@@ -228,7 +229,7 @@ Unit tests over pure code:
 - The profile picker's default: the workspace's own profile, else the frontmost window's, else
   None; a Safari workspace's is Safari, with no tabs listed.
 - Reading again on a grant: once when Accessibility goes from not granted to granted, and not when
-  nothing changed.
+  nothing changed. A read that a newer one overtook changes neither the apps nor the tabs.
 - Joining AppleScript windows to Accessibility windows as record 0010 decides, on recorded inputs:
   a bounds tie broken by title, a tie of the same profile, a mixed-profile tie broken by order, an
   empty active tab title, a private window on either side, a window with no Accessibility match in

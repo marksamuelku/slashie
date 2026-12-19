@@ -306,6 +306,45 @@ struct CaptureTests {
     #expect(scans == 1)
   }
 
+  @MainActor @Test(arguments: [true, false])
+  func `a scan the grant started keeps its result when the one before it ends later`(
+    isGrantedDuringApps: Bool
+  ) async {
+    let capture = SessionCapture(savingTo: nil)
+    capture.list([])
+    let (appReads, appReader) = AsyncStream.makeStream(of: [CapturedApp].self)
+    let (tabReads, tabReader) = AsyncStream.makeStream(of: SessionTabs.self)
+    let first = Task {
+      await capture.scan(
+        readingApps: {
+          for await apps in appReads { return apps }
+          return []
+        },
+        readingTabs: {
+          for await session in tabReads { return session }
+          return SessionTabs()
+        })
+    }
+    while capture.rows != nil { await Task.yield() }
+    if !isGrantedDuringApps {
+      appReader.yield([Self.captured("Notes")])
+      while capture.rows == nil { await Task.yield() }
+    }
+
+    capture.lacksAccessibility = true
+    await capture.rescanOnGrant(isGranted: true) {
+      await capture.scan(
+        readingApps: { [Self.captured("Mail")] },
+        readingTabs: { Self.session(frontmost: nil) })
+    }
+    appReader.yield([Self.captured("Notes")])
+    tabReader.yield(SessionTabs())
+    await first.value
+
+    #expect(capture.rows?.map(\.app.name) == ["Mail"])
+    #expect(capture.session?.profiles.isEmpty == false)
+  }
+
   @MainActor
   @Test(arguments: [
     // Whether it saves into a workspace, the profile the Tabs section starts on, its checks.
