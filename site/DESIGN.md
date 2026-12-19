@@ -6,8 +6,6 @@ colors:
   lilac: "#c2b0dc"
   mint: "#b4d58a"
   butter: "#f3da8a"
-  # Defined in style.css, not used by any page yet.
-  blush: "#f2afc0"
   # Inner-page header tints, one per page.
   install-tint: "#e8f1dd"
   privacy-tint: "#ece6f4"
@@ -68,7 +66,6 @@ rounded:
   screen: "14px"
   tile: "16px"
   cmd: "16px"
-  note: "18px"
   picker: "22px"
   card: "24px"
   band: "32px"
@@ -116,10 +113,6 @@ components:
     width: "6em"
   cmd-button-hover:
     backgroundColor: "rgba(255, 255, 255, 0.82)"
-  note:
-    backgroundColor: "rgba(34, 26, 51, 0.05)"
-    rounded: "{rounded.note}"
-    padding: "18px 22px"
   band:
     backgroundColor: "{colors.lilac}"
     rounded: "{rounded.band}"
@@ -152,8 +145,7 @@ same Pages artifact, inherits this look, not the app's.
 
 Lilac `#c2b0dc`, mint `#b4d58a` and butter `#f3da8a` belong to the three sample workspaces.
 Each hero slide fills with its workspace's colour, and its drawn desktop uses two darker shades of
-the same hue for the wallpaper gradient. The closing band on Home is lilac. Blush `#f2afc0` is
-defined in `style.css` but no page uses it.
+the same hue for the wallpaper gradient. The closing band on Home is lilac.
 
 ### Page tints
 
