@@ -10,7 +10,7 @@ struct BrowserProfileCard: View {
   @State private var browsers = ChromiumBrowser.detectInstalled()
 
   var body: some View {
-    EditorCard("Browser Profile", symbol: "globe") {
+    EditorCard(title: "Browser Profile", symbol: "globe") {
       Picker("Browser Profile", selection: $browserProfile) {
         Text("None").tag(BrowserTarget?.none)
         ForEach(browsers, id: \.browser) { detected in

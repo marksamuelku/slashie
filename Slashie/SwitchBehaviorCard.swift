@@ -6,7 +6,7 @@ struct SwitchBehaviorCard: View {
   let hub: Hub
 
   var body: some View {
-    EditorCard("When Opening This Workspace", symbol: "eye.slash") {
+    EditorCard(title: "When Opening This Workspace", symbol: "eye.slash") {
       // Tags typed as the optional selection, or the picker shows no choice as selected.
       Picker("When Opening This Workspace", selection: $switchBehavior) {
         Text("Default (\(defaultName))").tag(SwitchBehavior?.none)

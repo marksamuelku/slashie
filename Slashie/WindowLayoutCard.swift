@@ -7,7 +7,7 @@ struct WindowLayoutCard: View {
 
   var body: some View {
     let saved = workspace.apps.count { $0.app.frame != nil }
-    EditorCard("Window Layout", symbol: "rectangle.split.2x1") {
+    EditorCard(title: "Window Layout", symbol: "rectangle.split.2x1") {
       // Side by side where the card is wide enough, else stacked.
       ViewThatFits(in: .horizontal) {
         HStack(spacing: 8) { buttons(saved: saved) }
