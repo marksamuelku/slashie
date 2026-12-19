@@ -234,15 +234,17 @@ Apps show their own icon from the system, browsers their own app icon, tabs thei
   border, no fill; a symbol, a title, one line and a shortcut.
 - **Icon picker:** a popover with the symbols in a grid and, under them, the icon colours as a row of
   swatches (#426): Default, Blue, Purple, Orange, Green. Each has its name as tooltip and
-  accessibility label; the picked one is marked by more than its colour.
+  accessibility label; the picked one is marked by more than its colour. Default is `circle.slash`,
+  unfilled; the others are filled circles.
 - **Group chip:** a small bordered capsule with `play.fill` and the group's name; "+<n>" folds
   the overflow into a menu.
 - **Editor card:** `card`, `card` radius. A heading (symbol plus `callout` semibold, secondary),
   a control, at most one line of secondary text, and any warning under the control.
 - **Workspace Settings** (#428): a collapsible section. Its header is a bar on `card` with the `card`
   radius; expanded, the four editor cards sit under it, not inside it. The header has a disclosure
-  chevron, the title (`title3`, semibold) and, at the trailing end, a summary in secondary text. Collapsed, each card's warning shows under the header
-  as a status line with "Go to Setting" (bordered).
+  chevron, the title (`title3`, semibold) and, at the trailing end, a summary in secondary text.
+  Collapsed, each problem with the workspace's own settings shows under the header as a status line
+  with "Go to Setting" (bordered).
 - **Launch-group card:** `card`, `tile` radius. A header (name, count, target display picker,
   Launch Group), two columns of app rows, then tab rows on hairlines, then the Add buttons. An
   item row has an on/off checkbox, an icon, a name, a secondary line and a ⋯ menu.

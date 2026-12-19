@@ -202,7 +202,8 @@ The full picture is in ARCHITECTURE.md. -->
   stable self-signed certificate. Accessibility and Automation grants made to a local build reset
   when its signature changes, which is every rebuild: re-grant in System Settings when testing
   those paths.
-- The mockups in `docs/design/mockups/desk/` (PNG, with their canvas sources) are the look:
+- The mockups in `docs/design/mockups/workspace-redesign/` (the grid, the editor and the menu bar
+  popover) and `docs/design/mockups/desk/` (everything else) are the look:
   `docs/specs/desk-redesign.md` and `DESIGN.md` say how to build it with system colours, materials
   and text styles. The older HTML mockups beside them still show flows and copy, not the look.
 - Swift idioms: the `write-swift` skill, when available.

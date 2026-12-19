@@ -29,10 +29,11 @@ state; the app doesn't do the following yet. A ticket that builds one removes it
 
 - **#426, the grid:** tiles about 216 pt tall with the symbol, name and Active at the top, Edit on
   every tile, no dashed tiles beside workspaces, labelled toolbar buttons, the icon colour everywhere
-  it shows, and the grid's scroll position kept on return from the editor. Today tiles are 292 pt tall, only the selected one shows
-  Edit, and two dashed tiles end the grid.
+  it shows, and the grid's scroll position kept on return from the editor. Today tiles are 292 pt
+  tall, only the selected one shows Edit, and two dashed tiles end the grid.
 - **#427, the popover:** the list of rows, their actions and the keyboard highlight. Today the
-  popover shows tiles in two columns.
+  popover shows tiles in two columns, opening it brings a hidden hub back (#422), and its capture
+  symbol doesn't line up with the search field (#420).
 - **#428, the editor:** the summary under the name, and the setting cards folded into Workspace
   Settings under the launch groups. Today the four cards sit above the launch groups.
 
@@ -200,11 +201,12 @@ Behaviour:
   under its symbols: "Default", "Blue", "Purple", "Orange" and "Green". Default is the person's
   accent colour, and what a workspace has until one is picked. Picking a colour keeps the picker
   open, so a symbol can be picked too. Each swatch has its name as tooltip and accessibility label,
-  and the picked one is marked by more than its colour.
+  and the picked one is marked by more than its colour. The four colours are filled circles; Default
+  is `circle.slash`, unfilled, so it can't be taken for Blue when the accent colour is blue.
 - The colour applies to the workspace's symbol only, in the grid, the popover, the editor, the icon
-  picker and Settings › Shortcuts. The quick switcher keeps the label colour, and onboarding's Try
-  It the accent colour, as its new workspace has no colour yet. The icon tile behind the symbol, the
-  selected ring, the buttons and the Active dot don't take it.
+  picker and Settings › Shortcuts. The quick switcher keeps the secondary label colour, and
+  onboarding's Try It the accent colour, as its new workspace has no colour yet. The icon tile behind
+  the symbol, the selected ring, the buttons and the Active dot don't take it.
 - Nothing is told apart by the colour alone: the name is always beside it.
 
 #### The dashed tiles
@@ -296,12 +298,19 @@ Behaviour:
   the others, then its layout: "Keep Others Open · Layout saved". The first part is the behavior in
   effect, so "Default" shows as the Settings choice it follows. The second reads "Layout saved"
   once an app has a saved position, else "No saved layout".
-- **Problems while collapsed:** every warning a card shows also shows under the header, with the
-  same text and symbol, one line each: an unreadable or missing browser profile, a hotkey taken by
-  another app, and a missing Accessibility grant. So does "Choose a browser profile in the
-  workspace’s editor to open tabs.", after an open failed for that reason, until the next open
-  clears it. Each line ends with "Go to Setting" (bordered), which expands the section, scrolls to
-  that card and focuses its control. Its accessibility label names the card: "Go to Hotkey".
+- **Problems while collapsed:** what is wrong with this workspace's own settings shows under the
+  header, one line each, with the warning symbol:
+  - Its browser profile can't be read or found, or its browser isn't installed: the card's own
+    warning. The card's general "Some browsers’ profiles can’t be read." stays in the card.
+  - Its hotkey is taken: "Hotkey <hotkey> is taken by another app.", for example "Hotkey ⌃⌥⌘1 is
+    taken by another app."
+  - Accessibility is missing: the When Opening This Workspace and Window Layout cards' warnings,
+    each when its card shows it.
+  - An open left tabs out because the workspace has no browser profile: "Choose a browser profile to
+    open this workspace’s tabs." It goes as soon as a profile is picked.
+- Each line ends with "Go to Setting" (bordered), which expands the section, scrolls to that card and
+  focuses its control: the picker, the hotkey recorder, or for an Accessibility warning the card's
+  "Open System Settings" button. Its accessibility label names the card: "Go to Hotkey".
 - Expanded, the cards show under the header, not inside it, with their own warnings, and the lines
   under the header go away. Failed items keep their marks in the launch groups, which don't
   collapse.
@@ -416,7 +425,8 @@ today's; only the look changes.
     while the mouse button is down, a stronger fill still. A row with nothing on doesn't react.
   - **Disclosure** (`chevron.right`, `chevron.down` while expanded; tooltip "Show Actions" or "Hide
     Actions"): shows the workspace's actions under its row, and opens nothing. One row is expanded
-    at a time, and none when the popover opens.
+    at a time, and none when the popover opens. Its accessibility label names the workspace: "Show
+    Actions for <name>" or "Hide Actions for <name>".
     - With two or more groups, one action per group (`play.fill`, the group's name), which launches
       that group as Launch Group does and closes the popover. It is disabled, with the tooltip
       "Turn on an app or tab in this group to open", when the group has no item on.
@@ -426,11 +436,13 @@ today's; only the look changes.
     forward. Duplicate and Delete stay in the window.
   - **Keyboard:** the field has the focus when the popover opens, and keeps it.
     - ↓ and ↑ move a highlight, with the accent ring, through the rows and the expanded row's
-      actions, and scroll it into view. Nothing is highlighted at first; typing highlights the
-      first match that can open.
+      actions, and scroll it into view. While the field has text, the first match that can open is
+      highlighted until they move it. While it is empty, at first or once its text is deleted,
+      nothing is highlighted until ↓ or ↑ is pressed.
     - ↩ runs what is highlighted. On a row or action that can't open, it beeps.
-    - → shows the highlighted row's actions when the caret is at the end of the field. ← on one of
-      them hides them and goes back to the row. Otherwise both move the caret.
+    - → shows the highlighted row's actions when the caret is at the end of the field. ← hides them,
+      from the expanded row or from one of its actions, and leaves the row highlighted. Otherwise both
+      move the caret.
     - Esc closes the popover.
   - Showing the popover, searching, and expanding a row leave the hub as it is: hidden, minimized or
     closed. Only "Edit Workspace", "Open Slashie Window", "Capture Current Session…" and "Settings"
@@ -595,11 +607,13 @@ Unit tests over pure code, next to the code they cover:
 - Group chips: none with one group; all of them, or "+<n>" past what fits, with two or more.
 - The editor's subtitle with one group and with three.
 - Workspace Settings' summary: Default resolved to each Settings choice, an override, and with and
-  without a saved layout. Which problem lines show for each card's warnings.
+  without a saved layout. Which problem lines show: none for another browser's unreadable profiles,
+  and none for a missing browser profile once one is picked.
 - `iconColor`: saved and read back, copied by Duplicate, and Default for a missing or unknown value,
   with the rest of the workspace intact.
 - The popover's rows and actions for one group and for several, and its highlight moving through
-  them, landing on a row with nothing on.
+  them, landing on a row with nothing on. No highlight with an empty field, also after its text is
+  deleted. ← hiding the actions from the row and from an action.
 - Settings › General: the "Checked <when>." and "Not checked yet." lines.
 - Settings › Browsers: "Used by …" and "Not used".
 - The quick switcher's selection moving through the list with ↑↓, landing on disabled
