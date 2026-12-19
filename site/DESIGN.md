@@ -213,7 +213,8 @@ the selected workspace tile.
 
 Round and soft: buttons, pills and nav links are fully rounded; cards 24 px; the closing band
 32 px; workspace tiles and the command box 16 px; app icons 23% of their size. Focus rings are a
-3 px ink outline, offset 3 px, with an 8 px radius.
+3 px ink outline, offset 3 px, with an 8 px radius. A focused element scrolls into view with its
+ring, and a focused nav link sits above its neighbours so the next pill doesn't cover it.
 
 ## Components
 

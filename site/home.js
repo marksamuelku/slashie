@@ -113,11 +113,12 @@ picker.addEventListener("keydown", (e) => {
 });
 
 let down = null;
-hero.addEventListener("pointerdown", (e) => (down = e.target.closest("a, button") ? null : [e.clientX, e.clientY]));
+hero.addEventListener("pointerdown", (e) => (down = !e.isPrimary || e.target.closest("a, button") ? null : [e.clientX, e.clientY]));
 // A touch scroll cancels the pointer, so its start mustn't turn the next pointerup into a swipe.
 addEventListener("pointercancel", () => (down = null));
 addEventListener("pointerup", (e) => {
-  if (!down) return;
+  // A second finger's lift says nothing about where the first one went.
+  if (!down || !e.isPrimary) return;
   const dx = e.clientX - down[0];
   const dy = e.clientY - down[1];
   down = null;

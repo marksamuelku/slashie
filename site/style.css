@@ -31,6 +31,8 @@ body {
 ::selection { background: rgba(194, 176, 220, 0.6); }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 a:hover { text-decoration-thickness: 2px; }
+/* Room for the focus ring when focus scrolls the page or the nav's links row. */
+a, button, summary { scroll-margin: 8px; }
 a:focus-visible, button:focus-visible, summary:focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
@@ -58,6 +60,8 @@ kbd, code { font-family: var(--mono); font-size: 0.92em; font-variant-ligatures:
 .links { display: flex; gap: 6px; margin: 0 auto; padding: 0; list-style: none; }
 .links a { display: block; padding: 9px 14px; border-radius: 999px; text-decoration: none; transition: background-color 0.2s; }
 .links a:hover { background: rgba(255, 255, 255, 0.45); }
+/* Above the next link's pill, which would cover the ring. */
+.links a:focus-visible { position: relative; z-index: 1; }
 .links a[aria-current="page"] { background: rgba(255, 255, 255, 0.75); }
 .btn {
   display: inline-flex;
@@ -330,7 +334,7 @@ h3 { margin: 0 0 8px; font: 700 19px/1.25 var(--display); letter-spacing: -0.01e
 .hold p { margin: 0; color: var(--muted); }
 .card { padding: 26px; border-radius: 24px; background: var(--card); box-shadow: 0 0 0 1px var(--line); }
 .card p { margin: 0; color: var(--muted); }
-.faq { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px 64px; }
+.faq { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 32px 64px; }
 .faq h3 { margin: 0 0 8px; font-size: 18px; }
 .faq p { margin: 0; color: var(--muted); }
 .ways { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 16px; }
@@ -420,7 +424,7 @@ footer { margin-top: 96px; padding: 40px var(--gutter) 48px; border-top: 1px sol
   .nav .btn .long { display: none; }
   .links { order: 3; width: 100%; overflow-x: auto; scrollbar-width: none; }
   /* The padding leaves room for a focus ring, which the scrolling row would clip. */
-  .links { width: calc(100% + 24px); margin: -6px -12px; padding: 6px; scroll-padding-inline: 6px; gap: 0; }
+  .links { width: calc(100% + 24px); margin: -6px -12px; padding: 6px; gap: 0; }
   .links a { padding: 8px 8px; font-size: 13.5px; white-space: nowrap; }
   .nav { padding-bottom: 10px; }
   .hero { --ft: 112px; --fb: 0px; height: auto; min-height: 0; max-height: none; }
