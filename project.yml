@@ -74,7 +74,7 @@ targets:
             rm -rf "$SCRIPT_OUTPUT_FILE_1"
             [ ! -d "$images" ] || cp -R "$images" "$SCRIPT_OUTPUT_FILE_1"
           fi
-          sed -nE 's/^!\[[^]]*\]\((.*)\.png\)$/\1/p' "$notes" | while read -r image; do
+          sed -nE 's/^!\[[^]]*\]\((.*)\.png\)$/\1/p' "$notes" | while read -r image || [ -n "$image" ]; do
             for file in "$image.png" "$image-dark.png"; do
               if [ ! -f "${SCRIPT_OUTPUT_FILE_0%/*}/$file" ]; then
                 echo "error: $notes: missing image file docs/releases/$file"
