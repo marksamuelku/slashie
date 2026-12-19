@@ -162,7 +162,14 @@ struct MenuBarPopover: View {
           reveal(proxy)
           return .handled
         }
-        .onSubmit(runHighlight)
+        // Not onSubmit: a submitted field selects its text, so after a beep → would move the caret
+        // and the next letter would replace the search. \u{3} is the keypad's Enter.
+        .onKeyPress(keys: [.return, "\u{3}"]) { _ in
+          // An input method's ↩ accepts the text being composed.
+          guard fieldEditor?.hasMarkedText() != true else { return .ignored }
+          runHighlight()
+          return .handled
+        }
         .onChange(of: list.query) {
           list.highlightFirstMatch(in: hub.store.workspaces)
           reveal(proxy)
@@ -173,8 +180,10 @@ struct MenuBarPopover: View {
     .background(.quaternary, in: .rect(cornerRadius: 7))
   }
 
+  private var fieldEditor: NSTextView? { NSApp.keyWindow?.firstResponder as? NSTextView }
+
   private var isCaretAtEnd: Bool {
-    guard let editor = NSApp.keyWindow?.firstResponder as? NSTextView else { return false }
+    guard let editor = fieldEditor else { return false }
     return editor.selectedRange() == NSRange(location: editor.string.utf16.count, length: 0)
   }
 
