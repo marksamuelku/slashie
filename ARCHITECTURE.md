@@ -41,7 +41,7 @@ that adds one moves it from planned to real.
 | Tests | `SlashieTests/` | Swift Testing tests, hosted in the app |
 | Build | `project.yml`, `Makefile` | the Xcode project spec and the one-word commands |
 | Release | `.github/workflows/release.yml`, `.github/release-requirement.txt`, `.github/slashie.rb`, `.github/dmgbuild-requirements.txt`, `docs/design/dmg/`, `docs/releases/`, `docs/releasing.md` | turning a pushed tag `v<version>` into a signed GitHub release with the zip, the disk image and `appcast.xml`, checked against the pinned designated requirement, then writing the Homebrew cask for that release to the tap |
-| Website | `site/`, `.github/workflows/pages.yml`, `scripts/whats_new.py` | the public website: static HTML, CSS and JavaScript with its fonts and images, no runtime dependencies, published to GitHub Pages by `pages.yml` on each push to `main` that changes `site/` or `docs/releases/`, and after each release; before the upload, `whats_new.py` writes the release list into `whats-new.html` and copies its images to `site/releases/` (gitignored) |
+| Website | `site/`, `.github/workflows/pages.yml`, `scripts/whats_new.py` | the public website: static HTML, CSS and JavaScript with its fonts and images, no runtime dependencies, published to GitHub Pages by `pages.yml` on each push to `main` that changes `site/`, `docs/releases/` or `scripts/whats_new.py`, and after each release; before the upload, `whats_new.py` writes the release list into `whats-new.html` and copies its images to `site/releases/` (gitignored) |
 | Mockups | `docs/design/mockups/` | HTML prototypes of the eight v1 screens (reference only) |
 
 ## Data
