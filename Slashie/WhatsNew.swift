@@ -26,6 +26,13 @@ enum WhatsNew {
     .flatMap { try? String(contentsOf: $0, encoding: .utf8) }
     .map(blocks) ?? []
 
+  /// This version's entry on the website's What's New page, whose anchors `scripts/whats_new.py`
+  /// writes as `v<version>`: the link lands at the top of the page if the two drift. Nil when the
+  /// build names no website.
+  static func allReleases(website: String?, version: String) -> URL? {
+    website.flatMap { URL(string: "\($0)whats-new.html#v\(version)") }
+  }
+
   /// Never shows while onboarding isn't completed, so Welcome shows alone: on a fresh install,
   /// or after an update when onboarding was quit before it ended. Someone upgrading from a build
   /// without `lastSeenVersion` has finished onboarding, so they see the notes.

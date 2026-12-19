@@ -42,6 +42,7 @@ targets:
       properties:
         SUFeedURL: https://github.com/marksamuelku/slashie/releases/latest/download/appcast.xml
         SUPublicEDKey: QuMOalj9YfpyPk6G6PyV2t3AOJw54wDuaKX53/n+CCk=
+        SlashieWebsiteURL: https://marksamuelku.github.io/slashie/
     # Debug only: its defaults domain outlives every throwaway QA home, so Sparkle would ask on
     # every Debug launch after the first. Info properties above can't vary by configuration, and
     # Xcode ignores INFOPLIST_KEY_ settings for keys it doesn't know. Debug's INFOPLIST_FILE
