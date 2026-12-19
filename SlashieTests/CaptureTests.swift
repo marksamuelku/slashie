@@ -211,7 +211,7 @@ struct CaptureTests {
       profiles: [
         OpenProfile(
           browser: .chrome,
-          profile: BrowserProfile(directory: "Default", name: "Acme Work", account: nil),
+          profile: BrowserProfile(directory: "Default", name: "Acme Work"),
           tabs: [
             CapturedTab(title: "Plan", address: "https://example.com/plan"),
             CapturedTab(title: "Settings", address: "chrome://settings"),
@@ -220,7 +220,7 @@ struct CaptureTests {
           ]),
         OpenProfile(
           browser: .chrome,
-          profile: BrowserProfile(directory: "Profile 1", name: "Contoso", account: nil),
+          profile: BrowserProfile(directory: "Profile 1", name: "Contoso"),
           tabs: [CapturedTab(title: "Board", address: "https://example.com/board")]),
       ], frontmost: frontmost)
   }

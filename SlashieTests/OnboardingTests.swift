@@ -29,7 +29,7 @@ struct OnboardingTests {
     .fileReadNoPermission, userInfo: [NSUnderlyingErrorKey: POSIXError(.EPERM)])
   private static let eacces = CocoaError(
     .fileReadNoPermission, userInfo: [NSUnderlyingErrorKey: POSIXError(.EACCES)])
-  private static let profile = BrowserProfile(directory: "Default", name: "Work", account: nil)
+  private static let profile = BrowserProfile(directory: "Default", name: "Work")
 
   @Test(
     arguments: [
