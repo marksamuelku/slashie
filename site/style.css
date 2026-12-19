@@ -319,6 +319,7 @@ main.page { padding-bottom: 40px; background: var(--paper); }
 h2 { margin: 0 0 14px; font: 700 clamp(28px, 3.4vw, 44px)/1.05 var(--display); letter-spacing: -0.03em; }
 h3 { margin: 0 0 8px; font: 700 19px/1.25 var(--display); letter-spacing: -0.01em; }
 .lede { margin: 0; font-size: 18px; color: var(--muted); }
+.window { margin: 0 0 48px; overflow: hidden; border-radius: 24px; background: var(--card); box-shadow: 0 0 0 1px var(--line); }
 /* Both groups share one set of rows, so the items side by side start on the same line. */
 .holds { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 64px; }
 .hold-group { display: grid; grid-row: span 4; grid-template-rows: subgrid; padding-top: 24px; border-top: 1px solid var(--line); }
@@ -334,16 +335,16 @@ h3 { margin: 0 0 8px; font: 700 19px/1.25 var(--display); letter-spacing: -0.01e
 .faq p { margin: 0; color: var(--muted); }
 .ways { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 16px; }
 .way { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
-.way figure { margin: 0; flex: 1; display: grid; place-items: center; background: #2a2537; min-height: 260px; }
+.way figure { margin: 0; flex: 1; display: grid; place-items: center; background: #2a2537; color: #fff; min-height: 260px; }
 .way figure img { width: 100%; height: 100%; object-fit: contain; }
-.way .keys { display: flex; gap: 8px; color: #fff; }
+.way .keys { display: flex; gap: 8px; }
 .way .keys kbd { display: grid; place-items: center; min-width: 54px; height: 54px; padding: 0 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.14); font: 500 22px/1 var(--text); }
 .way > div { padding: 22px 24px 24px; }
 .way-menu { grid-row: span 2; }
 .way-menu figure, .way-switch figure { position: relative; overflow: hidden; }
-.way-menu figure img, .way-switch figure img { position: absolute; inset: 0; object-fit: cover; }
+.way-menu figure img, .way-switch figure img { position: absolute; inset: 0; }
+.way-switch figure img { object-fit: cover; }
 .way-menu figure { min-height: 360px; }
-.way-menu figure img { object-position: top; }
 .way-switch figure { flex: none; aspect-ratio: 820 / 470; min-height: 0; }
 .way-keys { flex-direction: row; align-items: center; }
 .way-keys figure { flex: none; align-self: stretch; min-height: 0; padding: 32px; }

@@ -217,6 +217,15 @@ GitHub release.
 White, 24 px radius, 26 px padding, a hairline ring. The "ways to open" cards put a dark
 `#2a2537` figure (a screenshot or key caps) above their text.
 
+### App window picture
+
+On Home, between the first section's heading and its two columns: the app's main window in light
+appearance, since the page is light only. It is whole, without its shadow, as wide as the content,
+with a 24 px radius and the cards' hairline ring, 48 px above the columns. A narrower page gets its
+own crop of the window's top left, so the tiles stay readable: two columns of tiles at 800 px and
+below, one at 520 px and below. The alt text holds for every crop. The picture comes from the
+release screenshots in `docs/releases/`, with sample data only.
+
 ### Navigation
 
 Logo, then the five page links as rounded pills (white 45% on hover, 75% for the current page,
@@ -271,7 +280,8 @@ Mac where its windows fly into place and its tabs open, a toast reading "Opening
 - Don't add a dark appearance or a third-party request. The one exception is a release screenshot
   on What's New, which follows the visitor's light or dark appearance.
 - Don't use the app's tokens (system colours, SF Pro text styles) here, or this file's in the app.
-- Don't show a real app's icon or a real company's name.
+- Don't show a real app's icon or a real company's name. The one exception is a screenshot of
+  Slashie itself, on Home or What's New, which shows the icons of apps that come with macOS.
 
 ### Page rules
 
