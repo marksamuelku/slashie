@@ -8,6 +8,9 @@ struct WorkspaceGrid: View {
   @Binding var offset: CGFloat
 
   @State private var position: ScrollPosition
+  /// Whether the toolbar's inset has reached the scroll view. Before that, scrollTo measures from
+  /// the top and loses the offset even when the tile is in view.
+  @State private var hasInset = false
   @FocusState private var isFocused: Bool
   /// The grid's column count, which ↑ and ↓ step by.
   @State private var columns = 1
@@ -59,16 +62,11 @@ struct WorkspaceGrid: View {
       } action: {
         offset = $1
       }
-      // A window resized in the editor, or reopened, can leave the selected tile out of view at the
-      // offset the grid had. Only once the toolbar's inset is in, and a turn later: before that,
-      // scrollTo measures from the top and loses the offset even when the tile is in view.
       .onScrollGeometryChange(for: Bool.self) {
         $0.contentInsets.top > 0
-      } action: { _, hasInset in
-        guard hasInset else { return }
-        DispatchQueue.main.async {
-          if let id = hub.selection { proxy.scrollTo(id) }
-        }
+      } action: {
+        hasInset = $1
+        if hasInset { revealSelection(proxy) }
       }
       // Taps a tile doesn't take land here: the empty grid clears the selection.
       .contentShape(.rect)
@@ -81,6 +79,8 @@ struct WorkspaceGrid: View {
       .focused($isFocused)
       .onAppear {
         isFocused = true
+        // A closed window keeps this view, so on reopening the inset doesn't arrive again.
+        if hasInset { revealSelection(proxy) }
       }
       .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow]) { press in
         let offset =
@@ -110,6 +110,14 @@ struct WorkspaceGrid: View {
     }
     .onActivation {
       browsers = ChromiumBrowser.detectInstalled()
+    }
+  }
+
+  /// A window resized in the editor, or scrolled before it closed, can leave the selected tile out
+  /// of view. A turn later, so the scroll starts from the restored offset.
+  private func revealSelection(_ proxy: ScrollViewProxy) {
+    DispatchQueue.main.async {
+      if let id = hub.selection { proxy.scrollTo(id) }
     }
   }
 
