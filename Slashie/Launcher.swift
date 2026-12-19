@@ -12,6 +12,9 @@ struct LaunchPlan {
   /// Items that won't open, each with the message shown on it.
   var failures: [Item.ID: String] = [:]
 
+  static let missingProfileMessage =
+    "Choose a browser profile in the workspace’s editor to open tabs."
+
   struct AppLaunch: Equatable {
     let item: Item.ID
     let name: String
@@ -56,7 +59,7 @@ struct LaunchPlan {
       guard !tabs.isEmpty else { continue }
       let items = tabs.map(\.item.id)
       guard let browserProfile else {
-        fail(items, "Choose a browser profile in the workspace’s editor to open tabs.")
+        fail(items, Self.missingProfileMessage)
         continue
       }
       if case .chromium(let browser, let directory) = browserProfile {

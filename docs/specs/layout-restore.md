@@ -44,8 +44,9 @@ The fourth of the editor's setting cards (`desk-redesign.md`), in `DESIGN.md`'s 
   the frame it had, if any. It is disabled, in the card and the Workspace menu, while it reads the
   frames.
 - After saving, the line reads "Saved 3 apps. 1 wasn’t running." for about 3 s, then goes back to
-  the count. "Saved 3 apps." when every app was running. Skipped apps follow, by name: "Saved 2
-  apps. 1 wasn’t running. Skipped Safari (full screen), Notes (minimized)."
+  the count. While Workspace Settings is collapsed, it shows under that section's header instead.
+  "Saved 3 apps." when every app was running. Skipped apps follow, by name: "Saved 2 apps. 1
+  wasn’t running. Skipped Safari (full screen), Notes (minimized)."
 - "Forget Layout" is disabled while no app has a saved frame. It removes every saved frame in the
   workspace after asking: "Forget the window layout of “<workspace>”?", text "Its apps will open
   wherever they open on their own.", buttons "Forget Layout" and "Cancel".
