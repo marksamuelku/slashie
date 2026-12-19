@@ -17,10 +17,12 @@ extension URL {
   var displayAddress: String {
     var shown = self
     // The formatter drops a path, query or fragment whose escapes aren't UTF-8 ("%aB"), so such
-    // a part keeps every escape, shown as typed. Elsewhere "%25" alone stays an escape, or a valid
-    // "%25aB" would read the same as that raw "%aB".
+    // a part keeps every escape, shown as typed. Elsewhere only a "%25" before two hex digits stays
+    // an escape, or a valid "%25aB" would read the same as that raw "%aB".
     func escaped(_ part: String, decodes: Bool) -> String {
-      decodes ? part.replacing("%25", with: "%2525") : part.replacing("%", with: "%25")
+      decodes
+        ? part.replacing(/%25(?=[0-9A-Fa-f]{2})/, with: "%2525")
+        : part.replacing("%", with: "%25")
     }
     if var parts = URLComponents(url: self, resolvingAgainstBaseURL: false) {
       parts.percentEncodedPath = escaped(parts.percentEncodedPath, decodes: !parts.path.isEmpty)
