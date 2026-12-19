@@ -490,21 +490,10 @@ private struct TabsStep: View {
       if !isWebPage {
         Text("Not a web page").font(.subheadline).foregroundStyle(.secondary)
       }
-      Toggle(
-        tab.displayTitle,
-        isOn: Binding(
-          get: { capture.checkedTabs.contains(index) },
-          set: { isChecked in
-            if isChecked {
-              capture.checkedTabs.insert(index)
-            } else {
-              capture.checkedTabs.remove(index)
-            }
-          })
-      )
-      .toggleStyle(.checkbox)
-      .labelsHidden()
-      .disabled(!isWebPage)
+      Toggle(tab.displayTitle, isOn: Bindable(capture)[isTabChecked: index])
+        .toggleStyle(.checkbox)
+        .labelsHidden()
+        .disabled(!isWebPage)
     }
     .frame(minHeight: 38)
     .opacity(isWebPage ? 1 : 0.5)

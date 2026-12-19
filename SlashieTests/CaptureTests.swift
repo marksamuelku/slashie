@@ -314,6 +314,17 @@ struct CaptureTests {
     #expect(capture.checkedTabs == [0, 2])
   }
 
+  @MainActor @Test func `checking or unchecking one tab leaves the others as they were`() {
+    let capture = SessionCapture(savingTo: nil)
+    capture.checkedTabs = [0, 2]
+
+    capture[isTabChecked: 1] = true
+    #expect(capture.checkedTabs == [0, 1, 2])
+
+    capture[isTabChecked: 0] = false
+    #expect(capture.checkedTabs == [1, 2])
+  }
+
   @MainActor @Test func `picking another profile puts its tabs back at their default checks`() {
     let capture = SessionCapture(savingTo: nil)
     capture.list(Self.session(frontmost: Self.acme), browsers: [])

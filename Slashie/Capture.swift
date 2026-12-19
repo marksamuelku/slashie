@@ -103,6 +103,14 @@ final class SessionCapture {
     tabs(of: profile).enumerated().filter { checkedTabs.contains($0.offset) }.map(\.element)
   }
 
+  /// Whether the tab at `index` in `profile`'s list is checked.
+  subscript(isTabChecked index: Int) -> Bool {
+    get { checkedTabs.contains(index) }
+    set {
+      if newValue { checkedTabs.insert(index) } else { checkedTabs.remove(index) }
+    }
+  }
+
   /// A new workspace of the checked apps and tabs, opening its tabs in `profile`. `name` is
   /// already validated.
   func workspace(named name: String) -> Workspace {
