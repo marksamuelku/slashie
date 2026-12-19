@@ -174,7 +174,7 @@ final class SessionCapture {
   }
 }
 
-/// An app's front window, as a capture reads it.
+/// An app's front window at the moment it was read.
 enum CapturedWindow: Hashable {
   /// Without Accessibility nothing about the window can be read.
   case unread

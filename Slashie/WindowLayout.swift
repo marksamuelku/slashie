@@ -169,40 +169,18 @@ enum WindowLayout {
       window, kAXSizeAttribute as CFString, AXValueCreate(.cgSize, &size)!)
   }
 
-  /// What Save Window Layout reads from an app's front window.
-  enum FrontWindow: Equatable {
-    case frame(WindowFrame)
-    /// Opening leaves such a window alone, so its frame isn't one to restore.
-    case skipped(Skip)
-  }
-
   enum Skip: Equatable {
     case fullScreen
     case minimized
   }
 
-  /// Nil when the app has no window.
-  static func savedFrame(pid: pid_t, displays: [Display]) async -> FrontWindow? {
-    guard let window = frontWindow(of: pid) else { return nil }
-    return savedFrame(
-      fullScreen: isFullScreen(window), minimized: isMinimized(window), frame: frame(of: window),
-      displays: displays)
-  }
-
-  /// The app's front window as the capture sheet lists it. Needs Accessibility: without it every
-  /// app would read as having no window. A window on no connected display reads as none.
+  /// The app's front window. Needs Accessibility: without it every app would read as having no
+  /// window. A window on no connected display reads as none.
   static func capturedWindow(pid: pid_t, displays: [Display]) async -> CapturedWindow {
     guard let window = frontWindow(of: pid) else { return .none }
-    let title: String = attribute(window, kAXTitleAttribute) ?? ""
-    switch savedFrame(
-      fullScreen: isFullScreen(window), minimized: isMinimized(window), frame: frame(of: window),
-      displays: displays)
-    {
-    case .frame(let frame): return .shown(title: title, frame: frame)
-    case .skipped(.fullScreen): return .fullScreen(title: title)
-    case .skipped(.minimized): return .minimized(title: title)
-    case nil: return .none
-    }
+    return capturedWindow(
+      title: attribute(window, kAXTitleAttribute) ?? "", fullScreen: isFullScreen(window),
+      minimized: isMinimized(window), frame: frame(of: window), displays: displays)
   }
 
   /// The app's standard windows, front to back. Accessibility lists only the current Space's.
@@ -220,17 +198,18 @@ enum WindowLayout {
   }
 
   /// The frame is saved on the display holding most of it.
-  static func savedFrame(
-    fullScreen: Bool, minimized: Bool, frame: CGRect?, displays: [Display]
-  ) -> FrontWindow? {
-    if fullScreen { return .skipped(.fullScreen) }
-    if minimized { return .skipped(.minimized) }
+  static func capturedWindow(
+    title: String, fullScreen: Bool, minimized: Bool, frame: CGRect?, displays: [Display]
+  ) -> CapturedWindow {
+    if fullScreen { return .fullScreen(title: title) }
+    if minimized { return .minimized(title: title) }
     guard let frame,
       let screen = PermissionHelper.screenFrame(for: frame, among: displays.map(\.frame)),
       let display = displays.first(where: { $0.frame == screen })
-    else { return nil }
-    return .frame(
-      WindowFrame(
+    else { return .none }
+    return .shown(
+      title: title,
+      frame: WindowFrame(
         display: TargetDisplay(id: display.id, name: display.name),
         displaySize: .init(width: display.frame.width, height: display.frame.height),
         x: frame.minX - display.frame.minX, y: frame.minY - display.frame.minY,

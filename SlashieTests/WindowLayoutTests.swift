@@ -108,21 +108,25 @@ struct WindowLayoutTests {
         displays: [Self.builtIn, Self.studio]) == nil)
   }
 
+  static let onStudioFrame = CGRect(x: 1540, y: 25, width: 1280, height: 1390)
+
   @Test(arguments: [
-    (true, false, WindowLayout.FrontWindow.skipped(.fullScreen)),
-    (false, true, .skipped(.minimized)),
+    (true, false, onStudioFrame, CapturedWindow.fullScreen(title: "Notes")),
+    (false, true, onStudioFrame, .minimized(title: "Notes")),
     (
-      false, false,
-      .frame(saved(on: studio, CGRect(x: 100, y: 25, width: 1280, height: 1390)))
+      false, false, onStudioFrame,
+      .shown(
+        title: "Notes", frame: saved(on: studio, CGRect(x: 100, y: 25, width: 1280, height: 1390)))
     ),
+    // On no connected display.
+    (false, false, CGRect(x: 9000, y: 9000, width: 1280, height: 1390), .none),
   ])
-  func `a full-screen or minimized front window is skipped, any other saves its frame`(
-    fullScreen: Bool, minimized: Bool, expected: WindowLayout.FrontWindow
+  func `only a front window that is neither full screen nor minimized has a frame`(
+    fullScreen: Bool, minimized: Bool, frame: CGRect, expected: CapturedWindow
   ) {
     #expect(
-      WindowLayout.savedFrame(
-        fullScreen: fullScreen, minimized: minimized,
-        frame: CGRect(x: 1540, y: 25, width: 1280, height: 1390),
+      WindowLayout.capturedWindow(
+        title: "Notes", fullScreen: fullScreen, minimized: minimized, frame: frame,
         displays: [Self.builtIn, Self.studio]) == expected)
   }
 
