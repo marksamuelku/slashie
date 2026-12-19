@@ -125,7 +125,9 @@ struct WorkspaceSettingsSection: View {
     // nor the focus would find one.
     Task {
       scrollTo(setting)
-      focusedSetting = setting
+      // With Keyboard navigation off, buttons and pickers refuse the focus, and SwiftUI gives it to
+      // the first text field instead: the workspace name, selected, where the next key replaces it.
+      if NSApp.isFullKeyboardAccessEnabled { focusedSetting = setting }
     }
   }
 
