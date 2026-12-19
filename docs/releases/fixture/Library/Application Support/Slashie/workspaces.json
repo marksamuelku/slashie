@@ -1,0 +1,434 @@
+[
+  {
+    "id": "038F6C32-F191-5A6E-A89A-F387D56D7F1B",
+    "name": "Client A",
+    "icon": "briefcase",
+    "groups": [
+      {
+        "id": "B75DD345-4652-545E-9FB7-EBFBDE00881C",
+        "name": "Morning",
+        "items": [
+          {
+            "id": "5655623D-A9D4-56EF-A1B1-3524EBD5DCE5",
+            "isEnabled": true,
+            "kind": {
+              "type": "app",
+              "app": {
+                "url": "file:///System/Applications/Mail.app/",
+                "name": "Mail",
+                "note": "Client A inbox",
+                "opens": []
+              }
+            }
+          },
+          {
+            "id": "F882324C-7F98-5446-B393-E528AEAFCC55",
+            "isEnabled": true,
+            "kind": {
+              "type": "app",
+              "app": {
+                "url": "file:///System/Applications/Calendar.app/",
+                "name": "Calendar",
+                "note": "",
+                "opens": []
+              }
+            }
+          },
+          {
+            "id": "3F8554F9-BB7B-561C-9314-A1EA284D4E54",
+            "isEnabled": true,
+            "kind": {
+              "type": "app",
+              "app": {
+                "url": "file:///System/Applications/Notes.app/",
+                "name": "Notes",
+                "note": "Meeting notes",
+                "opens": []
+              }
+            }
+          },
+          {
+            "id": "3B15B569-7142-5257-883B-A8AE119AA628",
+            "isEnabled": true,
+            "kind": {
+              "type": "app",
+              "app": {
+                "url": "file:///System/Applications/Music.app/",
+                "name": "Music",
+                "note": "",
+                "opens": []
+              }
+            }
+          },
+          {
+            "id": "F896CA8B-DC1E-559D-8E15-BA5DA16B66F0",
+            "isEnabled": true,
+            "kind": {
+              "type": "tab",
+              "tab": {
+                "title": "Task Board",
+                "url": "https://tasks.example.com/client-a"
+              }
+            }
+          },
+          {
+            "id": "BA179869-99CF-5D4A-B24D-B00B9279A33F",
+            "isEnabled": true,
+            "kind": {
+              "type": "tab",
+              "tab": {
+                "title": "Team Calendar",
+                "url": "https://calendar.example.com/client-a"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "71BB3C9A-B144-55C2-836D-707617BFD24B",
+        "name": "Reporting",
+        "items": [
+          {
+            "id": "1CB2DEEA-BD77-57DD-B0C6-7FFB28971BC2",
+            "isEnabled": true,
+            "kind": {
+              "type": "app",
+              "app": {
+                "url": "file:///System/Library/CoreServices/Finder.app/",
+                "name": "Finder",
+                "note": "Reports folder",
+                "opens": []
+              }
+            }
+          },
+          {
+            "id": "CDB12EF0-425B-553F-BC1B-B170DFBBDABF",
+            "isEnabled": true,
+            "kind": {
+              "type": "app",
+              "app": {
+                "url": "file:///System/Applications/Preview.app/",
+                "name": "Preview",
+                "note": "",
+                "opens": []
+              }
+            }
+          },
+          {
+            "id": "73BD0472-C1BA-5CC1-9876-2A992DB71726",
+            "isEnabled": true,
+            "kind": {
+              "type": "tab",
+              "tab": {
+                "title": "Monthly Report",
+                "url": "https://reports.example.com/monthly"
+              }
+            }
+          },
+          {
+            "id": "4F6FC839-C62C-5AF7-ABDA-C3F445031D50",
+            "isEnabled": true,
+            "kind": {
+              "type": "tab",
+              "tab": {
+                "title": "Invoices",
+                "url": "https://billing.example.com/invoices"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "hotkey": {
+      "keyCode": 201,
+      "modifiers": 6400,
+      "key": "1"
+    },
+    "browserProfile": {
+      "browser": "com.google.Chrome",
+      "profileDirectory": "Profile 1"
+    }
+  },
+  {
+    "id": "7A55B7FC-C22A-5F44-A64E-0C36117E8DBA",
+    "name": "Client B",
+    "icon": "building.2",
+    "groups": [
+      {
+        "id": "C367C5BF-97B9-5F8A-A315-CBB987DFD187",
+        "name": "Design",
+        "items": [
+          {
+            "id": "2B46B203-F9C4-59D6-9DC0-F5BE96F3AD50",
+            "isEnabled": true,
+            "kind": {
+              "type": "app",
+              "app": {
+                "url": "file:///System/Applications/Freeform.app/",
+                "name": "Freeform",
+                "note": "",
+                "opens": []
+              }
+            }
+          },
+          {
+            "id": "9B458191-6E37-589C-A264-57CA45767957",
+            "isEnabled": true,
+            "kind": {
+              "type": "app",
+              "app": {
+                "url": "file:///System/Applications/Preview.app/",
+                "name": "Preview",
+                "note": "",
+                "opens": []
+              }
+            }
+          },
+          {
+            "id": "FB593B0E-0F44-59F6-878C-F41D3B587F6B",
+            "isEnabled": true,
+            "kind": {
+              "type": "app",
+              "app": {
+                "url": "file:///System/Applications/Notes.app/",
+                "name": "Notes",
+                "note": "",
+                "opens": []
+              }
+            }
+          },
+          {
+            "id": "7B2606C0-4ECF-59F4-A77B-71CD5945E5E3",
+            "isEnabled": true,
+            "kind": {
+              "type": "tab",
+              "tab": {
+                "title": "Mockups",
+                "url": "https://design.example.com/client-b"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "8DFDACFD-0E6B-5AE0-BE2C-51C1C50F6647",
+        "name": "Calls",
+        "items": [
+          {
+            "id": "C23FC4FF-047A-5A85-8B51-B3CF35A0ED20",
+            "isEnabled": true,
+            "kind": {
+              "type": "app",
+              "app": {
+                "url": "file:///System/Applications/Messages.app/",
+                "name": "Messages",
+                "note": "",
+                "opens": []
+              }
+            }
+          },
+          {
+            "id": "514C8566-A269-5DA3-B0FA-FFCA4FF1CA4B",
+            "isEnabled": true,
+            "kind": {
+              "type": "app",
+              "app": {
+                "url": "file:///System/Applications/Calendar.app/",
+                "name": "Calendar",
+                "note": "",
+                "opens": []
+              }
+            }
+          },
+          {
+            "id": "FF0B57ED-84FF-58EF-A59D-DD84090C4923",
+            "isEnabled": true,
+            "kind": {
+              "type": "tab",
+              "tab": {
+                "title": "Agenda",
+                "url": "https://notes.example.com/agenda"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "hotkey": {
+      "keyCode": 202,
+      "modifiers": 6400,
+      "key": "2"
+    },
+    "browserProfile": {
+      "browser": "com.google.Chrome",
+      "profileDirectory": "Profile 2"
+    }
+  },
+  {
+    "id": "28E1D926-32FE-5F49-BB48-42292944CBF1",
+    "name": "Side Project",
+    "icon": "hammer",
+    "groups": [
+      {
+        "id": "FE6B3B61-6445-5120-A508-E6D42949CB0B",
+        "name": "Main",
+        "items": [
+          {
+            "id": "2BABAA55-C327-5825-BD92-3F61AB91CCF6",
+            "isEnabled": true,
+            "kind": {
+              "type": "app",
+              "app": {
+                "url": "file:///System/Library/CoreServices/Finder.app/",
+                "name": "Finder",
+                "note": "",
+                "opens": []
+              }
+            }
+          },
+          {
+            "id": "4141E987-6688-5CFF-A61B-19CAD328EB6B",
+            "isEnabled": true,
+            "kind": {
+              "type": "app",
+              "app": {
+                "url": "file:///System/Applications/TextEdit.app/",
+                "name": "TextEdit",
+                "note": "",
+                "opens": []
+              }
+            }
+          },
+          {
+            "id": "7771EE0B-EAF1-584C-AF1D-7945E9820070",
+            "isEnabled": true,
+            "kind": {
+              "type": "app",
+              "app": {
+                "url": "file:///System/Applications/Music.app/",
+                "name": "Music",
+                "note": "",
+                "opens": []
+              }
+            }
+          },
+          {
+            "id": "82CA1902-575B-5F2A-AF90-561D045756D4",
+            "isEnabled": true,
+            "kind": {
+              "type": "tab",
+              "tab": {
+                "title": "Roadmap",
+                "url": "https://roadmap.example.com/"
+              }
+            }
+          },
+          {
+            "id": "F854AECC-F8E6-5D5A-818E-510BB1D01FCE",
+            "isEnabled": true,
+            "kind": {
+              "type": "tab",
+              "tab": {
+                "title": "Issues",
+                "url": "https://issues.example.com/"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "hotkey": {
+      "keyCode": 203,
+      "modifiers": 6400,
+      "key": "3"
+    },
+    "browserProfile": {
+      "browser": "com.google.Chrome",
+      "profileDirectory": "Default"
+    }
+  },
+  {
+    "id": "05A4EB56-E564-56F3-9455-87F14DACBFE6",
+    "name": "Personal",
+    "icon": "house",
+    "groups": [
+      {
+        "id": "C4EE5D29-67E3-5231-AF97-1B15B712D933",
+        "name": "Main",
+        "items": [
+          {
+            "id": "4B1A9811-A222-5452-B612-FE1EAF79FE3E",
+            "isEnabled": true,
+            "kind": {
+              "type": "app",
+              "app": {
+                "url": "file:///System/Applications/Mail.app/",
+                "name": "Mail",
+                "note": "",
+                "opens": []
+              }
+            }
+          },
+          {
+            "id": "11DBDBCC-18F1-516F-B6F5-71A57050E27F",
+            "isEnabled": true,
+            "kind": {
+              "type": "app",
+              "app": {
+                "url": "file:///System/Applications/Calendar.app/",
+                "name": "Calendar",
+                "note": "",
+                "opens": []
+              }
+            }
+          },
+          {
+            "id": "B8021181-B15F-540B-8A08-9F5C48E51B1D",
+            "isEnabled": true,
+            "kind": {
+              "type": "app",
+              "app": {
+                "url": "file:///System/Applications/Reminders.app/",
+                "name": "Reminders",
+                "note": "",
+                "opens": []
+              }
+            }
+          },
+          {
+            "id": "4989CC5B-DA32-518E-8805-BD6728A0C282",
+            "isEnabled": true,
+            "kind": {
+              "type": "app",
+              "app": {
+                "url": "file:///System/Applications/Music.app/",
+                "name": "Music",
+                "note": "",
+                "opens": []
+              }
+            }
+          },
+          {
+            "id": "197B95E6-8F85-5C2E-A713-682E284E9EDA",
+            "isEnabled": true,
+            "kind": {
+              "type": "tab",
+              "tab": {
+                "title": "Recipes",
+                "url": "https://recipes.example.com/"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "hotkey": {
+      "keyCode": 204,
+      "modifiers": 6400,
+      "key": "4"
+    },
+    "browserProfile": {
+      "browser": "com.apple.Safari"
+    }
+  }
+]

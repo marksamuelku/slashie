@@ -1,9 +1,9 @@
 # One-word commands for Kit config, the allow list and CI.
 XCB = xcodebuild -project Slashie.xcodeproj -scheme Slashie \
 	-destination 'platform=macOS' -derivedDataPath .build/DerivedData -quiet
-SOURCES = Slashie SlashieTests
+SOURCES = Slashie SlashieTests scripts
 
-.PHONY: install build test fmt lint run
+.PHONY: install build test fmt lint run screenshots
 
 install:
 	xcodegen generate --quiet
@@ -23,3 +23,9 @@ lint:
 
 run: build
 	open .build/DerivedData/Build/Products/Debug/Slashie.app
+
+# Release screenshots, from this checkout's build on sample data (docs/releasing.md).
+screenshots:
+	$(if $(VERSION),,$(error Usage: make screenshots VERSION=<x.y.z>))
+	$(MAKE) build QA=shots
+	swift -O scripts/screenshots.swift $(VERSION)

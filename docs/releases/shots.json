@@ -1,0 +1,7 @@
+[
+  { "name": "workspaces", "window": "grid", "workspace": "Client A" },
+  { "name": "editor", "window": "editor", "workspace": "Client A" },
+  { "name": "settings-browsers", "window": "settings", "tab": "Browsers" },
+  { "name": "welcome", "window": "welcome" },
+  { "name": "quick-switcher", "window": "quickSwitcher", "query": "client" }
+]
