@@ -162,6 +162,7 @@ struct SlashieApp: App {
     .onChange(of: MenuBarLabel.title(hub: hub), initial: true) { _, title in
       appDelegate.menuBarItem?.title = title
     }
+    .onChange(of: hub.settings.showsInDock) { appDelegate.dockIcon?.apply() }
     // The phrase "Open <workspace> in Slashie" is registered per name.
     .onChange(of: hub.store.workspaces.map(\.name), initial: true) {
       SlashieShortcuts.updateAppShortcutParameters()
@@ -190,6 +191,8 @@ struct SlashieApp: App {
   }
 
   private func finishLaunch() {
+    // No earlier: macOS has activated a Slashie the person opened only by now.
+    appDelegate.dockIcon = DockIcon(settings: hub.settings)
     let item = MenuBarItem(hub: hub, updater: appDelegate.updaterController.updater)
     item.title = MenuBarLabel.title(hub: hub)
     appDelegate.menuBarItem = item
@@ -197,7 +200,7 @@ struct SlashieApp: App {
     appDelegate.openLink = { url in
       hub.openLink(url) {
         openWindow(id: "hub")
-        NSApp.activate()
+        NSApp.bringForward()
       }
     }
     // SwiftUI opens no launch window for a link that launches Slashie. After the link, so
@@ -207,9 +210,10 @@ struct SlashieApp: App {
 }
 
 @MainActor private final class AppDelegate: NSObject, NSApplicationDelegate {
-  let updaterController = SPUStandardUpdaterController(
-    startingUpdater: false, updaterDelegate: nil, userDriverDelegate: nil)
+  private(set) lazy var updaterController = SPUStandardUpdaterController(
+    startingUpdater: false, updaterDelegate: nil, userDriverDelegate: self)
   var menuBarItem: MenuBarItem?
+  var dockIcon: DockIcon?
   /// Runs once both it is set and launch has finished: SwiftUI documents no order for the two.
   var finishLaunch: (() -> Void)? {
     didSet { if hasFinishedLaunching { finishLaunch?() } }
@@ -234,6 +238,15 @@ struct SlashieApp: App {
     for url in urls { openLink(url) }
   }
 
+  func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+    if let dockIcon,
+      DockIcon.takesFrontWhenReopened(showsInDock: dockIcon.settings.showsInDock)
+    {
+      sender.bringForward()
+    }
+    return true
+  }
+
   // SwiftUI quits an app whose main scene is a single window when that window closes.
   func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
@@ -249,6 +262,21 @@ struct SlashieApp: App {
   }
 }
 
+extension AppDelegate: @MainActor SPUStandardUserDriverDelegate {
+  var supportsGentleScheduledUpdateReminders: Bool { true }
+
+  func standardUserDriverWillHandleShowingUpdate(
+    _ handleShowingUpdate: Bool, forUpdate update: SUAppcastItem, state: SPUUserUpdateState
+  ) {
+    guard
+      DockIcon.focusesUpdate(
+        userInitiated: state.userInitiated, policy: NSApp.activationPolicy())
+    else { return }
+    // On the next turn: Sparkle shows the window after this returns.
+    DispatchQueue.main.async { self.updaterController.userDriver.showUpdateInFocus() }
+  }
+}
+
 struct CheckForUpdatesButton: View {
   let updater: SPUUpdater
   @State private var canCheckForUpdates = false
@@ -256,7 +284,7 @@ struct CheckForUpdatesButton: View {
   var body: some View {
     Button("Check for Updates…") {
       // From the menu bar item, Slashie can be behind another app, and so would Sparkle's windows.
-      NSApp.activate()
+      NSApp.bringForward()
       updater.checkForUpdates()
     }
     .disabled(!canCheckForUpdates)
