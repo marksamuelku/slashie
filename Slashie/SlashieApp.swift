@@ -166,7 +166,7 @@ struct SlashieApp: App {
     .onChange(of: hub.store.workspaces.map(\.name), initial: true) {
       SlashieShortcuts.updateAppShortcutParameters()
     }
-    // Runs once, before launch finishes: only the scenes can hand the delegate `openWindow`.
+    // Runs once: only the scenes can hand the delegate `openWindow`.
     .onChange(of: 0, initial: true) { appDelegate.finishLaunch = finishLaunch }
     Window("Welcome to Slashie", id: "onboarding") {
       OnboardingView(hub: hub, starts: onboardingStarts)
@@ -210,7 +210,11 @@ struct SlashieApp: App {
   let updaterController = SPUStandardUpdaterController(
     startingUpdater: false, updaterDelegate: nil, userDriverDelegate: nil)
   var menuBarItem: MenuBarItem?
-  var finishLaunch: (() -> Void)?
+  /// Runs once both it is set and launch has finished: SwiftUI documents no order for the two.
+  var finishLaunch: (() -> Void)? {
+    didSet { if hasFinishedLaunching { finishLaunch?() } }
+  }
+  private var hasFinishedLaunching = false
   /// Set as the launch finishes. A link that launches Slashie arrives before that, and waits.
   var openLink: ((URL) -> Void)? {
     didSet {
@@ -237,6 +241,7 @@ struct SlashieApp: App {
   // and SwiftUI then opens neither the hub nor onboarding. A test run hosts the tests in the app:
   // it never checks for updates or asks to.
   func applicationDidFinishLaunching(_ notification: Notification) {
+    hasFinishedLaunching = true
     finishLaunch?()
     if ProcessInfo.processInfo.environment["XCTestBundlePath"] == nil {
       updaterController.startUpdater()
