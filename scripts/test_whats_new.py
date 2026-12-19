@@ -57,12 +57,19 @@ class WhatsNewTests(unittest.TestCase):
 
     def test_lists_only_published_releases_when_given_them(self):
         notes = {"v0.9.0.md": "- Older.\n", "v0.10.0.md": "- Newer.\n", "v1.0.0.md": "- Tagged only.\n"}
-        for published, listed in [("v0.9.0\nv0.10.0", ["v0.10.0", "v0.9.0"]), ("", [])]:
+        for published, listed in [
+            ("v0.9.0 2020-01-01\nv0.10.0 2020-01-02", ["v0.10.0", "v0.9.0"]), ("", []),
+        ]:
             with self.subTest(published=published):
                 result = self.run_script(notes, options=["--released", published])
                 self.assertEqual(result.returncode, 0, result.stderr)
                 page = self.page.read_text(encoding="utf-8")
                 self.assertEqual(re.findall(r'<h2 id="([^"]+)"', page), listed)
+
+    def test_dates_a_release_by_its_published_day_not_its_tag(self):
+        result = self.run_script({"v1.0.0.md": "- One.\n"}, options=["--released", "v1.0.0 2020-01-02"])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("<span>2 January 2020</span>", self.page.read_text(encoding="utf-8"))
 
     def test_converts_inline_markdown_and_escapes_html(self):
         result = self.run_script({
