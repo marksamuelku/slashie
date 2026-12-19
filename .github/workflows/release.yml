@@ -10,6 +10,8 @@ on:
 
 permissions:
   contents: write
+  # To start pages.yml once the release is out.
+  actions: write
 
 defaults:
   run:
@@ -126,8 +128,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          site=$(gh repo view --json homepageUrl -q .homepageUrl)
+          if [[ -z $site ]]; then
+            echo "::error::The repository has no homepage, so the release body can't link the website. Nothing was published: set it with gh repo edit --homepage <site URL>, then rerun."
+            exit 1
+          fi
+          # A copy: the appcast embeds the notes file and the app bundles it, both unchanged.
+          body="$RUNNER_TEMP/release-body.md"
+          cp "docs/releases/$GITHUB_REF_NAME.md" "$body"
+          printf '\n\nAlso on the website: %swhats-new.html#%s\n' "${site%/}/" "$GITHUB_REF_NAME" >> "$body"
           gh release create "$GITHUB_REF_NAME" dist/*.zip Slashie-*.dmg appcast.xml --verify-tag \
-            --title "Slashie ${GITHUB_REF_NAME#v}" --notes-file "docs/releases/$GITHUB_REF_NAME.md"
+            --title "Slashie ${GITHUB_REF_NAME#v}" --notes-file "$body"
       # After Publish, so the cask never names a zip that isn't up. The tap's cask is rewritten
       # whole from .github/slashie.rb: a hand edit in the tap is lost.
       - name: Update the Homebrew cask
@@ -149,6 +160,12 @@ jobs:
             -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -m "feat: slashie $version"
           git -C "$tap" push origin HEAD:main
+      # Now that the tag is published, the website lists this release's notes. After the cask, so
+      # a failure here never holds it up.
+      - name: Update the website
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main
       - name: Delete the keychain
         if: always()
         run: |

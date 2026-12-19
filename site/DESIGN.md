@@ -116,10 +116,6 @@ components:
     width: "6em"
   cmd-button-hover:
     backgroundColor: "rgba(255, 255, 255, 0.82)"
-  pill:
-    backgroundColor: "{colors.butter}"
-    rounded: "{rounded.full}"
-    padding: "6px 12px"
   note:
     backgroundColor: "rgba(34, 26, 51, 0.05)"
     rounded: "{rounded.note}"
@@ -156,9 +152,8 @@ same Pages artifact, inherits this look, not the app's.
 
 Lilac `#c2b0dc`, mint `#b4d58a` and butter `#f3da8a` belong to the three sample workspaces.
 Each hero slide fills with its workspace's colour, and its drawn desktop uses two darker shades of
-the same hue for the wallpaper gradient. The closing band on Home is lilac. Butter also fills the
-"Not released yet" pill on What's New. Blush `#f2afc0` is defined in `style.css` but no page uses
-it.
+the same hue for the wallpaper gradient. The closing band on Home is lilac. Blush `#f2afc0` is
+defined in `style.css` but no page uses it.
 
 ### Page tints
 

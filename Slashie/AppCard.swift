@@ -15,7 +15,26 @@ struct AppIcon: View {
 extension URL {
   /// A web URL as a person reads it: the host and path in Unicode, not punycode and %-escapes.
   var displayAddress: String {
-    let address = formatted(.url.port(.always).query(.always).fragment(.always))
+    var shown = self
+    // The formatter drops a path, query or fragment whose escapes aren't UTF-8 ("%aB"), so such
+    // a part keeps every escape, shown as typed. Elsewhere only a "%25" before two hex digits stays
+    // an escape, or a valid "%25aB" would read the same as that raw "%aB".
+    func escaped(_ part: String, decodes: Bool) -> String {
+      decodes
+        ? part.replacing(/%25(?=[0-9A-Fa-f]{2})/, with: "%2525")
+        : part.replacing("%", with: "%25")
+    }
+    if var parts = URLComponents(url: self, resolvingAgainstBaseURL: false) {
+      parts.percentEncodedPath = escaped(parts.percentEncodedPath, decodes: !parts.path.isEmpty)
+      if let query = parts.percentEncodedQuery {
+        parts.percentEncodedQuery = escaped(query, decodes: parts.query != nil)
+      }
+      if let fragment = parts.percentEncodedFragment {
+        parts.percentEncodedFragment = escaped(fragment, decodes: parts.fragment != nil)
+      }
+      shown = parts.url ?? self
+    }
+    let address = shown.formatted(.url.port(.always).query(.always).fragment(.always))
     // The formatter drops a path's last "/" when nothing follows it, but only an empty path is
     // the same page with or without it: "example.com/board/" is not "example.com/board".
     guard path() != "/", path().hasSuffix("/"), query() == nil, fragment() == nil else {

@@ -3,10 +3,15 @@
 A pushed tag `v<version>` runs `.github/workflows/release.yml`. It builds the app, signs it with
 the stable certificate, checks it against `.github/release-requirement.txt`, and publishes a
 GitHub release holding `Slashie-<version>.zip`, `Slashie-<version>.dmg` and `appcast.xml`. The
-release body is `docs/releases/v<version>.md`, and the appcast item embeds the same file, so
-Sparkle's update window shows what changed before someone installs. Every copy of the app reads
-the appcast of the latest release (`docs/decisions/0011-appcast-on-github-releases.md`). Last, it
-writes `Casks/slashie.rb` in `marksamuelku/homebrew-tap` for that release. The zip is what the
+release body is `docs/releases/v<version>.md` plus one line,
+`Also on the website: <site>whats-new.html#v<version>`, where `<site>` is the repository's
+homepage (`gh repo view --json homepageUrl`); with no homepage set, the run fails before it
+publishes. The appcast item embeds the notes file unchanged, so Sparkle's update window shows what
+changed before someone installs, and the app bundles it unchanged for its What's New window.
+Every copy of the app reads the appcast of the latest release
+(`docs/decisions/0011-appcast-on-github-releases.md`). Then it writes `Casks/slashie.rb` in
+`marksamuelku/homebrew-tap` for that release. Last, it starts `.github/workflows/pages.yml`, which
+redeploys the website with the release's notes on What's New. The zip is what the
 cask and the appcast point at; the disk image is for a manual install, built with dmgbuild from
 `docs/design/dmg/` (`docs/decisions/0013-disk-image-with-dmgbuild.md`).
 
@@ -36,23 +41,28 @@ the next release overwrites a hand edit.
 - A run that fails before "Publish" publishes nothing. Fix the cause, then move the tag:
   `git push --delete origin v0.2.0 && git tag -d v0.2.0`, and tag again. For missing notes, the
   new tag goes on the commit that adds them.
+- A run that fails at "Update the website" has published the release and the cask; only the
+  website lacks the notes. Fix the cause, then `gh workflow run pages.yml --ref main`.
 - A run that fails at "Update the Homebrew cask" has already published the release, but the tap
   still names the previous one, and a rerun stops at "Publish". Fix the cause (an expired
   `HOMEBREW_TAP_TOKEN`, most likely), then take the release back and tag the released commit
   again. Run inside the checkout, the delete removes the local tag as well, so save its commit
   first: `sha=$(git rev-list -n 1 v0.2.0)`, `gh release delete v0.2.0 --cleanup-tag --yes`, then
   `git tag -f v0.2.0 "$sha" && git push origin v0.2.0`.
-- To take a release back: `gh release delete v0.2.0 --cleanup-tag`. If its cask step passed, the
+- To take a release back: `gh release delete v0.2.0 --cleanup-tag`, then
+  `gh workflow run pages.yml --ref main`, or the website keeps listing it: a delete starts no
+  deploy. If its cask step passed, the
   tap's cask still names the deleted zip, so `brew install` fails until the tap's last commit is
   reverted: in a clone of `marksamuelku/homebrew-tap`, `git revert --no-edit HEAD && git push`.
   That holds only for the newest release: the tap's last commit is the newest release's cask, so
   reverting it to take back an older release puts the tap on the wrong version. To take back an
-  older release, delete it and leave the tap alone; the tap already names a newer one.
+  older release, delete it, redeploy the website and leave the tap alone; the tap already names a newer one.
 
 ### Release notes
 
-People read the notes in Sparkle's update window and on the GitHub release page, so write them
-for someone who uses Slashie, not for the code:
+People read the notes in Sparkle's update window, the app's What's New window, on the GitHub
+release page and on the website's What's New page, so write them for someone who uses Slashie,
+not for the code:
 
 ```md
 ### Workspaces
@@ -63,7 +73,14 @@ for someone who uses Slashie, not for the code:
 ```
 
 - No `#` title: GitHub and Sparkle each show their own.
-- `###` groups, each holding `- ` bullets. Inline Markdown only: bold, code, links.
+- The Markdown subset, which the app and the website both follow: `###` groups in plain text,
+  each holding `- ` bullets, and in bullets only bold, code and `https` links. The website is
+  stricter than the app: anything else (a `####` heading, a numbered list, a paragraph, italics,
+  a bare web address) fails, naming the file and line. CI checks every notes file, released or
+  not, so a bad file fails on its own pull request.
+- A release appears on the website when it is published, not when its notes merge or its tag is
+  pushed: the deploy lists only notes whose GitHub release is published, newest version first,
+  each under the anchor `v<version>`. The site never announces a version people can't install.
 - User-facing wording. No PR numbers, issue numbers, code symbols or file paths. No real names
   (`PRODUCT.md`'s Hard limits).
 
