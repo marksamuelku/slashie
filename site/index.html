@@ -121,7 +121,11 @@
         <h2 id="what">Set a job up once. Open all of it in one click.</h2>
         <p class="lede">For anyone with two or more jobs or clients on one Mac, who reopens the same apps, switches browser profiles and hunts for the same tabs every time they change hats.</p>
       </div>
-      <figure class="window"><img src="assets/workspaces.png" loading="lazy" width="2200" height="1440" alt="The Slashie window with four workspaces: Client A, Client B, Side Project and Personal. Each tile shows its hotkey, its apps, and Edit and Open buttons."></figure>
+      <figure class="window"><picture>
+        <source media="(max-width: 520px)" srcset="assets/workspaces-phone.png" width="742" height="1099">
+        <source media="(max-width: 800px)" srcset="assets/workspaces-tablet.png" width="1456" height="1099">
+        <img src="assets/workspaces.png" loading="lazy" width="2200" height="1440" alt="The Slashie window: a grid of workspaces, such as Client A and Personal. Each tile shows its hotkey, its apps, and Edit and Open buttons.">
+      </picture></figure>
       <div class="holds">
         <div class="hold-group">
           <h3>What it opens</h3>
@@ -131,7 +135,7 @@
         </div>
         <div class="hold-group">
           <h3>How you set it up</h3>
-          <div class="hold"><span class="app term"><svg><use href="#g-term"/></svg></span><h4>Capture</h4><p>Save the running apps, their window positions and each browser profile’s tabs as a workspace, after picking what to keep.</p></div>
+          <div class="hold"><span class="app term"><svg><use href="#g-term"/></svg></span><h4>Capture</h4><p>Save the running apps, their window positions and one browser profile’s tabs as a workspace, after picking what to keep.</p></div>
           <div class="hold"><span class="app chat"><svg><use href="#g-chat"/></svg></span><h4>Launch groups</h4><p>Split a workspace into groups, like “Morning Ops”. Open Workspace opens every group; Launch Group opens one.</p></div>
           <div class="hold"><span class="app cal"><svg><use href="#g-cal"/></svg></span><h4>Hide or quit other apps when you switch</h4><p>Keep Others Open, Hide Others or Quit Others. Quit Others asks each app to quit the normal way, so it can still ask about unsaved work.</p></div>
         </div>

@@ -221,9 +221,10 @@ White, 24 px radius, 26 px padding, a hairline ring. The "ways to open" cards pu
 
 On Home, between the first section's heading and its two columns: the app's main window in light
 appearance, since the page is light only. It is whole, without its shadow, as wide as the content,
-with a 24 px radius and the cards' hairline ring, 48 px above the columns. At 520 px and below it
-shows only the first column of tiles, so their text stays readable. It comes from the release
-screenshots in `docs/releases/`, with sample data only.
+with a 24 px radius and the cards' hairline ring, 48 px above the columns. A narrower page gets its
+own crop of the window's top left, so the tiles stay readable: two columns of tiles at 800 px and
+below, one at 520 px and below. The alt text holds for every crop. The picture comes from the
+release screenshots in `docs/releases/`, with sample data only.
 
 ### Navigation
 
