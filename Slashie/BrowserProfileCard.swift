@@ -48,9 +48,7 @@ struct BrowserProfileCard: View {
       }
     }
     // A profile added in the browser, or Full Disk Access granted, shows on return.
-    .onReceive(
-      NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
-    ) { _ in
+    .onActivation {
       browsers = ChromiumBrowser.detectInstalled()
     }
   }

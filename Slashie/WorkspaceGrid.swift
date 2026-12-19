@@ -85,9 +85,7 @@ struct WorkspaceGrid: View {
         if let id = hub.selection { proxy.scrollTo(id) }
       }
     }
-    .onReceive(
-      NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
-    ) { _ in
+    .onActivation {
       browsers = ChromiumBrowser.detectInstalled()
     }
   }

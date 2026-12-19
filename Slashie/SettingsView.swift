@@ -36,9 +36,7 @@ struct SettingsView: View {
     // read sees another status, so a change made in Login Items while another tab showed would
     // otherwise leave General waiting. Coming back from System Settings › General › Login Items
     // also drops an error the change made there may have fixed.
-    .onReceive(
-      NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
-    ) { _ in
+    .onActivation {
       launchAtLogin = LaunchAtLogin(
         SMAppService.mainApp.status, after: launchAtLogin, turningOn: false)
       launchAtLoginError = nil
@@ -242,9 +240,7 @@ private struct BrowserSettings: View {
     }
     // Coming back from System Settings with Full Disk Access granted shows the profiles with no
     // rescan.
-    .onReceive(
-      NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
-    ) { _ in
+    .onActivation {
       browsers = ChromiumBrowser.detectInstalled()
     }
   }

@@ -243,9 +243,7 @@ private struct PermissionsStep: View {
       .padding(.top, 10)
     }
     // A grant made in System Settings shows on return.
-    .onReceive(
-      NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
-    ) { _ in
+    .onActivation {
       browsers = ChromiumBrowser.detectInstalled()
     }
   }
