@@ -288,7 +288,8 @@ product hard limit stays in `PRODUCT.md`'s Hard limits: point at it rather than 
 - **Do** keep app-owned values to the tokens marked app-owned above. **Don't** add a colour set
   for something a system colour covers.
 - **Do** let launching stay one click: the grid, the popover and the switcher open a workspace;
-  editing happens in the editor.
+  editing happens in the editor. A popover tile's right-click menu has Edit Workspace, which only
+  takes the person there.
 - **Do** keep one row of controls above a list and filter by what the user is trying to do.
   **Don't** build walls of chips, counts or filters for every field.
 - **Do** name what a button does ("Open Workspace", "Save Window Layout"). **Don't** use a bare
