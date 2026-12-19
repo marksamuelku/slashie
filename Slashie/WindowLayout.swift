@@ -51,6 +51,30 @@ extension Display {
   }
 }
 
+/// An on-screen window, bounds in CG's coordinates (from the primary screen's top-left corner).
+struct OnScreenWindow {
+  let number: Int
+  let pid: pid_t
+  let layer: Int
+  let bounds: CGRect
+
+  /// Front to back, on every layer. Needs no Screen Recording grant; titles would.
+  static func all() -> [OnScreenWindow] {
+    let windows =
+      CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+      as? [[String: Any]] ?? []
+    return windows.compactMap {
+      guard let number = $0[kCGWindowNumber as String] as? Int,
+        let pid = $0[kCGWindowOwnerPID as String] as? pid_t,
+        let layer = $0[kCGWindowLayer as String] as? Int,
+        let bounds = $0[kCGWindowBounds as String] as? NSDictionary,
+        let rect = CGRect(dictionaryRepresentation: bounds)
+      else { return nil }
+      return OnScreenWindow(number: number, pid: pid, layer: layer, bounds: rect)
+    }
+  }
+}
+
 /// Where saved windows go, and reading and moving apps' front windows through Accessibility.
 /// Accessibility calls wait on the app they ask, which may still be launching or be hung, so
 /// the async ones run off the main actor.
