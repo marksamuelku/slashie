@@ -4,8 +4,6 @@ struct HubView: View {
   @Bindable var hub: Hub
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  /// How far down the grid is scrolled. It lives here because the editor replaces the grid.
-  @State private var gridOffset: CGFloat = 0
   @State private var hasRoomForLabels = true
 
   var body: some View {
@@ -122,7 +120,7 @@ struct HubView: View {
         if hub.store.workspaces.isEmpty {
           EmptyWorkspaceGrid(hub: hub)
         } else {
-          WorkspaceGrid(hub: hub, offset: $gridOffset)
+          WorkspaceGrid(hub: hub)
         }
       }
       .navigationTitle("Workspaces")

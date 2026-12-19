@@ -17,6 +17,9 @@ final class Hub {
   /// The window shows the selected workspace's editor in place of the grid. Not saved: the window
   /// opens on the grid at each launch.
   private(set) var isEditing = false
+  /// How far down the grid is scrolled, kept while the editor replaces it. Not observed: it changes
+  /// on every scroll step, and a view that read it would redraw each time.
+  @ObservationIgnored var gridOffset: CGFloat = 0
   /// The selected workspace's name as typed in the editor. It lives here, not in the editor, so
   /// every action that reads the workspace (duplicate, selecting another) saves it first.
   var nameDraft: String

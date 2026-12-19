@@ -4,8 +4,6 @@ import SwiftUI
 /// double-click opens its editor.
 struct WorkspaceGrid: View {
   let hub: Hub
-  /// How far down the grid is scrolled, kept while the editor replaces it.
-  @Binding var offset: CGFloat
 
   @State private var position: ScrollPosition
   /// Whether the toolbar's inset has reached the scroll view. Before that, scrollTo measures from
@@ -22,11 +20,10 @@ struct WorkspaceGrid: View {
   private nonisolated static let gap: CGFloat = 18
   private nonisolated static let inset: CGFloat = 24
 
-  init(hub: Hub, offset: Binding<CGFloat>) {
+  init(hub: Hub) {
     self.hub = hub
-    _offset = offset
     // Not in onAppear: the scroll view reports its first offset before that, over the saved one.
-    _position = State(initialValue: ScrollPosition(y: offset.wrappedValue))
+    _position = State(initialValue: ScrollPosition(y: hub.gridOffset))
   }
 
   var body: some View {
@@ -60,7 +57,7 @@ struct WorkspaceGrid: View {
       .onScrollGeometryChange(for: CGFloat.self) {
         $0.contentOffset.y + $0.contentInsets.top
       } action: {
-        offset = $1
+        hub.gridOffset = $1
       }
       .onScrollGeometryChange(for: Bool.self) {
         $0.contentInsets.top > 0
