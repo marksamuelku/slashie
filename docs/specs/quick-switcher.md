@@ -43,8 +43,8 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
 - A row is 44 pt tall: an icon on the left (a workspace's first enabled app icon, else its own
   symbol, in its icon colour when it has one; a group's `square.stack`; a
   command's own symbol), the name (a group reads "<workspace> › <group>"), and on the right the
-  hotkey or shortcut in quieter text (the label colour at 75%, as are the placeholder, the hint and
-  the "No results" line). The list shows up to 8 rows, then scrolls.
+  hotkey or shortcut in secondary text, as are the placeholder, the hint and the "No results"
+  line. The list shows up to 8 rows, then scrolls.
 - One selection, with the accent ring. ↑↓ move it, stopping at the ends. ←→ always belong to the
   search field's caret.
 - A disabled row is dimmed. A disabled workspace can still be selected, so ⌘E reaches it; ↵ on it
@@ -148,8 +148,8 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
 - Focus Mode's "⌘⇧F" shortcut is left out: there is no such shortcut in the app.
 - Launch group results are added: `PRODUCT.md` says the switcher finds launch groups.
 - The mockup's window chrome around the panel is left out.
-- The Desk mockup draws the HUD material and secondary text; the panel uses the sheet material and a
-  stronger quiet text, for contrast (#387).
+- The Desk mockup draws the HUD material and the system's secondary label; the panel uses the sheet
+  material and the app's stronger secondary text, for contrast (#387, #443).
 
 ## Tests
 

@@ -22,8 +22,10 @@ colors:
   light-warning: "#FF9500"
   error: "#FF453A"
   light-error: "#FF3B30"
-  # App-owned: the only colours the app defines itself. The light status-text shades are code
-  # (Tokens.swift), as dark appearance keeps the system colour; the card sets are Assets.xcassets.
+  # App-owned: the only colours the app defines itself. Secondary text (the label colour at 75%) and
+  # the light status-text shades are code (Tokens.swift); the card sets are Assets.xcassets.
+  secondary-text: "#FFFFFFA2"
+  light-secondary-text: "#000000A2"
   light-active-text: "#1A7530"
   light-warning-text: "#A04E00"
   light-error-text: "#C8001A"
@@ -139,16 +141,23 @@ The older HTML mockups in `docs/design/mockups/` apply for flows only.
 ## Colors
 
 The app draws with system colours, so it follows light and dark, Increase Contrast, Reduce
-Transparency and the person's accent colour without branching on any of them. The one exception is
-status text, which branches on light and dark (below).
+Transparency and the person's accent colour without branching on any of them. There are two
+exceptions (below): secondary text is the label colour at 75%, not the system's secondary label, and
+status text branches on light and dark.
 
 - Window: the system window background. Nothing paints a background under the toolbar, whose
   own background is hidden. This is what removed the grey bar (`desk-redesign.md`). In light it
   is white; the mockups in `docs/design/mockups/desk/` draw it #ECECEC, but the app uses the
   system's.
-- Text: label, secondary label (summaries, counts, URLs, card headings) and tertiary label
-  (inactive progress dots, empty checklist circles). The quick switcher's quiet text is the label
-  colour at 75% in place of the secondary label (record 0021).
+- Text: label, secondary text (summaries, counts, URLs, card headings, hotkeys) and tertiary label
+  (inactive progress dots, empty checklist circles).
+- Secondary text is `secondary-text`, the label colour at 75%, in light and dark (record 0022):
+  `.foregroundStyle(.secondaryText)`. The system's secondary label is under 4.5:1 in light, even on
+  white. On the window, on `card`, then on `card-selected`, secondary text is 6.6:1, 6.4:1 and
+  6.1:1 in light, and 7.4:1, 6.8:1 and 6.2:1 in dark.
+- The system's secondary label stays for symbols, for dimmed text in the menu bar popover, and for
+  text a system control draws, such as a field's placeholder. A symbol in a line with secondary text
+  takes the text's colour.
 - Accent: the person's system accent colour (`Color.accentColor`). The app sets no accent colour
   of its own, so "Multicolor" gives system blue. It is used for the selected ring, the one
   prominent button per view, switches that are on, setting icons, and the symbol of a workspace
@@ -168,7 +177,8 @@ status text, which branches on light and dark (below).
 - `card`, `card-selected` and `card-border` are the app's own colour sets, for tiles, editor
   cards and launch-group cards. In dark they are translucent white over the window; in light
   they are translucent black, a faint grey on the white window, as in System Settings. Both
-  with a hairline. Nothing else gets an app colour, except the status-text shades above.
+  with a hairline. Nothing else gets an app colour, except secondary text and the status-text shades
+  above.
 - Sheets, popovers and the quick switcher use system materials; the menu bar popover is
   translucent, sheets are opaque. The quick switcher uses the sheet material: slightly translucent
   in dark, opaque in light.
@@ -264,6 +274,8 @@ Apps show their own icon from the system, browsers their own app icon, tabs thei
   - A row with nothing on is dimmed and has no hover or pressed state; its chevron stays at full
     strength. Dimmed text is in the secondary style as well as at half opacity: on glass, opacity
     alone barely dims primary text.
+  - On glass, secondary text depends on the window behind the popover. Over plain white, then black,
+    it is 6.2:1 and 3.6:1 in light, and 3.2:1 and 8.7:1 in dark: under 4.5:1 in two of the four.
   - The keyboard highlight is the accent ring, at full strength on a dimmed row too. The active row
     has no ring.
   - The footer buttons use the stock `.accessoryBar` style, which brings the hover fill and the
@@ -271,9 +283,8 @@ Apps show their own icon from the system, browsers their own app icon, tabs thei
 - **Quick switcher:** the sheet material, `panel` radius. A search row with the key hints, then one
   list of 44 pt rows (icon, name in `body`, hotkey or shortcut) for workspaces, launch groups
   and commands. One accent-ring selection, on the `control` radius. Its placeholder, key hints,
-  hotkeys and "No results" line are the label colour at 75%, not the secondary label, which is under
-  4.5:1 in light even on white. Over black, mid grey and white, in both appearances, the panel's text
-  is 4.5:1 or more; a dimmed row is exempt.
+  hotkeys and "No results" line are secondary text. Over black, mid grey and white, in both
+  appearances, the panel's text is 4.5:1 or more; a dimmed row is exempt.
 - **Toast:** bottom-right, on the system HUD material, for "Opening …" feedback. It disappears
   after about 3 s. At most 512 pt wide, on one line: a long workspace name is truncated in the
   middle, and the counts after it stay whole.
