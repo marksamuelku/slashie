@@ -366,7 +366,9 @@ h3 { margin: 0 0 8px; font: 700 19px/1.25 var(--display); letter-spacing: -0.01e
 .band-word { position: absolute; left: 0; right: 0; bottom: -0.2em; color: rgba(255, 255, 255, 0.5); font: 700 clamp(80px, 17vw, 220px)/0.8 var(--display); letter-spacing: -0.04em; white-space: nowrap; user-select: none; }
 .band-actions { position: relative; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 20px; }
 
-.page-head { position: relative; overflow: hidden; background: var(--tint); }
+/* clip, not hidden: a hidden box still scrolls to #main, which leaves the nav out of reach.
+   flow-root keeps the ghost word's negative margin inside, as hidden did. */
+.page-head { position: relative; display: flow-root; overflow: clip; background: var(--tint); }
 .page-head .ghost { display: block; max-width: 46rem; margin: 20px auto -0.22em; padding: 0 var(--gutter); color: rgba(255, 255, 255, 0.85); font: 700 clamp(88px, 15vw, 200px)/0.8 var(--display); letter-spacing: -0.04em; white-space: nowrap; user-select: none; }
 .page-head-inner { position: relative; max-width: 46rem; margin: 0 auto; padding: 48px var(--gutter) 0; }
 .page-head h1 { margin: 0 0 14px; font: 700 clamp(40px, 6vw, 76px)/1 var(--display); letter-spacing: -0.04em; }
