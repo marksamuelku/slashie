@@ -73,6 +73,9 @@ never listed under a guessed profile.
   switcher and the popover, the hub window comes forward first.
 - The sheet reads the session when it opens. "Rescan Windows" (bordered button with
   `arrow.clockwise`) reads it again and resets every checkbox to its default.
+- When Accessibility is granted while the sheet is open, the sheet reads the session again once,
+  as "Rescan Windows" does, when Slashie next becomes active. Becoming active without a new grant
+  reads nothing, so the person's checks stay.
 
 ### The sheet
 
@@ -224,6 +227,8 @@ Unit tests over pure code:
   tabs already in the workspace unchecked.
 - The profile picker's default: the workspace's own profile, else the frontmost window's, else
   None; a Safari workspace's is Safari, with no tabs listed.
+- Reading again on a grant: once when Accessibility goes from not granted to granted, and not when
+  nothing changed.
 - Joining AppleScript windows to Accessibility windows as record 0010 decides, on recorded inputs:
   a bounds tie broken by title, a tie of the same profile, a mixed-profile tie broken by order, an
   empty active tab title, a private window on either side, a window with no Accessibility match in
@@ -238,6 +243,10 @@ a new workspace from checked apps, and updates an existing one without removing 
 Automation prompt is left to the checklist: it is a system dialog.
 
 ## Manual checklist for the maintainer
+
+Without Accessibility: open the sheet, click "Open System Settings" and grant it. Slashie comes
+forward and the sheet reads the session again, once, with positions and window titles and without
+the Accessibility notes.
 
 With Accessibility granted to the build:
 

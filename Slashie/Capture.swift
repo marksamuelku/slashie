@@ -79,6 +79,8 @@ final class SessionCapture {
   }
   /// The checked tabs of `profile`, by their place in its list.
   var checkedTabs: Set<Int> = []
+  /// The last scan ran without Accessibility, so its rows and notes ask for it.
+  var lacksAccessibility = false
   private var isScanningApps = false
   private var isScanningTabs = false
 
@@ -122,6 +124,7 @@ final class SessionCapture {
   /// Reads the session again, every checkbox back at its default. The apps list as soon as they
   /// are read: a browser can hold the tabs on macOS's Automation prompt.
   func scan() async {
+    lacksAccessibility = !Permission.accessibility.isGranted
     savesFrames = true
     rows = nil
     session = nil
@@ -129,6 +132,14 @@ final class SessionCapture {
     list(await CapturedApp.readSession())
     let browsers = ChromiumBrowser.detectInstalled()
     list(await tabs, browsers: browsers)
+  }
+
+  /// Runs `scan` when Accessibility was granted since the last one. Otherwise it does nothing: a
+  /// scan would reset the person's checks.
+  func rescanOnGrant(isGranted: Bool, scan: () async -> Void) async {
+    guard lacksAccessibility, isGranted else { return }
+    lacksAccessibility = false
+    await scan()
   }
 
   /// Reads the apps again with `read`, each at its default check; the tabs stay as they are.

@@ -289,6 +289,23 @@ struct CaptureTests {
     #expect(capture.session?.profiles.isEmpty == false)
   }
 
+  @MainActor @Test func `a session read without Accessibility is read again once it is granted`()
+    async
+  {
+    let capture = SessionCapture(savingTo: nil)
+    capture.lacksAccessibility = true
+    var scans = 0
+
+    await capture.rescanOnGrant(isGranted: false) { scans += 1 }
+    #expect(scans == 0)
+
+    await capture.rescanOnGrant(isGranted: true) { scans += 1 }
+    #expect(scans == 1)
+
+    await capture.rescanOnGrant(isGranted: true) { scans += 1 }
+    #expect(scans == 1)
+  }
+
   @MainActor
   @Test(arguments: [
     // Whether it saves into a workspace, the profile the Tabs section starts on, its checks.
