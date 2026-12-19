@@ -321,10 +321,14 @@ struct WorkspaceTests {
     #expect(Set(copy.items.map(\.id)).isDisjoint(with: original.items.map(\.id)))
   }
 
-  @Test func `a duplicate keeps the switch behavior`() {
-    let original = Workspace(name: "Acme", icon: "briefcase", switchBehavior: .quit)
+  @Test func `a duplicate keeps the switch behavior and the icon colour`() {
+    let original = Workspace(
+      name: "Acme", icon: "briefcase", iconColor: .orange, switchBehavior: .quit)
 
-    #expect(original.duplicated(among: [original]).switchBehavior == .quit)
+    let copy = original.duplicated(among: [original])
+
+    #expect(copy.switchBehavior == .quit)
+    #expect(copy.iconColor == .orange)
   }
 
   @Test(arguments: [

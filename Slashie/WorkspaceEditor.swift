@@ -105,7 +105,7 @@ struct WorkspaceEditor: View {
 
   private var header: some View {
     HStack(spacing: 16) {
-      IconPicker(icon: $workspace.icon, size: 56)
+      IconPicker(icon: $workspace.icon, color: $workspace.iconColor, size: 56)
       VStack(alignment: .leading, spacing: 2) {
         TextField("Workspace Name", text: $hub.nameDraft)
           .textFieldStyle(.plain)

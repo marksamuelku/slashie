@@ -6,6 +6,8 @@ struct Workspace: Codable, Identifiable, Hashable {
   var name: String
   /// An SF Symbol name.
   var icon: String
+  /// Colours the symbol only; nil is Default, the accent colour.
+  var iconColor: IconColor?
   /// Never empty: a workspace always has at least one group.
   var groups = [LaunchGroup()]
   /// Where the tabs open; nil until one is chosen. Optional so files saved before it decode.
@@ -141,8 +143,8 @@ struct Workspace: Codable, Identifiable, Hashable {
       number += 1
     }
     var copy = Workspace(
-      name: copyName, icon: icon, groups: groups, browserProfile: browserProfile,
-      switchBehavior: switchBehavior)
+      name: copyName, icon: icon, iconColor: iconColor, groups: groups,
+      browserProfile: browserProfile, switchBehavior: switchBehavior)
     for group in copy.groups.indices {
       copy.groups[group].id = UUID()
       for index in copy.groups[group].items.indices { copy.groups[group].items[index].id = UUID() }
@@ -401,13 +403,14 @@ struct TabItem: Codable, Hashable {
 }
 
 extension Workspace {
-  // An unknown browser, a malformed hotkey or an unknown switch behavior (from a newer build, or
-  // a hand edit) costs only that workspace that value: throwing would set the whole file aside.
+  // An unknown icon colour or browser, a malformed hotkey or an unknown switch behavior (from a
+  // newer build, or a hand edit) costs only that workspace that value: throwing would set the whole file aside.
   init(from decoder: any Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     id = try container.decode(UUID.self, forKey: .id)
     name = try container.decode(String.self, forKey: .name)
     icon = try container.decode(String.self, forKey: .icon)
+    iconColor = try? container.decodeIfPresent(IconColor.self, forKey: .iconColor)
     // Files saved before groups hold one `items` list. Once `groups` is there, `items` is never
     // read, so a stale or broken one can't cost the workspace.
     if let groups = try container.decodeIfPresent([LaunchGroup].self, forKey: .groups) {
@@ -421,7 +424,7 @@ extension Workspace {
   }
 
   private enum CodingKeys: String, CodingKey {
-    case id, name, icon, groups, items, browserProfile, hotkey, switchBehavior
+    case id, name, icon, iconColor, groups, items, browserProfile, hotkey, switchBehavior
   }
 
   // A cleared hotkey is saved as null, not left out: a missing one gets a default on load.
@@ -430,6 +433,7 @@ extension Workspace {
     try container.encode(id, forKey: .id)
     try container.encode(name, forKey: .name)
     try container.encode(icon, forKey: .icon)
+    try container.encodeIfPresent(iconColor, forKey: .iconColor)
     try container.encode(groups, forKey: .groups)
     try container.encodeIfPresent(browserProfile, forKey: .browserProfile)
     try container.encode(hotkey, forKey: .hotkey)

@@ -13,7 +13,7 @@ import Testing
     let tab = TabItem(title: "Board", url: try #require(URL(string: "https://example.com/board")))
     store.workspaces.append(
       Workspace(
-        name: "Acme", icon: "briefcase",
+        name: "Acme", icon: "briefcase", iconColor: .purple,
         groups: [
           LaunchGroup(items: [Item(kind: .app(slack))]),
           LaunchGroup(
@@ -50,6 +50,38 @@ import Testing
     #expect(store.problem == nil)
     #expect(store.workspaces.map(\.name) == ["Acme"])
     #expect(store.workspaces.first?.browserProfile == nil)
+  }
+
+  @Test(arguments: ["", #", "iconColor": "teal""#, #", "iconColor": 3"#])
+  func `a missing or unknown icon colour loads as Default and costs nothing else`(
+    iconColor: String
+  ) throws {
+    let (id, group) = (UUID(), UUID())
+    try FileManager.default.createDirectory(
+      at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try Data(
+      """
+      [{"id": "\(id)", "name": "Acme", "icon": "briefcase"\(iconColor),
+        "groups": [{"id": "\(group)", "name": "Main", "items": []}],
+        "hotkey": {"keyCode": 40, "modifiers": 256, "key": "K"}, "switchBehavior": "quit"}]
+      """.utf8
+    ).write(to: file)
+
+    let store = WorkspaceStore(fileURL: file)
+
+    #expect(store.problem == nil)
+    #expect(
+      store.workspaces == [
+        Workspace(
+          id: id, name: "Acme", icon: "briefcase", groups: [LaunchGroup(id: group)],
+          hotkey: Hotkey(keyCode: 40, modifiers: 256, key: "K"), switchBehavior: .quit)
+      ])
+  }
+
+  @Test func `Default is saved by leaving the icon colour out`() throws {
+    let store = WorkspaceStore(fileURL: file)
+    store.workspaces = [Workspace(name: "Acme", icon: "briefcase")]
+    #expect(try !String(contentsOf: file, encoding: .utf8).contains("iconColor"))
   }
 
   @Test
