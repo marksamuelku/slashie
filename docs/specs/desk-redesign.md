@@ -338,11 +338,15 @@ today's; only the look changes.
   - A click on a tile opens the workspace and closes the popover. A tile with nothing on is
     dimmed and disabled, with the tooltip "Turn on an app or tab to open". Its accessibility
     label is "Open <name>".
+  - A tile that can open reacts to the pointer, the active one included: on hover, a stronger fill
+    and "Open" with `play.fill` at the bottom right; while the mouse button is down, a stronger
+    fill still. A tile with nothing on doesn't react.
   - Footer, after a hairline:
     - "Capture Current Session…" (`camera.viewfinder`) on the left, which brings the hub
       forward with the capture sheet.
     - On the right, the icon buttons "Open Slashie Window" (`macwindow`) and "Settings"
       (`gearshape`).
+    - All three have a hover fill and a pressed state, as toolbar buttons do.
   - Empty and no-match lines as today: "No workspaces yet. Create one in the Slashie window.",
     "No workspaces match “<query>”."
 
