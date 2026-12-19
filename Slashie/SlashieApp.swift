@@ -254,9 +254,13 @@ struct CheckForUpdatesButton: View {
   @State private var canCheckForUpdates = false
 
   var body: some View {
-    Button("Check for Updates…", action: updater.checkForUpdates)
-      .disabled(!canCheckForUpdates)
-      .onReceive(updater.publisher(for: \.canCheckForUpdates)) { canCheckForUpdates = $0 }
+    Button("Check for Updates…") {
+      // From the menu bar item, Slashie can be behind another app, and so would Sparkle's windows.
+      NSApp.activate()
+      updater.checkForUpdates()
+    }
+    .disabled(!canCheckForUpdates)
+    .onReceive(updater.publisher(for: \.canCheckForUpdates)) { canCheckForUpdates = $0 }
   }
 }
 
