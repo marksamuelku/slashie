@@ -132,8 +132,8 @@ tiles on a grid you launch from; editing one fills the window, like opening an a
 
 References: the mockups in `docs/design/mockups/workspace-redesign/` (grid, editor, menu bar
 popover) and `docs/design/mockups/desk/` (everything else), and
-`docs/specs/desk-redesign.md` for behaviour and copy. Entries marked with a ticket number (#427,
-#428) are agreed and not built yet; that spec's "Not built yet" says what the app does today.
+`docs/specs/desk-redesign.md` for behaviour and copy. Entries marked with a ticket number (#427)
+are agreed and not built yet; that spec's "Not built yet" says what the app does today.
 The ticket that builds one removes its mark. Take window chrome, toolbar, sheet,
 settings and form conventions from macOS's own apps (Photos, Music, Finder, System Settings).
 The older HTML mockups in `docs/design/mockups/` apply for flows only.
@@ -197,7 +197,7 @@ numbers line up. Section headers are in title case, never uppercase.
 - Grid: adaptive columns at least 320 pt wide, `grid-gap` (18) apart, `xl` (24) from the window's
   edges; tiles about 216 pt tall (210 to 220) at the normal text size, growing with larger text.
 - Editor: content inset `xl`; launch-group cards two per row at 1000 pt and up, 16 apart; under
-  them, Workspace Settings, collapsed (#428), with four setting cards in a row (2 × 2 under
+  them, Workspace Settings, collapsed, with four setting cards in a row (2 × 2 under
   1000 pt), 14 apart.
 - Sheets: New Workspace 520 pt, Capture 640 pt (at most 672). Settings 720 pt wide. Onboarding
   720 × 540. Menu bar popover 400 pt. Quick switcher 680 pt. What's New 520 pt.
@@ -240,7 +240,7 @@ Apps show their own icon from the system, browsers their own app icon, tabs thei
   the overflow into a menu.
 - **Editor card:** `card`, `card` radius. A heading (symbol plus `callout` semibold, secondary),
   a control, at most one line of secondary text, and any warning under the control.
-- **Workspace Settings** (#428): a collapsible section. Its header is a bar on `card` with the `card`
+- **Workspace Settings:** a collapsible section. Its header is a bar on `card` with the `card`
   radius; expanded, the four editor cards sit under it, not inside it. The header has a disclosure
   chevron, the title (`title3`, semibold) and, at the trailing end, a summary in secondary text.
   Collapsed, each problem with the workspace's own settings shows under the header as a status line

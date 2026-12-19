@@ -27,3 +27,4 @@ meaning changes. Alphabetical.
 | What's New | The window that shows a release's notes, once at the first launch after an update and from the app menu. | changelog, release notes window |
 | Workspace | One job's saved environment: items, launch groups, browser profile, layout, hotkey. | job, profile, context |
 | Workspace link | `slashie://open/<workspace>`, which opens a workspace from another launcher (Raycast, Alfred, Terminal); it only opens. | URL command, deep link |
+| Workspace Settings | The editor's collapsible section under the launch groups, holding the workspace's four setting cards: browser profile, hotkey, switch behavior and layout. | preferences, options |

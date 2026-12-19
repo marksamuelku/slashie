@@ -4,6 +4,7 @@ import SwiftUI
 struct SwitchBehaviorCard: View {
   @Binding var switchBehavior: SwitchBehavior?
   let hub: Hub
+  var focusedSetting: FocusState<WorkspaceSetting?>.Binding
 
   var body: some View {
     EditorCard(title: "When Opening This Workspace", symbol: "eye.slash") {
@@ -18,6 +19,7 @@ struct SwitchBehaviorCard: View {
       .labelsHidden()
       if (switchBehavior ?? hub.settings.switchBehavior) != .keep, !hub.isAccessibilityGranted {
         SwitchAccessibilityNote()
+          .focused(focusedSetting, equals: .switchBehavior)
       }
     }
   }
@@ -34,15 +36,14 @@ struct SwitchBehaviorCard: View {
 
 /// Shown under a Hide Others or Quit Others choice while Accessibility isn't granted.
 struct SwitchAccessibilityNote: View {
+  nonisolated static let message = "Hiding and closing browser windows need Accessibility."
+
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
-      Label(
-        "Hiding and closing browser windows need Accessibility.",
-        systemImage: "exclamationmark.triangle"
-      )
-      .font(.callout)
-      .labelStyle(.warning)
-      .fixedSize(horizontal: false, vertical: true)
+      Label(Self.message, systemImage: "exclamationmark.triangle")
+        .font(.callout)
+        .labelStyle(.warning)
+        .fixedSize(horizontal: false, vertical: true)
       Button("Open System Settings") { PermissionHelper.open(.accessibility) }
         .buttonStyle(.bordered)
     }
