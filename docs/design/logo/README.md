@@ -8,14 +8,16 @@ Chosen from three round-one concepts (Patch S, Dial, Slide), kept in `concepts/`
 
 ## Files
 
+Paths starting with `Slashie/` are from the repository root, the rest from this folder.
+
 | File | Use |
 |---|---|
 | `slashie-symbol.svg` | Master, black. Every other file derives from it. |
 | `slashie-symbol-white.svg` | Reversed, on dark or on the blue tile. |
 | `slashie-symbol-mono-60a5fa.svg` | One colour, `primary`, on dark surfaces. |
 | `slashie-symbol-mono-1d4ed8.svg` | One colour, `primary-container`, on light surfaces. |
-| `Slashie.icon` | The app icon, an Icon Composer document (macOS 26 layered format). |
-| `MenuBarIcon.imageset` | The menu bar template glyph, ready for `Slashie/Assets.xcassets`. |
+| `Slashie/Slashie.icon` | The app icon the app builds from, an Icon Composer document (macOS 26 layered format). |
+| `Slashie/Assets.xcassets/MenuBarIcon.imageset` | The menu bar template glyph the app builds from. |
 | `renders/` | PNGs: each app-icon appearance at 512 px, the symbol variants, `macos-contexts.png`. |
 | `board/` | Presentation board (`board.html`, `slides/`), built from `board/spec.json`. Its "App icon" mockup is a generic phone with a flat tile; `renders/macos-contexts.png` shows the real macOS icon. |
 | `concepts/` | Round one: the three concepts, their iterations, `concepts.png`, `contexts.png`. |
@@ -61,18 +63,17 @@ No CMYK or Pantone values: nothing is printed yet.
 
 ## Menu bar glyph
 
-`MenuBarIcon.imageset` holds a 16 pt vector SVG. It is marked as a template image, so macOS tints
-it for light and dark menu bars and for the highlighted state. At 16 pt, both @1x and @2x land on
-whole pixels.
+`Slashie/Assets.xcassets/MenuBarIcon.imageset` holds a 16 pt vector SVG. It is marked as a
+template image, so macOS tints it for light and dark menu bars and for the highlighted state. At
+16 pt, both @1x and @2x land on whole pixels.
 
-The app builds from a copy, `Slashie/Assets.xcassets/MenuBarIcon.imageset`. `actool` compiles
-it as a vector asset in template mode, at 16 and 32 px. `project.yml` turns on generated asset
-symbols, so code uses it as `Image(.menuBarIcon)`: the menu bar item and the popover header.
+`actool` compiles it as a vector asset in template mode, at 16 and 32 px. `project.yml` turns on
+generated asset symbols, so code uses it as `Image(.menuBarIcon)`: the menu bar item and the
+popover header.
 
 ## App icon
 
-`Slashie.icon` opens in Icon Composer, which ships with Xcode. The app builds from a copy,
-`Slashie/Slashie.icon`.
+`Slashie/Slashie.icon` opens in Icon Composer, which ships with Xcode.
 
 It is wired in by two things:
 
@@ -83,11 +84,11 @@ It is wired in by two things:
 The build then writes `CFBundleIconName` into `Info.plist`, compiles the Light, Dark and Tinted
 stacks into `Assets.car`, and writes the flattened `Slashie.icns` older macOS versions need.
 
-To export a PNG of any appearance:
+To export a PNG of any appearance, from the repository root:
 
 ```sh
 "/Applications/Xcode.app/Contents/Applications/Icon Composer.app/Contents/Executables/ictool" \
-  Slashie.icon --export-image --output-file icon.png --platform macOS \
+  Slashie/Slashie.icon --export-image --output-file icon.png --platform macOS \
   --rendition Default --width 1024 --height 1024 --scale 1
 ```
 
