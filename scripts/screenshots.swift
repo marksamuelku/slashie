@@ -59,8 +59,8 @@ func wait<T>(for what: String, seconds: Double = 10, _ value: () throws -> T?) t
 }
 
 /// Only this run's: it doesn't start while another's is open.
-func running() -> [pid_t] {
-  NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).map(\.processIdentifier)
+func running() -> [NSRunningApplication] {
+  NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)
 }
 
 func launch(home: URL, isDark: Bool) throws -> pid_t {
@@ -76,12 +76,16 @@ func launch(home: URL, isDark: Bool) throws -> pid_t {
   guard try run("/usr/bin/open", arguments) == 0 else {
     throw Failure("Could not open \(app.path).")
   }
-  return try wait(for: "Slashie to launch") { running().first }
+  // An app that has exited reads -1, which is no process to drive or capture.
+  return try wait(for: "Slashie to launch") {
+    running().map(\.processIdentifier).first { $0 > 0 }
+  }
 }
 
+/// Never by pid: an app that has exited reads -1, and `kill(-1)` kills every process the person owns.
 func quit() {
-  while let pid = running().first {
-    kill(pid, SIGKILL)
+  while !running().isEmpty {
+    for slashie in running() { slashie.forceTerminate() }
     RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
   }
 }
