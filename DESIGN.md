@@ -239,6 +239,8 @@ own app icon, tabs their favicon.
 - **Toast:** bottom-right, on the system HUD material, for "Opening …" feedback. It disappears
   after about 3 s. At most 512 pt wide, on one line: a long workspace name is truncated in the
   middle, and the counts after it stay whole.
+  - When a `slashie://open/<workspace>` link names no saved workspace, it reads "No workspace
+    named “<name>”", with a warning icon and no counts.
   - When the hub window isn't in view (closed, minimised, hidden, on another Space, or with its
     bottom-right corner off the screen, under the Dock or under another window), it shows 24 pt
     in from the bottom-right of the screen instead, in a panel that takes neither focus nor
