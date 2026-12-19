@@ -32,9 +32,15 @@ symbol colour on 2026-12-20 (#424).
   colour; a second colour on it would blur selected, active and identity.
 - **Giving existing workspaces a colour each.** It changes how the app looks for people who asked for
   nothing.
+- **Darker shades in light appearance, as the prototype draws them.** Each would be one more
+  app-owned colour that follows neither the system nor Increase Contrast. 0015 keeps status symbols
+  in the system colours too.
 
 ## Consequences
 
+- In light appearance a green or orange symbol has low contrast: 0015 measured `systemGreen` at
+  2.1:1 and `systemOrange` at 2.2:1 on the white window, under the 3:1 that WCAG asks of graphics
+  that carry meaning. The symbol carries none alone: the workspace's name is always beside it.
 - A workspace's green or orange symbol can sit near the Active dot or a warning. Those always come
   with a word, so the colour alone never carries a status.
 - A colour saved by a newer version reads as none here, and the next save drops it. A version from

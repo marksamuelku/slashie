@@ -27,9 +27,9 @@ apply for look; their flows still do.
 The maintainer approved a second round of changes on 2026-12-20 (#424). This spec describes the end
 state; the app doesn't do the following yet. A ticket that builds one removes its line here.
 
-- **#426, the grid:** tiles about 216 pt tall, Edit on every tile, no dashed tiles beside
-  workspaces, labelled toolbar buttons, the icon colour everywhere it shows, and the grid's scroll
-  position kept on return from the editor. Today tiles are 292 pt tall, only the selected one shows
+- **#426, the grid:** tiles about 216 pt tall with the symbol, name and Active at the top, Edit on
+  every tile, no dashed tiles beside workspaces, labelled toolbar buttons, the icon colour everywhere
+  it shows, and the grid's scroll position kept on return from the editor. Today tiles are 292 pt tall, only the selected one shows
   Edit, and two dashed tiles end the grid.
 - **#427, the popover:** the list of rows, their actions and the keyboard highlight. Today the
   popover shows tiles in two columns.
@@ -201,9 +201,9 @@ Behaviour:
   accent colour, and what a workspace has until one is picked. Picking a colour keeps the picker
   open, so a symbol can be picked too. Each swatch has its name as tooltip and accessibility label,
   and the picked one is marked by more than its colour.
-- The colour applies to the symbol only, wherever the app draws a workspace's own symbol in the
-  accent colour: the grid, the popover, the editor, the icon picker and Settings › Shortcuts. The
-  quick switcher, which draws it in the label colour, doesn't change. The icon tile behind it, the
+- The colour applies to the workspace's symbol only, in the grid, the popover, the editor, the icon
+  picker and Settings › Shortcuts. The quick switcher keeps the label colour, and onboarding's Try
+  It the accent colour, as its new workspace has no colour yet. The icon tile behind the symbol, the
   selected ring, the buttons and the Active dot don't take it.
 - Nothing is told apart by the colour alone: the name is always beside it.
 
@@ -295,15 +295,16 @@ Behaviour:
 - **Summary:** at the header's trailing end, in secondary text, what opening this workspace does to
   the others, then its layout: "Keep Others Open · Layout saved". The first part is the behavior in
   effect, so "Default" shows as the Settings choice it follows. The second reads "Layout saved"
-  once an app has a saved position, else "No layout saved".
+  once an app has a saved position, else "No saved layout".
 - **Problems while collapsed:** every warning a card shows also shows under the header, with the
   same text and symbol, one line each: an unreadable or missing browser profile, a hotkey taken by
   another app, and a missing Accessibility grant. So does "Choose a browser profile in the
   workspace’s editor to open tabs.", after an open failed for that reason, until the next open
   clears it. Each line ends with "Go to Setting" (bordered), which expands the section, scrolls to
   that card and focuses its control. Its accessibility label names the card: "Go to Hotkey".
-- Expanded, the cards show their own warnings and the lines under the header go away. Failed items
-  keep their marks in the launch groups, which don't collapse.
+- Expanded, the cards show under the header, not inside it, with their own warnings, and the lines
+  under the header go away. Failed items keep their marks in the launch groups, which don't
+  collapse.
 
 ##### Setting cards
 
@@ -421,7 +422,8 @@ today's; only the look changes.
       "Turn on an app or tab in this group to open", when the group has no item on.
     - "Edit Workspace" (`pencil`), as in the context menu. With one group it is the only action.
   - A row's context menu: "Open Workspace" (disabled with nothing on) and "Edit Workspace", which
-    brings the hub forward in that workspace's editor. Duplicate and Delete stay in the window.
+    brings the hub forward in that workspace's editor. With a sheet open, it only brings the hub
+    forward. Duplicate and Delete stay in the window.
   - **Keyboard:** the field has the focus when the popover opens, and keeps it.
     - ↓ and ↑ move a highlight, with the accent ring, through the rows and the expanded row's
       actions, and scroll it into view. Nothing is highlighted at first; typing highlights the
@@ -507,8 +509,8 @@ changes:
   key, or a value this version doesn't know, reads as Default and never costs the workspace or the
   file. Default is saved by leaving the key out. Files saved before it load with their IDs, order,
   hotkeys, layouts and groups unchanged. Duplicate copies the colour.
-- Nothing else in the model changes. The grid's selection is the hub's selected workspace. Which view shows (grid
-  or editor) is view state, not saved.
+- Nothing else in the model changes. The grid's selection is the hub's selected workspace. Which view
+  shows (grid or editor) is view state, not saved.
 - "Check for Updates Automatically" is Sparkle's own setting (`SUEnableAutomaticChecks` in the
   app's defaults), not an `AppSettings` field (record 0008).
 - `Tokens.swift` and the colour sets in `Assets.xcassets` hold only `DESIGN.md`'s app-owned

@@ -216,8 +216,8 @@ with no shadow. The selected tile adds a 2.5 pt accent ring, not a shadow.
 Radii: `control` 6 (the system's own on buttons and fields), `card` 14 for editor cards,
 `tile` 16 for grid tiles and launch-group cards, `icon-tile` 14 for the 56 pt workspace icon
 tile (a quarter of the side on smaller ones), `panel` 26 for the quick switcher, `full` for
-capsules (Open, group chips, status dots). Icons are SF Symbols at the text's size. Apps show their own icon from the system, browsers their
-own app icon, tabs their favicon.
+capsules (Open, group chips, status dots). Icons are SF Symbols at the text's size.
+Apps show their own icon from the system, browsers their own app icon, tabs their favicon.
 
 ## Components
 
@@ -239,9 +239,9 @@ own app icon, tabs their favicon.
   the overflow into a menu.
 - **Editor card:** `card`, `card` radius. A heading (symbol plus `callout` semibold, secondary),
   a control, at most one line of secondary text, and any warning under the control.
-- **Workspace Settings** (#428): a collapsible section on `card` with the `card` radius, holding the
-  four editor cards. Its header has a disclosure chevron, the title (`title3`, semibold) and, at the
-  trailing end, a summary in secondary text. Collapsed, each card's warning shows under the header
+- **Workspace Settings** (#428): a collapsible section. Its header is a bar on `card` with the `card`
+  radius; expanded, the four editor cards sit under it, not inside it. The header has a disclosure
+  chevron, the title (`title3`, semibold) and, at the trailing end, a summary in secondary text. Collapsed, each card's warning shows under the header
   as a status line with "Go to Setting" (bordered).
 - **Launch-group card:** `card`, `tile` radius. A header (name, count, target display picker,
   Launch Group), two columns of app rows, then tab rows on hairlines, then the Add buttons. An
