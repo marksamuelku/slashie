@@ -233,6 +233,12 @@ own app icon, tabs their favicon.
   name, at most one line, and its control at the trailing end.
 - **Menu bar popover:** system popover material. A search field, workspace tiles in two columns
   (the active one ringed), and a footer with a text button and icon buttons.
+  - A tile that can open takes `tertiarySystemFill` over its resting fill on hover, the active one
+    included, and shows "Open" with `play.fill` at the bottom right. While the mouse button is
+    down, the fill is `systemFill`. The change has no animation.
+  - A tile with nothing on is dimmed and has no hover or pressed state.
+  - The footer buttons use the stock `.accessoryBar` style, which brings the hover fill and the
+    pressed state.
 - **Quick switcher:** HUD material, `panel` radius. A search row with the key hints, then one
   list of 44 pt rows (icon, name in `body`, hotkey or shortcut) for workspaces, launch groups
   and commands. One accent-ring selection, on the `control` radius.
