@@ -45,6 +45,7 @@ struct AppCardTests {
     ("https://example.com/wiki/C%2523", "https://example.com/wiki/C%23"),
     ("https://example.com/a%2F", "https://example.com/a"),
     ("https://example.com/a%2f/", "https://example.com/a//"),
+    ("https://example.com/#a%2523b", "https://example.com/#a#b"),
   ])
   func `display name tells an encoded reserved character from a plain one`(
     encoded: String, plain: String
