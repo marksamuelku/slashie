@@ -127,6 +127,10 @@ addEventListener("pointerup", (e) => {
   }
 });
 
+// Zoomed in, a sideways drag has to pan the page: the browser takes it and cancels the pointer, so it
+// never counts as a swipe.
+visualViewport.addEventListener("resize", () => (hero.style.touchAction = visualViewport.scale > 1 ? "auto" : ""));
+
 if (!reduced) {
   pause.hidden = false;
   pause.addEventListener("click", () => {

@@ -245,7 +245,8 @@ Mac where its windows fly into place and its tabs open, a toast reading "Opening
 
 - A workspace picker of three tiles (Day Job ⌃⌥⌘1, Freelance ⌃⌥⌘2, Side Project ⌃⌥⌘3) selects a
   slide; the tiles are toggle buttons with `aria-pressed`. ⌃⌥⌘1–3 select from anywhere on the
-  page, ←/→ move between tiles while one has focus, and a horizontal swipe moves too.
+  page, ←/→ move between tiles while one has focus, and a horizontal swipe moves too. While the
+  page is zoomed in, a swipe pans it instead.
 - Between slides, a 970 ms wipe: the outgoing slide is clipped away on a measured
   slow-start, rush, soft-settle curve while the incoming layers slide in at different depths (the
   icons travel farther than the word).
