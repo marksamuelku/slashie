@@ -304,8 +304,9 @@ Behaviour:
     warning. The card's general "Some browsers’ profiles can’t be read." stays in the card.
   - Its hotkey is taken: "Hotkey <hotkey> is taken by another app.", for example "Hotkey ⌃⌥⌘1 is
     taken by another app."
-  - Accessibility is missing: the When Opening This Workspace and Window Layout cards' warnings,
-    each when its card shows it.
+  - Accessibility is missing and this workspace needs it: the When Opening This Workspace card's
+    warning when that card shows it, and the Window Layout card's when an app has a saved position
+    or a group has a target display.
   - An open left tabs out because the workspace has no browser profile: "Choose a browser profile to
     open this workspace’s tabs." It goes as soon as a profile is picked.
 - Each line ends with "Go to Setting" (bordered), which expands the section, scrolls to that card and
@@ -436,9 +437,9 @@ today's; only the look changes.
     forward. Duplicate and Delete stay in the window.
   - **Keyboard:** the field has the focus when the popover opens, and keeps it.
     - ↓ and ↑ move a highlight, with the accent ring, through the rows and the expanded row's
-      actions, and scroll it into view. While the field has text, the first match that can open is
-      highlighted until they move it. While it is empty, at first or once its text is deleted,
-      nothing is highlighted until ↓ or ↑ is pressed.
+      actions, and scroll it into view. Each change to the text highlights the first match that can
+      open, and ↓ and ↑ move it from there. While the field is empty, at first or once its text is
+      deleted, nothing is highlighted until ↓ or ↑ is pressed.
     - ↩ runs what is highlighted. On a row or action that can't open, it beeps.
     - → shows the highlighted row's actions when the caret is at the end of the field. ← hides them,
       from the expanded row or from one of its actions, and leaves the row highlighted. Otherwise both
@@ -608,12 +609,14 @@ Unit tests over pure code, next to the code they cover:
 - The editor's subtitle with one group and with three.
 - Workspace Settings' summary: Default resolved to each Settings choice, an override, and with and
   without a saved layout. Which problem lines show: none for another browser's unreadable profiles,
-  and none for a missing browser profile once one is picked.
+  none for a missing browser profile once one is picked, and none for Accessibility in a workspace
+  with no saved position or target display that keeps others open.
 - `iconColor`: saved and read back, copied by Duplicate, and Default for a missing or unknown value,
   with the rest of the workspace intact.
 - The popover's rows and actions for one group and for several, and its highlight moving through
   them, landing on a row with nothing on. No highlight with an empty field, also after its text is
-  deleted. ← hiding the actions from the row and from an action.
+  deleted. Back to the first match when the text changes after an arrow key. ← hiding the actions
+  from the row and from an action.
 - Settings › General: the "Checked <when>." and "Not checked yet." lines.
 - Settings › Browsers: "Used by …" and "Not used".
 - The quick switcher's selection moving through the list with ↑↓, landing on disabled
