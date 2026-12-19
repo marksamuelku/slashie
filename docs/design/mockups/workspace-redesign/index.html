@@ -1,0 +1,372 @@
+<!doctype html><html lang="en"><meta charset="UTF-8"><title>Slashie — workspace concept</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'"><style>html{color-scheme:light dark;background:light-dark(#e5e7ed,#111114)}body{margin:16px auto;max-width:1056px;padding:0 16px}*{box-sizing:border-box}</style><body><div id="slashie-look">
+  <div class="sl-tools">
+    <div class="sl-pages" role="group" aria-label="Preview a Slashie screen">
+      <button data-act="grid" aria-pressed="true">Workspace grid</button>
+      <button data-act="menu" aria-pressed="false">Menu bar</button>
+      <button data-act="editor" aria-pressed="false">Editor</button>
+    </div>
+    <button data-act="theme" aria-label="Switch appearance" class="sl-plain"></button>
+  </div>
+  <div class="sl-stage" aria-label="Slashie for Mac">
+    <div class="sl-surface"></div>
+    <div class="sl-notice" role="status" hidden></div>
+  </div>
+</div>
+<style>
+#slashie-look {
+  --base:light-dark(#fff,#1e1e20);--txt:light-dark(#19191b,#f4f4f6);--mut:light-dark(#62626a,#b4b4bd);
+  --cardbg:light-dark(#f6f6f8,#2a2a2d);--field:light-dark(#ededf0,#343438);--stroke:light-dark(#00000018,#ffffff20);
+  --veil:light-dark(#16162236,#07070a5e);--hover:light-dark(#0000000c,#ffffff10);--ctrl:light-dark(#fff,#434347);
+  --blue:light-dark(#0064dc,#429dff);--good:light-dark(#16733c,#64da87);--brand:light-dark(#096add,#64b1ff);
+  --spacing:20px;--pad:22px;
+  color:var(--txt);font:13px/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;letter-spacing:-.01em;
+  container-type:inline-size;-webkit-font-smoothing:antialiased;padding:2px 1px 5px;width:100%;max-width:1024px;
+}
+#slashie-look *{box-sizing:border-box}
+#slashie-look [hidden]{display:none!important}
+#slashie-look :is(button,input,select){font:inherit;letter-spacing:inherit;color:inherit;margin:0;min-width:0}
+#slashie-look button{border:0;background:none;padding:0;cursor:default;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;border-radius:7px}
+#slashie-look button:hover{background:var(--hover)}
+#slashie-look button:active{filter:brightness(.9)}
+#slashie-look :focus-visible{outline:3px solid var(--brand);outline-offset:1px}
+#slashie-look svg{width:17px;height:17px;flex:none;display:block}
+#slashie-look .sl-tools,#slashie-look .sl-row,#slashie-look .sl-foot,#slashie-look .sl-head,#slashie-look .sl-bar,#slashie-look .sl-brand,#slashie-look .sl-item,#slashie-look .sl-option{display:flex;align-items:center;gap:9px}
+#slashie-look .sl-tools{margin:0 0 15px;gap:12px;flex-wrap:wrap}
+#slashie-look .sl-pages{display:flex;background:var(--field);padding:3px;border-radius:11px;gap:2px}
+#slashie-look .sl-pages button{padding:6px 14px;font-weight:500}
+#slashie-look .sl-pages [aria-pressed=true]{background:var(--ctrl);box-shadow:0 1px 4px #0002;font-weight:600}
+#slashie-look .sl-plain{width:31px;height:31px;flex:none;color:var(--mut)}
+#slashie-look .sl-tools .sl-plain{background:var(--field);border-radius:50%}
+#slashie-look .sl-stage{position:relative;border:1px solid var(--stroke);border-radius:21px;background:var(--base);overflow:hidden;isolation:isolate;box-shadow:0 2px 4px #0000000a}
+#slashie-look .sl-shell{padding:0 var(--pad) var(--pad)}
+#slashie-look .sl-bar{min-height:74px;gap:14px;flex-wrap:wrap;padding:15px 0 20px}
+#slashie-look .sl-traffic{display:flex;gap:7px;margin-right:6px}
+#slashie-look .sl-traffic i{width:12px;height:12px;border-radius:100%;background:#ff6058;box-shadow:inset 0 0 0 1px #0001}
+#slashie-look .sl-traffic i:nth-child(2){background:#ffbd30}
+#slashie-look .sl-traffic i:last-child{background:#28c841}
+#slashie-look .sl-title{font-size:15px;line-height:1.25;font-weight:650;letter-spacing:-.022em}
+#slashie-look .sl-small{font-size:12px;color:var(--mut);font-weight:400}
+#slashie-look .sl-grow{flex:1;min-width:0}
+#slashie-look .sl-end{margin-left:auto}
+#slashie-look .sl-search{border-radius:20px;background:var(--cardbg);border:1px solid var(--stroke);height:34px;display:flex;align-items:center;padding:0 12px;gap:6px;color:var(--mut);width:clamp(145px,26cqi,275px)}
+#slashie-look .sl-search:focus-within{box-shadow:0 0 0 2px var(--brand)}
+#slashie-look .sl-search input{flex:1;background:transparent;border:0;outline:none;color:var(--txt);width:100%}
+#slashie-look .sl-search input::placeholder{color:var(--mut)}
+#slashie-look .sl-key{font-size:12px;white-space:nowrap;color:var(--mut);letter-spacing:.03em;font-weight:500}
+#slashie-look .sl-btn{padding:7px 14px;min-height:32px;border-radius:20px;background:var(--hover);font-weight:550}
+#slashie-look .sl-btn:hover,#slashie-look .sl-pill:hover{background:color-mix(in srgb,var(--txt) 13%,transparent)}
+#slashie-look .sl-btn.sl-accent{background:light-dark(#0668dc,#1375df);color:#fff}
+#slashie-look .sl-btn.sl-accent:hover{background:light-dark(#0458c1,#0967cb)}
+#slashie-look .sl-btn.sl-outline{background:var(--ctrl);box-shadow:0 0 0 1px var(--stroke),0 1px 2px #0001}
+#slashie-look .sl-btn.sl-outline:hover{background:var(--field)}
+#slashie-look .sl-cards,#slashie-look .sl-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#slashie-look .sl-card{display:flex;flex-direction:column;min-width:0;background:var(--cardbg);border-radius:17px;box-shadow:inset 0 0 0 1px var(--stroke);padding:var(--spacing);gap:14px}
+#slashie-look .sl-card.sl-current{background:color-mix(in srgb,var(--ws) 5%,var(--base));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ws) 65%,var(--base))}
+#slashie-look .sl-symbol{width:45px;height:45px;display:inline-grid;place-items:center;border-radius:13px;background:color-mix(in srgb,var(--ws) 13%,transparent);color:var(--ws);flex:none}
+#slashie-look .sl-symbol svg{width:25px;height:25px;stroke-width:1.85}
+#slashie-look .sl-head{gap:12px}
+#slashie-look .sl-head .sl-key{align-self:flex-start;margin-top:4px}
+#slashie-look .sl-name{font-size:20px;font-weight:630;letter-spacing:-.032em;line-height:1.25;overflow-wrap:anywhere}
+#slashie-look .sl-status{color:var(--mut);font-size:12px;margin-top:3px;display:flex;align-items:center;gap:6px}
+#slashie-look .sl-active{color:var(--good);font-weight:550}
+#slashie-look .sl-active:before{content:"";background:var(--good);width:7px;height:7px;display:inline-block;border-radius:50%}
+#slashie-look .sl-counts{font-size:13px;color:var(--mut);line-height:1.45}
+#slashie-look .sl-counts span{padding:0 3px}
+#slashie-look .sl-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+#slashie-look .sl-pill{border-radius:20px;background:var(--hover);padding:4px 10px;font-size:12px;font-weight:500;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+#slashie-look .sl-pill svg{width:10px;height:10px}
+#slashie-look .sl-foot{margin-top:auto;padding-top:13px;border-top:1px solid var(--stroke);gap:8px;flex-wrap:wrap}
+#slashie-look .sl-apps{display:flex;align-items:center;padding-right:4px;gap:3px;min-width:0}
+#slashie-look .sl-app{display:inline-grid;place-items:center;flex:none;width:26px;height:26px;border-radius:7px;background:linear-gradient(165deg,color-mix(in srgb,var(--a) 70%,white),var(--a) 72%);box-shadow:inset 0 1px 1px #ffffff63,inset 0 -1px 1px #0001,0 1px 2px #0001;color:white}
+#slashie-look .sl-app svg{width:17px;height:17px;stroke-width:2}
+#slashie-look .sl-edit{font-weight:500;padding:7px 9px}
+#slashie-look .sl-label{font-size:14px;font-weight:620}
+#slashie-look .sl-blank{padding:50px 8px;text-align:center;color:var(--mut);grid-column:1/-1}
+#slashie-look .sl-desktop{min-height:535px;background:var(--base)}
+#slashie-look .sl-mac{padding:0 18px;height:33px;display:flex;gap:16px;align-items:center;justify-content:flex-end;background:var(--field);font-size:13px;font-weight:500}
+#slashie-look .sl-mac .sl-brand{background:color-mix(in srgb,var(--txt) 12%,transparent);padding:3px 10px;border-radius:6px}
+#slashie-look .sl-brand svg{width:21px;height:21px}
+#slashie-look .sl-backdrop{position:absolute;inset:33px 0 0;pointer-events:none;background:var(--base);filter:blur(2.4px);opacity:.42;overflow:hidden}
+#slashie-look .sl-deskbody{position:relative;padding:7px 12px 27px;display:flex;justify-content:flex-end}
+#slashie-look .sl-pop{padding:11px;z-index:1;width:min(100%,382px);margin-right:clamp(0px,12cqi - 50px,100px);border-radius:20px;background:light-dark(#fcfcfd,#28282b);box-shadow:0 10px 32px #0003,0 0 0 1px var(--stroke)}
+#slashie-look .sl-pop .sl-search{width:100%;background:var(--hover);border:none;border-radius:10px}
+#slashie-look .sl-popline{display:flex;align-items:center;gap:3px;border-radius:10px}
+#slashie-look .sl-popline:hover{background:var(--hover)}
+#slashie-look .sl-popline .sl-open:hover{background:none}
+#slashie-look .sl-popline .sl-symbol{width:33px;height:33px;border-radius:10px}
+#slashie-look .sl-popline .sl-symbol svg{width:19px;height:19px}
+#slashie-look .sl-open{padding:8px;gap:10px;flex:1;min-width:0;text-align:left;justify-content:flex-start}
+#slashie-look .sl-open .sl-status{margin-top:1px}
+#slashie-look .sl-submenu{border-left:1px solid var(--stroke);margin:0 6px 6px 24px;padding-left:10px}
+#slashie-look .sl-submenu button{display:flex;justify-content:flex-start;width:100%;padding:7px;white-space:normal;text-align:left}
+#slashie-look .sl-submenu svg{width:14px}
+#slashie-look .sl-previous{width:100%;padding:10px 8px;justify-content:flex-start;gap:9px;margin:5px 0;font-weight:550}
+#slashie-look .sl-strip{border-top:1px solid var(--stroke);margin:5px 1px 0;padding-top:7px}
+#slashie-look .sl-strip button{padding:7px}
+#slashie-look .sl-brandline{display:flex;align-items:center;gap:13px;margin:4px 0 24px}
+#slashie-look .sl-brandline .sl-symbol{width:53px;height:53px;border-radius:15px}
+#slashie-look .sl-rename{width:100%;font-size:23px;font-weight:630;letter-spacing:-.03em;background:none;border:none;border-radius:5px;padding:0}
+#slashie-look .sl-rename:hover{box-shadow:0 0 0 1px var(--stroke)}
+#slashie-look .sl-group{border:1px solid var(--stroke);background:var(--cardbg);padding:14px;border-radius:15px;display:flex;flex-direction:column;gap:5px;min-width:0}
+#slashie-look .sl-group.sl-over{outline:2px solid var(--blue)}
+#slashie-look .sl-group .sl-btn{font-size:12px;padding:5px 10px;min-height:26px}
+#slashie-look .sl-group .sl-btn svg{width:11px}
+#slashie-look .sl-kicker{margin:11px 0 2px;font-weight:600;color:var(--mut);font-size:12px}
+#slashie-look .sl-item{gap:9px;min-height:42px;padding:6px 0;border-bottom:1px solid var(--stroke)}
+#slashie-look .sl-item .sl-app{width:24px;height:24px}
+#slashie-look .sl-item input,#slashie-look .sl-option input[type=checkbox]{width:15px;height:15px;flex:none;accent-color:var(--blue)}
+#slashie-look .sl-item:has(input:not(:checked)) .sl-grow{opacity:.58}
+#slashie-look .sl-dim{color:var(--mut)}
+#slashie-look .sl-item .sl-plain{width:24px;height:25px}
+#slashie-look .sl-item .sl-plain svg{width:16px}
+#slashie-look .sl-item .sl-grip{width:13px;cursor:grab;color:var(--mut)}
+#slashie-look .sl-ellip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#slashie-look .sl-add{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+#slashie-look .sl-add button,#slashie-look .sl-link{color:var(--brand);font-weight:500;padding:5px 3px}
+#slashie-look .sl-add svg,#slashie-look .sl-link svg{width:14px;height:14px}
+#slashie-look .sl-settings{margin-top:17px;border-radius:12px;background:var(--cardbg);padding:4px 14px}
+#slashie-look .sl-settings>button{padding:11px 0;width:100%;justify-content:flex-start;text-align:left}
+#slashie-look .sl-settings>button:hover{background:none;color:var(--brand)}
+#slashie-look .sl-option{border-top:1px solid var(--stroke);justify-content:space-between;padding:10px 0;flex-wrap:wrap}
+#slashie-look select,#slashie-look .sl-text{border:1px solid var(--stroke);background:var(--ctrl);border-radius:7px;padding:5px 8px;max-width:100%}
+#slashie-look .sl-modal{display:grid;place-items:center;position:absolute;inset:0;background:var(--veil);padding:14px;z-index:4}
+#slashie-look .sl-sheet{width:min(100%,380px);padding:20px;background:var(--base);border-radius:17px;box-shadow:0 16px 45px #0003}
+#slashie-look .sl-sheet .sl-title{margin:0 0 14px;font-size:17px}
+#slashie-look .sl-sheet label{display:flex;gap:9px;align-items:center;padding:7px 0}
+#slashie-look .sl-sheet .sl-text{width:100%;padding:8px 9px}
+#slashie-look .sl-sheet .sl-row{margin-top:16px;flex-wrap:wrap}
+#slashie-look .sl-sheet input{accent-color:var(--blue)}
+#slashie-look .sl-sheet button[type=submit]:disabled{opacity:.55}
+#slashie-look .sl-notice{position:absolute;bottom:14px;right:14px;z-index:5;max-width:calc(100% - 28px);padding:11px 16px;background:var(--txt);color:var(--base);border-radius:12px;box-shadow:0 5px 18px #0002;pointer-events:none;font-weight:500}
+@container (max-width:780px){
+  #slashie-look{--pad:15px}
+  #slashie-look .sl-shell{--pad:15px;--spacing:15px}
+  #slashie-look .sl-bar{gap:9px}
+  #slashie-look .sl-traffic{gap:5px;margin-right:2px}
+  #slashie-look .sl-name{font-size:18px}
+  #slashie-look .sl-head{gap:9px}
+  #slashie-look .sl-cards,#slashie-look .sl-groups{gap:12px}
+  #slashie-look .sl-apps .sl-app:nth-of-type(n+5){display:none}
+  #slashie-look .sl-foot{gap:5px}
+  #slashie-look .sl-foot .sl-btn{padding-inline:11px}
+  #slashie-look .sl-group{padding:12px}
+}
+@container (max-width:675px){
+  #slashie-look .sl-bar .sl-search{order:5;width:100%}
+  #slashie-look .sl-cards,#slashie-look .sl-groups{grid-template-columns:1fr}
+  #slashie-look .sl-settings .sl-small,#slashie-look .sl-editorbar .sl-traffic{display:none}
+  #slashie-look .sl-bar{min-height:58px;padding:13px 0}
+  #slashie-look .sl-pop{margin:0 auto}
+  #slashie-look .sl-deskbody{padding-inline:7px}
+  #slashie-look .sl-card{gap:11px}
+  #slashie-look .sl-mac{gap:10px;padding:0 12px}
+  #slashie-look .sl-counts{font-size:12px}
+}
+@container (max-width:470px){
+  #slashie-look .sl-tools{gap:5px}
+  #slashie-look .sl-pages button{font-size:12px;padding:7px 8px}
+  #slashie-look .sl-bar .sl-traffic,#slashie-look .sl-hide,#slashie-look .sl-group .sl-grip{display:none}
+  #slashie-look .sl-shell{--spacing:13px;--pad:11px}
+  #slashie-look .sl-symbol{width:37px;height:37px;border-radius:11px}
+  #slashie-look .sl-name{font-size:17px}
+  #slashie-look .sl-bar .sl-btn{padding:7px 10px}
+  #slashie-look .sl-bar .sl-title{font-size:14px}
+  #slashie-look .sl-brandline{gap:9px}
+  #slashie-look .sl-rename{font-size:20px}
+  #slashie-look .sl-apps .sl-app:nth-of-type(n+4){display:none}
+  #slashie-look .sl-card .sl-key{font-size:11px}
+  #slashie-look .sl-open{gap:7px;padding:8px 4px}
+  #slashie-look .sl-pop{padding:8px}
+  #slashie-look .sl-strip{gap:2px}
+  #slashie-look .sl-strip button{font-size:12px;padding:7px 5px}
+  #slashie-look .sl-notice{font-size:12px}
+}
+@media (pointer:coarse){#slashie-look button:not(.sl-symbol){min-height:40px}#slashie-look .sl-search input,#slashie-look .sl-text{font-size:16px}}
+</style>
+<script>
+(()=>{
+const root=document.getElementById('slashie-look'),surface=root.querySelector('.sl-surface'),notice=root.querySelector('.sl-notice');
+const glyphs={
+  case:'M4 7h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2ZM8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M2 12q10 4 20 0M12 13v3',
+  star:'M12 1.8l2.4 7.8L22 12l-7.6 2.4-2.4 7.8-2.4-7.8L2 12l7.6-2.4zM5 5l1.4 1.4M19 5l-1.4 1.4M5 19l1.4-1.4M19 19l-1.4-1.4',
+  code:'M7 6l-6 6 6 6m10-12 6 6-6 6m-3-15-4 18',
+  home:'M2 11l10-9 10 9M5 9v12h5v-7h4v7h5V9',
+  mail:'M3 5h18v14H3zM3 6l9 7 9-7',calendar:'M3 5h18v16H3zM7 3v4m10-4v4M3 10h18M8 15h2m4 0h2',
+  notes:'M5 3h14v18H5zM8 8h8m-8 4h8m-8 4h4',chat:'M21 11a9 8 0 0 1-12 7.5l-5 2 1-5A9 8 0 1 1 21 11Z',
+  folder:'M2 5h7l2 2h11v12H2ZM2 10h20',pen:'M4 16 16 4a3 3 0 0 1 4 4L8 20l-5 1ZM14 6l4 4M4 16l4 4',
+  music:'M9 17V5l11-2v12M9 9l11-2M9 17a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0M20 15a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0',
+  terminal:'M5 6l6 6-6 6m8 0h7',globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 12h20M12 2q-8 10 0 20 8-10 0-20',
+  plus:'M12 4v16M4 12h16',search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0Zm-2 6 6 6',
+  camera:'M3 8V4h5m8 0h5v4m0 8v4h-5m-8 0H3v-4M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z',
+  monitor:'M2 4h20v13H2zM12 17v3m-4 1h8',left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',down:'M5 9l7 7 7-7',
+  back:'M4 9h11a6 6 0 0 1 0 12h-3M9 4 4 9l5 5',play:'M6 4v16l13-8z',resume:'M5 8a8 8 0 1 1 0 8M5 3v5h5M12 8v5l3 2',
+  sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4',
+  moon:'M21 14A9 9 0 0 1 10 3 9.3 9.3 0 1 0 21 14Z',
+  sliders:'M3 7h4m5 0h9M3 17h10m5 0h3M12 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
+  wifi:'M2 8q10-8 20 0M5 12q7-6 14 0M9 16q3-3 6 0M12 19h.1',
+  grip:'M8 5h.2M15 5h.2M8 12h.2M15 12h.2M8 19h.2M15 19h.2',more:'M5 12h.2M12 12h.2M19 12h.2',
+  show:'M4 7h13v13H4zM8 4h12v12'
+};
+function icon(key,cls=''){
+ const logo=key==='logo';
+ return '<svg aria-hidden="true" class="'+cls+'" viewBox="0 0 '+(logo?'256 256':'24 24')+'" fill="'+(logo||key==='play'?'currentColor':'none')+'" stroke="currentColor" stroke-width="'+(['grip','more'].includes(key)?3.3:1.8)+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+(logo?'M16 112 A88 88 0 0 1 192 112 Z M64 144 A88 88 0 0 0 240 144 Z':glyphs[key])+'"/></svg>';
+}
+const colors=['light-dark(#0767d1,#61adff)','light-dark(#7541ca,#b99aff)','light-dark(#b95208,#ffab61)','light-dark(#07805e,#53d9ac)'];
+const catalog={Mail:['mail','#0786f1'],Calendar:['calendar','#e63e44'],Notes:['notes','#df9700'],Messages:['chat','#1ab352'],Finder:['folder','#328fe8'],Sketchbook:['pen','#9656d6'],Music:['music','#ed3f64'],Terminal:['terminal','#22242b'],Code:['code','#097cbf'],Files:['folder','#2999de'],Preview:['monitor','#4a64bd']};
+const group=(name,apps,tabs)=>({name,items:[...apps.map(name=>({name,app:true,on:true})),...tabs.map(name=>({name,app:false,on:true}))]});
+const work=(name,symbol,color,profile,status,groups)=>({name,symbol,color,profile,status,groups,behavior:'Keep Others Open',layout:true});
+const spaces=[
+ work('Harbor Studio','case',0,'Studio','Active',[group('Morning',['Mail','Calendar','Messages'],['Task board','Team calendar']),group('Reporting',['Notes','Finder'],['Monthly report','Invoices'])]),
+ work('Northstar','star',1,'Northstar','24 min ago',[group('Design',['Sketchbook','Notes','Finder'],['Design library','Project board']),group('Calls',['Calendar','Messages'],['Meeting room','Client brief'])]),
+ work('Side Project','code',2,'Personal','Yesterday',[group('Build',['Terminal','Code','Files'],['Repository','Preview site']),group('Research',['Notes'],['Reading list'])]),
+ work('Personal','home',3,'Personal','3 days ago',[group('Home',['Music','Messages','Calendar'],['Family calendar','Recipes'])])
+];
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+let page='grid',current=0,prior=1,editing=1,expanded=-1,settings=false,opened=new Set([0,1]),query='',drag=null,timer,submit,appearance=null;
+const preferences={spacing:20,icons:true,keys:true};
+const btn=(action,html,cls='',label='')=>'<button type="button" class="'+cls+'" data-act="'+action+'"'+(label?' aria-label="'+esc(label)+'" title="'+esc(label)+'"':'')+'>'+html+'</button>';
+const traffic='<div class="sl-traffic" aria-hidden="true"><i></i><i></i><i></i></div>';
+const key=i=>preferences.keys&&i<9?'<span class="sl-key">⌃⌥⌘'+(i+1)+'</span>':'';
+const all=w=>w.groups.flatMap(g=>g.items).filter(x=>x.on);
+const symbol=w=>'<span class="sl-symbol">'+icon(w.symbol)+'</span>';
+const style=w=>'style="--ws:'+colors[w.color]+'"';
+const app=x=>{const [g,a]=catalog[x.name]||['globe','#62738d'];return '<span class="sl-app" aria-label="'+esc(x.name)+'" title="'+esc(x.name)+'" style="--a:'+a+'">'+icon(g)+'</span>'};
+const verb=i=>current===i?'Show':opened.has(i)?'Resume':'Open';
+const status=i=>'<span class="sl-status '+(i===current?'sl-active':'')+'">'+(i===current?'Active':opened.has(i)?'Last used '+spaces[i].status:spaces[i].status==='New'?'New workspace':'Last used '+spaces[i].status.toLowerCase())+'</span>';
+function summary(w){
+ const apps=all(w).filter(x=>x.app).length,tabs=all(w).length-apps;
+ return apps+' app'+(apps!==1?'s':'')+' <span>·</span> '+tabs+' tab'+(tabs!==1?'s':'')+(tabs?' <span>·</span> Chrome / '+esc(w.profile):'');
+}
+function launch(i){
+ return btn('open-'+i,icon(current===i?'show':opened.has(i)?'resume':'play')+verb(i),'sl-btn '+(current!==i&&opened.has(i)?'sl-accent':''),verb(i)+' '+spaces[i].name);
+}
+const search=()=>'<label class="sl-search">'+icon('search')+'<input aria-label="Search workspaces" placeholder="Search workspaces" type="search" value="'+esc(query)+'">'+(page==='menu'?'':'<span class="sl-key sl-hide">⌘K</span>')+'</label>';
+function card(w,i){
+ const apps=all(w).filter(x=>x.app);
+ return '<article class="sl-card '+(i===current?'sl-current':'')+'" '+style(w)+'><div class="sl-head">'+symbol(w)+'<div class="sl-grow"><div class="sl-name">'+esc(w.name)+'</div>'+status(i)+'</div>'+key(i)+'</div><div><div class="sl-counts">'+summary(w)+'</div>'+(w.groups.length>1?'<div class="sl-pills">'+w.groups.map((g,j)=>btn('group-'+i+'-'+j,icon('play')+esc(g.name),'sl-pill','Launch '+g.name)).join('')+'</div>':'')+'</div><div class="sl-foot">'+(preferences.icons?'<div class="sl-apps">'+apps.slice(0,5).map(app).join('')+(apps.length>5?' +'+(apps.length-5):'')+'</div>':'')+btn('edit-'+i,'Edit','sl-edit sl-end','Edit '+w.name)+launch(i)+'</div></article>';
+}
+const filtered=fn=>spaces.map((w,i)=>[w.name,...w.groups.map(g=>g.name)].join(' ').toLowerCase().includes(query.trim().toLowerCase())?fn(w,i):'').join('')||'<div class="sl-blank">No matching workspaces</div>';
+function grid(behind=false){
+ return '<div class="sl-shell"><div class="sl-bar">'+traffic+'<div class="sl-grow"><div class="sl-title">Workspaces</div><div class="sl-small">'+spaces.length+' workspaces</div></div>'+search()+btn('capture',icon('camera')+'<span class="sl-hide">Capture</span>','sl-btn sl-outline','Capture Current Session')+btn('new',icon('plus')+'New<span class="sl-hide">Workspace</span>','sl-btn sl-outline','New Workspace')+'</div><div class="sl-cards">'+(behind?spaces.map(card).join(''):filtered(card))+'</div></div>';
+}
+function popline(w,i){
+ const sub=expanded===i?'<div class="sl-submenu">'+w.groups.map((g,j)=>btn('group-'+i+'-'+j,icon('play')+esc(g.name))).join('')+btn('edit-'+i,icon('pen')+'Edit Workspace')+(opened.has(i)?btn('fresh-'+i,icon('show')+'Open Fresh'):'')+'</div>':'';
+ return '<div class="sl-popline" '+style(w)+'>'+btn('open-'+i,symbol(w)+'<span class="sl-grow"><span class="sl-label">'+esc(w.name)+'</span><span class="sl-status '+(i===current?'sl-active':'')+'">'+(i===current?'Active':verb(i)+' · '+(w.status==='New'?'New workspace':w.status))+'</span></span>'+key(i),'sl-open',verb(i)+' '+w.name)+btn('expand-'+i,icon(expanded===i?'down':'right'),'sl-plain',w.name+' groups and actions')+'</div>'+sub;
+}
+function menu(){
+ return '<div class="sl-desktop"><div class="sl-mac"><span class="sl-brand">'+icon('logo')+'<span class="sl-ellip">'+esc(spaces[current].name)+'</span></span>'+icon('wifi')+icon('search')+'<span>Mon 10:24</span></div><div class="sl-backdrop" inert aria-hidden="true">'+grid(true)+'</div><div class="sl-deskbody"><div class="sl-pop">'+search()+btn('open-'+prior,icon('back')+'<span class="sl-ellip">Back to '+esc(spaces[prior].name)+'</span><span class="sl-key sl-end">⌃⌥⇥</span>','sl-previous')+'<div class="sl-choices" style="border-top:1px solid var(--stroke);padding-top:5px">'+filtered(popline)+'</div><div class="sl-strip sl-row">'+btn('capture',icon('camera')+'Capture Session…')+btn('grid',icon('monitor')+'Workspaces','sl-end')+'</div></div></div></div>';
+}
+function item(x,j,k){
+ return '<div class="sl-item" draggable="true" data-pos="'+j+'-'+k+'">'+icon('grip','sl-grip')+'<input type="checkbox" data-toggle="'+j+'-'+k+'" aria-label="Launch '+esc(x.name)+'" '+(x.on?'checked':'')+'>'+(x.app?app(x):icon('globe','sl-dim'))+'<span class="sl-grow sl-ellip">'+esc(x.name)+'</span>'+btn('item-'+j+'-'+k,icon('more'),'sl-plain','Edit '+x.name)+'</div>';
+}
+function groupBox(g,j){
+ const part=(app,title)=>'<div class="sl-kicker">'+title+'</div>'+g.items.map((x,k)=>x.app===app?item(x,j,k):'').join('');
+ return '<section class="sl-group" data-group="'+j+'"><div class="sl-row"><strong class="sl-title sl-grow sl-ellip">'+esc(g.name)+'</strong>'+btn('group-'+editing+'-'+j,icon('play')+'Launch','sl-btn sl-outline','Launch '+g.name)+'</div>'+part(true,'Apps')+part(false,'Browser tabs')+'<div class="sl-add">'+btn('app-'+j,icon('plus')+'Add App')+btn('tab-'+j,icon('plus')+'Add Tab')+'</div></section>';
+}
+const options=(list,actual)=>list.map(x=>'<option '+(x===actual?'selected':'')+'>'+esc(x)+'</option>').join('');
+function editor(){
+ const w=spaces[editing];
+ return '<div class="sl-shell" '+style(w)+'><div class="sl-bar sl-editorbar">'+traffic+btn('grid',icon('left')+'Workspaces','sl-btn sl-outline')+'<div class="sl-grow"></div>'+key(editing)+launch(editing)+btn('actions',icon('more'),'sl-btn','Workspace actions')+'</div><div class="sl-brandline">'+btn('color',icon(w.symbol),'sl-symbol','Change workspace color')+'<div class="sl-grow"><input class="sl-rename" aria-label="Workspace name" maxlength="26" value="'+esc(w.name)+'"><div class="sl-counts">'+summary(w)+'</div></div>'+status(editing)+'</div><div class="sl-row" style="margin:0 0 9px"><strong class="sl-title">Launch Groups</strong>'+btn('addgroup',icon('plus')+'New Launch Group','sl-link sl-end')+'</div><div class="sl-groups">'+w.groups.map(groupBox).join('')+'</div><div class="sl-settings">'+btn('settings',icon(settings?'down':'right')+'<strong>Workspace Settings</strong><span class="sl-small sl-end">'+esc(w.behavior)+' · '+(w.layout?'Layout saved':'No saved layout')+'</span>')+(settings?'<label class="sl-option">Browser Profile<select data-setting="profile">'+options(['Studio','Northstar','Personal'],w.profile)+'</select></label><label class="sl-option">When Opening<select data-setting="behavior">'+options(['Keep Others Open','Hide Others','Quit Others'],w.behavior)+'</select></label><div class="sl-option">Window Layout'+btn('layout',w.layout?'Forget Layout':'Save Window Layout','sl-btn sl-outline')+'</div><div class="sl-option">Keyboard Shortcut'+key(editing)+'</div>':'')+'</div></div>';
+}
+function isDark(){
+ const scheme=appearance||getComputedStyle(root).colorScheme;
+ return scheme==='dark'||(scheme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+}
+function draw(){
+ root.style.setProperty('--spacing',preferences.spacing+'px');
+ root.querySelectorAll('.sl-pages button').forEach(b=>b.setAttribute('aria-pressed',String(page===b.dataset.act)));
+ root.querySelector('[data-act=theme]').innerHTML=icon(isDark()?'sun':'moon');
+ surface.innerHTML=page==='menu'?menu():page==='editor'?editor():grid();
+ const disclosure=surface.querySelector('[data-act=settings]');
+ if(disclosure)disclosure.setAttribute('aria-expanded',String(settings));
+}
+function go(p){page=p;query='';expanded=-1;settings=false;notice.hidden=true;draw()}
+function toast(text){clearTimeout(timer);notice.textContent=text;notice.hidden=false;timer=setTimeout(()=>notice.hidden=true,2600)}
+function openSpace(i,fresh=false){
+ if(!all(spaces[i]).length){editing=i;go('editor');toast('Turn on an app or tab to open this workspace.');return}
+ const action=fresh?'Opened fresh':verb(i)==='Resume'?'Resumed':verb(i)==='Show'?'Showing':'Opened';
+ if(current!==i){prior=current;spaces[prior].status='just now';current=i}
+ opened.add(i);editing=i;go('grid');toast(action+' · '+spaces[i].name);
+}
+function modal(title,content,confirm,callback){
+ const overlay=document.createElement('div');overlay.className='sl-modal';
+ overlay.innerHTML='<form class="sl-sheet" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><h2 class="sl-title">'+esc(title)+'</h2>'+content+'<div class="sl-row">'+btn('cancel','Cancel','sl-btn sl-end')+(confirm?btn('done',confirm,'sl-btn sl-accent'):'')+'</div></form>';
+ surface.inert=true;surface.after(overlay);submit=callback;
+ overlay.querySelector('input,select,button')?.focus({preventScroll:true});
+}
+function closeModal(){root.querySelector('.sl-modal')?.remove();surface.inert=false}
+const field=placeholder=>'<input name="name" class="sl-text" required maxlength="26" aria-label="'+esc(placeholder)+'" placeholder="'+esc(placeholder)+'" pattern=".*[^ ].*">';
+function finish(){
+ const sheet=root.querySelector('.sl-sheet');
+ if(!sheet||!submit||!sheet.reportValidity())return;
+ const data=new FormData(sheet);closeModal();submit(data);
+}
+root.addEventListener('submit',e=>{e.preventDefault();finish()});
+root.addEventListener('input',e=>{
+ if(e.target.type==='search'){query=e.target.value;surface.querySelector(page==='menu'?'.sl-choices':'.sl-cards').innerHTML=filtered(page==='menu'?popline:card)}
+});
+root.addEventListener('change',e=>{
+ const t=e.target,w=spaces[editing];
+ if(t.matches('.sl-rename')){w.name=t.value.trim()||w.name;t.value=w.name}
+ if(t.dataset.toggle){const [j,k]=t.dataset.toggle.split('-');w.groups[j].items[k].on=t.checked;surface.querySelector('.sl-counts').innerHTML=summary(w)}
+ if(t.dataset.setting){w[t.dataset.setting]=t.value;draw()}
+});
+root.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&e.target.matches('.sl-sheet input')){e.preventDefault();finish();return}
+ if(e.key==='Escape'){if(root.querySelector('.sl-modal'))closeModal();else go('grid')}
+ if(e.key==='Enter'&&e.target.type==='search'){e.preventDefault();surface.querySelector(page==='menu'?'.sl-choices [data-act^=open]':'.sl-cards [data-act^=open]')?.click()}
+ if(e.key==='Enter'&&e.target.matches('.sl-rename'))e.target.blur();
+});
+function move(j,k,to){
+ const w=spaces[editing];if(j===to)return;
+ const x=w.groups[j].items.splice(k,1)[0];w.groups[to].items.push(x);draw();toast(x.name+' moved to '+w.groups[to].name);
+}
+root.addEventListener('dragstart',e=>{const row=e.target.closest('[data-pos]');if(row){drag=row.dataset.pos.split('-').map(Number);e.dataTransfer.setData('text/plain',row.dataset.pos)}});
+root.addEventListener('dragover',e=>{const to=e.target.closest('[data-group]');if(drag&&to){e.preventDefault();to.classList.add('sl-over')}});
+root.addEventListener('dragleave',e=>{e.target.closest('[data-group]')?.classList.remove('sl-over')});
+root.addEventListener('dragend',()=>{drag=null;root.querySelectorAll('.sl-over').forEach(x=>x.classList.remove('sl-over'))});
+root.addEventListener('drop',e=>{e.preventDefault();const to=e.target.closest('[data-group]');if(to&&drag)move(...drag,Number(to.dataset.group));drag=null});
+root.addEventListener('click',e=>{
+ const target=e.target.closest('[data-act]');if(!target)return;
+ const [action,a,b]=target.dataset.act.split('-'),i=Number(a),j=Number(b),w=spaces[editing];
+ if(!target.closest('.sl-sheet')&&root.querySelector('.sl-modal'))closeModal();
+ switch(action){
+ case 'grid':case 'menu':case 'editor':go(action);break;
+ case 'theme':appearance=isDark()?'light':'dark';root.style.colorScheme=appearance;draw();break;
+ case 'open':case 'fresh':closeModal();openSpace(i,action==='fresh');break;
+ case 'edit':editing=i;go('editor');break;
+ case 'expand':expanded=expanded===i?-1:i;draw();break;
+ case 'group':{const g=spaces[i].groups[j];toast(g.items.some(x=>x.on)?'Launching '+spaces[i].name+' · '+g.name:'No items enabled in '+g.name);break}
+ case 'settings':settings=!settings;draw();break;
+ case 'layout':w.layout=!w.layout;draw();break;
+ case 'actions':modal(w.name,btn('fresh-'+editing,icon('show')+'Open Fresh','sl-btn')+' '+btn('color',icon('pen')+'Change Color','sl-btn'));break;
+ case 'color':closeModal();modal('Workspace Color','<div class="sl-row">'+colors.map((c,k)=>'<button type="button" class="sl-symbol" data-act="choose-'+k+'" style="--ws:'+c+'" aria-label="'+['Blue','Violet','Orange','Green'][k]+'">'+icon(w.symbol)+'</button>').join('')+'</div>');break;
+ case 'choose':closeModal();w.color=i;draw();break;
+ case 'cancel':closeModal();break;
+ case 'done':finish();break;
+ case 'new':case 'capture':{
+  const capture=action==='capture',names=['Mail','Notes','Calendar','Messages'];
+  modal(capture?'Capture Current Session':'New Workspace',field('Workspace name')+(capture?'<div class="sl-row">'+btn('selectall','Select All','sl-link')+btn('clear','Deselect All','sl-link')+'</div>'+names.map((n,k)=>'<label><input name="apps" value="'+n+'" type="checkbox" '+(k<2?'checked':'')+'>'+app({name:n})+n+'</label>').join(''):''),'Create Workspace',d=>{
+    const name=String(d.get('name')).trim();if(spaces.some(x=>x.name.toLowerCase()===name.toLowerCase())){toast('Choose a different workspace name.');return}
+    editing=spaces.length;spaces.push(work(name,'case',editing%4,'Personal','New',[group('Main',d.getAll('apps'),[])]));go('editor');
+  });break}
+ case 'clear':case 'selectall':root.querySelectorAll('.sl-sheet input[type=checkbox]').forEach(c=>c.checked=action==='selectall');break;
+ case 'addgroup':modal('New Launch Group',field('Group name'),'Create Group',d=>{w.groups.push(group(String(d.get('name')).trim(),[],[]));draw()});break;
+ case 'app':case 'tab':{
+  const isApp=action==='app';
+  modal(isApp?'Add App':'Add Tab',isApp?'<label>App<select name="name">'+options(Object.keys(catalog).filter(n=>!w.groups.some(g=>g.items.some(x=>x.name===n))),null)+'</select></label>':field('Tab title')+'<label><input name="url" class="sl-text" type="url" aria-label="Web address" placeholder="https://example.com" required></label>',isApp?'Add App':'Add Tab',d=>{if(d.get('name'))w.groups[i].items.push({name:String(d.get('name')).trim(),app:isApp,on:true});draw()});break}
+ case 'item':{
+  const x=w.groups[i].items[j];modal(x.name,'<label>Launch group<select name="to">'+w.groups.map((g,k)=>'<option value="'+k+'" '+(k===i?'selected':'')+'>'+esc(g.name)+'</option>').join('')+'</select></label>'+btn('remove-'+i+'-'+j,'Remove from Workspace','sl-link'),'Done',d=>move(i,j,Number(d.get('to'))));break}
+ case 'remove':closeModal();w.groups[i].items.splice(j,1);draw();break;
+ }
+});
+draw();
+if(globalThis.Tweak){
+ const tweaks=new Tweak({container:root.querySelector('.sl-stage'),onChange:draw});
+ tweaks.addSlider(preferences,'spacing',{label:'Card padding',min:12,max:28,step:2,unit:'px'});
+ tweaks.addToggle(preferences,'icons',{label:'App icons'});
+ tweaks.addToggle(preferences,'keys',{label:'Keyboard shortcuts'});
+}
+})();
+</script>
+</body></html>

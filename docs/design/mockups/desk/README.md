@@ -7,6 +7,9 @@ https://claude.ai/artifact/En4ST6oSkxXL2kEd9vDggz#page-desk
 Where a mockup and the spec disagree, the spec wins. Names, apps and addresses here are made up,
 and the app icons are generic glyph tiles. The app shows each app's own icon.
 
+`../workspace-redesign/` replaces the images of the populated grid, the editor and the menu bar
+popover (#424). They stay here as the first round.
+
 Each PNG is a 1x export of its board. The `.dc.html` beside it is the board's source, which
 needs the canvas runtime (`support.js`, the `{{accent}}` value) to render. Open the canvas
 instead of the file.
