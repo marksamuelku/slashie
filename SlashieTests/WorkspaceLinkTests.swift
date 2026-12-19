@@ -24,10 +24,11 @@ struct WorkspaceLinkTests {
       ("acme", "Acme"),
       ("resume", "Resume"),
       ("Résumé", "Résumé"),
-      ("RÉSUMÉ", "Resume"),
+      ("RÉSUMÉ", "Résumé"),
+      ("Ácme", "Acme"),
       ("Globex", nil),
     ] as [(String, String?)])
-  func `a name matches ignoring case and diacritics, an exact match first`(
+  func `a name matches ignoring case and diacritics, one with its diacritics first`(
     query: String, matched: String?
   ) {
     let workspaces = ["Acme", "Resume", "Résumé"].map { Workspace(name: $0, icon: "briefcase") }

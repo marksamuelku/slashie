@@ -15,9 +15,10 @@ enum WorkspaceLink {
   }
 
   /// The workspace called `name`, ignoring case and diacritics. Names are unique only up to case,
-  /// so "Resume" and "Résumé" can both exist: an exact match wins, then the first in grid order.
+  /// so "Resume" and "Résumé" can both exist: a name differing at most in case wins, then the
+  /// first in grid order.
   static func workspace(named name: String, among workspaces: [Workspace]) -> Workspace? {
-    workspaces.first { $0.name == name }
+    workspaces.first { $0.name.compare(name, options: .caseInsensitive) == .orderedSame }
       ?? workspaces.first {
         $0.name.compare(name, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame
       }
