@@ -46,7 +46,8 @@ A not-found page (`404.html`) answers any missing address.
 - Zero third-party requests: no analytics, trackers, external fonts, scripts or media. The
   Privacy page's "This website" section must stay true.
 - `whats-new.html`'s release list is generated from `docs/releases/`, one entry per published release:
-  change the notes, never the list.
+  change the notes, never the list. Its screenshots are copied from there to `site/releases/`, which
+  is gitignored.
 
 ## Evidence on Hand
 
