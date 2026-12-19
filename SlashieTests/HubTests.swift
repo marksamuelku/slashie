@@ -644,6 +644,14 @@ import Testing
     #expect(hub.toast?.workspace == "Hooli")
   }
 
+  @Test func `opening a workspace ends Slashie's claim on the front`() throws {
+    DockIcon.lastBroughtForward = .now
+
+    hub.open(try #require(hub.store.workspaces.first))
+
+    #expect(DockIcon.lastBroughtForward == .distantPast)
+  }
+
   @Test func `a link leaves a name still being typed unsaved, and in the field`() throws {
     let gone = Item(kind: .app(AppItem(url: URL(filePath: "/nowhere/Gone.app"), name: "Gone")))
     hub.add(Workspace(name: "Hooli", icon: "briefcase", groups: [LaunchGroup(items: [gone])]))

@@ -3,7 +3,8 @@ import AppKit
 /// Keeps Slashie in or out of the Dock, as its setting says, and its windows in front while macOS
 /// makes the change.
 @MainActor final class DockIcon {
-  fileprivate static var lastBroughtForward = Date.distantPast
+  /// Reset as a workspace opens: from then on the front belongs to the workspace's apps.
+  static var lastBroughtForward = Date.distantPast
 
   private let settings: AppSettings
   // Kept: an observed instance that goes away crashes AppKit at the next policy change.

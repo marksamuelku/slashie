@@ -440,6 +440,7 @@ final class Hub {
       tabs: Set(groups.flatMap(\.tabs).map(\.item).filter(\.isEnabled).map(\.id)))
     show(toast)
     activeWorkspace = workspace.id
+    DockIcon.lastBroughtForward = .distantPast
     if group == nil {
       openFailures = [:]
       markingOpens = [:]
