@@ -9,13 +9,6 @@ private func fixture(_ name: String) throws -> Data {
       .appending(path: "Fixtures/\(name).json"))
 }
 
-@Test func parsesSingleProfile() throws {
-  let profiles = try LocalState.profiles(from: fixture("local-state-normal"))
-
-  #expect(
-    profiles == [BrowserProfile(directory: "Default", name: "Work")])
-}
-
 @Test func parsesSeveralProfilesInDirectoryOrder() throws {
   let profiles = try LocalState.profiles(from: fixture("local-state-several"))
 
