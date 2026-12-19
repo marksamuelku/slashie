@@ -25,21 +25,22 @@ import AppKit
       }
     }
     // Opening Slashie again, from Finder or with a link, makes macOS put it back in the Dock.
+    // Not to the front here: a link's workspace brings its own apps forward.
     policyObservation = app.observe(\.activationPolicy) {
       [weak self] _, _ in
-      DispatchQueue.main.async { self?.apply() }
+      DispatchQueue.main.async { self?.apply(staysInFront: false) }
     }
     apply()
   }
 
-  func apply() {
+  func apply(staysInFront: Bool = true) {
     let policy: NSApplication.ActivationPolicy = settings.showsInDock ? .regular : .accessory
     guard NSApp.activationPolicy() != policy else { return }
     // Opened at login or behind other apps, Slashie isn't active and stays behind.
     let wasActive = NSApp.isActive
     lastChange = .now
     NSApp.setActivationPolicy(policy)
-    guard wasActive else { return }
+    guard staysInFront, wasActive else { return }
     guard policy == .regular else { return NSApp.bringForward() }
     // Activating Slashie alone leaves the menu bar empty: it was already the active app. The Dock
     // has no windows, so nothing shows in between.

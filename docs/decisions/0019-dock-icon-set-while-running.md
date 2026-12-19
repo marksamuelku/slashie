@@ -13,8 +13,11 @@ with the setting on and off.
 - **Policy only.** With the setting off, macOS lists Slashie as a Dock app for 0.2 to 1 s at each
   launch, before any of its code runs.
 - **`LSUIElement`, then the policy when the setting is on.** Never in the Dock with the setting off.
-  With it on, opening Slashie left its window and menus behind the app the person was in, also when
-  Slashie activated itself at launch.
+  With the setting on or off, opening Slashie left its window behind the app the person was in. macOS
+  doesn't make such an app active as it opens, so Slashie can't tell being opened by the person from
+  a launch at login or with `open -g`, and can't know when to come forward. The cooperative
+  `activate()` at launch didn't bring it forward either; the forced call at every launch wasn't
+  tried, since it would also take the front at login.
 
 ## Decision
 
@@ -26,7 +29,8 @@ Three things macOS does are corrected in `Slashie/DockIcon.swift`:
 - It deactivates Slashie up to about 0.1 s after the icon goes, even once Slashie is active again.
   For 0.5 s after a change, Slashie comes back to the front if it had asked to be there.
 - Opening a running Slashie again, from Finder or with a link, puts it back in the Dock. The policy
-  is observed, and the setting applied again.
+  is observed, and the setting applied again, without coming to the front: a link's workspace brings
+  its own apps forward.
 - When the icon comes back, the menu bar stays empty until another app has been active. The Dock's
   process is activated for a moment.
 
@@ -38,7 +42,8 @@ brief icon for those who turn it off.
 
 ## Consequences
 
-- With the setting off, the Dock icon shows for a moment at each launch.
+- With the setting off, the Dock icon shows for a moment at each launch, and each time Slashie is
+  opened again or a link reaches it.
 - `activate(ignoringOtherApps:)` is marked for deprecation. If macOS drops it, the windows can open
   behind other apps, and there is no Dock icon to reach them with.
 - macOS 15 wasn't tried.
