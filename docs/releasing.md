@@ -88,7 +88,8 @@ not for the code:
   and `-`. The alt text is required, is plain text and says what the image shows.
 - Each image is two PNG files at 2x in `docs/releases/v<version>/`: `<name>.png` (light) and
   `<name>-dark.png` (dark). A missing one fails CI, the app's build and the site deploy, naming the
-  file. The app bundles the whole folder: delete images the notes don't use.
+  file. One that isn't a PNG fails CI and the site deploy. The app bundles the whole folder: delete
+  images the notes don't use.
 - At most one image per section, and none under Fixes.
 - The release body's images load from the website, so they stay broken until the deploy the run
   starts last has finished.

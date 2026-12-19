@@ -6,8 +6,9 @@ site never announces a version people can't install, and shows the day each was 
 --released the dates are the tags'. Every notes file is checked, listed or not, against the Markdown
 subset the app's What's New window and the site both render the same: plain `### ` headings and
 `- ` bullets, with inline bold, code and https links, and an image line under a bullet. Anything
-else, or a missing image file, stops the run, naming the file and line, so a bad file fails CI on
-its own pull request. The listed releases' image folders are copied to releases/ beside the page.
+else, or an image file that is missing or not a PNG, stops the run, naming the file and line, so a
+bad file fails CI on its own pull request. The listed releases' image folders are copied to
+releases/ beside the page.
 
 Usage: python3 -I scripts/whats_new.py [notes folder] [page] [--released "<tag> <date>\\n..."]
 """
@@ -80,14 +81,16 @@ def picture(line, path, where):
     folder = path.with_suffix("")
     # Listed: on a Mac a name in another case exists too, and the website then can't find it.
     files = os.listdir(folder) if folder.is_dir() else []
+    sizes = []
     for file in (f"{name}.png", f"{name}-dark.png"):
         if file not in files:
             raise NotesError(f"{where}: missing image file {folder / file}")
-    with open(folder / f"{name}.png", "rb") as file:
-        header = file.read(24)
-    if len(header) < 24 or not header.startswith(b"\x89PNG\r\n\x1a\n"):
-        raise NotesError(f"{where}: {folder / name}.png is not a PNG")
-    width, height = struct.unpack(">II", header[16:])
+        with open(folder / file, "rb") as png:
+            header = png.read(24)
+        if len(header) < 24 or not header.startswith(b"\x89PNG\r\n\x1a\n"):
+            raise NotesError(f"{where}: {folder / file} is not a PNG")
+        sizes.append(struct.unpack(">II", header[16:]))
+    width, height = sizes[0]
     # Screenshots are 2x.
     return (
         f'<picture><source srcset="releases/{tag}/{name}-dark.png" media="(prefers-color-scheme: dark)">'

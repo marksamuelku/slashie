@@ -143,7 +143,7 @@ appearance. The build copies the folder into the app beside `WhatsNew.md`, so th
 nothing from the network. `scripts/whats_new.py` copies each published release's folder to
 `site/releases/v<version>/`, where the page's images load from; the release body's image lines
 become absolute URLs to the same files. A missing file fails the build, CI and the site deploy,
-naming it.
+naming it. One that isn't a PNG fails CI and the site deploy.
 
 ## Flows
 
