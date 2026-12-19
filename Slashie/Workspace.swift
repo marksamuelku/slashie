@@ -313,7 +313,8 @@ extension URL {
   /// (`example.com.`). Escapes keep their case, as Chromium stores them.
   var pageParts: URLComponents? {
     guard var parts = URLComponents(url: self, resolvingAgainstBaseURL: false) else { return nil }
-    if parts.path.isEmpty { parts.path = "/" }
+    // Not `path`, which is also empty when its escapes are not UTF-8 ("%aB").
+    if parts.percentEncodedPath.isEmpty { parts.percentEncodedPath = "/" }
     parts.scheme = parts.scheme?.lowercased()
     if let host = parts.encodedHost?.lowercased() {
       parts.encodedHost = host.hasSuffix(".") ? String(host.dropLast()) : host
