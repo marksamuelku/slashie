@@ -464,13 +464,13 @@ today's; only the look changes.
 Flow, search, ordering, commands and disabled rules are as in `quick-switcher.md`. The look
 changes:
 
-- A floating panel 680 pt wide, on the HUD material, 26 pt radius, placed as today.
+- A floating panel 680 pt wide, on the sheet material, 26 pt radius, placed as today.
 - The search row: `magnifyingglass`, the field (20 pt text), and on the right the hint "↩ Open ·
   ⌘E Edit · esc Close". The panel has no footer.
 - Under the search row, one vertical list of 44 pt rows: the workspaces, then the launch groups
   (while typing), then the commands. A row has an icon, its name, and on the right its hotkey or
-  shortcut in secondary text. A workspace with no enabled app shows its own symbol, in its icon
-  colour when it has one. Up to 8 rows show, then the list scrolls.
+  shortcut in quieter text (`quick-switcher.md`). A workspace with no enabled app shows its own
+  symbol, in its icon colour when it has one. Up to 8 rows show, then the list scrolls.
 - One selection with the accent ring; ↑↓ move it, ←→ stay with the search field. A disabled row is
   dimmed. A disabled workspace can still be selected, so ⌘E reaches it, with the accent ring and
   the selected fill at full strength and only its content dimmed; a disabled group or command is

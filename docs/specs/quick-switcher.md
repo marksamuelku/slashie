@@ -25,8 +25,9 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
 ### The panel
 
 - A floating panel 680 pt wide, centred horizontally on the screen with the mouse pointer, its
-  top a fifth of the way down the visible frame. The HUD material, 26 pt radius, the system
-  shadow.
+  top a fifth of the way down the visible frame. The sheet material, 26 pt radius, the system
+  shadow. Its text is 4.5:1 or more over black, mid grey and white, in light and dark; a dimmed row
+  is exempt.
 - It takes keyboard focus without bringing the hub window or any other Slashie window forward,
   and shows over full-screen apps on the current Space.
 - The search row on top: the `magnifyingglass` symbol, the field (20 pt text) with the
@@ -42,7 +43,8 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
 - A row is 44 pt tall: an icon on the left (a workspace's first enabled app icon, else its own
   symbol, in its icon colour when it has one; a group's `square.stack`; a
   command's own symbol), the name (a group reads "<workspace> › <group>"), and on the right the
-  hotkey or shortcut in secondary text. The list shows up to 8 rows, then scrolls.
+  hotkey or shortcut in quieter text (the label colour at 75%, as are the placeholder, the hint and
+  the "No results" line). The list shows up to 8 rows, then scrolls.
 - One selection, with the accent ring. ↑↓ move it, stopping at the ends. ←→ always belong to the
   search field's caret.
 - A disabled row is dimmed. A disabled workspace can still be selected, so ⌘E reaches it; ↵ on it

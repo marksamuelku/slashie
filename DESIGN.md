@@ -170,8 +170,9 @@ status text, which branches on light and dark (below).
   cards and launch-group cards. In dark they are translucent white over the window; in light
   they are translucent black, a faint grey on the white window, as in System Settings. Both
   with a hairline. Nothing else gets an app colour, except the status-text shades above.
-- Sheets, popovers and the quick switcher use system materials; the menu bar popover and the
-  quick switcher are translucent, sheets are opaque.
+- Sheets, popovers and the quick switcher use system materials; the menu bar popover is
+  translucent, sheets are opaque. The quick switcher uses the sheet material: slightly translucent
+  in dark, opaque in light.
 - Text meets WCAG AA (4.5:1 for body, 3:1 for 18 px+ or bold 14 px+). White on the accent
   fill is the system's own prominent button: don't recolour it.
 
@@ -265,9 +266,12 @@ Apps show their own icon from the system, browsers their own app icon, tabs thei
   - The keyboard highlight is the accent ring. The active row has no ring.
   - The footer buttons use the stock `.accessoryBar` style, which brings the hover fill and the
     pressed state.
-- **Quick switcher:** HUD material, `panel` radius. A search row with the key hints, then one
+- **Quick switcher:** the sheet material, `panel` radius. A search row with the key hints, then one
   list of 44 pt rows (icon, name in `body`, hotkey or shortcut) for workspaces, launch groups
-  and commands. One accent-ring selection, on the `control` radius.
+  and commands. One accent-ring selection, on the `control` radius. Its placeholder, key hints,
+  hotkeys and "No results" line are the label colour at 75%, not the secondary label, which is under
+  4.5:1 in light even on white. Over black, mid grey and white, in both appearances, the panel's text
+  is 4.5:1 or more; a dimmed row is exempt.
 - **Toast:** bottom-right, on the system HUD material, for "Opening …" feedback. It disappears
   after about 3 s. At most 512 pt wide, on one line: a long workspace name is truncated in the
   middle, and the counts after it stay whole.

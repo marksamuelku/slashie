@@ -101,6 +101,8 @@ private struct QuickSwitcherView: View {
   @Environment(\.openSettings) private var openSettings
 
   private static let rowHeight: CGFloat = 44
+  /// The system's secondary label is under 4.5:1 in light appearance, even on white.
+  private static let quietText = Color.primary.opacity(0.75)
 
   private var rows: [QuickSwitcher.Row] {
     QuickSwitcher.results(
@@ -114,7 +116,7 @@ private struct QuickSwitcherView: View {
       VStack(alignment: .leading, spacing: 16) {
         searchRow(rows, proxy)
         if rows.isEmpty {
-          Text(verbatim: "No results for “\(query)”").foregroundStyle(.secondary)
+          Text(verbatim: "No results for “\(query)”").foregroundStyle(Self.quietText)
         } else {
           let editing = QuickSwitcher.workspaceToEdit(selection, in: rows)
           ScrollView {
@@ -128,7 +130,7 @@ private struct QuickSwitcherView: View {
       }
       .padding(20)
       .frame(width: QuickSwitcherPanel.width, alignment: .leading)
-      .background(PanelMaterial(material: .hudWindow, radius: 26))
+      .background(PanelMaterial(material: .sheet, radius: 26))
       .clipShape(.rect(cornerRadius: 26))
       .fixedSize(horizontal: false, vertical: true)
       .onGeometryChange(for: CGFloat.self, of: \.size.height, action: fit)
@@ -157,24 +159,27 @@ private struct QuickSwitcherView: View {
       Image(systemName: "magnifyingglass")
         .font(.system(size: 18))
         .foregroundStyle(.secondary)
-      TextField("Search workspaces, groups and commands", text: $query)
-        .textFieldStyle(.plain)
-        .font(.system(size: 20))
-        .focused($isSearchFocused)
-        // ←→ aren't handled: they stay with the field's caret.
-        .onKeyPress(keys: [.upArrow, .downArrow]) { press in
-          select(
-            QuickSwitcher.move(selection, press.key == .upArrow ? .up : .down, in: rows), proxy)
-          return .handled
-        }
-        .onKeyPress(.escape) {
-          close()
-          return .handled
-        }
-        .onSubmit { run(rows.first { $0.id == selection }) }
+      TextField(
+        "Search workspaces, groups and commands", text: $query,
+        prompt: Text("Search workspaces, groups and commands").foregroundStyle(Self.quietText)
+      )
+      .textFieldStyle(.plain)
+      .font(.system(size: 20))
+      .focused($isSearchFocused)
+      // ←→ aren't handled: they stay with the field's caret.
+      .onKeyPress(keys: [.upArrow, .downArrow]) { press in
+        select(
+          QuickSwitcher.move(selection, press.key == .upArrow ? .up : .down, in: rows), proxy)
+        return .handled
+      }
+      .onKeyPress(.escape) {
+        close()
+        return .handled
+      }
+      .onSubmit { run(rows.first { $0.id == selection }) }
       Text(verbatim: "↩ Open · ⌘E Edit · esc Close")
         .font(.callout)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Self.quietText)
         .fixedSize()
     }
   }
@@ -221,7 +226,7 @@ private struct QuickSwitcherView: View {
       runButton(row) {
         Text(shortcut ?? "")
           .font(.callout)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Self.quietText)
           .padding(.leading, 10)
           .padding(.trailing, 12)
       }
