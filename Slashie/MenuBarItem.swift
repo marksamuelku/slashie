@@ -31,12 +31,15 @@ import SwiftUI
     item.button?.action = #selector(clicked)
     item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
 
+    panel.identifier = NSUserInterfaceItemIdentifier("menu-bar-popover")
     panel.isOpaque = false
     panel.backgroundColor = .clear
     panel.hasShadow = true
     panel.level = .popUpMenu
     panel.animationBehavior = .none
     panel.hidesOnDeactivate = false
+    // Showing a window that can hide brings a hidden Slashie's other windows back with it.
+    panel.canHide = false
     panel.allowsToolTipsWhenApplicationIsInactive = true
     // On the Space the person is on, over a full-screen app too.
     panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
