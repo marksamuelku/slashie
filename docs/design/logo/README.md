@@ -68,8 +68,7 @@ template image, so macOS tints it for light and dark menu bars and for the highl
 16 pt, both @1x and @2x land on whole pixels.
 
 `actool` compiles it as a vector asset in template mode, at 16 and 32 px. `project.yml` turns on
-generated asset symbols, so code uses it as `Image(.menuBarIcon)`: the menu bar item and the
-popover header.
+generated asset symbols, so code uses it as `Image(.menuBarIcon)`, in the menu bar item.
 
 ## App icon
 
