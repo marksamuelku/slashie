@@ -4,6 +4,7 @@ struct HubView: View {
   @Bindable var hub: Hub
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @State private var hasRoomForLabels = true
 
   var body: some View {
     content
@@ -38,6 +39,7 @@ struct HubView: View {
         NewWorkspaceSheet(hub: hub)
       }
       .sheet(item: $hub.capture) { CaptureSheet(hub: hub, saveTo: $0.saveTo) }
+      .modifier(EditorSheets(hub: hub))
       .confirmationDialog(
         // Verbatim: a workspace name never goes through a localized string, which reads Markdown.
         Text(verbatim: "Delete “\(hub.pendingDeletion?.name ?? "")”?"),
@@ -61,6 +63,11 @@ struct HubView: View {
         Text("Its apps will open wherever they open on their own.")
       }
       .frame(minWidth: 760, minHeight: 560)
+      .onGeometryChange(for: Bool.self) {
+        $0.size.width >= ToolbarLabelStyle.minimumWidth
+      } action: {
+        hasRoomForLabels = $0
+      }
       // On the window, not the name field: Tab can take focus out with the name still refused, and
       // every other workspace action then refuses. Outside the field the draft is saved or refused,
       // so reverting it is a no-op unless it was refused.
@@ -131,12 +138,18 @@ struct HubView: View {
           ToolbarItem(placement: .principal) { searchField }
         }
         ToolbarItemGroup(placement: .primaryAction) {
-          Button("Capture Current Session", systemImage: "camera.viewfinder") {
-            hub.requestCapture(saveTo: hub.selection)
+          Group {
+            Button("Capture Current Session", systemImage: "camera.viewfinder") {
+              hub.requestCapture(saveTo: hub.selection)
+            }
+            .help("Capture Current Session (⌥⌘N)")
+            Button("New Workspace", systemImage: "plus") { hub.requestNewWorkspace() }
+              .help("New Workspace (⌘N)")
           }
-          .help("Capture Current Session (⌥⌘N)")
-          Button("New Workspace", systemImage: "plus") { hub.requestNewWorkspace() }
-            .help("New Workspace (⌘N)")
+          .labelStyle(ToolbarLabelStyle(showsTitle: hasRoomForLabels))
+          // New buttons, not restyled ones: a toolbar item that dropped its name keeps its narrow
+          // width when the name comes back.
+          .id(hasRoomForLabels)
         }
       }
       .transition(.push(from: .leading))
@@ -160,6 +173,23 @@ struct HubView: View {
       .contentShape(.rect(cornerRadius: 8))
     }
     .buttonStyle(.plain)
+  }
+}
+
+/// The grid's toolbar buttons: symbol and name where the window has room, else the symbol alone.
+private struct ToolbarLabelStyle: LabelStyle {
+  /// The window's width from which both names fit beside the centred search field. Narrower, the
+  /// toolbar would push the buttons into its overflow menu instead of dropping their names.
+  nonisolated static let minimumWidth: CGFloat = 1080
+
+  let showsTitle: Bool
+
+  func makeBody(configuration: Configuration) -> some View {
+    if showsTitle {
+      Label(configuration).labelStyle(.titleAndIcon)
+    } else {
+      Label(configuration).labelStyle(.iconOnly)
+    }
   }
 }
 

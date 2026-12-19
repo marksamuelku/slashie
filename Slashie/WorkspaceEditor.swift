@@ -68,44 +68,11 @@ struct WorkspaceEditor: View {
     ) { _ in
       displays = Display.connected()
     }
-    .sheet(item: $hub.editingApp) { item in
-      if case .app(let app) = item.kind {
-        AppItemSheet(app: app) { updated in
-          // Only what the sheet edits: a frame saved while it was open stays.
-          workspace.updateItem(item.id) {
-            guard case .app(var current) = $0.kind else { return }
-            current.opens = updated.opens
-            current.note = updated.note
-            $0.kind = .app(current)
-          }
-        }
-      }
-    }
-    .sheet(
-      isPresented: Binding(
-        get: { hub.addingTabTo != nil }, set: { if !$0 { hub.addingTabTo = nil } })
-    ) {
-      if let group = hub.addingTabTo {
-        TabSheet { workspace.add([Item(kind: .tab($0))], to: group) }
-      }
-    }
-    .confirmationDialog(
-      // Verbatim: a group name never goes through a localized string, which reads Markdown.
-      Text(verbatim: "Delete “\(hub.pendingGroupDeletion?.name ?? "")”?"),
-      isPresented: Binding(
-        get: { hub.pendingGroupDeletion != nil },
-        set: { if !$0 { hub.pendingGroupDeletion = nil } }),
-      presenting: hub.pendingGroupDeletion
-    ) { group in
-      Button("Delete Group", role: .destructive) { hub.deleteGroup(group.id) }
-    } message: { group in
-      Text(verbatim: "Its items move to “\(workspace.heir(of: group.id)?.name ?? "")”.")
-    }
   }
 
   private var header: some View {
     HStack(spacing: 16) {
-      IconPicker(icon: $workspace.icon, size: 56)
+      IconPicker(icon: $workspace.icon, color: $workspace.iconColor, size: 56)
       VStack(alignment: .leading, spacing: 2) {
         TextField("Workspace Name", text: $hub.nameDraft)
           .textFieldStyle(.plain)

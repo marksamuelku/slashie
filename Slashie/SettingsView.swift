@@ -344,7 +344,7 @@ private struct ShortcutsSettings: View {
               Text(verbatim: "Launch \(workspace.name)").lineLimit(1)
             } icon: {
               Image(systemName: workspace.icon)
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(workspace.iconColor?.color ?? .accentColor)
                 // Symbols differ in width; a fixed column lines the names up.
                 .frame(width: 20)
             }

@@ -5,6 +5,7 @@ struct NewWorkspaceSheet: View {
 
   @State private var name = ""
   @State private var icon = Workspace.icons[0].symbol
+  @State private var iconColor: IconColor?
   @State private var apps: [AppItem] = []
   /// The name last refused, on one line, and why. Its error shows while the field still holds it.
   @State private var refusal: (name: String, error: Workspace.NameError)?
@@ -19,7 +20,7 @@ struct NewWorkspaceSheet: View {
       }
 
       HStack(alignment: .top, spacing: 12) {
-        IconPicker(icon: $icon, size: 52)
+        IconPicker(icon: $icon, color: $iconColor, size: 52)
         VStack(alignment: .leading, spacing: 4) {
           VStack(alignment: .leading, spacing: 4) {
             Text("Workspace Name").font(.callout).foregroundStyle(.secondary)
@@ -90,7 +91,7 @@ struct NewWorkspaceSheet: View {
     case .success(let name):
       hub.create(
         Workspace(
-          name: name, icon: icon,
+          name: name, icon: icon, iconColor: iconColor,
           groups: [LaunchGroup(items: apps.map { Item(kind: .app($0)) })]))
       dismiss()
     case .failure(let error):

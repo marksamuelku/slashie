@@ -269,6 +269,7 @@ private struct QuickSwitcherView: View {
         AppIcon(url: app.url, size: 24)
       } else {
         Image(systemName: workspace.icon)
+          .foregroundStyle(workspace.iconColor?.color ?? .secondary)
       }
     case .group: Image(systemName: "square.stack")
     case .command(let command, _): Image(systemName: command.symbol)

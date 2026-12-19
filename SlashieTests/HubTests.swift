@@ -398,6 +398,37 @@ import Testing
     #expect(hub.pendingGroupDeletion?.id == groups[1].id)
   }
 
+  @Test func `a sheet or dialog acts on the workspace it was opened for, not the selected one`()
+    throws
+  {
+    let acme = try #require(hub.store.workspaces.first)
+    let app = Item(
+      kind: .app(AppItem(url: URL(filePath: "/Applications/Mail.app"), name: "Mail")))
+    let tab = Item(
+      kind: .tab(TabItem(title: "Docs", url: try #require(URL(string: "https://example.com")))))
+    hub.add([app], to: acme.groups[0].id)
+    hub.edit(acme.id)
+    hub.addGroup()
+    let added = try #require(hub.store.workspaces[0].groups.last)
+    hub.select(hub.store.workspaces[1].id)
+    let others = Array(hub.store.workspaces.dropFirst())
+
+    hub.add([tab], to: added.id)
+    hub.saveApp(
+      AppItem(url: URL(filePath: "/Applications/Mail.app"), name: "Mail", note: "Inbox"),
+      to: app.id)
+
+    #expect(hub.store.workspaces[0].groups[1].items == [tab])
+    #expect(hub.store.workspaces[0].apps.map(\.app.note) == ["Inbox"])
+    #expect(hub.heir(of: added.id)?.id == acme.groups[0].id)
+
+    hub.deleteGroup(added.id)
+
+    #expect(hub.store.workspaces[0].groups.map(\.id) == [acme.groups[0].id])
+    #expect(hub.store.workspaces[0].items.map(\.id) == [app.id, tab.id])
+    #expect(Array(hub.store.workspaces.dropFirst()) == others)
+  }
+
   @Test func `a typed group name is saved only once committed, tidied`() throws {
     let initech = try #require(hub.selectedWorkspace)
     hub.addGroup()
