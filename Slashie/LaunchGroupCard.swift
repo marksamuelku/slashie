@@ -49,7 +49,9 @@ struct LaunchGroupCard: View {
         .lineLimit(1)
         .padding(.trailing, 4)
         .hidden()
-        .overlay {
+        // SwiftUI sometimes gives the field the height of the workspace name's larger font. The text
+        // draws at the field's top, so from there it stays on the row's baseline at either height.
+        .overlay(alignment: .top) {
           TextField(
             "Group Name",
             text: Binding(get: { shownName }, set: { hub.groupNameDraft = (group.id, $0) })
