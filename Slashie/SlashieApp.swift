@@ -162,6 +162,7 @@ struct SlashieApp: App {
     .onChange(of: MenuBarLabel.title(hub: hub), initial: true) { _, title in
       appDelegate.menuBarItem?.title = title
     }
+    .onChange(of: hub.settings.showsInDock) { appDelegate.dockIcon?.apply() }
     // The phrase "Open <workspace> in Slashie" is registered per name.
     .onChange(of: hub.store.workspaces.map(\.name), initial: true) {
       SlashieShortcuts.updateAppShortcutParameters()
@@ -190,6 +191,8 @@ struct SlashieApp: App {
   }
 
   private func finishLaunch() {
+    // No earlier: macOS has activated a Slashie the person opened only by now.
+    appDelegate.dockIcon = DockIcon(settings: hub.settings)
     let item = MenuBarItem(hub: hub, updater: appDelegate.updaterController.updater)
     item.title = MenuBarLabel.title(hub: hub)
     appDelegate.menuBarItem = item
@@ -197,7 +200,7 @@ struct SlashieApp: App {
     appDelegate.openLink = { url in
       hub.openLink(url) {
         openWindow(id: "hub")
-        NSApp.activate()
+        NSApp.bringForward()
       }
     }
     // SwiftUI opens no launch window for a link that launches Slashie. After the link, so
@@ -210,6 +213,7 @@ struct SlashieApp: App {
   let updaterController = SPUStandardUpdaterController(
     startingUpdater: false, updaterDelegate: nil, userDriverDelegate: nil)
   var menuBarItem: MenuBarItem?
+  var dockIcon: DockIcon?
   /// Runs once both it is set and launch has finished: SwiftUI documents no order for the two.
   var finishLaunch: (() -> Void)? {
     didSet { if hasFinishedLaunching { finishLaunch?() } }
@@ -234,6 +238,12 @@ struct SlashieApp: App {
     for url in urls { openLink(url) }
   }
 
+  // Slashie opened again, from Finder or Spotlight. Out of the Dock, macOS leaves it behind.
+  func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+    sender.bringForward()
+    return true
+  }
+
   // SwiftUI quits an app whose main scene is a single window when that window closes.
   func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
@@ -256,7 +266,7 @@ struct CheckForUpdatesButton: View {
   var body: some View {
     Button("Check for Updates…") {
       // From the menu bar item, Slashie can be behind another app, and so would Sparkle's windows.
-      NSApp.activate()
+      NSApp.bringForward()
       updater.checkForUpdates()
     }
     .disabled(!canCheckForUpdates)

@@ -12,7 +12,7 @@ docs/decisions/, not here.
 One native macOS app (SwiftUI, with AppKit where SwiftUI falls short), built from `project.yml`
 by XcodeGen. Today it is the hub window, where workspaces are created, edited, saved and opened,
 a Settings window that lists browser profiles and the workspaces using each, turns launch at
-login on and off through `SMAppService` (read from the system, not stored), turns the active workspace's name in the menu bar on and off, sets the "When opening a workspace" default, turns Sparkle's automatic update checks on and off (its own setting, not a copy), and sets the hotkeys, a Welcome to Slashie window shown in place of the hub on a first launch, a menu bar item and its popover, a global hotkey per workspace, and the quick switcher. The parts listed as planned don't exist yet; a PR
+login on and off through `SMAppService` (read from the system, not stored), turns the active workspace's name in the menu bar and Slashie's Dock icon on and off, sets the "When opening a workspace" default, turns Sparkle's automatic update checks on and off (its own setting, not a copy), and sets the hotkeys, a Welcome to Slashie window shown in place of the hub on a first launch, a menu bar item and its popover, a global hotkey per workspace, and the quick switcher. The parts listed as planned don't exist yet; a PR
 that adds one moves it from planned to real.
 
 ## Parts
@@ -31,6 +31,7 @@ that adds one moves it from planned to real.
 | Quick switcher | `Slashie/QuickSwitcher.swift`, `Slashie/QuickSwitcherPanel.swift` | the results for a query and how the selection moves (pure functions), and the floating panel its hotkey or ⌘K in the hub shows: non-activating, so it takes the keys while the app the person was in stays frontmost |
 | Launcher entry points | `Slashie/WorkspaceLink.swift`, `Slashie/OpenWorkspaceIntent.swift` | the `slashie://open/<workspace>` link (`docs/decisions/0017-links-only-open.md`): its name and which workspace it matches (pure functions); the Open Workspace App Intent, its workspace entity and query over the saved workspaces, and its App Shortcut phrase |
 | Menu bar item | `Slashie/MenuBarItem.swift`, `Slashie/MenuBarPopover.swift` | the menu bar item (`docs/decisions/0018-menu-bar-item-with-nsstatusitem.md`), with the active workspace's name when Settings turns it on, its right-click menu, and the non-activating panel a left click shows, with the popover: the workspaces as tiles, filtered, each opening its workspace on a click and with a right-click menu to open or edit it, and "Capture Current Session…" |
+| Dock icon | `Slashie/DockIcon.swift` | putting Slashie in or out of the Dock as Settings says, at launch and at once, and keeping its windows in front as macOS makes the change (`docs/decisions/0019-dock-icon-set-while-running.md`) |
 | Window layout | `Slashie/WindowLayout.swift`, `Slashie/WindowLayoutCard.swift` | the connected displays, the list of on-screen windows, where a saved window frame goes (a pure placement function), reading and setting apps' front windows through Accessibility, and the editor's Window Layout card |
 | Session capture | `Slashie/Capture.swift`, `Slashie/CaptureTabs.swift`, `Slashie/CaptureSheet.swift` | reading the running apps and their front windows, and each running Chromium browser's tabs by profile: its windows over Apple Events (ScriptingBridge, by process ID) joined to its Accessibility windows, whose titles name the profile (`docs/decisions/0010-chromium-tabs-per-profile-window.md`); which apps and tabs are listed and checked, the join, and how a capture merges into a workspace (pure functions); `SessionCapture`, the scan, checks and picked profile behind a capture, and the new workspace built from them; and the Capture Current Session sheet, which shows a `SessionCapture` and saves it |
 | Switch behavior | `Slashie/SwitchBehavior.swift`, `Slashie/SwitchBehaviorCard.swift` | keep, hide or quit others; which running apps opening a workspace hides or quits, and which browser profile windows it minimizes or closes (pure functions); the editor's "When Opening This Workspace" card and the Accessibility note it shares with Settings |
@@ -72,7 +73,7 @@ A test run (the app hosting the tests) uses a temporary file instead, never this
 
 App-wide settings live in `settings.json` beside it, one JSON object, also written only by the
 app (`docs/decisions/0008-app-settings-in-their-own-file.md`). Today it holds
-`showsActiveWorkspaceInMenuBar` (default `false`), `switchBehavior` (default `"keep"`),
+`showsActiveWorkspaceInMenuBar` (default `false`), `showsInDock` (default `true`), `switchBehavior` (default `"keep"`),
 `onboardingCompleted` (default `false`; set once onboarding is finished, skipped or closed, or a launch finds the workspaces file unreadable or holding a workspace),
 `lastSeenVersion` (absent until set; the version whose What's New window last opened, or that a launch recorded without opening it: while onboarding isn't completed, or in a build with no notes) and
 `quickSwitcherHotkey` (a hotkey's JSON shape, `null` once cleared; absent means ⌃⌥Space, unless a

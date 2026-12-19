@@ -123,6 +123,10 @@ private struct GeneralSettings: View {
           Text("Show Active Workspace in Menu Bar")
           Text("Its name sits beside the Slashie icon.")
         }
+        Toggle(isOn: $settings.showsInDock) {
+          Text("Show Slashie in the Dock")
+          Text("When off, Slashie stays in the menu bar.")
+        }
       }
       Section("Switching") {
         Picker(selection: $settings.switchBehavior) {

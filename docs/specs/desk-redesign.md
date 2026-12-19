@@ -296,6 +296,8 @@ today's; only the look changes.
       launch at login: <error>").
     - "Show Active Workspace in Menu Bar", with the line "Its name sits beside the Slashie
       icon." and a switch.
+    - "Show Slashie in the Dock", with the line "When off, Slashie stays in the menu bar." and a
+      switch, on by default. It takes effect at once, and Settings stays open and in front.
   - Section "Switching": "When opening a workspace", with the line "Each workspace can choose
     its own." and the picker ("Keep Others Open", "Hide Others", "Quit Others").
   - Section "Updates":

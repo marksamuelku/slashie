@@ -50,8 +50,8 @@ inspector's "Focus Mode on Launch"). Builds on the stored shape in `launch-group
   closing browser windows need Accessibility." with a warning symbol and an "Open System
   Settings" button that opens the permission helper for Accessibility. The note goes when the
   grant arrives (checked whenever Slashie becomes active).
-- The row sits in the General tab, under "Launch Slashie at Login" and "Show Active Workspace in
-  Menu Bar", in its own section titled "Switching". General is the first of Settings' three tabs,
+- The row sits in the General tab, under the "Startup" section, in its own section titled
+  "Switching". General is the first of Settings' three tabs,
   before Browsers and Shortcuts.
 
 ### The editor
