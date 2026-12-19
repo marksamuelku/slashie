@@ -22,15 +22,6 @@ Their flows, rules and copy still hold: `onboarding.md`, `capture-session.md`, `
 `layout-restore.md`, `switch-behavior.md`, `quick-switcher.md`. The HTML mockups in `docs/design/mockups/` no longer
 apply for look; their flows still do.
 
-## Not built yet
-
-The maintainer approved a second round of changes on 2026-12-20 (#424). This spec describes the end
-state; the app doesn't do the following yet. A ticket that builds one removes its line here.
-
-- **#427, the popover:** the list of rows, their actions and the keyboard highlight. Today the
-  popover shows tiles in two columns, opening it brings a hidden hub back (#422), and its capture
-  symbol doesn't line up with the search field (#420).
-
 ## Records
 
 - Record 0014 records the move to system colours and the Desk layout.
@@ -440,11 +431,13 @@ today's; only the look changes.
   - A row's context menu: "Open Workspace" (disabled with nothing on) and "Edit Workspace", which
     brings the hub forward in that workspace's editor. With a sheet open, it only brings the hub
     forward. Duplicate and Delete stay in the window.
-  - **Keyboard:** the field has the focus when the popover opens, and keeps it.
+  - **Keyboard:** the field has the focus when the popover opens, and keeps it while ↓, ↑, ↩, → and
+    ← work the list. With Keyboard Navigation on in macOS, Tab still reaches Capture Current Session,
+    Open Slashie Window and Settings.
     - ↓ and ↑ move a highlight, with the accent ring, through the rows and the expanded row's
       actions, and scroll it into view. Each change to the text highlights the first match that can
-      open, and ↓ and ↑ move it from there. While the field is empty, at first or once its text is
-      deleted, nothing is highlighted until ↓ or ↑ is pressed.
+      open, or the first match when none can, and ↓ and ↑ move it from there. While the field is
+      empty, at first or once its text is deleted, nothing is highlighted until ↓ or ↑ is pressed.
     - ↩ runs what is highlighted. On a row or action that can't open, it beeps.
     - → shows the highlighted row's actions when the caret is at the end of the field. ← hides them,
       from the expanded row or from one of its actions, and leaves the row highlighted. Otherwise both

@@ -29,6 +29,7 @@ struct Workspace: Codable, Identifiable, Hashable {
   var items: [Item] { groups.flatMap(\.items) }
   var apps: [(item: Item, app: AppItem)] { groups.flatMap(\.apps) }
   var tabs: [(item: Item, tab: TabItem)] { groups.flatMap(\.tabs) }
+  var canOpen: Bool { items.contains(where: \.isEnabled) }
 
   /// Changes the item with `id`, in whichever group holds it.
   mutating func updateItem(_ id: Item.ID, _ change: (inout Item) -> Void) {
@@ -195,6 +196,7 @@ struct LaunchGroup: Codable, Identifiable, Hashable {
   var display: TargetDisplay?
   var items: [Item] = []
 
+  var canOpen: Bool { items.contains(where: \.isEnabled) }
   var apps: [(item: Item, app: AppItem)] {
     items.compactMap { if case .app(let app) = $0.kind { ($0, app) } else { nil } }
   }

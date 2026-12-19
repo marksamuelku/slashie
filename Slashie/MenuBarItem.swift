@@ -31,12 +31,15 @@ import SwiftUI
     item.button?.action = #selector(clicked)
     item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
 
+    panel.identifier = NSUserInterfaceItemIdentifier("menu-bar-popover")
     panel.isOpaque = false
     panel.backgroundColor = .clear
     panel.hasShadow = true
     panel.level = .popUpMenu
     panel.animationBehavior = .none
     panel.hidesOnDeactivate = false
+    // Showing a window that can hide brings a hidden Slashie's other windows back with it.
+    panel.canHide = false
     panel.allowsToolTipsWhenApplicationIsInactive = true
     // On the Space the person is on, over a full-screen app too.
     panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
@@ -89,7 +92,12 @@ import SwiftUI
       x: min(itemFrame.minX, screen.visibleFrame.maxX - size.width - 8), y: itemFrame.minY - 2)
     panel.contentViewController = content
     fit(size)
-    panel.makeKeyAndOrderFront(nil)
+    // Set by `make screenshots`, which runs while the person types in another app.
+    if UserDefaults.standard.bool(forKey: "popoverLeavesKeys") {
+      panel.orderFrontRegardless()
+    } else {
+      panel.makeKeyAndOrderFront(nil)
+    }
     // On the next turn: the button clears its highlight once its action returns.
     DispatchQueue.main.async { button.highlight(self.panel.isVisible) }
   }

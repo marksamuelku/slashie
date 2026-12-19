@@ -132,10 +132,8 @@ tiles on a grid you launch from; editing one fills the window, like opening an a
 
 References: the mockups in `docs/design/mockups/workspace-redesign/` (grid, editor, menu bar
 popover) and `docs/design/mockups/desk/` (everything else), and
-`docs/specs/desk-redesign.md` for behaviour and copy. Entries marked with a ticket number (#427)
-are agreed and not built yet; that spec's "Not built yet" says what the app does today.
-The ticket that builds one removes its mark. Take window chrome, toolbar, sheet,
-settings and form conventions from macOS's own apps (Photos, Music, Finder, System Settings).
+`docs/specs/desk-redesign.md` for behaviour and copy. Take window chrome, toolbar, sheet, settings
+and form conventions from macOS's own apps (Photos, Music, Finder, System Settings).
 The older HTML mockups in `docs/design/mockups/` apply for flows only.
 
 ## Colors
@@ -226,7 +224,8 @@ Apps show their own icon from the system, browsers their own app icon, tabs thei
 - **Buttons:** stock styles. Prominent (`.borderedProminent`) for the one main action per view
   ("Open Workspace", "Create Workspace", the selected tile's "Open"). Bordered for secondary
   actions. Borderless for "Add App…", "Add Tab…" and "New Launch Group". Toolbar icon buttons
-  have a tooltip and an accessibility label.
+  have a tooltip and an accessibility label. The grid's two toolbar buttons show their names from a
+  window width of 1080 pt, and only their symbols below it.
 - **Workspace tile:** `card`, `tile` radius, about 216 pt tall. From the top: the icon tile
   (44 pt, `card` fill), with the name (`tile-title`) and Active beside it and the hotkey at the
   trailing end; then the summary; then group chips; then, under a hairline, app icons with Edit
@@ -255,7 +254,7 @@ Apps show their own icon from the system, browsers their own app icon, tabs thei
 - **Settings:** the `Settings` scene with toolbar tabs; each tab a grouped `Form`. A row has a
   name, at most one line, and its control at the trailing end.
 - **Menu bar popover:** Liquid Glass on macOS 26 and later, as a `MenuBarExtra` window has, and
-  the system popover material before. A search field, a list of workspaces (#427), and a footer with
+  the system popover material before. A search field, a list of workspaces, and a footer with
   a text button and icon buttons.
   - A row is at least 48 pt tall, on the `control` radius, with no resting fill: the icon tile
     (32 pt, `card` fill), the name (`headline`) over Active or the counts (`subheadline`), the
@@ -263,8 +262,10 @@ Apps show their own icon from the system, browsers their own app icon, tabs thei
   - A row that can open takes `tertiarySystemFill` on hover, the active one included. While the mouse
     button is down, the fill is `systemFill`. The change has no animation.
   - A row with nothing on is dimmed and has no hover or pressed state; its chevron stays at full
-    strength.
-  - The keyboard highlight is the accent ring. The active row has no ring.
+    strength. Dimmed text is in the secondary style as well as at half opacity: on glass, opacity
+    alone barely dims primary text.
+  - The keyboard highlight is the accent ring, at full strength on a dimmed row too. The active row
+    has no ring.
   - The footer buttons use the stock `.accessoryBar` style, which brings the hover fill and the
     pressed state.
 - **Quick switcher:** the sheet material, `panel` radius. A search row with the key hints, then one

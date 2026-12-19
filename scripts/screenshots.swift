@@ -12,12 +12,13 @@ import UniformTypeIdentifiers
 struct Shot: Decodable {
   let name: String
   let window: Window
-  /// The workspace selected in the grid, or open in the editor.
+  /// The workspace selected in the grid, open in the editor, or with its actions shown in the
+  /// popover.
   var workspace: String?
   /// The Settings tab, by its title.
   var tab: String?
 
-  enum Window: String, Decodable { case grid, editor, settings, welcome }
+  enum Window: String, Decodable { case grid, editor, settings, welcome, popover }
 
   func fileName(isDark: Bool) -> String { "\(name)\(isDark ? "-dark" : "").png" }
 }
@@ -76,9 +77,11 @@ func launch(home: URL, isDark: Bool) throws -> NSRunningApplication {
   configuration.environment = ["CFFIXED_USER_HOME": home.path]
   // Set for this process only, so every release's shots look the same on any Mac: a blue accent,
   // overlay scroll bars, the Welcome animation still, and app icons that match the appearance
-  // whatever icon style the person chose.
+  // whatever icon style the person chose. The popover would otherwise take what the person types,
+  // and its glass the colours of the windows behind it.
   configuration.arguments = [
     "-AppleAccentColor", "4", "-AppleShowScrollBars", "WhenScrolling", "-reduceMotion", "YES",
+    "-popoverLeavesKeys", "YES", "-reduceTransparency", "YES",
     "-AppleIconAppearanceTheme", isDark ? "RegularDark" : "RegularLight",
   ]
   if !isDark { configuration.arguments += ["-NSRequiresAquaSystemAppearance", "YES"] }
@@ -204,6 +207,31 @@ func prepare(_ shot: Shot, in slashie: AXUIElement) throws -> AXUIElement {
   case .welcome:
     try pressMenuItem("Welcome to Slashie", of: slashie)
     return try window("onboarding", of: slashie)
+  case .popover:
+    let item = try wait(
+      for: "the menu bar item. It isn’t there with an app full screen or the menu bar full"
+    ) {
+      slashie.value("AXExtrasMenuBar").flatMap {
+        ($0 as! AXUIElement).first { $0.string(kAXRoleAttribute) == kAXMenuBarItemRole }
+      }
+    }
+    // Open from an earlier shot: the first press closes it, and it opens again with no row expanded.
+    if slashie.windows.contains(where: {
+      $0.string(kAXIdentifierAttribute) == "menu-bar-popover"
+    }) {
+      item.press()
+    }
+    item.press()
+    let popover = try window("menu-bar-popover", of: slashie)
+    if let workspace = shot.workspace {
+      try wait(for: "the row \(workspace), named in \(shotList)") {
+        popover.first(kAXButtonRole, named: "Show Actions for \(workspace)")
+      }.press()
+      _ = try wait(for: "\(workspace)’s actions") {
+        popover.first(kAXButtonRole, named: "Hide Actions for \(workspace)")
+      }
+    }
+    return popover
   }
 }
 

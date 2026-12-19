@@ -306,7 +306,7 @@ private struct QuickSwitcherView: View {
     close()
     openWindow(id: "hub")
     NSApp.bringForward()
-    // The Workspace menu's Edit is off behind a sheet: the sheet acts on the selected workspace.
+    // With a sheet up, the window behind it would change to another workspace's editor.
     if !hub.isPresenting { hub.edit(workspace.id) }
   }
 

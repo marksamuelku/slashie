@@ -109,8 +109,9 @@ make screenshots VERSION=0.2.0
 
 It builds the app, launches it in light and then in dark on the sample data in
 `docs/releases/fixture/`, and writes each shot in `docs/releases/shots.json` to
-`docs/releases/v<version>/<name>.png` and `<name>-dark.png`. It runs in the background: no window
-comes forward and the pointer doesn't move. The images are written together at the end: a run that
+`docs/releases/v<version>/<name>.png` and `<name>-dark.png`. It runs in the background: the app
+you are in stays in front and the pointer doesn't move. The popover shows over your windows until that
+run's Slashie quits, so keep its shot last in the file. The images are written together at the end: a run that
 fails while taking them leaves the folder as it was.
 
 It needs:
@@ -118,6 +119,7 @@ It needs:
 - Accessibility and Screen Recording for the terminal it runs in.
 - Dark appearance on the Mac: an app can be launched light on a dark Mac, not the reverse.
 - A Retina main display, and no app full screen.
+- Room in the menu bar for Slashie's icon: with a full one, macOS hides it and the popover can't open.
 - Google Chrome installed, for the sample browser profiles. It is never launched.
 
 A shot in `shots.json` has a `name` and a `window`, and the state that window is put in first:
@@ -128,6 +130,7 @@ A shot in `shots.json` has a `name` and a `window`, and the state that window is
 | `editor` | the main window's editor | `workspace`: the one being edited |
 | `settings` | Settings | `tab`: its title |
 | `welcome` | the Welcome tour's first page | none |
+| `popover` | the menu bar popover | `workspace`: the one with its actions shown; leave it out for none |
 
 Two shots that would be saved to the same file, whatever the case of their names, stop the run
 before any is taken.
@@ -136,9 +139,10 @@ Before picking shots for the notes, know how they differ from the app in use: wi
 (grey window buttons and Open button), and the editor shows its Accessibility note, since a fresh
 build has no grant.
 
-The quick switcher and the menu bar popover can't be shots. A window captured alone loses the
-switcher's translucent material, and opening the popover takes a click on the menu bar item, so the
-pointer would have to move.
+The quick switcher can't be a shot: a window captured alone loses its translucent material. The
+popover opens through Accessibility, without the pointer. For these runs it also leaves the keyboard
+to the app the person is in, so its field shows no caret, and every shot is taken with Reduce
+Transparency, or the popover's glass would take the colours of the windows behind it.
 
 The sample data holds invented names and `example.com` addresses only. Its hotkeys read ⌃⌥⌘1 and
 so on, but their `keyCode` is one no keyboard sends, so a run never takes a key from the person.
