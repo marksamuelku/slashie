@@ -22,7 +22,13 @@ import Testing
     }
   }
 
-  private func resolved(_ color: NSColor, in name: NSAppearance.Name) -> NSColor? {
+  @Test func `status text resolves off the main thread`() async {
+    let color = StatusLabelStyle.warning.textColor
+    let text = await Task.detached { resolved(color, in: .aqua) }.value
+    #expect(text == resolved(color, in: .aqua))
+  }
+
+  nonisolated private func resolved(_ color: NSColor, in name: NSAppearance.Name) -> NSColor? {
     var result: NSColor?
     NSAppearance(named: name)!.performAsCurrentDrawingAppearance {
       result = color.usingColorSpace(.sRGB)

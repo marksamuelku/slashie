@@ -14,7 +14,8 @@ struct StatusLabelStyle: LabelStyle {
   let symbolColor: NSColor
   let lightText: NSColor
 
-  var textColor: NSColor {
+  // AppKit can resolve the colour off the main thread, where a main-actor closure traps.
+  nonisolated var textColor: NSColor {
     NSColor(name: nil) { [symbolColor, lightText] appearance in
       appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? symbolColor : lightText
     }
