@@ -51,7 +51,8 @@ A not-found page (`404.html`) answers any missing address.
 
 ## Evidence on Hand
 
-- Screenshots: `site/assets/quick-switcher-dark.png` and `site/assets/menu-bar-popover-dark.png`,
-  copied from `docs/design/mockups/desk/`, whose names and addresses are made up.
+- Screenshots, whose names and addresses are made up: `site/assets/menu-bar-popover-dark.png` is
+  copied from `docs/design/mockups/desk/`. `site/assets/quick-switcher-dark.png` is exported from
+  `docs/design/site/quick-switcher-dark.html`, not from `desk/`, which still shows the old grid.
 - Logo: `site/assets/slashie-symbol.svg`, from `docs/design/logo/`.
 - No testimonials, user counts, ratings or press exist. Don't make any up.

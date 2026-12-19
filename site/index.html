@@ -17,7 +17,7 @@
   <meta property="og:image:alt" content="Slashie opening the Day Job workspace: its mail and notes windows and a wiki tab, under the headline One Mac, several hats.">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Slashie", "description": "A free, open-source Mac app that saves each job as a workspace and opens its apps, browser profile and tabs in one click.", "operatingSystem": "macOS 15 or later", "applicationCategory": "UtilitiesApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "license": "https://github.com/marksamuelku/slashie/blob/main/LICENSE", "downloadUrl": "https://github.com/marksamuelku/slashie/releases/latest", "sameAs": "https://github.com/marksamuelku/slashie"}</script>
-  <meta name="theme-color" content="#f4f4f6">
+  <meta name="theme-color" content="#c2b0dc">
   <link rel="icon" href="assets/slashie-symbol.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preload" href="fonts/poppins-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -40,6 +40,7 @@
     <div class="stage">
     <div class="slide" data-name="Day Job" style="--bg:#c2b0dc;--wall1:#9b86c4;--wall2:#6f5a9c">
       <div class="frame">
+        <!-- impeccable-disable-next-line low-contrast -- decorative ghost word, aria-hidden (WCAG 1.4.3 exempts decoration) -->
         <div class="word" aria-hidden="true" style="--wsize:16cqw">Day Job</div>
         <div class="screen-layer">
           <div class="floor"></div>
@@ -55,6 +56,7 @@
     </div>
     <div class="slide" data-name="Freelance" style="--bg:#b4d58a;--wall1:#7fae55;--wall2:#4f7f37" hidden>
       <div class="frame">
+        <!-- impeccable-disable-next-line low-contrast -- decorative ghost word, aria-hidden (WCAG 1.4.3 exempts decoration) -->
         <div class="word" aria-hidden="true" style="--wsize:16cqw">Freelance</div>
         <div class="screen-layer">
           <div class="floor"></div>
@@ -70,6 +72,7 @@
     </div>
     <div class="slide" data-name="Side Project" style="--bg:#f3da8a;--wall1:#d9b44f;--wall2:#a98128" hidden>
       <div class="frame">
+        <!-- impeccable-disable-next-line low-contrast -- decorative ghost word, aria-hidden (WCAG 1.4.3 exempts decoration) -->
         <div class="word" aria-hidden="true" style="--wsize:16cqw">Side Project</div>
         <div class="screen-layer">
           <div class="floor"></div>
@@ -152,7 +155,7 @@
           <div><h3>A hotkey per workspace</h3><p>⌃⌥⌘1 to ⌃⌥⌘9 by default, from any app.</p></div>
         </div>
         <div class="card way way-switch">
-          <figure><img src="assets/quick-switcher-dark.png" loading="lazy" width="820" height="560" alt="The quick switcher: a search for “c” showing two workspace tiles, their launch groups and commands."></figure>
+          <figure><img src="assets/quick-switcher-dark.png" loading="lazy" width="820" height="560" alt="The quick switcher: a search for “c” listing, one per row, two workspaces with their hotkeys, two launch groups and three commands."></figure>
           <div><h3>The quick switcher</h3><p>⌃⌥Space, or ⌘K in the window, finds workspaces, launch groups and commands.</p></div>
         </div>
       </div>
@@ -186,6 +189,7 @@
 
     <div class="band">
       <div class="band-inner">
+        <!-- impeccable-disable-next-line low-contrast -- decorative ghost word, aria-hidden (WCAG 1.4.3 exempts decoration) -->
         <span class="band-word" aria-hidden="true">Slashie</span>
         <h2>Free and open source, with no account.</h2>
         <p>You don’t sign in, and Slashie sends nothing but its update check. The source is on GitHub under the MIT licence.</p>
@@ -209,5 +213,6 @@
     </div>
   </footer>
   <script src="home.js"></script>
+  <script src="nav.js"></script>
 </body>
 </html>

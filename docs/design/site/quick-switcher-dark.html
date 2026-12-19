@@ -1,0 +1,55 @@
+<!doctype html>
+<!--
+The source of site/assets/quick-switcher-dark.png: a 1x screenshot of .board, 820 x 560, from this
+file opened in Chromium on a Mac. The rows are what QuickSwitcher.results lists for "c", in its
+order; when the switcher's rows or commands change, redraw them here and export the image again.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Website, quick switcher</title>
+<style>
+body { margin: 0; }
+* { box-sizing: border-box; }
+.board { width: 820px; height: 560px; position: relative; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif; font-size: 13px; -webkit-font-smoothing: antialiased; color: rgba(255,255,255,0.9); }
+.wall { position: absolute; inset: 0; background: radial-gradient(1200px 700px at 15% 20%, #3B4A6B 0%, transparent 60%), radial-gradient(900px 600px at 85% 80%, #2E5A57 0%, transparent 60%), radial-gradient(800px 500px at 70% 10%, #4B3A5E 0%, transparent 55%), #1B1F2A; }
+.panel { position: absolute; left: 70px; width: 680px; border-radius: 26px; background: rgba(34,34,38,0.82); backdrop-filter: blur(50px); box-shadow: 0 0 0 0.5px rgba(255,255,255,0.18), 0 24px 70px rgba(0,0,0,0.55); padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.search { display: flex; align-items: center; gap: 10px; color: #A1A1A6; }
+.search .q { flex: 1; color: rgba(255,255,255,0.9); font-size: 20px; line-height: 24px; }
+.search .hint { font-size: 12px; }
+.row { height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 6px; }
+.row.sel { background: rgba(255,255,255,0.1); box-shadow: inset 0 0 0 2px #0A84FF; }
+.row .name { flex: 1; }
+.row .key { color: #A1A1A6; font-size: 12px; }
+.row .edit { font-size: 12px; height: 22px; padding: 0 8px; border-radius: 11px; background: rgba(255,255,255,0.1); display: flex; align-items: center; margin-right: 10px; }
+.sym { width: 24px; height: 24px; display: grid; place-items: center; flex: none; }
+.sym svg { width: 18px; height: 18px; fill: none; stroke: #A1A1A6; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.tile { width: 24px; height: 24px; flex: none; border-radius: 6px; display: grid; place-items: center; box-shadow: 0 0.5px 1px rgba(0,0,0,0.35), inset 0 0 0 0.5px rgba(255,255,255,0.12); }
+.tile svg { width: 15px; height: 15px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mail { background: linear-gradient(180deg, #4AA3FF, #1F6FE5); }
+.chat { background: linear-gradient(180deg, #A37BFF, #7344E0); }
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="wall"></div>
+  <div class="panel" id="panel">
+    <div class="search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A1A1A6" stroke-width="1.7" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><line x1="15" y1="15" x2="20" y2="20"/></svg>
+      <span class="q">c</span>
+      <span class="hint">↩ Open · ⌘E Edit · esc Close</span>
+    </div>
+    <div>
+      <div class="row sel"><span class="tile mail"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></span><span class="name">Client A</span><span class="edit">⌘E Edit</span><span class="key">⌃⌥⌘1</span></div>
+      <div class="row"><span class="tile chat"><svg viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg></span><span class="name">Client B</span><span class="key">⌃⌥⌘2</span></div>
+      <div class="row"><span class="sym"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M6.5 6h11M9 3h6"/></svg></span><span class="name">Client A › Morning</span></div>
+      <div class="row"><span class="sym"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M6.5 6h11M9 3h6"/></svg></span><span class="name">Client A › Build</span></div>
+      <div class="row"><span class="sym"><svg viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><rect x="8.5" y="9.5" width="7" height="5.5" rx="1"/><path d="M10.5 9.5l.6-1h1.8l.6 1"/></svg></span><span class="name">Capture Current Session</span><span class="key">⌥⌘N</span></div>
+      <div class="row"><span class="sym"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/></svg></span><span class="name">New Workspace</span><span class="key">⌘N</span></div>
+      <div class="row"><span class="sym"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg></span><span class="name">Focus Mode: Hide Other Workspaces</span></div>
+    </div>
+  </div>
+</div>
+<script>const p = document.getElementById("panel"); p.style.top = (560 - p.offsetHeight) / 2 + "px";</script>
+</body>
+</html>
