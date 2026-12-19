@@ -53,12 +53,9 @@ import SwiftUI
         else { return nil }
         return Window(number: number, layer: layer, bounds: rect)
       },
-      // CG measures from the primary screen's top-left corner, AppKit from its bottom-left.
       screens: NSScreen.screens.map {
-        let top = NSScreen.screens[0].frame.maxY
-        return CGRect(
-          x: $0.visibleFrame.minX, y: top - $0.visibleFrame.maxY, width: $0.visibleFrame.width,
-          height: $0.visibleFrame.height)
+        WindowLayout.flipped(
+          $0.visibleFrame, primaryHeight: NSScreen.screens[0].frame.height)
       },
       panel: panel?.panel.windowNumber)
   }

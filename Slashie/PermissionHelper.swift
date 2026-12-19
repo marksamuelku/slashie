@@ -242,9 +242,8 @@ final class PermissionHelper: NSObject {
           let rect = CGRect(dictionaryRepresentation: bounds),
           rect.width >= 320, rect.height >= 240
         else { return nil }
-        // CG measures from the primary screen's top-left corner, AppKit from its bottom-left.
-        return CGRect(
-          x: rect.minX, y: primary.frame.maxY - rect.maxY, width: rect.width, height: rect.height)
+        // The flip is its own inverse: here it goes from CG's coordinates to AppKit's.
+        return WindowLayout.flipped(rect, primaryHeight: primary.frame.height)
       }
       .max { $0.width * $0.height < $1.width * $1.height }
   }
