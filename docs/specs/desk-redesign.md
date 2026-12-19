@@ -27,10 +27,6 @@ apply for look; their flows still do.
 The maintainer approved a second round of changes on 2026-12-20 (#424). This spec describes the end
 state; the app doesn't do the following yet. A ticket that builds one removes its line here.
 
-- **#426, the grid:** tiles about 216 pt tall with the symbol, name and Active at the top, Edit on
-  every tile, no dashed tiles beside workspaces, labelled toolbar buttons, the icon colour everywhere
-  it shows, and the grid's scroll position kept on return from the editor. Today tiles are 292 pt
-  tall, only the selected one shows Edit, and two dashed tiles end the grid.
 - **#427, the popover:** the list of rows, their actions and the keyboard highlight. Today the
   popover shows tiles in two columns, opening it brings a hidden hub back (#422), and its capture
   symbol doesn't line up with the search field (#420).
@@ -474,7 +470,7 @@ changes:
 - Under the search row, one vertical list of 44 pt rows: the workspaces, then the launch groups
   (while typing), then the commands. A row has an icon, its name, and on the right its hotkey or
   shortcut in secondary text. A workspace with no enabled app shows its own symbol, in its icon
-  colour when it has one (#426). Up to 8 rows show, then the list scrolls.
+  colour when it has one. Up to 8 rows show, then the list scrolls.
 - One selection with the accent ring; ↑↓ move it, ←→ stay with the search field. A disabled row is
   dimmed. A disabled workspace can still be selected, so ⌘E reaches it, with the accent ring and
   the selected fill at full strength and only its content dimmed; a disabled group or command is
@@ -579,6 +575,10 @@ In `docs/design/mockups/workspace-redesign/`, beside the features listed above a
 - The short labels "Capture", "Capture Session…", "Workspaces", "Launch" and "Search workspaces"
   are the prototype's. The app keeps the copy in this spec.
 - The popover's footer has no Settings button; the app keeps it.
+- Edit on a tile has no border; in the app it is bordered.
+- "Add App" and "Add Tab" are blue; in the app they are in secondary text.
+- The editor's status is at the far right; in the app Active comes before the summary, under the
+  name.
 - The editor's toolbar has a hotkey, and no Duplicate button or title; the app keeps Duplicate and
   the title, and the hotkey stays in its card.
 - Group cards list apps in one column under "Apps" and "Browser tabs", without the target display,

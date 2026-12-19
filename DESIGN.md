@@ -132,8 +132,8 @@ tiles on a grid you launch from; editing one fills the window, like opening an a
 
 References: the mockups in `docs/design/mockups/workspace-redesign/` (grid, editor, menu bar
 popover) and `docs/design/mockups/desk/` (everything else), and
-`docs/specs/desk-redesign.md` for behaviour and copy. Entries marked with a ticket number (#426,
-#427, #428) are agreed and not built yet; that spec's "Not built yet" says what the app does today.
+`docs/specs/desk-redesign.md` for behaviour and copy. Entries marked with a ticket number (#427,
+#428) are agreed and not built yet; that spec's "Not built yet" says what the app does today.
 The ticket that builds one removes its mark. Take window chrome, toolbar, sheet,
 settings and form conventions from macOS's own apps (Photos, Music, Finder, System Settings).
 The older HTML mockups in `docs/design/mockups/` apply for flows only.
@@ -154,9 +154,10 @@ status text, which branches on light and dark (below).
   of its own, so "Multicolor" gives system blue. It is used for the selected ring, the one
   prominent button per view, switches that are on, setting icons, and the symbol of a workspace
   with no icon colour.
-- Icon colour (#426): a workspace can have one of four named system colours, `systemBlue`,
+- Icon colour: a workspace can have one of four named system colours, `systemBlue`,
   `systemPurple`, `systemOrange` or `systemGreen`; with none, or a value the app doesn't know, it is
-  the accent colour (record 0020). It colours the workspace's symbol only, never the icon tile
+  the accent colour (record 0020), except in the quick switcher, where a symbol with no icon colour
+  keeps the secondary label colour. It colours the workspace's symbol only, never the icon tile
   behind it, the selected ring, a button, a status or text.
 - Active: `systemGreen`, always with the word "Active" beside its dot. Warnings
   `systemOrange`, errors `systemRed`, each with a symbol and a line.
@@ -194,8 +195,7 @@ numbers line up. Section headers are in title case, never uppercase.
 - The hub window: default 1280 × 800 pt, minimum 760 × 560. Two views in one window: the grid,
   and the editor for one workspace, pushed over it with a back button.
 - Grid: adaptive columns at least 320 pt wide, `grid-gap` (18) apart, `xl` (24) from the window's
-  edges; tiles about 216 pt tall (210 to 220) at the normal text size, growing with larger text
-  (#426).
+  edges; tiles about 216 pt tall (210 to 220) at the normal text size, growing with larger text.
 - Editor: content inset `xl`; launch-group cards two per row at 1000 pt and up, 16 apart; under
   them, Workspace Settings, collapsed (#428), with four setting cards in a row (2 × 2 under
   1000 pt), 14 apart.
@@ -225,15 +225,15 @@ Apps show their own icon from the system, browsers their own app icon, tabs thei
   ("Open Workspace", "Create Workspace", the selected tile's "Open"). Bordered for secondary
   actions. Borderless for "Add App…", "Add Tab…" and "New Launch Group". Toolbar icon buttons
   have a tooltip and an accessibility label.
-- **Workspace tile** (#426): `card`, `tile` radius, about 216 pt tall. From the top: the icon tile
+- **Workspace tile:** `card`, `tile` radius, about 216 pt tall. From the top: the icon tile
   (44 pt, `card` fill), with the name (`tile-title`) and Active beside it and the hotkey at the
   trailing end; then the summary; then group chips; then, under a hairline, app icons with Edit
   (bordered) and the Open capsule, on every tile. Selected: `card-selected` and the accent ring.
   Active: the green dot and the word. A tile can be both, and neither mark stands for the other.
-- **Dashed tile:** in the grid's empty state only (#426), 240 pt tall, 1.5 pt dashed separator
+- **Dashed tile:** in the grid's empty state only, 240 pt tall, 1.5 pt dashed separator
   border, no fill; a symbol, a title, one line and a shortcut.
 - **Icon picker:** a popover with the symbols in a grid and, under them, the icon colours as a row of
-  swatches (#426): Default, Blue, Purple, Orange, Green. Each has its name as tooltip and
+  swatches: Default, Blue, Purple, Orange, Green. Each has its name as tooltip and
   accessibility label; the picked one is marked by more than its colour. Default is `circle.slash`,
   unfilled; the others are filled circles.
 - **Group chip:** a small bordered capsule with `play.fill` and the group's name; "+<n>" folds

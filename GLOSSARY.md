@@ -14,7 +14,7 @@ meaning changes. Alphabetical.
 | Focus mode | Hiding the apps of other workspaces; the "Hide others" switch behavior, or a one-off command. | do not disturb |
 | Hub | The main window: the grid of workspace tiles, and the editor for one workspace, which replaces the grid. | dashboard, home |
 | Hotkey | A global key combo that works from any app: a workspace's (⌃⌥⌘1) opens it, the quick switcher's (⌃⌥Space) shows the switcher. | hot key, global shortcut |
-| Icon colour | The optional named colour of a workspace's symbol; with none, the symbol takes the accent colour. Agreed, not built yet (#426). | tint, workspace colour |
+| Icon colour | The optional named colour of a workspace's symbol; with none, the symbol takes the accent colour. | tint, workspace colour |
 | Item | One app (with optional documents) or one tab in a workspace. | entry, resource |
 | Launch group | A named part of a workspace that can be opened on its own; every item is in exactly one. | folder, set, sub-workspace |
 | Layout | Each app's saved front-window frame and display. | arrangement, snapshot |
