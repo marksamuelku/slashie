@@ -21,15 +21,6 @@ let queued = null;
 let lastInput = -Infinity;
 let paused = false;
 
-function cover(t) {
-  const i = COVER.findIndex(([at]) => at >= t);
-  if (i <= 0) return 0;
-  const [t0, c0] = COVER[i - 1];
-  const [t1, c1] = COVER[i];
-  const k = (t - t0) / (t1 - t0);
-  return c0 + (c1 - c0) * k * k * (3 - 2 * k);
-}
-
 const layers = (slide) => Object.entries(DEPTH).map(([name, f]) => [slide.querySelector("." + name), f]);
 
 function replay(slide, delay) {
@@ -59,32 +50,24 @@ function go(i, dir) {
     return;
   }
   busy = true;
-  to.classList.add("replay");
+  replay(to, 520);
   to.hidden = false;
   to.style.zIndex = 1;
   const width = hero.clientWidth;
-  const out = layers(from);
-  const into = layers(to);
-  const start = performance.now();
-  setTimeout(() => to.classList.remove("replay"), 520);
-  requestAnimationFrame(function step(now) {
-    const t = (now - start) / 970;
-    const c = cover(Math.min(t, 1));
-    from.style.clipPath = dir > 0 ? `inset(0 ${c * 100}% 0 0)` : `inset(0 0 0 ${c * 100}%)`;
-    for (const [el] of out) el.style.transform = `translateX(${-dir * c * 0.14 * width}px)`;
-    const k0 = Math.min(Math.max((t - 0.5) / 0.42, 0), 1);
-    const k = 1 - (1 - k0) * (1 - k0);
-    for (const [el, f] of into) el.style.transform = `translateX(${dir * (1 - k) * f * width}px)`;
-    if (t < 1) return requestAnimationFrame(step);
+  const wipe = (el, frame) => el.animate(COVER.map(([offset, c]) => ({ offset, easing: "cubic-bezier(0.333333, 0, 0.666667, 1)", ...frame(c) })), 970);
+  // Added, not replaced: the first slide may still be gliding in from the page load.
+  for (const [el] of layers(from)) wipe(el, (c) => ({ transform: `translateX(${-dir * c * 0.14 * width}px)`, composite: "add" }));
+  for (const [el, f] of layers(to)) {
+    el.animate([{ transform: `translateX(${dir * f * width}px)` }, { transform: "none" }], { delay: 485, duration: 407.4, fill: "backwards", easing: "cubic-bezier(0.333333, 0.666667, 0.666667, 1)" });
+  }
+  wipe(from, (c) => ({ clipPath: dir > 0 ? `inset(0 ${c * 100}% 0 0)` : `inset(0 0 0 ${c * 100}%)` })).onfinish = () => {
     from.hidden = true;
-    from.style.clipPath = "";
-    for (const [el] of [...out, ...into]) el.style.transform = "";
     to.style.zIndex = "";
     busy = false;
     const next = queued;
     queued = null;
     if (next) go(...next);
-  });
+  };
 }
 
 function userGo(i, dir) {
