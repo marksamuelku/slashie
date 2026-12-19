@@ -303,12 +303,15 @@ Behaviour:
     warning when that card shows it, and the Window Layout card's when an app has a saved position
     or a group has a target display.
   - An open left tabs out because the workspace has no browser profile: "Choose a browser profile to
-    open this workspace’s tabs." It goes as soon as a profile is picked.
+    open this workspace’s tabs." It goes as soon as a profile is picked, or the tabs left out are
+    turned off.
 - **Save Window Layout while collapsed:** its result shows as a line under the header, in secondary
   text, with the Window Layout card's text ("Saved 6 apps.") and for as long as the card shows it.
-- Each line ends with "Go to Setting" (bordered), which expands the section, scrolls to that card and
-  focuses its control: the picker, the hotkey recorder, or for an Accessibility warning the card's
-  "Open System Settings" button. Its accessibility label names the card: "Go to Hotkey".
+- Each problem line ends with "Go to Setting" (bordered), which expands the section and scrolls to
+  that card. With Keyboard navigation on in System Settings, it also focuses the card's control: the
+  picker, the hotkey recorder, or for an Accessibility warning the card's "Open System Settings"
+  button. With it off, macOS lets no button or picker take the focus, so the focus doesn't move to
+  the card. Its accessibility label names the card: "Go to Hotkey".
 - Expanded, the cards show under the header, not inside it, with their own warnings, and the lines
   under the header go away. Failed items keep their marks in the launch groups, which don't
   collapse.
@@ -323,8 +326,8 @@ Behaviour:
 - **Browser Profile** (`globe`): the picker as today ("None", "<browser> · <profile>", "Safari ·
   Default"). Line: "Opens each launch group’s tabs in one new window of this profile." Warnings
   and "Show in Settings" as today. When an open left tabs out because the workspace has no browser
-  profile, the card also warns "Choose a browser profile to open this workspace’s tabs.", until a
-  profile is picked, as the collapsed line does.
+  profile, the card also warns "Choose a browser profile to open this workspace’s tabs.", for as
+  long as the collapsed line would show.
 - **Hotkey** (`keyboard`): the hotkey recorder as today, with its clear button. Line: "Works from
   any app." Recorder messages as today.
 - **When Opening This Workspace** (`eye.slash`): the picker as today ("Default (<global

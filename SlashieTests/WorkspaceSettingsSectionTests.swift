@@ -104,6 +104,12 @@ struct WorkspaceSettingsSectionTests {
     #expect(problems(workspace, failures: failures) == [])
   }
 
+  @Test func `a tab turned off since the open no longer asks for a profile`() {
+    var workspace = workspace
+    workspace.updateItem(tab.id) { $0.isEnabled = false }
+    #expect(problems(workspace, failures: [tab.id: LaunchPlan.missingProfileMessage]) == [])
+  }
+
   @Test func `a tab or an app that failed for another reason doesn't ask for a profile`() {
     let failures = [tab.id: "Brave isn’t installed.", app.id: "Notes wasn’t found."]
     #expect(problems(workspace, failures: failures) == [])

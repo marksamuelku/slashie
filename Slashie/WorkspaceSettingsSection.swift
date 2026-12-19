@@ -170,7 +170,9 @@ struct WorkspaceSettingsSection: View {
     _ workspace: Workspace, failures: [Item.ID: String]
   ) -> Bool {
     workspace.browserProfile == nil
-      && workspace.tabs.contains { failures[$0.item.id] == LaunchPlan.missingProfileMessage }
+      && workspace.tabs.contains {
+        $0.item.isEnabled && failures[$0.item.id] == LaunchPlan.missingProfileMessage
+      }
   }
 
   private nonisolated static func hasSavedLayout(_ workspace: Workspace) -> Bool {

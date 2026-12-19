@@ -12,8 +12,8 @@ struct WorkspaceGrid: View {
   @FocusState private var isFocused: Bool
   /// The grid's column count, which ↑ and ↓ step by.
   @State private var columns = 1
-  /// Read once for every tile's summary, and again when Slashie becomes active, as the Browser
-  /// Profile card does.
+  /// Read once for every tile's summary, and again when Slashie becomes active, as the editor
+  /// does.
   @State private var browsers = ChromiumBrowser.detectInstalled()
 
   private nonisolated static let minimumColumnWidth: CGFloat = 320
