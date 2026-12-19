@@ -231,7 +231,8 @@ class WhatsNewTests(unittest.TestCase):
                  "### ", "- ", "### **Bold** heading", "### See [docs](https://x.com)", "### `code`",
                  "- Read https://example.com/docs.", "- www.example.com", "- someone@example.com",
                  "- ~tilde~ is struck", "- ** spaced ** is bold", "- **bold **",
-                 "- [q](https://x.com/a?b=1&amp;c=2)", "- [x](https://x.com/a\\_b)"]
+                 "- [q](https://x.com/a?b=1&amp;c=2)", "- [x](https://x.com/a\\_b)",
+                 "- [the \\[ key](https://x.com)"]
         for line in lines:
             with self.subTest(line=line):
                 result = self.run_script({"v1.0.0.md": f"### Fixes\n{line}\n"})

@@ -47,6 +47,8 @@ def inline(text, where):
     for m in INLINE.finditer(text):
         out.append(plain(text[end : m.start()], where))
         code, bold, label, url = m.groups()
+        if text[: m.start()].endswith("\\"):
+            raise NotesError(f"{where}: unsupported escape before {m.group()}")
         if code is not None:
             out.append(f"<code>{html.escape(code, quote=False)}</code>")
         elif bold is not None:
