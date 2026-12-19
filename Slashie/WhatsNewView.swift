@@ -18,6 +18,8 @@ struct WhatsNewView: View {
         .scrollPosition($position)
         .frame(maxHeight: 600)
         .fixedSize(horizontal: false, vertical: true)
+        // Into the window's margin, where a scroll bar that takes up width sits beside the notes.
+        .padding(.trailing, -20)
       HStack {
         if let allReleases = WhatsNew.allReleases(
           website: Bundle.main.object(forInfoDictionaryKey: "SlashieWebsiteURL") as? String,
@@ -66,7 +68,9 @@ struct WhatsNewView: View {
         }
       }
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
+    // Fixed, not the scroll view's width: a scroll bar that narrows an image can shorten the notes
+    // until they fit, which removes the bar and widens the image again, without end.
+    .frame(width: 480, alignment: .leading)
     .fixedSize(horizontal: false, vertical: true)
   }
 }
