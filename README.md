@@ -32,6 +32,21 @@ so macOS refuses to open a copy installed this way. The first time:
 3. In the **Open “Slashie.app”?** dialog that follows, choose **Open Anyway**. Its default button
    is **Move to Trash**.
 
+## Open from Raycast, Alfred or Terminal
+
+`slashie://open/<workspace>` opens a workspace, its name percent-encoded (`Acme%20Co`), in any case
+or accents. A name with no workspace brings Slashie forward and says so. From Terminal:
+
+```sh
+open "slashie://open/Acme%20Co"
+```
+
+- **Raycast:** create a quicklink (Create Quicklink) with the link `slashie://open/{Query}`. Type
+  the quicklink's name, then a workspace's name, and press Return.
+
+Slashie also includes an Open Workspace App Intent. Whether the Shortcuts app or Spotlight lists it
+hasn't been checked.
+
 ## Build
 
 Needs Xcode (macOS 15 SDK or later) and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
