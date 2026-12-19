@@ -197,6 +197,9 @@ struct SlashieApp: App {
               NSApp.activate()
             }
           }
+          // SwiftUI opens no launch window for a link that launches Slashie. After the link, so
+          // Welcome is in front of a hub the link brought up.
+          if showsOnboarding, !hub.settings.onboardingCompleted { openWindow(id: "onboarding") }
         }
         // Siri and Spotlight learn the phrase "Open <workspace> in Slashie" per name.
         .onChange(of: hub.store.workspaces.map(\.name), initial: true) {

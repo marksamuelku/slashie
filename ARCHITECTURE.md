@@ -158,7 +158,8 @@ with nothing enabled, as a hotkey does. A `slashie://open/<workspace>` link (`sl
 Debug builds) reaches the app delegate's `application(_:open:)`: SwiftUI hands it to no view while
 the hub is closed, and every window scene declines links, or SwiftUI would also bring one up for
 each. A link that launches Slashie arrives before the menu bar label appears, and
-waits until the label hands the delegate its handler, which can open the hub window. A name with
+waits until the label hands the delegate its handler, which can open the hub window. At a first
+launch the label opens the Welcome window too, which SwiftUI skips when a link launches the app. A name with
 no workspace opens the hub and shows the toast "No workspace named “<name>”". The Open Workspace
 intent runs in the app, launching it if needed, and reaches the one live hub through
 `AppDependencyManager`, so its query lists the store's workspaces and its open is the hub's. The
