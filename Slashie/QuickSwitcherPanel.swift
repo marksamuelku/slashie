@@ -67,7 +67,7 @@ import SwiftUI
     panel.invalidateShadow()
   }
 
-  private final class KeyPanel: NSPanel {
+  fileprivate final class KeyPanel: NSPanel {
     // A borderless panel refuses key status by default, and with it the search field's keys.
     override var canBecomeKey: Bool { true }
 
@@ -88,6 +88,8 @@ private struct QuickSwitcherView: View {
   let fit: (CGFloat) -> Void
 
   @State private var query = ""
+  /// An input method or accent key holds text in the search field that `query` doesn't have yet.
+  @State private var isComposing = false
   @State private var selection: QuickSwitcher.Row.ID?
   /// The pointer when the panel opened, an arrow key last moved the selection, or the query last
   /// changed. A row that shows or scrolls under a still pointer reports a hover, which mustn't
@@ -101,6 +103,9 @@ private struct QuickSwitcherView: View {
   @Environment(\.openSettings) private var openSettings
 
   private static let rowHeight: CGFloat = 44
+  /// The system's secondary label is under 4.5:1 in light appearance, even on white.
+  private static let quietText = Color.primary.opacity(0.75)
+  private static let searchLabel = "Search workspaces, groups and commands"
 
   private var rows: [QuickSwitcher.Row] {
     QuickSwitcher.results(
@@ -114,7 +119,7 @@ private struct QuickSwitcherView: View {
       VStack(alignment: .leading, spacing: 16) {
         searchRow(rows, proxy)
         if rows.isEmpty {
-          Text(verbatim: "No results for “\(query)”").foregroundStyle(.secondary)
+          Text(verbatim: "No results for “\(query)”").foregroundStyle(Self.quietText)
         } else {
           let editing = QuickSwitcher.workspaceToEdit(selection, in: rows)
           ScrollView {
@@ -128,7 +133,7 @@ private struct QuickSwitcherView: View {
       }
       .padding(20)
       .frame(width: QuickSwitcherPanel.width, alignment: .leading)
-      .background(PanelMaterial(material: .hudWindow, radius: 26))
+      .background(PanelMaterial(material: .sheet, radius: 26))
       .clipShape(.rect(cornerRadius: 26))
       .fixedSize(horizontal: false, vertical: true)
       .onGeometryChange(for: CGFloat.self, of: \.size.height, action: fit)
@@ -157,8 +162,28 @@ private struct QuickSwitcherView: View {
       Image(systemName: "magnifyingglass")
         .font(.system(size: 18))
         .foregroundStyle(.secondary)
-      TextField("Search workspaces, groups and commands", text: $query)
+      TextField(Self.searchLabel, text: $query, prompt: Text(verbatim: ""))
         .textFieldStyle(.plain)
+        .accessibilityLabel(Self.searchLabel)
+        // Not a styled prompt: with one, the field's text drops 1 pt once VoiceOver or another
+        // accessibility client reads it.
+        .background(alignment: .leading) {
+          if query.isEmpty && !isComposing {
+            Text(Self.searchLabel)
+              .foregroundStyle(Self.quietText)
+              .accessibilityHidden(true)
+          }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSText.didChangeNotification)) {
+          // Every window's text fields send this.
+          guard let editor = $0.object as? NSTextView,
+            editor.window is QuickSwitcherPanel.KeyPanel
+          else { return }
+          // A cancelled composition still counts as marked here, with its text already gone.
+          isComposing = editor.hasMarkedText() && !editor.string.isEmpty
+          // Cancelling a composition that replaced the whole query doesn't update it.
+          if editor.string.isEmpty { query = "" }
+        }
         .font(.system(size: 20))
         .focused($isSearchFocused)
         // ←→ aren't handled: they stay with the field's caret.
@@ -174,7 +199,7 @@ private struct QuickSwitcherView: View {
         .onSubmit { run(rows.first { $0.id == selection }) }
       Text(verbatim: "↩ Open · ⌘E Edit · esc Close")
         .font(.callout)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Self.quietText)
         .fixedSize()
     }
   }
@@ -221,7 +246,7 @@ private struct QuickSwitcherView: View {
       runButton(row) {
         Text(shortcut ?? "")
           .font(.callout)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(Self.quietText)
           .padding(.leading, 10)
           .padding(.trailing, 12)
       }
