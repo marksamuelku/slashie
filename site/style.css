@@ -285,7 +285,7 @@ kbd, code { font-family: var(--mono); font-size: 0.92em; font-variant-ligatures:
 .picker-head { display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 10px; }
 .picker-label { margin: 0; font: 500 13px/1 var(--display); }
 .pause { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.55); color: var(--ink); cursor: pointer; transition: background-color 0.2s; }
-.pause:hover { background: #fff; }
+@media (hover: hover) { .pause:hover { background: #fff; } }
 .pause[hidden] { display: none; }
 .pause svg { width: 11px; height: 11px; fill: currentColor; }
 .pause .i-play, .pause[data-paused] .i-pause { display: none; }
@@ -307,7 +307,7 @@ kbd, code { font-family: var(--mono); font-size: 0.92em; font-variant-ligatures:
   cursor: pointer;
   transition: background-color 0.35s, box-shadow 0.35s;
 }
-.ws-tile:hover { background: rgba(255, 255, 255, 0.5); }
+@media (hover: hover) { .ws-tile:hover { background: rgba(255, 255, 255, 0.5); } }
 .ws-tile[aria-pressed="true"] { background: #fff; box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.3); }
 .ws-tile kbd { font: 500 12px/1 var(--text); color: var(--muted); letter-spacing: 0.04em; }
 .hero-cta { justify-self: end; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
