@@ -98,22 +98,6 @@ struct WorkspaceGrid: View {
     max(1, Int((width - 2 * inset + gap) / (minimumColumnWidth + gap)))
   }
 
-  nonisolated static let chipSpacing: CGFloat = 6
-
-  /// How many group chips, `widths` wide, fit a row `width` wide, and how many fold into a last
-  /// chip `overflowWidth` wide. None with one group. A first chip too wide for the row folds too,
-  /// so the row is never cut.
-  nonisolated static func chips(
-    widths: [CGFloat], overflowWidth: CGFloat, fitting width: CGFloat
-  ) -> (shown: Int, folded: Int) {
-    guard widths.count > 1 else { return (0, 0) }
-    // The chips before the k-th, each with the gap after it.
-    let lead = widths.reduce(into: [CGFloat(0)]) { $0.append($0.last! + $1 + chipSpacing) }
-    if lead[widths.count] - chipSpacing <= width { return (widths.count, 0) }
-    let shown = lead.indices.dropLast().last { lead[$0] + overflowWidth <= width } ?? 0
-    return (shown, widths.count - shown)
-  }
-
   nonisolated static let appIconSize: CGFloat = 36
   nonisolated static let appCountSpacing: CGFloat = 6
   /// 6 pt when the row has room; at most 20, enough for 5 icons and a two-digit "+<n>" on the
@@ -358,53 +342,23 @@ private struct GroupChips: View {
   let workspace: Workspace
   let hub: Hub
 
-  @State private var widths: [LaunchGroup.ID: CGFloat] = [:]
-  @State private var overflowWidth: CGFloat = 0
-  @State private var rowWidth: CGFloat = 0
-
   var body: some View {
     let groups = workspace.groups
-    let measured = groups.compactMap { widths[$0.id] }
-    // Nothing shows until every chip is measured, rather than a row that overflows for a frame.
-    let chips =
-      measured.count == groups.count
-      ? WorkspaceGrid.chips(widths: measured, overflowWidth: overflowWidth, fitting: rowWidth)
-      : (shown: 0, folded: 0)
-    HStack(spacing: WorkspaceGrid.chipSpacing) {
-      ForEach(groups.prefix(chips.shown)) { chip($0) }
-      if chips.folded > 0 {
-        overflow(groups.suffix(chips.folded))
+    // Every candidate is laid out, so the cost grows with the square of the group count: fine for a
+    // handful; measure the chips once each if tiles with 8 or more become common.
+    ViewThatFits(in: .horizontal) {
+      if groups.count > 1 {
+        ForEach((0...groups.count).reversed(), id: \.self) { shown in
+          HStack(spacing: 6) {
+            ForEach(groups.prefix(shown)) { chip($0) }
+            if shown < groups.count {
+              overflow(groups.dropFirst(shown))
+            }
+          }
+        }
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-    .onGeometryChange(for: CGFloat.self) {
-      $0.size.width
-    } action: {
-      rowWidth = $0
-    }
-    .background(alignment: .leading) {
-      // Every chip at its own width, and the widest "+<n>", unseen, for the row to fit.
-      HStack {
-        ForEach(groups) { group in
-          chip(group)
-            .fixedSize()
-            .onGeometryChange(for: CGFloat.self) {
-              $0.size.width
-            } action: {
-              widths[group.id] = $0
-            }
-        }
-        overflow(groups[...])
-          .fixedSize()
-          .onGeometryChange(for: CGFloat.self) {
-            $0.size.width
-          } action: {
-            overflowWidth = $0
-          }
-      }
-      .hidden()
-      .accessibilityHidden(true)
-    }
     .buttonStyle(.bordered)
     .buttonBorderShape(.capsule)
     .controlSize(.small)
