@@ -201,7 +201,7 @@ struct SlashieApp: App {
           // Welcome is in front of a hub the link brought up.
           if showsOnboarding, !hub.settings.onboardingCompleted { openWindow(id: "onboarding") }
         }
-        // Siri and Spotlight learn the phrase "Open <workspace> in Slashie" per name.
+        // The phrase "Open <workspace> in Slashie" is registered per name.
         .onChange(of: hub.store.workspaces.map(\.name), initial: true) {
           SlashieShortcuts.updateAppShortcutParameters()
         }

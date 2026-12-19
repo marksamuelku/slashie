@@ -17,13 +17,12 @@ one with no prompt.
 ## Decision
 
 Slashie registers `slashie://`. The only link it acts on is `slashie://open/<workspace>`: the name,
-percent-encoded, matched ignoring case and diacritics (a name differing at
-most in case first, then grid order).
-That link opens the workspace as Open Workspace does, with its switch behavior and its toast. With
-no workspace of that name, Slashie brings its hub forward and the toast says "No workspace named
-“<name>”". Any other link does nothing. No link creates, edits or deletes a workspace, or changes
-a setting. A name still being typed in the editor stays there unsaved, where Open Workspace and a
-hotkey would save it first.
+percent-encoded, matched ignoring case and diacritics (a name differing at most in case first,
+then grid order). That link opens the workspace as Open Workspace does, with its switch behavior
+and its toast. With no workspace of that name, Slashie brings its hub forward and the toast says
+"No workspace named “<name>”". Any other link does nothing. No link creates, edits or deletes a
+workspace, or changes a setting. A name still being typed in the editor stays there unsaved, where
+Open Workspace and a hotkey would save it first.
 
 Debug builds register `slashie-debug://` instead, so a launcher's link never reaches a Debug build
 in DerivedData in place of the installed app.

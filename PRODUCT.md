@@ -51,8 +51,8 @@ or a quick switcher.
   or accents) opens that workspace as Open Workspace does, so a Raycast quicklink, an Alfred
   workflow or a Terminal `open` command can call it; a name with no workspace brings the hub
   forward and says so. A link only opens: none creates, edits or deletes anything. Slashie
-  also carries an Open Workspace action for the Shortcuts app and Spotlight; whether macOS lists
-  it from a self-signed build isn't confirmed yet.
+  also includes an Open Workspace App Intent; whether the Shortcuts app or Spotlight lists it
+  hasn't been checked.
 - Onboards new users: what it does, the Accessibility and Full Disk Access permissions (asked up
   front; Automation is asked per browser by macOS on first use), then the first workspace, named
   by the person and made from the apps and tabs open now.

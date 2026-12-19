@@ -1,7 +1,7 @@
 import AppIntents
 
-/// Open Workspace in the Shortcuts app and, where macOS lists App Shortcuts, Spotlight. It runs in
-/// the app, through the one live hub: a second store would rewrite the workspaces file on its own.
+/// Runs in the app, through the one live hub: a second store would rewrite the workspaces file on
+/// its own.
 struct OpenWorkspaceIntent: AppIntent {
   static let title: LocalizedStringResource = "Open Workspace"
   static let description = IntentDescription(
