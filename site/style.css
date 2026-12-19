@@ -319,6 +319,7 @@ main.page { padding-bottom: 40px; background: var(--paper); }
 h2 { margin: 0 0 14px; font: 700 clamp(28px, 3.4vw, 44px)/1.05 var(--display); letter-spacing: -0.03em; }
 h3 { margin: 0 0 8px; font: 700 19px/1.25 var(--display); letter-spacing: -0.01em; }
 .lede { margin: 0; font-size: 18px; color: var(--muted); }
+.window { margin: 0 0 48px; overflow: hidden; border-radius: 24px; background: var(--card); box-shadow: 0 0 0 1px var(--line); }
 /* Both groups share one set of rows, so the items side by side start on the same line. */
 .holds { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 64px; }
 .hold-group { display: grid; grid-row: span 4; grid-template-rows: subgrid; padding-top: 24px; border-top: 1px solid var(--line); }
@@ -341,9 +342,9 @@ h3 { margin: 0 0 8px; font: 700 19px/1.25 var(--display); letter-spacing: -0.01e
 .way > div { padding: 22px 24px 24px; }
 .way-menu { grid-row: span 2; }
 .way-menu figure, .way-switch figure { position: relative; overflow: hidden; }
-.way-menu figure img, .way-switch figure img { position: absolute; inset: 0; object-fit: cover; }
+.way-menu figure img, .way-switch figure img { position: absolute; inset: 0; }
+.way-switch figure img { object-fit: cover; }
 .way-menu figure { min-height: 360px; }
-.way-menu figure img { object-position: top; }
 .way-switch figure { flex: none; aspect-ratio: 820 / 470; min-height: 0; }
 .way-keys { flex-direction: row; align-items: center; }
 .way-keys figure { flex: none; align-self: stretch; min-height: 0; padding: 32px; }
@@ -439,6 +440,8 @@ footer { margin-top: 96px; padding: 40px var(--gutter) 48px; border-top: 1px sol
 @media (max-width: 520px) {
   .links { justify-content: space-between; }
   .links a { padding-inline: 6px; }
+  /* Only the window's first column of tiles, at a size that can be read. */
+  .window img { width: 297%; max-width: none; aspect-ratio: 2200 / 1099; object-fit: cover; object-position: top; }
 }
 
 @media (prefers-reduced-motion: reduce) {
