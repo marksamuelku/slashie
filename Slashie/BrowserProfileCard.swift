@@ -4,10 +4,15 @@ import SwiftUI
 struct BrowserProfileCard: View {
   @Binding var browserProfile: BrowserTarget?
   let hub: Hub
+  let browsers: [DetectedBrowser]
+  /// The last open left the workspace's tabs out for want of a profile.
+  let isProfileMissing: Bool
+  var focusedSetting: FocusState<WorkspaceSetting?>.Binding
 
   @Environment(\.openSettings) private var openSettings
 
-  @State private var browsers = ChromiumBrowser.detectInstalled()
+  nonisolated static let missingMessage =
+    "Choose a browser profile to open this workspace’s tabs."
 
   var body: some View {
     EditorCard(title: "Browser Profile", symbol: "globe") {
@@ -30,9 +35,15 @@ struct BrowserProfileCard: View {
         Text("Safari · Default").tag(BrowserTarget?.some(.safari))
       }
       .labelsHidden()
+      .focused(focusedSetting, equals: .browserProfile)
       Text("Opens each launch group’s tabs in one new window of this profile.")
         .font(.subheadline)
         .foregroundStyle(.secondary)
+      if isProfileMissing {
+        Label(Self.missingMessage, systemImage: "exclamationmark.triangle")
+          .font(.callout)
+          .labelStyle(.warning)
+      }
       if let warning {
         Label(warning.message, systemImage: "exclamationmark.triangle")
           .font(.callout)
@@ -47,10 +58,10 @@ struct BrowserProfileCard: View {
         }
       }
     }
-    // A profile added in the browser, or Full Disk Access granted, shows on return.
-    .onActivation {
-      browsers = ChromiumBrowser.detectInstalled()
-    }
+  }
+
+  private var savedProblem: (message: String, isExplainedInSettings: Bool)? {
+    Self.savedProblem(of: browserProfile, browsers: browsers, isInstalled: \.isInstalled)
   }
 
   private var warning: (message: String, isExplainedInSettings: Bool)? {
@@ -62,14 +73,17 @@ struct BrowserProfileCard: View {
   }
 
   /// Why the saved Chromium profile isn't among the detected ones; nil when it is.
-  private var savedProblem: (message: String, isExplainedInSettings: Bool)? {
-    guard case .chromium(let browser, let directory) = browserProfile else { return nil }
+  nonisolated static func savedProblem(
+    of profile: BrowserTarget?, browsers: [DetectedBrowser],
+    isInstalled: (ChromiumBrowser) -> Bool
+  ) -> (message: String, isExplainedInSettings: Bool)? {
+    guard case .chromium(let browser, let directory) = profile else { return nil }
     switch browsers.first(where: { $0.browser == browser })?.profiles {
     case .failure: return ("Can’t read \(browser.rawValue)’s profiles to find this one.", true)
     case .success(let profiles) where profiles.contains(where: { $0.directory == directory }):
       return nil
     case .success, nil:
-      return browser.isInstalled
+      return isInstalled(browser)
         ? ("This profile no longer exists in \(browser.rawValue).", false)
         : ("\(browser.rawValue) isn’t installed.", false)
     }

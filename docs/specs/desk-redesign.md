@@ -30,8 +30,6 @@ state; the app doesn't do the following yet. A ticket that builds one removes it
 - **#427, the popover:** the list of rows, their actions and the keyboard highlight. Today the
   popover shows tiles in two columns, opening it brings a hidden hub back (#422), and its capture
   symbol doesn't line up with the search field (#420).
-- **#428, the editor:** the summary under the name, and the setting cards folded into Workspace
-  Settings under the launch groups. Today the four cards sit above the launch groups.
 
 ## Records
 
@@ -306,6 +304,8 @@ Behaviour:
     or a group has a target display.
   - An open left tabs out because the workspace has no browser profile: "Choose a browser profile to
     open this workspace’s tabs." It goes as soon as a profile is picked.
+- **Save Window Layout while collapsed:** its result shows as a line under the header, in secondary
+  text, with the Window Layout card's text ("Saved 6 apps.") and for as long as the card shows it.
 - Each line ends with "Go to Setting" (bordered), which expands the section, scrolls to that card and
   focuses its control: the picker, the hotkey recorder, or for an Accessibility warning the card's
   "Open System Settings" button. Its accessibility label names the card: "Go to Hotkey".
@@ -322,7 +322,9 @@ Behaviour:
   under the control, as today.
 - **Browser Profile** (`globe`): the picker as today ("None", "<browser> · <profile>", "Safari ·
   Default"). Line: "Opens each launch group’s tabs in one new window of this profile." Warnings
-  and "Show in Settings" as today.
+  and "Show in Settings" as today. When an open left tabs out because the workspace has no browser
+  profile, the card also warns "Choose a browser profile to open this workspace’s tabs.", until a
+  profile is picked, as the collapsed line does.
 - **Hotkey** (`keyboard`): the hotkey recorder as today, with its clear button. Line: "Works from
   any app." Recorder messages as today.
 - **When Opening This Workspace** (`eye.slash`): the picker as today ("Default (<global
@@ -330,8 +332,9 @@ Behaviour:
   warning shows as today.
 - **Window Layout** (`rectangle.split.2x1`): "Save Window Layout" and "Forget Layout", both
   bordered. Line: "Places each app’s front window where it was saved." while nothing is saved;
-  once a layout is saved, the status that the card shows today ("Saved 6 apps.") takes its
-  place. "Forget Layout" asks as today. The Accessibility warning shows as today.
+  once one is, the count takes its place: "3 of 4 apps have a saved position". For about 3 s after
+  a save, the line reads what was saved: "Saved 6 apps." "Forget Layout" asks as today. The
+  Accessibility warning shows as today.
 
 ### Sheets
 

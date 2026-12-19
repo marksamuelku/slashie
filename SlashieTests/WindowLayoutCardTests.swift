@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import Slashie
@@ -35,8 +36,8 @@ import Testing
   func `after a save the status line says what was saved, skipped and not running`(
     saved: Int, skipped: [Hub.SkippedApp], notRunning: Int, expected: String
   ) {
-    #expect(
-      WindowLayoutCard.savedMessage(saved: saved, skipped: skipped, notRunning: notRunning)
-        == expected)
+    let save = Hub.LayoutSave(
+      workspace: UUID(), saved: saved, skipped: skipped, notRunning: notRunning)
+    #expect(WindowLayoutCard.savedMessage(save) == expected)
   }
 }

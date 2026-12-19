@@ -4,6 +4,10 @@ import SwiftUI
 struct WindowLayoutCard: View {
   let workspace: Workspace
   let hub: Hub
+  var focusedSetting: FocusState<WorkspaceSetting?>.Binding
+
+  nonisolated static let accessibilityMessage =
+    "Window layout and hiding need Accessibility. Apps and tabs still open without it."
 
   var body: some View {
     let saved = workspace.apps.count { $0.app.frame != nil }
@@ -16,10 +20,7 @@ struct WindowLayoutCard: View {
       .buttonStyle(.bordered)
       Group {
         if let layoutSave = hub.layoutSave, layoutSave.workspace == workspace.id {
-          Text(
-            Self.savedMessage(
-              saved: layoutSave.saved, skipped: layoutSave.skipped,
-              notRunning: layoutSave.notRunning))
+          Text(Self.savedMessage(layoutSave))
         } else {
           Text(Self.status(saved: saved, apps: workspace.apps.count))
         }
@@ -27,14 +28,12 @@ struct WindowLayoutCard: View {
       .font(.subheadline)
       .foregroundStyle(.secondary)
       if !hub.isAccessibilityGranted {
-        Label(
-          "Window layout and hiding need Accessibility. Apps and tabs still open without it.",
-          systemImage: "exclamationmark.triangle"
-        )
-        .font(.callout)
-        .labelStyle(.warning)
+        Label(Self.accessibilityMessage, systemImage: "exclamationmark.triangle")
+          .font(.callout)
+          .labelStyle(.warning)
         Button("Open System Settings") { PermissionHelper.open(.accessibility) }
           .buttonStyle(.bordered)
+          .focused(focusedSetting, equals: .windowLayout)
       }
     }
   }
@@ -53,15 +52,15 @@ struct WindowLayoutCard: View {
       : "\(saved) of \(apps) \(apps == 1 ? "app" : "apps") \(saved == 1 ? "has" : "have") a saved position"
   }
 
-  static func savedMessage(saved: Int, skipped: [Hub.SkippedApp], notRunning: Int) -> String {
-    var message = "Saved \(saved) \(saved == 1 ? "app" : "apps")."
-    switch notRunning {
+  static func savedMessage(_ save: Hub.LayoutSave) -> String {
+    var message = "Saved \(save.saved) \(save.saved == 1 ? "app" : "apps")."
+    switch save.notRunning {
     case 0: break
     case 1: message += " 1 wasn’t running."
-    default: message += " \(notRunning) weren’t running."
+    default: message += " \(save.notRunning) weren’t running."
     }
-    guard !skipped.isEmpty else { return message }
-    let names = skipped.map { app in
+    guard !save.skipped.isEmpty else { return message }
+    let names = save.skipped.map { app in
       switch app.reason {
       case .fullScreen: "\(app.name) (full screen)"
       case .minimized: "\(app.name) (minimized)"

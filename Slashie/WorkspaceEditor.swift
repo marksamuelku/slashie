@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The hub's editor for one workspace, which replaces the grid in the window: the header, the four
-/// setting cards, then the launch groups as cards.
+/// The hub's editor for one workspace, which replaces the grid in the window: the header, the
+/// launch groups as cards, then Workspace Settings.
 struct WorkspaceEditor: View {
   @Binding var workspace: Workspace
   @Bindable var hub: Hub
@@ -12,6 +12,8 @@ struct WorkspaceEditor: View {
   /// The content's width as if no scroll bar showed, which sets how many cards share a row.
   @State private var width: CGFloat = 0
   @State private var favicons: [String: NSImage] = [:]
+  /// For the summary under the name, and Workspace Settings.
+  @State private var browsers = ChromiumBrowser.detectInstalled()
 
   /// With one group the editor shows no group UI.
   private var isGrouped: Bool { workspace.groups.count > 1 }
@@ -21,20 +23,13 @@ struct WorkspaceEditor: View {
       ScrollView {
         VStack(alignment: .leading, spacing: 20) {
           header
-          CardRows(spacing: 14, columns: Self.settingColumns(width: width)) {
-            BrowserProfileCard(browserProfile: $workspace.browserProfile, hub: hub)
-            EditorCard(title: "Hotkey", symbol: "keyboard") {
-              HotkeyRecorder(
-                owner: .workspace(workspace.id), name: workspace.name, hotkey: workspace.hotkey,
-                hub: hub, alignment: .leading)
-              Text("Works from any app.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-            }
-            SwitchBehaviorCard(switchBehavior: $workspace.switchBehavior, hub: hub)
-            WindowLayoutCard(workspace: workspace, hub: hub)
-          }
           launchGroups
+          WorkspaceSettingsSection(
+            workspace: $workspace, hub: hub, browsers: browsers,
+            columns: Self.settingColumns(width: width)
+          ) {
+            proxy.scrollTo($0)
+          }
         }
         .padding(24)
       }
@@ -61,6 +56,10 @@ struct WorkspaceEditor: View {
       }
     }
     .onChange(of: focusedGroup) { hub.commitGroupName() }
+    // A profile added in the browser, or Full Disk Access granted, shows on return.
+    .onActivation {
+      browsers = ChromiumBrowser.detectInstalled()
+    }
     // A display plugged in or out shows in the target display pickers.
     .onReceive(
       NotificationCenter.default.publisher(
@@ -84,13 +83,18 @@ struct WorkspaceEditor: View {
           Label(nameError.message, systemImage: "exclamationmark.circle")
             .font(.callout)
             .labelStyle(.error)
-        } else if hub.activeWorkspace == workspace.id {
+        } else {
           HStack(spacing: 6) {
-            Circle().fill(.green).frame(width: 7, height: 7)
-            Text("Active")
+            if hub.activeWorkspace == workspace.id {
+              Circle().fill(.green).frame(width: 7, height: 7)
+              Text("Active")
+              Text(verbatim: "·").accessibilityHidden(true)
+            }
+            Text(WorkspaceGrid.summary(workspace, browsers: browsers))
           }
           .font(.callout)
           .foregroundStyle(.secondary)
+          .lineLimit(1)
         }
       }
     }
