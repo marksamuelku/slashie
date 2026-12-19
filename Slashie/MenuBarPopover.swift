@@ -314,6 +314,8 @@ private struct WorkspaceRow: View {
   let open: () -> Void
   let toggleActions: () -> Void
 
+  @State private var isHovered = false
+
   private static let iconSize: CGFloat = 32
   private static let iconSpacing: CGFloat = 10
   private static let disclosureWidth: CGFloat = 32
@@ -352,7 +354,10 @@ private struct WorkspaceRow: View {
       .padding(.trailing, Self.disclosureWidth)
       .frame(minHeight: 48)
     }
-    .buttonStyle(PopoverRowStyle(canOpen: workspace.canOpen, isHighlighted: isHighlighted))
+    .buttonStyle(
+      PopoverRowStyle(
+        canOpen: workspace.canOpen, isHighlighted: isHighlighted, isRowHovered: isHovered)
+    )
     .disabled(!workspace.canOpen)
     .help(
       workspace.canOpen ? "Open this workspace’s apps and tabs" : "Turn on an app or tab to open"
@@ -381,6 +386,8 @@ private struct WorkspaceRow: View {
       // this, the chevron's place answers as the row, and pressing it opens the workspace.
       .accessibilitySortPriority(1)
     }
+    // On the row, not only its button: the button's hover ends where the chevron covers it.
+    .onHover { isHovered = $0 }
     // Keeps the chevron's priority inside its row, or every chevron comes before every row.
     .accessibilityElement(children: .contain)
     .accessibilityLabel(Text(verbatim: workspace.name))
@@ -392,15 +399,19 @@ private struct WorkspaceRow: View {
 struct PopoverRowStyle: ButtonStyle {
   let canOpen: Bool
   let isHighlighted: Bool
+  var isRowHovered = false
 
   func makeBody(configuration: Configuration) -> some View {
-    Row(configuration: configuration, canOpen: canOpen, isHighlighted: isHighlighted)
+    Row(
+      configuration: configuration, canOpen: canOpen, isHighlighted: isHighlighted,
+      isRowHovered: isRowHovered)
   }
 
   private struct Row: View {
     let configuration: Configuration
     let canOpen: Bool
     let isHighlighted: Bool
+    let isRowHovered: Bool
 
     @State private var isHovered = false
 
@@ -410,7 +421,8 @@ struct PopoverRowStyle: ButtonStyle {
         .opacity(canOpen ? 1 : 0.5)
         .background {
           if let fill = PopoverRowStyle.fill(
-            canOpen: canOpen, isHovered: isHovered, isPressed: configuration.isPressed)
+            canOpen: canOpen, isHovered: isHovered || isRowHovered,
+            isPressed: configuration.isPressed)
           {
             shape.fill(Color(nsColor: fill))
           }
