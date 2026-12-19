@@ -319,21 +319,10 @@ struct CaptureSheet: View {
       case .repeated, .new:
         EmptyView()
       }
-      Toggle(
-        tab.displayTitle,
-        isOn: Binding(
-          get: { capture.checkedTabs.contains(index) },
-          set: { isChecked in
-            if isChecked {
-              capture.checkedTabs.insert(index)
-            } else {
-              capture.checkedTabs.remove(index)
-            }
-          })
-      )
-      .toggleStyle(.checkbox)
-      .labelsHidden()
-      .disabled(listing == .notWebPage)
+      Toggle(tab.displayTitle, isOn: $capture[isTabChecked: index])
+        .toggleStyle(.checkbox)
+        .labelsHidden()
+        .disabled(listing == .notWebPage)
     }
     .frame(minHeight: 34)
     .opacity(listing == .notWebPage ? 0.5 : 1)

@@ -23,7 +23,7 @@ struct WorkspaceEditor: View {
           header
           CardRows(spacing: 14, columns: Self.settingColumns(width: width)) {
             BrowserProfileCard(browserProfile: $workspace.browserProfile, hub: hub)
-            EditorCard("Hotkey", symbol: "keyboard") {
+            EditorCard(title: "Hotkey", symbol: "keyboard") {
               HotkeyRecorder(
                 owner: .workspace(workspace.id), name: workspace.name, hotkey: workspace.hotkey,
                 hub: hub, alignment: .leading)
@@ -190,12 +190,6 @@ struct EditorCard<Content: View>: View {
   let title: LocalizedStringKey
   let symbol: String
   @ViewBuilder let content: Content
-
-  init(_ title: LocalizedStringKey, symbol: String, @ViewBuilder content: () -> Content) {
-    self.title = title
-    self.symbol = symbol
-    self.content = content()
-  }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {

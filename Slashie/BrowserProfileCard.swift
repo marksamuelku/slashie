@@ -10,7 +10,7 @@ struct BrowserProfileCard: View {
   @State private var browsers = ChromiumBrowser.detectInstalled()
 
   var body: some View {
-    EditorCard("Browser Profile", symbol: "globe") {
+    EditorCard(title: "Browser Profile", symbol: "globe") {
       Picker("Browser Profile", selection: $browserProfile) {
         Text("None").tag(BrowserTarget?.none)
         ForEach(browsers, id: \.browser) { detected in
@@ -48,9 +48,7 @@ struct BrowserProfileCard: View {
       }
     }
     // A profile added in the browser, or Full Disk Access granted, shows on return.
-    .onReceive(
-      NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
-    ) { _ in
+    .onActivation {
       browsers = ChromiumBrowser.detectInstalled()
     }
   }
