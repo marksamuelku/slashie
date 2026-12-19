@@ -47,9 +47,12 @@ The one place kit skills and agents read project facts from. Change a fact here,
     app's `CFBundleIdentifier` (`Contents/Info.plist`): a worktree cut before #293 ignores `QA`
     and builds the shared ID with no error. If it isn't `dev.marksamuelku.Slashie.debug.<n>`,
     don't launch: ask the ticket's agent to merge main, and rebuild once it has. Make a throwaway
-    home (`mktemp -d`), write `{"onboardingCompleted": true}` to its
-    `Library/Application Support/Slashie/settings.json` so onboarding doesn't show (skip that when
-    QA tests onboarding itself), and launch that build with it:
+    home (`mktemp -d`), write
+    `{"onboardingCompleted": true, "lastSeenVersion": "<version>"}` to its
+    `Library/Application Support/Slashie/settings.json`, `<version>` the built app's
+    `CFBundleShortVersionString` (`Contents/Info.plist`), so neither onboarding nor What's New
+    shows (leave out `onboardingCompleted` when QA tests onboarding itself, and `lastSeenVersion`
+    when it tests What's New), and launch that build with it:
     `open -n -g --env CFFIXED_USER_HOME=<tmp> .build/DerivedData/Build/Products/Debug/Slashie.app`
     (light appearance: add `--args -NSRequiresAquaSystemAppearance YES`). `-g` keeps it behind the
     person's own apps. Note the new PID; quit only that PID when QA ends.
@@ -128,8 +131,10 @@ A file a ticket points to (a mock, a spec, a sample) must be committed: on the m
 a PR the ticket is blocked by. A ticket's worktree is cut from the main branch, so it never sees
 an untracked file from another checkout.
 
-A ticket that changes what a person sees or does quotes, word for word, the `DESIGN.md` or spec
-lines it covers, in a `## Design` section: a paraphrase drifts from the design (seen on a pilot).
+A ticket that changes what a person sees or does quotes, word for word, the lines it covers from
+the `DESIGN.md` that covers the paths it changes (the root one for the app, `site/DESIGN.md` for
+`site/`) or from a spec, in a `## Design` section: a paraphrase drifts from the design (seen on a
+pilot).
 
 ### Triage labels
 
@@ -168,7 +173,8 @@ Docs change in the same PR as the code that makes them wrong.
 - `docs/decisions/NNNN-<slug>.md`: a choice that is hard to reverse or that a reader would
   question (stack, data model, auth, a dependency, a rejected obvious option). Number it next in
   sequence. Never edit an accepted record; write a new one that supersedes it.
-- `DESIGN.md`: a token, a component or a layout rule changes.
+- `DESIGN.md`: a token, a component or a layout rule of the app changes.
+- `site/DESIGN.md`: a token, a component or a layout rule of anything under `site/` changes.
 - `.claude/rules/`: a review finding repeats. Add it as a one-line rule to the file that covers
   those paths.
 

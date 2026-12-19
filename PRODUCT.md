@@ -62,9 +62,10 @@ or a quick switcher.
   says so and opens System Settings at that permission, with a helper to drag Slashie into its
   list.
 - Updates itself in the app (Sparkle 2). After an update, Slashie shows that release's notes
-  once, and the app menu's What's New shows them again. Installs with Homebrew from the project's own tap, or
-  from the disk image each release ships; until notarization, the disk image needs System Settings
-  › Open Anyway on first launch.
+  once, and the app menu's What's New shows them again. Its All Releases link opens the website's
+  list of every release in the browser; nothing is sent. Installs with Homebrew from the project's
+  own tap, or from the disk image each release ships; until notarization, the disk image needs
+  System Settings › Open Anyway on first launch.
 
 ## What it won't do
 

@@ -33,5 +33,7 @@
 	<string>https://github.com/marksamuelku/slashie/releases/latest/download/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>QuMOalj9YfpyPk6G6PyV2t3AOJw54wDuaKX53/n+CCk=</string>
+	<key>SlashieWebsiteURL</key>
+	<string>https://marksamuelku.github.io/slashie/</string>
 </dict>
 </plist>

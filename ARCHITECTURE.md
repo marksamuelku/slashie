@@ -36,11 +36,12 @@ that adds one moves it from planned to real.
 | Switch behavior | `Slashie/SwitchBehavior.swift`, `Slashie/SwitchBehaviorCard.swift` | keep, hide or quit others; which running apps opening a workspace hides or quits, and which browser profile windows it minimizes or closes (pure functions); the editor's "When Opening This Workspace" card and the Accessibility note it shares with Settings |
 | Onboarding | `Slashie/Onboarding.swift`, `Slashie/OnboardingView.swift`, `Slashie/WelcomeAnimation.swift` | whether the welcome window shows at launch, the Full Disk Access row's state, each screen's primary button and Try It's rows (pure functions), the window's screens (Try It ticks from what the hub records reaching: the menu bar popover, the quick switcher, a workspace's hotkey), and the Welcome screen's looping animation |
 | Updates | `Slashie/SlashieApp.swift`, `project.yml` | Sparkle 2's updater, started once launch finishes (except in a test run), the "Check for Updates…" button the app menu and Settings › General share, and the feed URL and public EdDSA key in `Info.plist` |
-| What's New | `Slashie/WhatsNew.swift`, `Slashie/WhatsNewView.swift`, `project.yml` | the release notes the build copies from `docs/releases/v<version>.md` into the app (empty between releases), parsing them into headings, bullets and paragraphs, and whether the window opens at launch (pure functions); the What's New in Slashie window, which the app menu reopens |
+| What's New | `Slashie/WhatsNew.swift`, `Slashie/WhatsNewView.swift`, `project.yml` | the release notes the build copies from `docs/releases/v<version>.md` into the app (empty when the build's version has none), parsing them into headings, bullets and paragraphs, and whether the window opens at launch (pure functions); the What's New in Slashie window, which the app menu reopens, and its link to the version's entry on the website, whose address is `SlashieWebsiteURL` in `Info.plist` |
 | Permission helper | `Slashie/PermissionHelper.swift` | the panel beside System Settings that Slashie is dragged from into a permission's list, and each permission's pane, copy and grant check |
 | Tests | `SlashieTests/` | Swift Testing tests, hosted in the app |
 | Build | `project.yml`, `Makefile` | the Xcode project spec and the one-word commands |
 | Release | `.github/workflows/release.yml`, `.github/release-requirement.txt`, `.github/slashie.rb`, `.github/dmgbuild-requirements.txt`, `docs/design/dmg/`, `docs/releases/`, `docs/releasing.md` | turning a pushed tag `v<version>` into a signed GitHub release with the zip, the disk image and `appcast.xml`, checked against the pinned designated requirement, then writing the Homebrew cask for that release to the tap |
+| Website | `site/`, `.github/workflows/pages.yml`, `scripts/whats_new.py` | the public website: static HTML, CSS and JavaScript with its fonts and images, no runtime dependencies, published to GitHub Pages by `pages.yml` on each push to `main` that changes `site/` or `docs/releases/`, and after each release; before the upload, `whats_new.py` writes the release list into `whats-new.html` |
 | Mockups | `docs/design/mockups/` | HTML prototypes of the eight v1 screens (reference only) |
 
 ## Data
@@ -102,7 +103,10 @@ profile a list's tabs open in, under the same grant (`docs/decisions/0016-favico
 The file and any `Favicons-journal` beside it are copied to a temporary folder, since the running
 browser holds the file under an exclusive lock, and the copy is removed after the read. Each tab's
 address is looked up as given and as Chromium stores it (an empty path as "/", the host in
-lowercase, no default port), and the bitmap nearest 32 px is shown at 16 pt. The editor reads it
+lowercase, no default port), with query characters such as `|` both escaped (`%7C`) and not. The
+row of the page the tab opens wins over the other spellings: the one with the query escaped, or,
+for an address saving refuses, the address as given, then the escaped one. Within the winning row,
+the bitmap nearest 32 px is shown at 16 pt. The editor reads it
 for its workspace's tabs, and the capture sheet and onboarding's Tabs screen for the picked
 profile's, each time the tabs or the profile change. A refused, missing or unreadable file gives no favicons, and the rows show the
 `globe` symbol.
@@ -120,6 +124,18 @@ certificate, and signs the zip into the appcast with the private EdDSA key
 Homebrew installs the app from the cask in `marksamuelku/homebrew-tap`, which downloads the zip
 from the GitHub release. The release workflow writes that cask after each release, from
 `.github/slashie.rb`. Nothing else leaves the Mac.
+
+## Release notes
+
+`docs/releases/v<version>.md` is the one source of a release's notes, in the Markdown subset
+`docs/releasing.md` names. The build bundles the file for its version as `WhatsNew.md`, which the
+What's New window shows. The release workflow embeds it unchanged in `appcast.xml`, for Sparkle's
+update window, and publishes it as the GitHub release body with one line added that links the
+release's entry on the website. Then it starts `pages.yml` on `main`, where
+`scripts/whats_new.py` turns the notes of every published release into an entry in
+`site/whats-new.html`, newest version first, anchored `v<version>` and linked to its GitHub
+release. A notes file outside the subset, released or not, fails CI on its pull request, naming the
+file and line.
 
 ## Flows
 

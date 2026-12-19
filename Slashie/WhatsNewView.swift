@@ -19,6 +19,12 @@ struct WhatsNewView: View {
           .scrollPosition($position)
       }
       HStack {
+        if let allReleases = WhatsNew.allReleases(
+          website: Bundle.main.object(forInfoDictionaryKey: "SlashieWebsiteURL") as? String,
+          version: WhatsNew.version)
+        {
+          Link("All Releases", destination: allReleases)
+        }
         Spacer()
         Button("Continue") { dismissWindow() }
           .buttonStyle(.borderedProminent)

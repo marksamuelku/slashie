@@ -46,6 +46,7 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: dev.marksamuelku.Slashie
             CFBundleURLSchemes: [slashie]
+        SlashieWebsiteURL: https://marksamuelku.github.io/slashie/
     # Debug only: its defaults domain outlives every throwaway QA home, so Sparkle would ask on
     # every Debug launch after the first. Debug also answers slashie-debug:// instead, so a
     # launcher's slashie:// link never reaches a Debug build in place of the installed app. Info properties above can't vary by configuration, and

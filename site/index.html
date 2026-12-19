@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Slashie: Mac workspace launcher for apps and tabs</title>
+  <meta name="description" content="Slashie is a free, open-source app for macOS 15 or later. Save each job as a workspace, then open its apps, browser profile and tabs in one click.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Slashie">
+  <meta property="og:url" content="https://marksamuelku.github.io/slashie/">
+  <link rel="canonical" href="https://marksamuelku.github.io/slashie/">
+  <meta property="og:title" content="Slashie: Mac workspace launcher for apps and tabs">
+  <meta property="og:description" content="Slashie is a free, open-source app for macOS 15 or later. Save each job as a workspace, then open its apps, browser profile and tabs in one click.">
+  <meta property="og:image" content="https://marksamuelku.github.io/slashie/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Slashie opening the Day Job workspace: its mail and notes windows and a wiki tab, under the headline One Mac, several hats.">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Slashie", "description": "A free, open-source Mac app that saves each job as a workspace and opens its apps, browser profile and tabs in one click.", "operatingSystem": "macOS 15 or later", "applicationCategory": "UtilitiesApplication", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "license": "https://github.com/marksamuelku/slashie/blob/main/LICENSE", "downloadUrl": "https://github.com/marksamuelku/slashie/releases/latest", "sameAs": "https://github.com/marksamuelku/slashie"}</script>
+  <meta name="theme-color" content="#f4f4f6">
+  <link rel="icon" href="assets/slashie-symbol.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preload" href="fonts/poppins-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.classList.add("js")</script>
+</head>
+<body style="--page-bg:#f4f4f6">
+  <a class="skip" href="#main">Skip to content</a>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="g-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></symbol>
+  <symbol id="g-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
+  <symbol id="g-chat" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="g-code" viewBox="0 0 24 24"><path d="M8.5 8l-4 4 4 4M15.5 8l4 4-4 4M13.5 5.5l-3 13"/></symbol>
+  <symbol id="g-term" viewBox="0 0 24 24"><path d="M5 7l5 5-5 5M12.5 17h7"/></symbol>
+  <symbol id="g-notes" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol>
+  <symbol id="g-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></symbol>
+  <symbol id="g-down" viewBox="0 0 24 24"><path d="M12 4v11M6.5 10l5.5 5.5 5.5-5.5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+  <header class="hero" id="top">
+    <div class="stage">
+    <div class="slide" data-name="Day Job" style="--bg:#c2b0dc;--wall1:#9b86c4;--wall2:#6f5a9c">
+      <div class="frame">
+        <div class="word" aria-hidden="true" style="--wsize:16cqw">Day Job</div>
+        <div class="screen-layer">
+          <div class="floor"></div>
+          <div class="screen" role="img" aria-label="Day Job opening on a Mac: Mail and Notes move into their saved places, and the browser opens in the Work profile with one tab.">
+            <div class="menubar"><i></i><i></i><svg viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M16 112 A88 88 0 0 1 192 112 Z"/><path d="M64 144 A88 88 0 0 0 240 144 Z"/></svg></div>
+            <div class="desk" aria-hidden="true"><div class="win" style="--x:3%;--y:5%;--w:36%;--h:52%;--d:150ms;--fx:40%;--fy:10%"><div class="bar"><i></i><i></i><i></i></div><div class="wbody"><span class="app mail"><svg><use href="#g-mail"/></svg></span><b></b><b></b><b></b><b></b></div></div><div class="win" style="--x:3%;--y:61%;--w:30%;--h:31%;--d:330ms;--fx:40%;--fy:-30%"><div class="bar"><i></i><i></i><i></i></div><div class="wbody"><span class="app notes"><svg><use href="#g-notes"/></svg></span><b></b><b></b><b></b><b></b></div></div><div class="win" style="--x:43%;--y:5%;--w:54%;--h:87%;--d:520ms;--fx:-20%;--fy:14%"><div class="bar"><i></i><i></i><i></i><span class="tabs"><span class="tab" style="--d:970ms;--fav:#e0453b">Wiki</span></span></div><div class="addr"><span class="profile">Work</span>wiki.example</div><div class="wbody"><b></b><b></b><b></b><b></b></div></div></div>
+            <div class="toast" aria-hidden="true"><svg viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M16 112 A88 88 0 0 1 192 112 Z"/><path d="M64 144 A88 88 0 0 0 240 144 Z"/></svg><span>Opening Day Job · 2 apps, 1 tab</span></div>
+          </div>
+        </div>
+        <div class="tiles" aria-hidden="true"><span class="ft" style="--x:20%;--y:10%;--s:74px;--r:-8deg;--dur:4.32s;--del:-2.97s"><span class="app mail"><svg><use href="#g-mail"/></svg></span></span><span class="ft" style="--x:74%;--y:14%;--s:70px;--r:12deg;--dur:4.63s;--del:-3.77s"><span class="app notes"><svg><use href="#g-notes"/></svg></span></span><span class="ft" style="--x:14%;--y:56%;--s:82px;--r:10deg;--dur:4.53s;--del:-3.69s"><span class="app globe"><svg><use href="#g-globe"/></svg></span></span><span class="ft" style="--x:84%;--y:52%;--s:78px;--r:-14deg;--dur:3.25s;--del:-1.86s"><span class="app mail"><svg><use href="#g-mail"/></svg></span></span><span class="ft" style="--x:23%;--y:80%;--s:66px;--r:8deg;--dur:4.90s;--del:-2.60s"><span class="app notes"><svg><use href="#g-notes"/></svg></span></span></div>
+        <div class="corner" aria-hidden="true"><span class="ft" style="--x:-3%;--y:66%;--s:170px;--dur:4.86s;--del:-0.45s"><span class="app globe"><svg><use href="#g-globe"/></svg></span></span><span class="ft" style="--x:89%;--y:-6%;--s:140px;--dur:4.26s;--del:-0.99s"><span class="app mail"><svg><use href="#g-mail"/></svg></span></span></div>
+      </div>
+    </div>
+    <div class="slide" data-name="Freelance" style="--bg:#b4d58a;--wall1:#7fae55;--wall2:#4f7f37" hidden>
+      <div class="frame">
+        <div class="word" aria-hidden="true" style="--wsize:16cqw">Freelance</div>
+        <div class="screen-layer">
+          <div class="floor"></div>
+          <div class="screen" role="img" aria-label="Freelance opening on a Mac: Chat, Calendar and the code editor move into their saved places, and the browser opens in the Freelance profile with two tabs.">
+            <div class="menubar"><i></i><i></i><svg viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M16 112 A88 88 0 0 1 192 112 Z"/><path d="M64 144 A88 88 0 0 0 240 144 Z"/></svg></div>
+            <div class="desk" aria-hidden="true"><div class="win" style="--x:3%;--y:5%;--w:30%;--h:46%;--d:150ms;--fx:40%;--fy:12%"><div class="bar"><i></i><i></i><i></i></div><div class="wbody"><span class="app chat"><svg><use href="#g-chat"/></svg></span><b></b><b></b><b></b><b></b></div></div><div class="win" style="--x:3%;--y:55%;--w:30%;--h:37%;--d:300ms;--fx:40%;--fy:-20%"><div class="bar"><i></i><i></i><i></i></div><div class="wbody"><span class="app cal"><svg><use href="#g-cal"/></svg></span><b></b><b></b><b></b><b></b></div></div><div class="win dark" style="--x:36%;--y:5%;--w:28%;--h:87%;--d:450ms;--fx:10%;--fy:20%"><div class="bar"><i></i><i></i><i></i></div><div class="wbody"><span class="app code"><svg><use href="#g-code"/></svg></span><b></b><b></b><b></b><b></b></div></div><div class="win" style="--x:67%;--y:5%;--w:30%;--h:66%;--d:620ms;--fx:-20%;--fy:14%"><div class="bar"><i></i><i></i><i></i><span class="tabs"><span class="tab" style="--d:1070ms;--fav:#2f6fe4">Board</span><span class="tab" style="--d:1250ms;--fav:#1a958a">Invoices</span></span></div><div class="addr"><span class="profile">Freelance</span>board.example</div><div class="wbody"><b></b><b></b><b></b><b></b></div></div></div>
+            <div class="toast" aria-hidden="true"><svg viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M16 112 A88 88 0 0 1 192 112 Z"/><path d="M64 144 A88 88 0 0 0 240 144 Z"/></svg><span>Opening Freelance · 3 apps, 2 tabs</span></div>
+          </div>
+        </div>
+        <div class="tiles" aria-hidden="true"><span class="ft" style="--x:20%;--y:10%;--s:74px;--r:-8deg;--dur:4.18s;--del:-2.30s"><span class="app chat"><svg><use href="#g-chat"/></svg></span></span><span class="ft" style="--x:74%;--y:14%;--s:70px;--r:12deg;--dur:3.22s;--del:-0.87s"><span class="app cal"><svg><use href="#g-cal"/></svg></span></span><span class="ft" style="--x:14%;--y:56%;--s:82px;--r:10deg;--dur:3.70s;--del:-3.67s"><span class="app code"><svg><use href="#g-code"/></svg></span></span><span class="ft" style="--x:84%;--y:52%;--s:78px;--r:-14deg;--dur:4.58s;--del:-0.64s"><span class="app globe"><svg><use href="#g-globe"/></svg></span></span><span class="ft" style="--x:23%;--y:80%;--s:66px;--r:8deg;--dur:4.63s;--del:-0.56s"><span class="app chat"><svg><use href="#g-chat"/></svg></span></span></div>
+        <div class="corner" aria-hidden="true"><span class="ft" style="--x:-3%;--y:66%;--s:170px;--dur:4.46s;--del:-0.51s"><span class="app cal"><svg><use href="#g-cal"/></svg></span></span><span class="ft" style="--x:89%;--y:-6%;--s:140px;--dur:3.60s;--del:-3.49s"><span class="app code"><svg><use href="#g-code"/></svg></span></span></div>
+      </div>
+    </div>
+    <div class="slide" data-name="Side Project" style="--bg:#f3da8a;--wall1:#d9b44f;--wall2:#a98128" hidden>
+      <div class="frame">
+        <div class="word" aria-hidden="true" style="--wsize:16cqw">Side Project</div>
+        <div class="screen-layer">
+          <div class="floor"></div>
+          <div class="screen" role="img" aria-label="Side Project opening on a Mac: the code editor and Terminal move into their saved places, and the browser opens in the Personal profile with three tabs.">
+            <div class="menubar"><i></i><i></i><svg viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M16 112 A88 88 0 0 1 192 112 Z"/><path d="M64 144 A88 88 0 0 0 240 144 Z"/></svg></div>
+            <div class="desk" aria-hidden="true"><div class="win dark" style="--x:3%;--y:5%;--w:40%;--h:46%;--d:150ms;--fx:30%;--fy:12%"><div class="bar"><i></i><i></i><i></i></div><div class="wbody"><span class="app code"><svg><use href="#g-code"/></svg></span><b></b><b></b><b></b><b></b></div></div><div class="win dark" style="--x:3%;--y:55%;--w:40%;--h:37%;--d:320ms;--fx:30%;--fy:-20%"><div class="bar"><i></i><i></i><i></i></div><div class="wbody"><span class="app term"><svg><use href="#g-term"/></svg></span><b></b><b></b><b></b><b></b></div></div><div class="win" style="--x:46%;--y:5%;--w:51%;--h:87%;--d:520ms;--fx:-20%;--fy:14%"><div class="bar"><i></i><i></i><i></i><span class="tabs"><span class="tab" style="--d:970ms;--fav:#c2410c">Staging</span><span class="tab" style="--d:1150ms;--fav:#7344e0">API docs</span><span class="tab" style="--d:1330ms;--fav:#2f6fe4">Board</span></span></div><div class="addr"><span class="profile">Personal</span>staging.example</div><div class="wbody"><b></b><b></b><b></b><b></b></div></div></div>
+            <div class="toast" aria-hidden="true"><svg viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M16 112 A88 88 0 0 1 192 112 Z"/><path d="M64 144 A88 88 0 0 0 240 144 Z"/></svg><span>Opening Side Project · 2 apps, 3 tabs</span></div>
+          </div>
+        </div>
+        <div class="tiles" aria-hidden="true"><span class="ft" style="--x:20%;--y:10%;--s:74px;--r:-8deg;--dur:3.58s;--del:-0.86s"><span class="app term"><svg><use href="#g-term"/></svg></span></span><span class="ft" style="--x:74%;--y:14%;--s:70px;--r:12deg;--dur:4.97s;--del:-3.49s"><span class="app code"><svg><use href="#g-code"/></svg></span></span><span class="ft" style="--x:14%;--y:56%;--s:82px;--r:10deg;--dur:3.72s;--del:-3.85s"><span class="app globe"><svg><use href="#g-globe"/></svg></span></span><span class="ft" style="--x:84%;--y:52%;--s:78px;--r:-14deg;--dur:4.17s;--del:-2.71s"><span class="app term"><svg><use href="#g-term"/></svg></span></span><span class="ft" style="--x:23%;--y:80%;--s:66px;--r:8deg;--dur:3.57s;--del:-3.76s"><span class="app code"><svg><use href="#g-code"/></svg></span></span></div>
+        <div class="corner" aria-hidden="true"><span class="ft" style="--x:-3%;--y:66%;--s:170px;--dur:4.57s;--del:-3.87s"><span class="app code"><svg><use href="#g-code"/></svg></span></span><span class="ft" style="--x:89%;--y:-6%;--s:140px;--dur:4.85s;--del:-1.20s"><span class="app globe"><svg><use href="#g-globe"/></svg></span></span></div>
+      </div>
+    </div>
+    </div>
+    <div class="hero-ui">
+      <nav class="nav" aria-label="Main">
+      <a class="logo rise" href="index.html" style="--rd:0.25s"><svg viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M16 112 A88 88 0 0 1 192 112 Z"/><path d="M64 144 A88 88 0 0 0 240 144 Z"/></svg>Slashie</a>
+      <ul class="links rise" style="--rd:0.33s"><li><a href="index.html" aria-current="page">Home</a></li><li><a href="install.html">Install</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="whats-new.html">What’s New</a></li><li><a href="support.html">Support</a></li></ul>
+      <a class="btn rise" href="https://github.com/marksamuelku/slashie/releases/latest" style="--rd:0.41s"><svg><use href="#g-down"/></svg><span>Download<span class="long"> for Mac</span></span></a>
+    </nav>
+      <div class="hero-spacer"></div>
+      <div class="hero-bottom" id="main">
+        <div class="hero-copy rise" style="--rd:0.49s">
+          <h1>One Mac,<br>several hats.</h1>
+          <p>Slashie is a free Mac app that opens each job’s apps, browser profile and tabs in one click.</p>
+        </div>
+        <div class="picker rise" style="--rd:0.57s">
+          <div class="picker-head">
+            <p class="picker-label">Pick a workspace<span class="hotkey-hint">, or press its hotkey</span></p>
+            <button class="pause" type="button" aria-label="Pause the slideshow" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path class="i-pause" d="M3 2h2v8H3zM7 2h2v8H7z"/><path class="i-play" d="M3 1.5l7 4.5-7 4.5z"/></svg></button>
+          </div>
+          <div class="ws-tiles" role="group" aria-label="Sample workspaces">
+            <button class="ws-tile" type="button" data-i="0" aria-pressed="true">Day Job<kbd aria-label="Control Option Command 1">⌃⌥⌘1</kbd></button>
+            <button class="ws-tile" type="button" data-i="1" aria-pressed="false">Freelance<kbd aria-label="Control Option Command 2">⌃⌥⌘2</kbd></button>
+            <button class="ws-tile" type="button" data-i="2" aria-pressed="false">Side Project<kbd aria-label="Control Option Command 3">⌃⌥⌘3</kbd></button>
+          </div>
+        </div>
+        <div class="hero-cta rise" style="--rd:0.65s">
+          <a class="btn btn-big" href="https://github.com/marksamuelku/slashie/releases/latest"><svg><use href="#g-down"/></svg>Download for Mac</a>
+          <a class="sub-link" href="install.html">Or install with Homebrew</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="section" aria-labelledby="what">
+      <div class="section-head">
+        <h2 id="what">Set a job up once. Open all of it in one click.</h2>
+        <p class="lede">For anyone with two or more jobs or clients on one Mac, who reopens the same apps, switches browser profiles and hunts for the same tabs every time they change hats.</p>
+      </div>
+      <div class="holds">
+        <div class="hold-group">
+          <h3>What it opens</h3>
+          <div class="hold"><span class="app notes"><svg><use href="#g-notes"/></svg></span><h4>Its apps</h4><p>Each with optional documents, folders or URLs to open with it, and a free-form note.</p></div>
+          <div class="hold"><span class="app globe"><svg><use href="#g-globe"/></svg></span><h4>One browser profile and its tabs</h4><p>A Chromium profile in Chrome, Brave or Edge. Safari opens tabs in its default profile only.</p></div>
+          <div class="hold"><span class="app code"><svg><use href="#g-code"/></svg></span><h4>Window positions, per display</h4><p>The front window of each app goes back where it was, per display, scaled to fit when that display is missing.</p></div>
+        </div>
+        <div class="hold-group">
+          <h3>How you set it up</h3>
+          <div class="hold"><span class="app term"><svg><use href="#g-term"/></svg></span><h4>Capture</h4><p>Save the running apps, their window positions and each browser profile’s tabs as a workspace, after picking what to keep.</p></div>
+          <div class="hold"><span class="app chat"><svg><use href="#g-chat"/></svg></span><h4>Launch groups</h4><p>Split a workspace into groups, like “Morning Ops”. Open Workspace opens every group; Launch Group opens one.</p></div>
+          <div class="hold"><span class="app cal"><svg><use href="#g-cal"/></svg></span><h4>Hide or quit other apps when you switch</h4><p>Keep Others Open, Hide Others or Quit Others. Quit Others asks each app to quit the normal way, so it can still ask about unsaved work.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="ways">
+      <div class="section-head">
+        <h2 id="ways">Three ways to open a workspace.</h2>
+        <p class="lede">You can rebind every hotkey.</p>
+      </div>
+      <div class="ways">
+        <div class="card way way-menu">
+          <figure><img src="assets/menu-bar-popover-dark.png" loading="lazy" width="460" height="600" alt="The menu bar popover: a search field, four workspace tiles with their hotkeys, and Capture Current Session."></figure>
+          <div><h3>The menu bar</h3><p>A popover lists your workspaces as tiles.</p></div>
+        </div>
+        <div class="card way way-keys">
+          <figure><span class="keys" aria-hidden="true"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>1</kbd></span></figure>
+          <div><h3>A hotkey per workspace</h3><p>⌃⌥⌘1 to ⌃⌥⌘9 by default, from any app.</p></div>
+        </div>
+        <div class="card way way-switch">
+          <figure><img src="assets/quick-switcher-dark.png" loading="lazy" width="820" height="560" alt="The quick switcher: a search for “c” showing two workspace tiles, their launch groups and commands."></figure>
+          <div><h3>The quick switcher</h3><p>⌃⌥Space, or ⌘K in the window, finds workspaces, launch groups and commands.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="wont">
+      <div class="section-head">
+        <h2 id="wont">What Slashie won’t do.</h2>
+      </div>
+      <ul class="plain-list lede">
+        <li>Control what happens inside an app. Slashie keeps a chat channel or mail account as a note for you to act on.</li>
+        <li>Restore more than each app’s front window.</li>
+        <li>Force-quit an app.</li>
+        <li>Open Safari profiles or Arc spaces.</li>
+      </ul>
+    </section>
+
+    <section class="section" aria-labelledby="faq">
+      <div class="section-head">
+        <h2 id="faq">Questions about Slashie.</h2>
+      </div>
+      <div class="faq">
+        <div><h3>Which browsers does Slashie work with?</h3><p>Chrome, Brave and Edge: each workspace opens its tabs in one of their profiles. Safari opens tabs in its default profile only. Slashie can’t open Safari profiles or Arc spaces.</p></div>
+        <div><h3>Is Slashie free?</h3><p>Yes. Slashie is free and open source under the MIT licence, with no account to make and no sign-in. It needs macOS 15 or later.</p></div>
+        <div><h3>Why isn’t Slashie on the Mac App Store?</h3><p>The App Store’s sandbox blocks three things Slashie does: launching apps with arguments, browser automation and window control. Install it with Homebrew or from the disk image on GitHub.</p></div>
+        <div><h3>Why does macOS refuse to open Slashie the first time?</h3><p>Slashie isn’t notarized yet, so macOS blocks a copy installed from the disk image. Choose Open Anyway in System Settings › Privacy &amp; Security. The <a href="install.html">Install</a> page has the steps.</p></div>
+        <div><h3>Does Slashie send my data anywhere?</h3><p>Slashie sends one thing: its update check, which you can turn off in Settings › General. Your workspaces stay in one JSON file in <code>~/Library/Application Support/Slashie/</code>.</p></div>
+        <div><h3>Can Slashie hide or quit my other apps?</h3><p>Yes, if you choose to. The “When opening a workspace” setting offers Keep Others Open (the default), Hide Others or Quit Others, and each workspace can override it. Quit Others asks each app to quit the normal way, so it can still ask about unsaved work.</p></div>
+      </div>
+    </section>
+
+    <div class="band">
+      <div class="band-inner">
+        <span class="band-word" aria-hidden="true">Slashie</span>
+        <h2>Free and open source, with no account.</h2>
+        <p>You don’t sign in, and Slashie sends nothing but its update check. The source is on GitHub under the MIT licence.</p>
+        <div class="band-actions">
+          <a class="btn btn-big" href="https://github.com/marksamuelku/slashie/releases/latest"><svg><use href="#g-down"/></svg>Download for Mac</a>
+          <span>Free · macOS 15 or later</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="foot">
+      <a class="logo" href="index.html"><svg viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M16 112 A88 88 0 0 1 192 112 Z"/><path d="M64 144 A88 88 0 0 0 240 144 Z"/></svg>Slashie</a>
+      <p style="margin:0">Free and open source, MIT licence. Needs macOS 15 or later.</p>
+      <ul>
+        <li><a href="https://github.com/marksamuelku/slashie">Source on GitHub</a></li>
+        <li><a href="https://github.com/marksamuelku/slashie/issues">Issues</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script src="home.js"></script>
+</body>
+</html>

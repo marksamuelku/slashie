@@ -67,6 +67,11 @@ struct WorkspaceTests {
     ("http://user:pw@example.com", nil),
     ("example.com/?next=http://[::1]/", "https://example.com/?next=http://%5B::1%5D/"),
     ("https://example.com/?next=http://[::1]/", "https://example.com/?next=http://%5B::1%5D/"),
+    ("example.com/?q=a|b&x=%20", "https://example.com/?q=a%7Cb&x=%20"),
+    ("example.com/?q=100%|%20", "https://example.com/?q=100%25%7C%20"),
+    ("example.com/#a#b%20|", "https://example.com/#a%23b%20%7C"),
+    ("\u{301}example.com", nil),
+    ("example.com/a#\u{301}b#c", "https://example.com/a#%CC%81b%23c"),
     ("example.com:", nil),
     ("example.com:99999999999999999999999", nil),
     ("bücher.de:8080", "https://xn--bcher-kva.de:8080"),
@@ -99,6 +104,16 @@ struct WorkspaceTests {
   }
 
   @Test(arguments: [
+    ("example.com/?x=%20", "example.com/?x="),
+    ("example.com/?q=a|b&x=%20", "example.com/?q=a|b&x="),
+    ("example.com/?x=a%20b", "example.com/?x=a b"),
+  ])
+  func `blank tab title is the address trimmed`(address: String, expected: String) throws {
+    let url = try #require(TabItem.validatedURL(address))
+    #expect(TabItem.validatedTitle("", for: url) == expected)
+  }
+
+  @Test(arguments: [
     ("dup.example.com", "dup.example.com", true),
     ("dup.example.com/", "dup.example.com", true),
     ("dup.example.com", "dup.example.com/", true),
@@ -106,6 +121,8 @@ struct WorkspaceTests {
     ("dup.example.com/board", "DUP.example.com/board", true),
     ("dup.example.com/board", "HTTPS://dup.example.com/board", true),
     ("dup.example.com/board", "dup.example.com./board", true),
+    ("dup.example.com/?q=a%7Cb&x=%20", "dup.example.com/?q=a%7cb&x=%20", true),
+    ("dup.example.com/a%2fb#%7C", "dup.example.com/a%2Fb#%7c", true),
     ("dup.example.com/board", "http://dup.example.com/board", false),
     ("dup.example.com/board", "dup.example.com/Board", false),
     ("dup.example.com/a", "dup.example.com/a/", false),
