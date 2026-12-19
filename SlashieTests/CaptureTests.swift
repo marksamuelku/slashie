@@ -206,7 +206,7 @@ struct CaptureTests {
 
   private static let contoso = BrowserTarget.chromium(.chrome, profileDirectory: "Profile 1")
 
-  private static func session(frontmost: BrowserTarget? = nil) -> SessionTabs {
+  private static func session(frontmost: BrowserTarget?) -> SessionTabs {
     SessionTabs(
       profiles: [
         OpenProfile(
@@ -282,7 +282,7 @@ struct CaptureTests {
       secondRead = true
       return SessionTabs()
     }
-    reader.yield(Self.session())
+    reader.yield(Self.session(frontmost: nil))
     await first.value
 
     #expect(!secondRead)
