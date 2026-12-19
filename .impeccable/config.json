@@ -1,4 +1,30 @@
 {
-  "projectRoots": ["site"],
-  "stalenessCheck": false
+  "projectRoots": [
+    "site"
+  ],
+  "stalenessCheck": false,
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "sf pro text",
+        "files": [
+          "docs/design/site/quick-switcher-dark.html"
+        ],
+        "createdAt": "2026-12-19T04:22:53.136Z",
+        "reason": "Maintainer, #348: the drawing copies the app, and SF Pro is the Mac system font"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "docs/design/site/quick-switcher-dark.html"
+        ],
+        "createdAt": "2026-12-19T04:22:53.168Z",
+        "reason": "Maintainer, #348: the drawing copies the app, and this is its panel with the selected row"
+      }
+    ]
+  }
 }
