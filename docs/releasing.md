@@ -49,12 +49,14 @@ the next release overwrites a hand edit.
   again. Run inside the checkout, the delete removes the local tag as well, so save its commit
   first: `sha=$(git rev-list -n 1 v0.2.0)`, `gh release delete v0.2.0 --cleanup-tag --yes`, then
   `git tag -f v0.2.0 "$sha" && git push origin v0.2.0`.
-- To take a release back: `gh release delete v0.2.0 --cleanup-tag`. If its cask step passed, the
+- To take a release back: `gh release delete v0.2.0 --cleanup-tag`, then
+  `gh workflow run pages.yml --ref main`, or the website keeps listing it: a delete starts no
+  deploy. If its cask step passed, the
   tap's cask still names the deleted zip, so `brew install` fails until the tap's last commit is
   reverted: in a clone of `marksamuelku/homebrew-tap`, `git revert --no-edit HEAD && git push`.
   That holds only for the newest release: the tap's last commit is the newest release's cask, so
   reverting it to take back an older release puts the tap on the wrong version. To take back an
-  older release, delete it and leave the tap alone; the tap already names a newer one.
+  older release, delete it, redeploy the website and leave the tap alone; the tap already names a newer one.
 
 ### Release notes
 
@@ -74,11 +76,10 @@ not for the code:
 - The Markdown subset, which the app and the website both follow: `###` groups in plain text,
   each holding `- ` bullets, and in bullets only bold, code and `https` links. The website is
   stricter than the app: anything else (a `####` heading, a numbered list, a paragraph, italics,
-  a bare web address) stops its deploy,
-  naming the file and line. It checks every notes file, released or not, so a bad file fails the
-  deploy that runs when it merges to `main`.
-- A release appears on the website when its tag is published, not when its notes merge:
-  `scripts/whats_new.py` lists only notes whose tag `v<version>` exists, newest version first,
+  a bare web address) fails, naming the file and line. CI checks every notes file, released or
+  not, so a bad file fails on its own pull request.
+- A release appears on the website when it is published, not when its notes merge or its tag is
+  pushed: the deploy lists only notes whose GitHub release is published, newest version first,
   each under the anchor `v<version>`. The site never announces a version people can't install.
 - User-facing wording. No PR numbers, issue numbers, code symbols or file paths. No real names
   (`PRODUCT.md`'s Hard limits).

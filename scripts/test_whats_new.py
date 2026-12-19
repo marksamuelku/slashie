@@ -4,6 +4,7 @@ Usage: python3 -I scripts/test_whats_new.py
 """
 
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -31,11 +32,11 @@ class WhatsNewTests(unittest.TestCase):
         for tag in ["v0.9.0", "v0.10.0", "v1.0.0"]:
             subprocess.run([*git, "tag", tag], check=True)
 
-    def run_script(self, notes, folder=None):
+    def run_script(self, notes, folder=None, options=()):
         for name, text in notes.items():
             (self.notes / name).write_text(text, encoding="utf-8")
         return subprocess.run(
-            [sys.executable, "-I", SCRIPT, folder or self.notes, self.page],
+            [sys.executable, "-I", SCRIPT, folder or self.notes, self.page, *options],
             capture_output=True,
             text=True,
         )
@@ -52,6 +53,15 @@ class WhatsNewTests(unittest.TestCase):
         self.assertIn('href="https://github.com/marksamuelku/slashie/releases/tag/v0.10.0"', page)
         self.assertNotIn("v1.1.0", page)
         self.assertNotIn("Hand-written entry", page)
+
+    def test_lists_only_published_releases_when_given_them(self):
+        notes = {"v0.9.0.md": "- Older.\n", "v0.10.0.md": "- Newer.\n", "v1.0.0.md": "- Tagged only.\n"}
+        for published, listed in [("v0.9.0\nv0.10.0", ["v0.10.0", "v0.9.0"]), ("", [])]:
+            with self.subTest(published=published):
+                result = self.run_script(notes, options=["--released", published])
+                self.assertEqual(result.returncode, 0, result.stderr)
+                page = self.page.read_text(encoding="utf-8")
+                self.assertEqual(re.findall(r'<h2 id="([^"]+)"', page), listed)
 
     def test_converts_inline_markdown_and_escapes_html(self):
         result = self.run_script({

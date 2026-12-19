@@ -1,14 +1,16 @@
 """Writes the release list in site/whats-new.html from docs/releases/v<version>.md.
 
-Only notes whose tag v<version> exists are listed, so the site never announces a version people
-can't install. Every notes file is checked, tagged or not, against the Markdown subset the app's
-What's New window and the site both render the same: plain `### ` headings and `- ` bullets, with
-inline bold, code and https links. Anything else stops the run, naming the file and line, so a bad file
-fails when it merges, not at its release.
+Only notes whose tag v<version> exists are listed. A tag exists before its release does, so the
+deploy also passes the published releases' tags in --released, and the site never announces a
+version people can't install. Every notes file is checked, listed or not, against the Markdown
+subset the app's What's New window and the site both render the same: plain `### ` headings and
+`- ` bullets, with inline bold, code and https links. Anything else stops the run, naming the file
+and line, so a bad file fails CI on its own pull request.
 
-Usage: python3 -I scripts/whats_new.py [notes folder] [page]
+Usage: python3 -I scripts/whats_new.py [notes folder] [page] [--released "<tag> <tag> ..."]
 """
 
+import argparse
 import datetime
 import html
 import itertools
@@ -105,7 +107,7 @@ def article(tag, date, blocks):
     )
 
 
-def generate(notes, page):
+def generate(notes, page, published):
     if not notes.is_dir():
         raise NotesError(f"{notes}: no such folder")
     # creatordate is the tagger's date, or the tagged commit's for a lightweight tag.
@@ -121,7 +123,7 @@ def generate(notes, page):
         raise NotesError(f"{bad[0]}: name it v<major>.<minor>.<patch>.md, as release tags are")
     checked = {p.stem: entry(p) for p in files}
     released = sorted(
-        (tag for tag in checked if tag in dates),
+        (tag for tag in checked if tag in dates and (published is None or tag in published.split())),
         key=lambda tag: tuple(int(n) for n in tag[1:].split(".")),
         reverse=True,
     )
@@ -133,10 +135,12 @@ def generate(notes, page):
 
 
 if __name__ == "__main__":
-    args = [pathlib.Path(a) for a in sys.argv[1:]]
-    notes = args[0] if args else ROOT / "docs/releases"
-    page = args[1] if len(args) > 1 else ROOT / "site/whats-new.html"
+    parser = argparse.ArgumentParser()
+    parser.add_argument("notes", nargs="?", type=pathlib.Path, default=ROOT / "docs/releases")
+    parser.add_argument("page", nargs="?", type=pathlib.Path, default=ROOT / "site/whats-new.html")
+    parser.add_argument("--released")
+    args = parser.parse_args()
     try:
-        generate(notes, page)
+        generate(args.notes, args.page, args.released)
     except (NotesError, OSError) as error:
         sys.exit(f"error: {error}")

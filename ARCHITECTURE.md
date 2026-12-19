@@ -128,10 +128,10 @@ from the GitHub release. The release workflow writes that cask after each releas
 What's New window shows. The release workflow embeds it unchanged in `appcast.xml`, for Sparkle's
 update window, and publishes it as the GitHub release body with one line added that links the
 release's entry on the website. Then it starts `pages.yml` on `main`, where
-`scripts/whats_new.py` turns every notes file whose tag exists into an entry in
+`scripts/whats_new.py` turns the notes of every published release into an entry in
 `site/whats-new.html`, newest version first, anchored `v<version>` and linked to its GitHub
-release. A notes file outside the subset, tagged or not, fails that run, naming the file and
-line, and the site stays as it was.
+release. A notes file outside the subset, released or not, fails CI on its pull request, naming the
+file and line.
 
 ## Flows
 

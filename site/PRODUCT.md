@@ -44,7 +44,7 @@ Pages: Home (`index.html`), Install, Privacy, What's New and Support.
   "seamless").
 - Zero third-party requests: no analytics, trackers, external fonts, scripts or media. The
   Privacy page's "This website" section must stay true.
-- `whats-new.html`'s release list is generated from `docs/releases/`, one entry per published tag:
+- `whats-new.html`'s release list is generated from `docs/releases/`, one entry per published release:
   change the notes, never the list.
 
 ## Evidence on Hand
