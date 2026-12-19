@@ -129,6 +129,9 @@ A shot in `shots.json` has a `name` and a `window`, and the state that window is
 | `settings` | Settings | `tab`: its title |
 | `welcome` | the Welcome tour's first page | none |
 
+Two shots that would be saved to the same file, whatever the case of their names, stop the run
+before any is taken.
+
 Before picking shots for the notes, know how they differ from the app in use: windows look inactive
 (grey window buttons and Open button), and the editor shows its Accessibility note, since a fresh
 build has no grant.
