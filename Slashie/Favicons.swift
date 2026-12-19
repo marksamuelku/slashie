@@ -142,7 +142,7 @@ struct FaviconImage: View {
         // In a baseline row, centred on the text's capitals as the symbol is.
         .alignmentGuide(.firstTextBaseline) { $0.height - 3 }
     } else {
-      Image(systemName: "globe").foregroundStyle(.secondary)
+      Image(systemName: "globe").foregroundStyle(.secondaryText)
     }
   }
 }

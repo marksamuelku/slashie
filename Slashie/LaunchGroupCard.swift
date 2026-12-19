@@ -95,7 +95,7 @@ struct LaunchGroupCard: View {
     let choices = Display.pickerChoices(target: group.display, connected: displays)
     return HStack(spacing: 4) {
       Image(systemName: "display")
-        .foregroundStyle(.secondary)
+        .foregroundStyle(.secondaryText)
         .accessibilityHidden(true)
       // Tagged by UUID: two displays can share a name, and a saved name can be out of date.
       Picker(
