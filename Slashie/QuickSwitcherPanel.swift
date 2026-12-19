@@ -103,6 +103,7 @@ private struct QuickSwitcherView: View {
   private static let rowHeight: CGFloat = 44
   /// The system's secondary label is under 4.5:1 in light appearance, even on white.
   private static let quietText = Color.primary.opacity(0.75)
+  private static let searchLabel = "Search workspaces, groups and commands"
 
   private var rows: [QuickSwitcher.Row] {
     QuickSwitcher.results(
@@ -159,24 +160,31 @@ private struct QuickSwitcherView: View {
       Image(systemName: "magnifyingglass")
         .font(.system(size: 18))
         .foregroundStyle(.secondary)
-      TextField(
-        "Search workspaces, groups and commands", text: $query,
-        prompt: Text("Search workspaces, groups and commands").foregroundStyle(Self.quietText)
-      )
-      .textFieldStyle(.plain)
-      .font(.system(size: 20))
-      .focused($isSearchFocused)
-      // ←→ aren't handled: they stay with the field's caret.
-      .onKeyPress(keys: [.upArrow, .downArrow]) { press in
-        select(
-          QuickSwitcher.move(selection, press.key == .upArrow ? .up : .down, in: rows), proxy)
-        return .handled
-      }
-      .onKeyPress(.escape) {
-        close()
-        return .handled
-      }
-      .onSubmit { run(rows.first { $0.id == selection }) }
+      TextField(Self.searchLabel, text: $query, prompt: Text(verbatim: ""))
+        .textFieldStyle(.plain)
+        .accessibilityLabel(Self.searchLabel)
+        // Not a styled prompt: with one, the field's text drops 1 pt once VoiceOver or another
+        // accessibility client reads it.
+        .background(alignment: .leading) {
+          if query.isEmpty {
+            Text(Self.searchLabel)
+              .foregroundStyle(Self.quietText)
+              .accessibilityHidden(true)
+          }
+        }
+        .font(.system(size: 20))
+        .focused($isSearchFocused)
+        // ←→ aren't handled: they stay with the field's caret.
+        .onKeyPress(keys: [.upArrow, .downArrow]) { press in
+          select(
+            QuickSwitcher.move(selection, press.key == .upArrow ? .up : .down, in: rows), proxy)
+          return .handled
+        }
+        .onKeyPress(.escape) {
+          close()
+          return .handled
+        }
+        .onSubmit { run(rows.first { $0.id == selection }) }
       Text(verbatim: "↩ Open · ⌘E Edit · esc Close")
         .font(.callout)
         .foregroundStyle(Self.quietText)
