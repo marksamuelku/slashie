@@ -79,6 +79,9 @@ The one place kit skills and agents read project facts from. Change a fact here,
     `log show --last 5m --predicate 'processIdentifier == <pid>'`.
   - Never read or write the real home's Slashie data, and never drive another Slashie
     instance (the person's own may be running): always target by PID.
+  - Never pass a PID to `kill` without checking it is > 0: `NSRunningApplication` returns -1 for an
+    app that has exited, and `kill(-1)` kills every process the person owns (it happened twice on
+    2026-12-19). In Swift, quit the app with `forceTerminate()`, which takes no PID.
   - User defaults follow the bundle ID and ignore the throwaway home (record 0008). The QA
     build's bundle ID is `dev.marksamuelku.Slashie.debug.<n>`, so its defaults never reach the
     person's `dev.marksamuelku.Slashie`, nor another worktree's QA build: never launch a build with

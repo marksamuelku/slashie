@@ -1,0 +1,8 @@
+{
+  "onboardingCompleted": true,
+  "quickSwitcherHotkey": {
+    "keyCode": 210,
+    "modifiers": 6144,
+    "key": "Space"
+  }
+}

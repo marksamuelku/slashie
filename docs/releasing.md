@@ -23,10 +23,12 @@ the next release overwrites a hand edit.
 
 ## Cut a release
 
-1. Write the release notes in `docs/releases/v<version>.md` (`docs/releases/v0.2.0.md` for
+1. Run `make screenshots VERSION=<version>` (below), so the notes can be written beside the
+   release's screenshots.
+2. Write the release notes in `docs/releases/v<version>.md` (`docs/releases/v0.2.0.md` for
    `v0.2.0`), in the format below, with any images in `docs/releases/v<version>/`, and merge them
    to `main`. A tag without the notes file, or with an empty one, fails the run before the build.
-2. Tag a commit on an up-to-date `main` that holds the notes, and push the tag:
+3. Tag a commit on an up-to-date `main` that holds the notes, and push the tag:
 
    ```sh
    git switch main && git pull
@@ -95,6 +97,45 @@ not for the code:
   each under the anchor `v<version>`. The site never announces a version people can't install.
 - User-facing wording. No PR numbers, issue numbers, code symbols or file paths. No real names
   (`PRODUCT.md`'s Hard limits).
+
+### Screenshots
+
+```sh
+make screenshots VERSION=0.2.0
+```
+
+It builds the app, launches it in light and then in dark on the sample data in
+`docs/releases/fixture/`, and writes each shot in `docs/releases/shots.json` to
+`docs/releases/v<version>/<name>.png` and `<name>-dark.png`. It runs in the background: no window
+comes forward and the pointer doesn't move.
+
+It needs:
+
+- Accessibility and Screen Recording for the terminal it runs in.
+- Dark appearance on the Mac: an app can be launched light on a dark Mac, not the reverse.
+- A Retina main display, and no app full screen.
+- Google Chrome installed, for the sample browser profiles. It is never launched.
+
+A shot in `shots.json` has a `name` and a `window`, and the state that window is put in first:
+
+| `window` | Shows | State |
+|---|---|---|
+| `grid` | the main window's tiles | `workspace`: the selected one |
+| `editor` | the main window's editor | `workspace`: the one being edited |
+| `settings` | Settings | `tab`: its title |
+| `welcome` | the Welcome tour's first page | none |
+
+Before picking shots for the notes, know how they differ from the app in use: windows look inactive
+(grey window buttons and Open button), and the editor shows its Accessibility note, since a fresh
+build has no grant.
+
+The quick switcher and the menu bar popover can't be shots. A window captured alone loses the
+switcher's translucent material, and opening the popover takes a click on the menu bar item, so the
+pointer would have to move.
+
+The sample data holds invented names and `example.com` addresses only. Its hotkeys read ⌃⌥⌘1 and
+so on, but their `keyCode` is one no keyboard sends, so a run never takes a key from the person.
+Keep both true when you change it.
 
 ## Secrets
 

@@ -1,0 +1,18 @@
+{
+  "profile": {
+    "info_cache": {
+      "Default": {
+        "name": "Personal",
+        "user_name": ""
+      },
+      "Profile 1": {
+        "name": "Client A",
+        "user_name": ""
+      },
+      "Profile 2": {
+        "name": "Client B",
+        "user_name": ""
+      }
+    }
+  }
+}
