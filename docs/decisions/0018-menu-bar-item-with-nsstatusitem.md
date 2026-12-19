@@ -15,7 +15,7 @@ session:
   the menu is open closes the menu and also opens the popover (5 of 5). The monitor never receives
   that left click, so it can't stop it.
 - **`NSStatusItem`** with the menu set while it shows. The same, but that left click only closes the
-  menu (5 of 5).
+  menu (5 of 5). The trial showed its popover in an `NSPopover`, not the panel chosen below.
 
 ## Decision
 
@@ -32,8 +32,8 @@ session:
 Rejected:
 
 - **The monitor**: the smaller change, but for the left click above.
-- **`NSPopover`**: it adds an arrow the popover didn't have, and its window takes the keys only once
-  the app is active, which brings the hub forward.
+- **`NSPopover`**: it adds an arrow the popover didn't have, and in the trial a transient one never
+  reported closing after clicks outside it while the app was inactive.
 
 ## Consequences
 

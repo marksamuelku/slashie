@@ -108,6 +108,13 @@ struct CaptureSheet: View {
     // presented and ran off the bottom of a 13-inch screen, buttons and all.
     .frame(width: 640, height: 520)
     .task { await capture.scan() }
+    .onActivation {
+      Task {
+        await capture.rescanOnGrant(isGranted: Permission.accessibility.isGranted) {
+          await capture.scan()
+        }
+      }
+    }
   }
 
   private func count(_ checked: Int, of all: Int) -> some View {

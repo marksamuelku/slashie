@@ -69,13 +69,16 @@ struct MenuBarPopover: View {
 
       Divider()
       HStack(spacing: 4) {
-        Button("Capture Current Session…", systemImage: "camera.viewfinder") {
+        Button {
           openWindow(id: "hub")
           NSApp.activate()
           hub.requestCapture(saveTo: nil)
           dismiss()
+        } label: {
+          Label("Capture Current Session…", systemImage: "camera.viewfinder")
+            .foregroundStyle(Color.primary)
+            .frame(height: 20)
         }
-        .foregroundStyle(.primary)
         Spacer()
         Button {
           openWindow(id: "hub")
@@ -84,8 +87,7 @@ struct MenuBarPopover: View {
         } label: {
           Label("Open Slashie Window", systemImage: "macwindow")
             .labelStyle(.iconOnly)
-            .frame(width: 32, height: 28)
-            .contentShape(.rect)
+            .frame(height: 20)
         }
         .help("Open Slashie Window")
         Button {
@@ -95,12 +97,11 @@ struct MenuBarPopover: View {
         } label: {
           Label("Settings", systemImage: "gearshape")
             .labelStyle(.iconOnly)
-            .frame(width: 32, height: 28)
-            .contentShape(.rect)
+            .frame(height: 20)
         }
         .help("Settings")
       }
-      .buttonStyle(.borderless)
+      .buttonStyle(.accessoryBar)
     }
     .padding(12)
     .frame(width: 400)
@@ -139,27 +140,22 @@ private struct WorkspaceTile: View {
         }
         Spacer(minLength: 0)
         Text(workspace.name).font(.headline).lineLimit(1)
-        line
-          .font(.subheadline)
-          .foregroundStyle(.secondary)
-          .lineLimit(1)
+        HStack(spacing: 4) {
+          line.foregroundStyle(.secondary)
+          Spacer(minLength: 0)
+          Text("\(Image(systemName: "play.fill")) Open")
+            .fixedSize()
+            .opacity(isHovered && canOpen ? 1 : 0)
+        }
+        .font(.subheadline)
+        .lineLimit(1)
       }
       .padding(12)
       .frame(maxWidth: .infinity, minHeight: 118, maxHeight: 118, alignment: .leading)
-      .background {
-        RoundedRectangle(cornerRadius: 14)
-          .fill(Color(isActive || (isHovered && canOpen) ? .cardSelected : .card))
-      }
-      .overlay {
-        RoundedRectangle(cornerRadius: 14)
-          .strokeBorder(
-            isActive ? Color.accentColor : Color(.cardBorder), lineWidth: isActive ? 2.5 : 1)
-      }
-      .contentShape(.rect(cornerRadius: 14))
     }
-    .buttonStyle(.plain)
+    .buttonStyle(WorkspaceTileStyle(isActive: isActive, canOpen: canOpen, isHovered: isHovered))
     .disabled(!canOpen)
-    .opacity(canOpen ? 1 : 0.5)
+    .opacity(canOpen ? 1 : 0.25)
     .onHover { isHovered = $0 }
     .help(canOpen ? "Open this workspace’s apps and tabs" : "Turn on an app or tab to open")
     .accessibilityLabel(Text(verbatim: "Open \(workspace.name)"))
@@ -178,6 +174,37 @@ private struct WorkspaceTile: View {
       }
     }
     .fixedSize()
+  }
+}
+
+struct WorkspaceTileStyle: ButtonStyle {
+  let isActive: Bool
+  let canOpen: Bool
+  let isHovered: Bool
+
+  func makeBody(configuration: Configuration) -> some View {
+    let shape = RoundedRectangle(cornerRadius: 14)
+    configuration.label
+      .background {
+        shape.fill(Color(isActive ? .cardSelected : .card))
+        if let highlight = Self.highlight(
+          canOpen: canOpen, isHovered: isHovered, isPressed: configuration.isPressed)
+        {
+          shape.fill(Color(nsColor: highlight))
+        }
+      }
+      .overlay {
+        shape.strokeBorder(
+          isActive ? Color.accentColor : Color(.cardBorder), lineWidth: isActive ? 2.5 : 1)
+      }
+      .contentShape(shape)
+  }
+
+  /// Drawn over the resting fill, so the active tile, whose resting fill is stronger, reacts too.
+  static func highlight(canOpen: Bool, isHovered: Bool, isPressed: Bool) -> NSColor? {
+    guard canOpen else { return nil }
+    if isPressed { return .systemFill }
+    return isHovered ? .tertiarySystemFill : nil
   }
 }
 
