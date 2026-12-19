@@ -198,9 +198,9 @@ Menlo with ligatures off.
 - Sections are 96 px apart.
 - Breakpoints: at 1100 px the nav wraps (links move to a scrolling second row) and the hero stacks
   (picker first, then copy, then the download button); at 1060 px two-column grids go to one
-  column; at 520 px the nav links spread across the row. Where they still don't fit (below about
-  345 px), the row scrolls, and a link focused with Tab scrolls into view with room for its focus
-  ring.
+  column; at 520 px the nav links spread across the row, with 6 px side padding. Where they still
+  don't fit (below about 353 px), the row scrolls, and a link focused with Tab scrolls into view
+  with room for its focus ring.
 - No horizontal overflow at any width; the root clips it.
 
 ## Elevation & Depth
