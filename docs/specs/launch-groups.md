@@ -167,7 +167,6 @@ Mockup: `docs/design/mockups/launch-groups.html`. This spec also defines the sto
 - A group icon. The mockup shows one per group; groups show the display symbol instead.
 - "On Demand" groups that Open Workspace skips. `PRODUCT.md` says Open Workspace opens every group.
 - A hotkey per group. Groups are found and opened through the quick switcher.
-- Launch groups in the menu bar popover.
 
 ## Differences from the mockup
 
