@@ -256,7 +256,8 @@ own app icon, tabs their favicon.
   <version>"), then the release's notes: each group a `title3` semibold heading, each line a
   bullet with inline Markdown. A screenshot goes under its bullet at the notes' full width, with
   the `card` radius, in the window's light or dark appearance. The notes take up to 600 pt, then
-  scroll. A footer with an "All Releases" link at the leading end, which opens the website's
+  scroll; a scroll bar that is always shown sits in the window's margin, so the notes keep their
+  width. A footer with an "All Releases" link at the leading end, which opens the website's
   What's New page at this version, and the prominent "Continue" at the trailing end; Return,
   Escape and the close button close it.
 - **Permission helper:** shown when Slashie sends the person to System Settings for a
