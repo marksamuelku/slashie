@@ -10,15 +10,31 @@ of the app's colours, and an app that doesn't look like a Mac app. Five directio
 the maintainer picked the third, Desk, and added one decision: editing a workspace happens in a
 full-window editor, not in a side panel.
 
-Mockups: `docs/design/mockups/desk/` (PNG, dark and light where drawn, with their sources), also
-on the design canvas: https://claude.ai/artifact/En4ST6oSkxXL2kEd9vDggz#page-desk. Take layout
-and copy from them; where a mockup and this spec disagree, this spec wins. `DESIGN.md` holds the
-tokens, type styles and components named here.
+Mockups: `docs/design/mockups/workspace-redesign/` for the populated grid, the editor and the menu
+bar popover (#424), and `docs/design/mockups/desk/` for every other surface (PNG, dark and light
+where drawn, with their sources; also on the design canvas:
+https://claude.ai/artifact/En4ST6oSkxXL2kEd9vDggz#page-desk). Take layout from them, and copy from
+this spec; where a mockup and this spec disagree, this spec wins. `DESIGN.md` holds the tokens, type
+styles and components named here.
 
 This spec supersedes the styling lines of the older specs, which now use `DESIGN.md`'s terms.
 Their flows, rules and copy still hold: `onboarding.md`, `capture-session.md`, `launch-groups.md`,
 `layout-restore.md`, `switch-behavior.md`, `quick-switcher.md`. The HTML mockups in `docs/design/mockups/` no longer
 apply for look; their flows still do.
+
+## Not built yet
+
+The maintainer approved a second round of changes on 2026-12-20 (#424). This spec describes the end
+state; the app doesn't do the following yet. A ticket that builds one removes its line here.
+
+- **#426, the grid:** tiles about 216 pt tall, Edit on every tile, no dashed tiles beside
+  workspaces, labelled toolbar buttons, the icon colour everywhere it shows, and the grid's scroll
+  position kept on return from the editor. Today tiles are 292 pt tall, only the selected one shows
+  Edit, and two dashed tiles end the grid.
+- **#427, the popover:** the list of rows, their actions and the keyboard highlight. Today the
+  popover shows tiles in two columns.
+- **#428, the editor:** the summary under the name, and the setting cards folded into Workspace
+  Settings under the launch groups. Today the four cards sit above the launch groups.
 
 ## Records
 
@@ -27,35 +43,42 @@ apply for look; their flows still do.
   UI.
 - Record 0006 holds: hotkeys are Carbon hotkeys, so ⌘E and ⌘[ below are menu shortcuts, not
   global ones.
+- Record 0018 holds: the popover is a non-activating panel, so showing it must not bring the hub
+  forward.
+- Record 0020 adds the optional icon colour.
 
 ## Decided
 
-Made while drawing; the maintainer confirmed them on 2026-12-16.
+Made while drawing. The maintainer confirmed them on 2026-12-16, and on 2026-12-20 approved the
+changes to 1, 3, 5 and 6, and 8 (#424).
 
-1. In the grid, one click selects a tile, and the selected tile shows an accent ring. The
-   selected tile also shows "Edit". Double-click or Edit opens the full-window editor. "Open" or
-   ↩ opens the workspace.
+1. In the grid, one click selects a tile, and the selected tile shows an accent ring. Every tile
+   shows "Edit". Double-click or Edit opens the full-window editor. "Open" or ↩ opens the
+   workspace.
 2. A tile shows one chip per launch group ("▸ Morning", "▸ Build"), which launches that group
    from the grid. A workspace with one group shows no chips.
-3. "New Workspace" and "Capture Current Session" are dashed tiles at the end of the grid, and
-   toolbar buttons too. The hub has no sidebar and no inspector.
+3. "New Workspace" and "Capture Current Session" are toolbar buttons. They are dashed tiles too
+   only while there are no workspaces. The hub has no sidebar and no inspector.
 4. The empty state pre-selects the Capture tile: a capture builds a workspace from what is
    already open.
-5. The editor puts the workspace's settings in four cards across the top (Browser Profile,
-   Hotkey, When Opening This Workspace, Window Layout) and the launch groups below as
-   side-by-side cards. The name is edited in place. An item's actions sit in its ⋯ menu, and its
-   checkbox turns it on or off.
+5. The editor puts the launch groups first, as side-by-side cards, and the workspace's settings
+   under them: four cards (Browser Profile, Hotkey, When Opening This Workspace, Window Layout)
+   in a Workspace Settings section that starts collapsed. The name is edited in place. An item's
+   actions sit in its ⋯ menu, and its checkbox turns it on or off.
 6. Sheets are opaque, as macOS sheets are. Settings has three toolbar tabs: General, Browsers and
    Shortcuts. General gains "Check for Updates Automatically". The quick switcher gains an
-   "Edit <workspace>…" chip and ⌘E. A click in the menu bar popover only opens workspaces;
-   editing happens in the window, where a tile's right-click menu can take the person. Counts and hotkeys use SF Pro, not SF Mono. Section headers are in title case,
-   never uppercase.
+   "Edit <workspace>…" chip and ⌘E. The menu bar popover is a list. A click on a row only opens
+   its workspace; editing happens in the window, where a row's actions and its right-click menu
+   can take the person. Counts and hotkeys use SF Pro, not SF Mono. Section headers are in title
+   case, never uppercase.
 7. Also confirmed on 2026-12-16: arrow keys move the grid selection; a tile has a context menu;
    group chips past what fits collapse into "+n"; an item's ⋯ menu has Move Up and Move Down; the
    Workspace menu gains "Edit Workspace" (⌘E) and "Show All Workspaces" (⌘[); the menu bar
    popover's footer has "Capture Current Session…"; the toolbar's search field opens the quick
    switcher rather than filtering the grid; and the app uses the system accent colour, not its
    own.
+8. A workspace can have an optional icon colour, picked with its icon. It colours the symbol only
+   (record 0020).
 
 ## End state
 
@@ -82,7 +105,7 @@ Made while drawing; the maintainer confirmed them on 2026-12-16.
 | Sidebar row context menu (Duplicate, Delete…) | The tile's context menu |
 | Content pane: `WorkspaceEditor` | The full-window editor |
 | Editor header: icon, name field, Duplicate, Open Workspace | The editor's header and toolbar |
-| Inspector: Hotkey, Browser Profile, When Opening This Workspace, Window Layout | The editor's four setting cards |
+| Inspector: Hotkey, Browser Profile, When Opening This Workspace, Window Layout | The editor's four setting cards, under Workspace Settings |
 | Inspector toggle (Show Inspector / Hide Inspector) | Removed |
 | "Select a Workspace" placeholder | Removed: the grid always shows |
 | "No Workspaces" empty state | The grid's empty state |
@@ -110,16 +133,21 @@ reintroduces the bug.
   "No workspaces yet").
 - The editor's title is the workspace's name, with the subtitle "<n> apps · <n> tabs · <n>
   launch groups". The launch-group count is left out with one group.
-- The window reopens on the grid. Which view was showing isn't saved.
+- A closed window reopens on the grid. Which view was showing isn't saved.
+- A sheet keeps the workspace it was opened for while it shows, even when something else selects or
+  edits another workspace meanwhile.
 
 ### The grid
 
 - Tiles in an adaptive grid: columns at least 320 pt wide, 18 pt apart, 24 pt in from the
-  window's edges. Each tile is 292 pt tall.
-- Tiles are in the workspaces' saved order, the order the sidebar has today. The two dashed
-  tiles come last.
+  window's edges. Each tile is about 216 pt tall (210 to 220) at the normal text size, and grows
+  with its content when text is larger. All tiles in a row are as tall as the tallest one.
+- Tiles are in the workspaces' saved order. Nothing follows the last one: the dashed tiles show
+  only in the empty state.
 - The toolbar, trailing: "Capture Current Session" (`camera.viewfinder`, tooltip "Capture
-  Current Session (⌥⌘N)") and "New Workspace" (`plus`, tooltip "New Workspace (⌘N)").
+  Current Session (⌥⌘N)") and "New Workspace" (`plus`, tooltip "New Workspace (⌘N)"). Each shows
+  its symbol and its name where the window has room, else the symbol alone. The tooltip and the
+  accessibility label are there at every width.
 - The toolbar, centred: a field that reads "Search" with "⌘K" at its trailing end. Clicking it,
   or ⌘K, shows the quick switcher. It isn't a text field: the grid has no filter of its own.
 
@@ -127,25 +155,28 @@ reintroduces the bug.
 
 From the top:
 
-- A row: the workspace's icon (its symbol, 22 pt, in the accent colour) on the left. On the
-  right, "Active" after a green dot when it is the active workspace, then its hotkey ("⌃⌥⌘1")
-  in secondary text, when it has one.
-- Space, so the name and actions sit at the bottom of the tile.
-- The name (`tile-title`), on one line, truncated at the end.
+- A row: the workspace's symbol (22 pt, in its icon colour) in a neutral 44 pt icon tile. Beside it,
+  the name (`tile-title`), on one line, truncated at the end; the whole name is the tile's
+  accessibility label. Under the name, "Active" after a green dot when it is the active workspace,
+  else nothing. At the trailing end, its hotkey ("⌃⌥⌘1") in secondary text; with no hotkey,
+  nothing.
 - The summary line, in secondary text: "<n> apps · <n> tabs · <browser> · <profile name>", for
   example "6 apps · 4 tabs · Chrome · Client A". With Safari it reads "<n> apps · <n> tabs ·
   Safari", and with no browser profile, "<n> apps · <n> tabs · No browser profile".
 - The launch-group chips: one capsule per group, `play.fill` then the group's name. They show
   only with two or more groups, on one line. Groups that don't fit fold into a last chip, "+<n>",
-  whose menu lists them.
+  whose menu lists them. With one group the line stays empty, so a row's tiles line up.
+- A hairline.
 - A row: the workspace's app icons, overlapping, at most 5, then "+<n>" for the rest. These are
-  the apps' own icons from the system, in item order across groups. On the right sits "Open",
-  and on the selected tile "Edit" comes before it.
+  the apps' own icons from the system, in item order across groups. On the right, "Edit"
+  (bordered), then "Open", on every tile.
 
 Behaviour:
 
 - One click on the tile, outside its buttons and chips, selects it. The selected tile has a
-  2.5 pt ring in the accent colour. One tile is selected at a time. Clicking the empty grid
+  2.5 pt ring in the system accent colour, whatever its icon colour. Selected and Active are
+  separate: with one workspace active and another selected, the first has the green dot and the
+  word, the second the ring. One tile is selected at a time. Clicking the empty grid
   clears the selection.
 - ←→↑↓ move the selection through the tiles. ↩ opens the selected workspace, as Open does.
 - A double-click on a tile opens its editor, as Edit does. So does the Workspace menu's "Edit
@@ -153,18 +184,32 @@ Behaviour:
 - "Open" is a capsule button with `play.fill`. On the selected tile it is the prominent
   (filled) style; on the others it is bordered. It opens the workspace as Open Workspace does,
   with the toast and the switch behavior. It is disabled, with the tooltip "Turn on an app or
-  tab to open", when no item is on.
+  tab to open", when no item is on; Edit stays enabled.
 - A group chip launches that group, as Launch Group does: the toast reads "Opening <workspace> ›
   <group> · …" (`launch-groups.md`). It is disabled, with the tooltip "Turn on an app or tab in
   this group to open", when the group has no item on.
 - The tile's context menu: "Open Workspace", "Edit Workspace", a divider, "Duplicate",
   "Delete…". Delete… asks as today ("Delete “<name>”?", "Its apps and tabs are removed from
   Slashie. The apps stay installed.", "Delete Workspace").
-- Opening a workspace doesn't change the selection or leave the grid.
+- Opening a workspace doesn't change the selection or leave the grid. Editing one doesn't make it
+  active.
+
+#### Icon colour
+
+- The icon picker ("Change Icon", in the editor and the New Workspace sheet) has a row of colours
+  under its symbols: "Default", "Blue", "Purple", "Orange" and "Green". Default is the person's
+  accent colour, and what a workspace has until one is picked. Picking a colour keeps the picker
+  open, so a symbol can be picked too. Each swatch has its name as tooltip and accessibility label,
+  and the picked one is marked by more than its colour.
+- The colour applies to the symbol only, wherever the app draws a workspace's own symbol in the
+  accent colour: the grid, the popover, the editor, the icon picker and Settings › Shortcuts. The
+  quick switcher, which draws it in the label colour, doesn't change. The icon tile behind it, the
+  selected ring, the buttons and the Active dot don't take it.
+- Nothing is told apart by the colour alone: the name is always beside it.
 
 #### The dashed tiles
 
-- The same size as a workspace tile, with a 1.5 pt dashed border in the separator colour and no
+- Only in the empty state. 240 pt tall, with a 1.5 pt dashed border in the separator colour and no
   fill.
 - **New Workspace:** `plus`, "New Workspace", the line "Pick its apps and tabs", and the shortcut
   "⌘N". A click opens the New Workspace sheet.
@@ -175,8 +220,8 @@ Behaviour:
 #### Empty state
 
 - With no workspaces, the grid shows a title, "Make your first workspace", and under it the
-  line "A workspace opens one job’s apps and tabs in one click." Both are centred, with two tiles
-  under them, 240 pt tall: Capture Current Session, then New Workspace.
+  line "A workspace opens one job’s apps and tabs in one click." Both are centred, with the two
+  dashed tiles under them: Capture Current Session, then New Workspace.
 - The Capture tile is shown selected: filled, with the accent ring, and ↩ opens it.
 - Onboarding still shows in place of the hub at a first launch (`onboarding.md`). The empty state
   is what a person sees after Skip, or after deleting every workspace.
@@ -187,7 +232,8 @@ Behaviour:
 
 - Leading, after the window buttons: the back button (`chevron.left`, tooltip "All Workspaces"),
   then the title and subtitle. Back, ⌘[ and the Workspace menu's "Show All Workspaces" return
-  to the grid, with the workspace still selected there.
+  to the grid, with the workspace still selected there, the keyboard focus on the grid, and the
+  scroll position it had. If the selected tile would be out of view, the grid scrolls to it.
 - Trailing: "Duplicate" (`plus.square.on.square`, icon only, tooltip "Duplicate"), a ⋯ menu
   (`ellipsis.circle`, tooltip "More") holding "Delete Workspace…", then "Open Workspace"
   (`play.fill`, prominent capsule, ⌘O). Open Workspace is disabled, with "Turn on an app or tab
@@ -200,27 +246,10 @@ Behaviour:
   Icon").
 - The name (`largeTitle`, bold) is a plain text field edited in place. It saves and validates as
   the name field does today.
-- Under the name: "Active" after a green dot, only when this is the active workspace.
-
-#### Setting cards
-
-- Four cards in one row, of equal width, 14 pt apart. Below 1000 pt of content width they form
-  two rows of two. All cards in a row are as tall as the tallest one.
-- Each card has a heading (a symbol, then the title in `callout`, semibold, secondary), its
-  control, then at most one line in secondary text. A warning a card shows today appears in it,
-  under the control, as today.
-- **Browser Profile** (`globe`): the picker as today ("None", "<browser> · <profile>", "Safari ·
-  Default"). Line: "Opens each launch group’s tabs in one new window of this profile." Warnings
-  and "Show in Settings" as today.
-- **Hotkey** (`keyboard`): the hotkey recorder as today, with its clear button. Line: "Works from
-  any app." Recorder messages as today.
-- **When Opening This Workspace** (`eye.slash`): the picker as today ("Default (<global
-  behavior>)", "Keep Others Open", "Hide Others", "Quit Others"). No line; its Accessibility
-  warning shows as today.
-- **Window Layout** (`rectangle.split.2x1`): "Save Window Layout" and "Forget Layout", both
-  bordered. Line: "Places each app’s front window where it was saved." while nothing is saved;
-  once a layout is saved, the status that the card shows today ("Saved 6 apps.") takes its
-  place. "Forget Layout" asks as today. The Accessibility warning shows as today.
+- Under the name: the summary line, as on the workspace's tile. "Active" after a green dot comes
+  before it, only when this is the active workspace. A name that can't be saved shows its message
+  in place of this line.
+- Then, in order: the launch groups, then Workspace Settings.
 
 #### Launch groups
 
@@ -255,6 +284,46 @@ Behaviour:
   its card does today.
 - Dragging rows to reorder them, or onto another group's card, works as `launch-groups.md` says.
 - A failed item keeps today's mark (`exclamationmark.circle`) and its tooltip.
+
+#### Workspace Settings
+
+- One section under the launch groups, holding the four setting cards. It is collapsed each time
+  an editor opens; whether it is expanded isn't saved.
+- **Header:** a disclosure chevron and "Workspace Settings" (`title3`, semibold). A click anywhere
+  on it, or Space with it focused, expands or collapses the section. VoiceOver reads it as a button
+  that is expanded or collapsed.
+- **Summary:** at the header's trailing end, in secondary text, what opening this workspace does to
+  the others, then its layout: "Keep Others Open · Layout saved". The first part is the behavior in
+  effect, so "Default" shows as the Settings choice it follows. The second reads "Layout saved"
+  once an app has a saved position, else "No layout saved".
+- **Problems while collapsed:** every warning a card shows also shows under the header, with the
+  same text and symbol, one line each: an unreadable or missing browser profile, a hotkey taken by
+  another app, and a missing Accessibility grant. So does "Choose a browser profile in the
+  workspace’s editor to open tabs.", after an open failed for that reason, until the next open
+  clears it. Each line ends with "Go to Setting" (bordered), which expands the section, scrolls to
+  that card and focuses its control. Its accessibility label names the card: "Go to Hotkey".
+- Expanded, the cards show their own warnings and the lines under the header go away. Failed items
+  keep their marks in the launch groups, which don't collapse.
+
+##### Setting cards
+
+- Four cards in one row, of equal width, 14 pt apart. Below 1000 pt of content width they form
+  two rows of two. All cards in a row are as tall as the tallest one.
+- Each card has a heading (a symbol, then the title in `callout`, semibold, secondary), its
+  control, then at most one line in secondary text. A warning a card shows today appears in it,
+  under the control, as today.
+- **Browser Profile** (`globe`): the picker as today ("None", "<browser> · <profile>", "Safari ·
+  Default"). Line: "Opens each launch group’s tabs in one new window of this profile." Warnings
+  and "Show in Settings" as today.
+- **Hotkey** (`keyboard`): the hotkey recorder as today, with its clear button. Line: "Works from
+  any app." Recorder messages as today.
+- **When Opening This Workspace** (`eye.slash`): the picker as today ("Default (<global
+  behavior>)", "Keep Others Open", "Hide Others", "Quit Others"). No line; its Accessibility
+  warning shows as today.
+- **Window Layout** (`rectangle.split.2x1`): "Save Window Layout" and "Forget Layout", both
+  bordered. Line: "Places each app’s front window where it was saved." while nothing is saved;
+  once a layout is saved, the status that the card shows today ("Saved 6 apps.") takes its
+  place. "Forget Layout" asks as today. The Accessibility warning shows as today.
 
 ### Sheets
 
@@ -319,7 +388,7 @@ today's; only the look changes.
 - **Shortcuts**. "Keyboard Shortcuts" and "Global hotkeys work from any macOS app." give way to
   the section and line below.
   - Section "Global Hotkeys". The first row is "Open Quick Switcher" with its recorder. Then one
-    row per workspace: its icon in the accent colour, "Launch <name>" and its recorder.
+    row per workspace: its symbol in its icon colour, "Launch <name>" and its recorder.
   - Under the section: "Work from any app. Click a shortcut to record a new one."
   - No workspaces: "No workspaces yet. Each workspace you create gets a hotkey here."
   - The recorders' rules and messages are as in `quick-switcher.md`.
@@ -333,25 +402,46 @@ today's; only the look changes.
   does what the same command does elsewhere, and is disabled in the same cases.
 - **Popover**, 400 pt wide, on Liquid Glass (the system popover material before macOS 26):
   - On top, the field "Jump to Workspace…", which filters by name as today.
-  - Then the workspaces as tiles in two columns, 10 pt apart, 118 pt tall, scrolling past
-    420 pt. A tile shows its app icons (at most 4, then "+<n>"), its hotkey at the top right,
-    and its name. Under the name is "Active" for the active workspace, else "<n> apps · <n>
-    tabs".
-  - The active workspace's tile has the accent ring.
-  - A click on a tile opens the workspace and closes the popover. A tile with nothing on is
-    dimmed and disabled, with the tooltip "Turn on an app or tab to open". Its accessibility
-    label is "Open <name>".
-  - A tile that can open reacts to the pointer, the active one included: on hover, a stronger fill
-    and "Open" with `play.fill` at the bottom right; while the mouse button is down, a stronger
-    fill still. A tile with nothing on doesn't react.
-  - A tile's context menu: "Open Workspace" (disabled with nothing on) and "Edit Workspace", which
+  - Then the workspaces as a list in saved order, one row each, at least 48 pt tall, scrolling past
+    420 pt. A row shows, from the left: the workspace's symbol in its icon colour, in a neutral
+    32 pt icon tile; its name (`headline`), on one line, truncated at the end; its hotkey in
+    secondary text, when it has one; and a disclosure button. Under the name is "Active" after a
+    green dot for the active workspace, else "<n> apps · <n> tabs".
+  - The active workspace's row has no ring: the dot and the word mark it.
+  - A click on a row opens the workspace, once, and closes the popover. A row with nothing on is
+    dimmed and doesn't open, with the tooltip "Turn on an app or tab to open"; its disclosure
+    button and context menu still work. The row's accessibility label is "Open <name>".
+  - A row that can open reacts to the pointer, the active one included: on hover, a stronger fill;
+    while the mouse button is down, a stronger fill still. A row with nothing on doesn't react.
+  - **Disclosure** (`chevron.right`, `chevron.down` while expanded; tooltip "Show Actions" or "Hide
+    Actions"): shows the workspace's actions under its row, and opens nothing. One row is expanded
+    at a time, and none when the popover opens.
+    - With two or more groups, one action per group (`play.fill`, the group's name), which launches
+      that group as Launch Group does and closes the popover. It is disabled, with the tooltip
+      "Turn on an app or tab in this group to open", when the group has no item on.
+    - "Edit Workspace" (`pencil`), as in the context menu. With one group it is the only action.
+  - A row's context menu: "Open Workspace" (disabled with nothing on) and "Edit Workspace", which
     brings the hub forward in that workspace's editor. Duplicate and Delete stay in the window.
+  - **Keyboard:** the field has the focus when the popover opens, and keeps it.
+    - ↓ and ↑ move a highlight, with the accent ring, through the rows and the expanded row's
+      actions, and scroll it into view. Nothing is highlighted at first; typing highlights the
+      first match that can open.
+    - ↩ runs what is highlighted. On a row or action that can't open, it beeps.
+    - → shows the highlighted row's actions when the caret is at the end of the field. ← on one of
+      them hides them and goes back to the row. Otherwise both move the caret.
+    - Esc closes the popover.
+  - Showing the popover, searching, and expanding a row leave the hub as it is: hidden, minimized or
+    closed. Only "Edit Workspace", "Open Slashie Window", "Capture Current Session…" and "Settings"
+    bring Slashie forward.
   - Footer, after a hairline:
     - "Capture Current Session…" (`camera.viewfinder`) on the left, which brings the hub
       forward with the capture sheet.
     - On the right, the icon buttons "Open Slashie Window" (`macwindow`) and "Settings"
       (`gearshape`).
     - All three have a hover fill and a pressed state, as toolbar buttons do.
+  - Two leading edges line up at rest: the search field, the rows' fills and the capture button's
+    hover fill share the outer one; the magnifying glass, the rows' icon tiles and the capture
+    symbol share the inner one.
   - Empty and no-match lines as today: "No workspaces yet. Create one in the Slashie window.",
     "No workspaces match “<query>”."
 
@@ -399,6 +489,7 @@ changes:
 |---|---|---|
 | ↩ | Grid | Opens the selected workspace |
 | ←→↑↓ | Grid | Moves the selection |
+| ↑↓, ↩, →←, esc | Menu bar popover | Moves the highlight, runs it, shows or hides a row's actions, closes |
 | Double-click | Grid tile | Opens its editor |
 | ⌘E | Grid, quick switcher | Edits the selected workspace (Workspace › "Edit Workspace") |
 | ⌘[ | Editor | Back to the grid (Workspace › "Show All Workspaces") |
@@ -412,7 +503,11 @@ changes:
 
 ## Data
 
-- No model change. The grid's selection is the hub's selected workspace. Which view shows (grid
+- A workspace gains one optional key, `iconColor`: "blue", "purple", "orange" or "green". A missing
+  key, or a value this version doesn't know, reads as Default and never costs the workspace or the
+  file. Default is saved by leaving the key out. Files saved before it load with their IDs, order,
+  hotkeys, layouts and groups unchanged. Duplicate copies the colour.
+- Nothing else in the model changes. The grid's selection is the hub's selected workspace. Which view shows (grid
   or editor) is view state, not saved.
 - "Check for Updates Automatically" is Sparkle's own setting (`SUEnableAutomaticChecks` in the
   app's defaults), not an `AppSettings` field (record 0008).
@@ -424,7 +519,7 @@ changes:
 - A long workspace name truncates at the end on a tile, and in the editor's field it scrolls. In
   the window title it truncates in the middle.
 - A workspace with 10 or more groups: the chips that fit show, and "+<n>" lists the rest.
-- A workspace with no apps shows no icon row, only Open (and Edit when selected).
+- A workspace with no apps shows no icon row, only Edit and Open.
 - A workspace deleted while its editor shows (from the quick switcher or the menu) returns the
   window to the grid.
 - Opening the edited workspace from the popover, a hotkey or the quick switcher doesn't leave
@@ -444,13 +539,38 @@ changes:
 ## Out of scope
 
 - Reordering tiles by dragging (the sidebar can't reorder today either).
-- Per-workspace colours (direction 4, Tint).
+- A colour on anything but a workspace's symbol (direction 4, Tint), and colours beyond the named
+  ones.
+- Show, Resume, Open Fresh and Back to <workspace>. Open always launches, and is never labelled
+  Resume. Active means last opened since Slashie started; it doesn't prove that a window is still
+  there.
+- Drag handles on item rows. Dragging a row works as it does today, without one.
 - A filter field in the grid: search is the quick switcher.
-- Showing when a workspace was last opened.
+- Showing when a workspace was last opened ("Last used 24 min ago").
 - Changing any flow or copy of the older specs beyond what this spec quotes.
 
 ## Differences from the mockup
 
+In `docs/design/mockups/workspace-redesign/`, beside the features listed above as out of scope:
+
+- The icon tile behind a symbol is tinted. The app tints the symbol only.
+- The ring and a blue fill mark the active tile, and no tile is shown selected. In the app the ring
+  marks the selected tile, and the dot and the word the active one.
+- The summary reads "Chrome / Studio"; the app keeps "Chrome · Studio".
+- The short labels "Capture", "Capture Session…", "Workspaces", "Launch" and "Search workspaces"
+  are the prototype's. The app keeps the copy in this spec.
+- The popover's footer has no Settings button; the app keeps it.
+- The editor's toolbar has a hotkey, and no Duplicate button or title; the app keeps Duplicate and
+  the title, and the hotkey stays in its card.
+- Group cards list apps in one column under "Apps" and "Browser tabs", without the target display,
+  item counts, secondary lines or addresses. The app keeps all of them, and two columns of apps.
+- The prototype's search field filters its grid, and its preview tabs and appearance button are for
+  the demonstration only. ⌘K and the search field open the quick switcher.
+
+In `docs/design/mockups/desk/`:
+
+- The grid, editor and popover images show the first round: tall tiles, dashed tiles beside
+  workspaces, settings above the launch groups, and popover tiles. #424 replaces those parts.
 - The editor's target display pickers read "Built-in Display" and "External Display". They list
   the macOS display names, as `launch-groups.md` says.
 - The mockups use made-up glyph tiles for apps. The app shows each app's own icon from the
@@ -472,6 +592,12 @@ Unit tests over pure code, next to the code they cover:
 - The tile's summary line for a Chromium profile, Safari, and no profile.
 - Group chips: none with one group; all of them, or "+<n>" past what fits, with two or more.
 - The editor's subtitle with one group and with three.
+- Workspace Settings' summary: Default resolved to each Settings choice, an override, and with and
+  without a saved layout. Which problem lines show for each card's warnings.
+- `iconColor`: saved and read back, copied by Duplicate, and Default for a missing or unknown value,
+  with the rest of the workspace intact.
+- The popover's rows and actions for one group and for several, and its highlight moving through
+  them, landing on a row with nothing on.
 - Settings › General: the "Checked <when>." and "Not checked yet." lines.
 - Settings › Browsers: "Used by …" and "Not used".
 - The quick switcher's selection moving through the list with ↑↓, landing on disabled
@@ -481,18 +607,27 @@ Unit tests over pure code, next to the code they cover:
 
 QA (the Native QA rules in `CLAUDE.md`; dark and light):
 
+- The grid and the popover with 0, 1, 4 and 12 workspaces, and the grid at 760 × 560 and
+  1280 × 800. Include long names, overflowing groups, disabled items, a missing profile, refused
+  access, keyboard only, VoiceOver labels, Increase Contrast and Reduce Motion.
+- The popover with the hub hidden, minimized and closed, and with Slashie out of the Dock once that
+  option exists (#417): the hub stays as it was until an action that names it.
 - Screenshots of the grid, the editor with two groups and with one, the empty state, both sheets,
   the three Settings tabs, the popover, the quick switcher and onboarding's six screens. Check
   each against its mockup.
 - The grey bar is gone: a pixel in the toolbar band matches a pixel in the content just below it,
   in both appearances.
-- Click selects a tile; double-click and Edit open the editor; back and ⌘[ return; ↩ opens the
-  selected workspace; a group chip launches only its group.
+- Click selects a tile; double-click and Edit open the editor; back and ⌘[ return to the same
+  selection, focus and scroll position; ↩ opens the selected workspace; a group chip launches only
+  its group.
+- A capture sheet open for one workspace keeps it when another one's Edit Workspace is chosen in the
+  popover.
 
 ## Manual checklist for the maintainer
 
 - The window reads as a Mac app beside Finder, Photos and System Settings, in light and dark.
 - Turn on Increase Contrast and Reduce Transparency: every surface stays readable.
-- Change the system accent colour: rings, prominent buttons and icons follow it.
+- Change the system accent colour: rings, prominent buttons and icons with no colour of their own
+  follow it.
 - Settings › General › Check for Updates Automatically matches Sparkle's first-launch choice, and
   turning it off stops the scheduled check.

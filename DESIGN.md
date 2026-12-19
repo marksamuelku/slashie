@@ -121,7 +121,7 @@ Follows the DESIGN.md format spec:
 https://raw.githubusercontent.com/google-labs-code/design.md/main/docs/spec.md
 Tokens in the frontmatter are the source of truth; prose explains how to apply them.
 Design skills (e.g. impeccable) fill and update this file. Keep the section order.
-Last checked: 2026-12-17
+Last checked: 2026-12-20
 -->
 
 ## Overview
@@ -130,8 +130,11 @@ Desk: a native Mac window, not a web dashboard. One surface from the window's to
 the system's colours and materials, the person's accent colour, stock controls. Workspaces are
 tiles on a grid you launch from; editing one fills the window, like opening an album in Photos.
 
-References: the Desk mockups in `docs/design/mockups/desk/`, and
-`docs/specs/desk-redesign.md` for behaviour and copy. Take window chrome, toolbar, sheet,
+References: the mockups in `docs/design/mockups/workspace-redesign/` (grid, editor, menu bar
+popover) and `docs/design/mockups/desk/` (everything else), and
+`docs/specs/desk-redesign.md` for behaviour and copy. Entries marked with a ticket number (#426,
+#427, #428) are agreed and not built yet; that spec's "Not built yet" says what the app does today.
+The ticket that builds one removes its mark. Take window chrome, toolbar, sheet,
 settings and form conventions from macOS's own apps (Photos, Music, Finder, System Settings).
 The older HTML mockups in `docs/design/mockups/` apply for flows only.
 
@@ -149,7 +152,12 @@ status text, which branches on light and dark (below).
   (inactive progress dots, empty checklist circles).
 - Accent: the person's system accent colour (`Color.accentColor`). The app sets no accent colour
   of its own, so "Multicolor" gives system blue. It is used for the selected ring, the one
-  prominent button per view, switches that are on, and workspace and setting icons.
+  prominent button per view, switches that are on, setting icons, and the symbol of a workspace
+  with no icon colour.
+- Icon colour (#426): a workspace can have one of four named system colours, `systemBlue`,
+  `systemPurple`, `systemOrange` or `systemGreen`; with none, or a value the app doesn't know, it is
+  the accent colour (record 0020). It colours the workspace's symbol only, never the icon tile
+  behind it, the selected ring, a button, a status or text.
 - Active: `systemGreen`, always with the word "Active" beside its dot. Warnings
   `systemOrange`, errors `systemRed`, each with a symbol and a line.
 - Status text in light: the system green, orange and red are under 4.5:1 on the white window, so
@@ -186,9 +194,11 @@ numbers line up. Section headers are in title case, never uppercase.
 - The hub window: default 1280 × 800 pt, minimum 760 × 560. Two views in one window: the grid,
   and the editor for one workspace, pushed over it with a back button.
 - Grid: adaptive columns at least 320 pt wide, `grid-gap` (18) apart, `xl` (24) from the window's
-  edges; tiles 292 pt tall.
-- Editor: content inset `xl`; four setting cards in a row (2 × 2 under 1000 pt), 14 apart;
-  launch-group cards two per row at 1000 pt and up, 16 apart.
+  edges; tiles about 216 pt tall (210 to 220) at the normal text size, growing with larger text
+  (#426).
+- Editor: content inset `xl`; launch-group cards two per row at 1000 pt and up, 16 apart; under
+  them, Workspace Settings, collapsed (#428), with four setting cards in a row (2 × 2 under
+  1000 pt), 14 apart.
 - Sheets: New Workspace 520 pt, Capture 640 pt (at most 672). Settings 720 pt wide. Onboarding
   720 × 540. Menu bar popover 400 pt. Quick switcher 680 pt. What's New 520 pt.
 - Reach for `NavigationStack`, `LazyVGrid`, `Form` with `.formStyle(.grouped)`, `Toggle`,
@@ -205,8 +215,8 @@ with no shadow. The selected tile adds a 2.5 pt accent ring, not a shadow.
 
 Radii: `control` 6 (the system's own on buttons and fields), `card` 14 for editor cards,
 `tile` 16 for grid tiles and launch-group cards, `icon-tile` 14 for the 56 pt workspace icon
-tile, `panel` 26 for the quick switcher, `full` for capsules (Open, group chips, status dots).
-Icons are SF Symbols at the text's size. Apps show their own icon from the system, browsers their
+tile (a quarter of the side on smaller ones), `panel` 26 for the quick switcher, `full` for
+capsules (Open, group chips, status dots). Icons are SF Symbols at the text's size. Apps show their own icon from the system, browsers their
 own app icon, tabs their favicon.
 
 ## Components
@@ -215,15 +225,24 @@ own app icon, tabs their favicon.
   ("Open Workspace", "Create Workspace", the selected tile's "Open"). Bordered for secondary
   actions. Borderless for "Add App…", "Add Tab…" and "New Launch Group". Toolbar icon buttons
   have a tooltip and an accessibility label.
-- **Workspace tile:** `card`, `tile` radius, 292 pt tall. From the top: icon and status
-  (Active, hotkey); then name (`tile-title`) and summary; then group chips; then app icons with
-  Edit (selected only) and the Open capsule. Selected: `card-selected` and the accent ring.
-- **Dashed tile:** same size, 1.5 pt dashed separator border, no fill; a symbol, a title, one
-  line and a shortcut.
+- **Workspace tile** (#426): `card`, `tile` radius, about 216 pt tall. From the top: the icon tile
+  (44 pt, `card` fill), with the name (`tile-title`) and Active beside it and the hotkey at the
+  trailing end; then the summary; then group chips; then, under a hairline, app icons with Edit
+  (bordered) and the Open capsule, on every tile. Selected: `card-selected` and the accent ring.
+  Active: the green dot and the word. A tile can be both, and neither mark stands for the other.
+- **Dashed tile:** in the grid's empty state only (#426), 240 pt tall, 1.5 pt dashed separator
+  border, no fill; a symbol, a title, one line and a shortcut.
+- **Icon picker:** a popover with the symbols in a grid and, under them, the icon colours as a row of
+  swatches (#426): Default, Blue, Purple, Orange, Green. Each has its name as tooltip and
+  accessibility label; the picked one is marked by more than its colour.
 - **Group chip:** a small bordered capsule with `play.fill` and the group's name; "+<n>" folds
   the overflow into a menu.
 - **Editor card:** `card`, `card` radius. A heading (symbol plus `callout` semibold, secondary),
   a control, at most one line of secondary text, and any warning under the control.
+- **Workspace Settings** (#428): a collapsible section on `card` with the `card` radius, holding the
+  four editor cards. Its header has a disclosure chevron, the title (`title3`, semibold) and, at the
+  trailing end, a summary in secondary text. Collapsed, each card's warning shows under the header
+  as a status line with "Go to Setting" (bordered).
 - **Launch-group card:** `card`, `tile` radius. A header (name, count, target display picker,
   Launch Group), two columns of app rows, then tab rows on hairlines, then the Add buttons. An
   item row has an on/off checkbox, an icon, a name, a secondary line and a ⋯ menu.
@@ -232,12 +251,16 @@ own app icon, tabs their favicon.
 - **Settings:** the `Settings` scene with toolbar tabs; each tab a grouped `Form`. A row has a
   name, at most one line, and its control at the trailing end.
 - **Menu bar popover:** Liquid Glass on macOS 26 and later, as a `MenuBarExtra` window has, and
-  the system popover material before. A search field, workspace tiles in two columns
-  (the active one ringed), and a footer with a text button and icon buttons.
-  - A tile that can open takes `tertiarySystemFill` over its resting fill on hover, the active one
-    included, and shows "Open" with `play.fill` at the bottom right. While the mouse button is
-    down, the fill is `systemFill`. The change has no animation.
-  - A tile with nothing on is dimmed and has no hover or pressed state.
+  the system popover material before. A search field, a list of workspaces (#427), and a footer with
+  a text button and icon buttons.
+  - A row is at least 48 pt tall, on the `control` radius, with no resting fill: the icon tile
+    (32 pt, `card` fill), the name (`headline`) over Active or the counts (`subheadline`), the
+    hotkey, and a disclosure chevron. Expanded, its actions sit under it, indented to the name.
+  - A row that can open takes `tertiarySystemFill` on hover, the active one included. While the mouse
+    button is down, the fill is `systemFill`. The change has no animation.
+  - A row with nothing on is dimmed and has no hover or pressed state; its chevron stays at full
+    strength.
+  - The keyboard highlight is the accent ring. The active row has no ring.
   - The footer buttons use the stock `.accessoryBar` style, which brings the hover fill and the
     pressed state.
 - **Quick switcher:** HUD material, `panel` radius. A search row with the key hints, then one
@@ -295,13 +318,13 @@ product hard limit stays in `PRODUCT.md`'s Hard limits: point at it rather than 
 - **Do** keep app-owned values to the tokens marked app-owned above. **Don't** add a colour set
   for something a system colour covers.
 - **Do** let launching stay one click: the grid, the popover and the switcher open a workspace;
-  editing happens in the editor. A popover tile's right-click menu has Edit Workspace, which only
-  takes the person there.
+  editing happens in the editor. A popover row's actions and its right-click menu have Edit
+  Workspace, which only takes the person there.
 - **Do** keep one row of controls above a list and filter by what the user is trying to do.
   **Don't** build walls of chips, counts or filters for every field.
 - **Do** name what a button does ("Open Workspace", "Save Window Layout"). **Don't** use a bare
-  chevron, except the editor's back button; icon-only buttons only where space demands, with a
-  tooltip.
+  chevron, except the editor's back button and a disclosure chevron; icon-only buttons only where
+  space demands, with a tooltip.
 - **Do** lead onboarding copy with what the user gets, within `onboarding.md`'s copy budget.
   Errors say plainly what happened and what to do next.
 - **Do** design every state: hover, focus, selection, loading, empty, error, success, in light
