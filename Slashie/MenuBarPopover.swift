@@ -375,8 +375,15 @@ private struct WorkspaceRow: View {
       .focusable(false)
       .help(isExpanded ? "Hide Actions" : "Show Actions")
       .accessibilityLabel(
-        Text(verbatim: "\(isExpanded ? "Hide" : "Show") Actions for \(workspace.name)"))
+        Text(verbatim: "\(isExpanded ? "Hide" : "Show") Actions for \(workspace.name)")
+      )
+      // An Accessibility hit test takes the first element at a point, not the topmost: without
+      // this, the chevron's place answers as the row, and pressing it opens the workspace.
+      .accessibilitySortPriority(1)
     }
+    // Keeps the chevron's priority inside its row, or every chevron comes before every row.
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel(Text(verbatim: workspace.name))
   }
 }
 
