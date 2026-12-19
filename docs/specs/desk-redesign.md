@@ -204,9 +204,10 @@ Behaviour:
   and the picked one is marked by more than its colour. The four colours are filled circles; Default
   is `circle.slash`, unfilled, so it can't be taken for Blue when the accent colour is blue.
 - The colour applies to the workspace's symbol only, in the grid, the popover, the editor, the icon
-  picker and Settings › Shortcuts. The quick switcher keeps the secondary label colour, and
-  onboarding's Try It the accent colour, as its new workspace has no colour yet. The icon tile behind
-  the symbol, the selected ring, the buttons and the Active dot don't take it.
+  picker, Settings › Shortcuts and the quick switcher. In the quick switcher, a workspace with an
+  enabled app still shows that app's icon, and a symbol set to Default keeps the secondary label
+  colour. Onboarding's Try It keeps the accent colour, as its new workspace has no colour yet. The
+  icon tile behind the symbol, the selected ring, the buttons and the Active dot don't take it.
 - Nothing is told apart by the colour alone: the name is always beside it.
 
 #### The dashed tiles
@@ -470,7 +471,8 @@ changes:
   ⌘E Edit · esc Close". The panel has no footer.
 - Under the search row, one vertical list of 44 pt rows: the workspaces, then the launch groups
   (while typing), then the commands. A row has an icon, its name, and on the right its hotkey or
-  shortcut in secondary text. Up to 8 rows show, then the list scrolls.
+  shortcut in secondary text. A workspace with no enabled app shows its own symbol, in its icon
+  colour when it has one (#426). Up to 8 rows show, then the list scrolls.
 - One selection with the accent ring; ↑↓ move it, ←→ stay with the search field. A disabled row is
   dimmed. A disabled workspace can still be selected, so ⌘E reaches it, with the accent ring and
   the selected fill at full strength and only its content dimmed; a disabled group or command is

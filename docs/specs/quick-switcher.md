@@ -40,9 +40,9 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
 - Under the search row, one vertical list of rows: the workspaces, then the launch groups (only
   while something is typed), then the commands. No section headers, no tiles, no chips.
 - A row is 44 pt tall: an icon on the left (a workspace's first enabled app icon, else its own
-  symbol; a group's `square.stack`; a command's own symbol), the name (a group reads "<workspace> ›
-  <group>"), and on the right the hotkey or shortcut in secondary text. The list shows up to 8
-  rows, then scrolls.
+  symbol, in its icon colour when it has one (#426, not built yet); a group's `square.stack`; a
+  command's own symbol), the name (a group reads "<workspace> › <group>"), and on the right the
+  hotkey or shortcut in secondary text. The list shows up to 8 rows, then scrolls.
 - One selection, with the accent ring. ↑↓ move it, stopping at the ends. ←→ always belong to the
   search field's caret.
 - A disabled row is dimmed. A disabled workspace can still be selected, so ⌘E reaches it; ↵ on it
