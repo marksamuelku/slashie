@@ -210,8 +210,8 @@ struct SlashieApp: App {
 }
 
 @MainActor private final class AppDelegate: NSObject, NSApplicationDelegate {
-  let updaterController = SPUStandardUpdaterController(
-    startingUpdater: false, updaterDelegate: nil, userDriverDelegate: nil)
+  private(set) lazy var updaterController = SPUStandardUpdaterController(
+    startingUpdater: false, updaterDelegate: nil, userDriverDelegate: self)
   var menuBarItem: MenuBarItem?
   var dockIcon: DockIcon?
   /// Runs once both it is set and launch has finished: SwiftUI documents no order for the two.
@@ -238,9 +238,12 @@ struct SlashieApp: App {
     for url in urls { openLink(url) }
   }
 
-  // Slashie opened again, from Finder or Spotlight. Out of the Dock, macOS leaves it behind.
   func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
-    sender.bringForward()
+    if let dockIcon,
+      DockIcon.takesFrontWhenReopened(showsInDock: dockIcon.settings.showsInDock)
+    {
+      sender.bringForward()
+    }
     return true
   }
 
@@ -256,6 +259,21 @@ struct SlashieApp: App {
     if ProcessInfo.processInfo.environment["XCTestBundlePath"] == nil {
       updaterController.startUpdater()
     }
+  }
+}
+
+extension AppDelegate: @MainActor SPUStandardUserDriverDelegate {
+  var supportsGentleScheduledUpdateReminders: Bool { true }
+
+  func standardUserDriverWillHandleShowingUpdate(
+    _ handleShowingUpdate: Bool, forUpdate update: SUAppcastItem, state: SPUUserUpdateState
+  ) {
+    guard
+      DockIcon.focusesUpdate(
+        userInitiated: state.userInitiated, policy: NSApp.activationPolicy())
+    else { return }
+    // On the next turn: Sparkle shows the window after this returns.
+    DispatchQueue.main.async { self.updaterController.userDriver.showUpdateInFocus() }
   }
 }
 

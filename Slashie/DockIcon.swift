@@ -6,7 +6,7 @@ import AppKit
   /// Reset as a workspace opens: from then on the front belongs to the workspace's apps.
   static var lastBroughtForward = Date.distantPast
 
-  private let settings: AppSettings
+  let settings: AppSettings
   // Kept: an observed instance that goes away crashes AppKit at the next policy change.
   private let app = NSRunningApplication.current
   private var lastChange = Date.distantPast
@@ -48,6 +48,19 @@ import AppKit
     NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock").first?
       .activate()
     DispatchQueue.main.async { NSApp.bringForward() }
+  }
+
+  /// Whether Slashie asks for the front when it is opened again. In the Dock, macOS brings it forward
+  /// itself when the person opened it, and leaves it behind for a script's `open -g`.
+  nonisolated static func takesFrontWhenReopened(showsInDock: Bool) -> Bool { !showsInDock }
+
+  /// Whether an update Sparkle is about to show needs bringing forward. One found on schedule opens
+  /// behind other apps when Slashie is out of the Dock, where nothing leads back to it. In the Dock,
+  /// Sparkle waits until the person is back in Slashie.
+  nonisolated static func focusesUpdate(
+    userInitiated: Bool, policy: NSApplication.ActivationPolicy
+  ) -> Bool {
+    !userInitiated && policy == .accessory
   }
 
   /// Whether Slashie, deactivated at `now`, comes back to the front. macOS deactivates it up to a

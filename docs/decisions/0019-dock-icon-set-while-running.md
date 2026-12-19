@@ -37,6 +37,10 @@ Three things macOS does are corrected in `Slashie/DockIcon.swift`:
 Slashie's windows come forward with `activate(ignoringOtherApps:)`. The cooperative `activate()` was
 refused in several tries after a click on the menu bar item, with the Dock icon on too.
 
+Sparkle opens an update it found on schedule behind other apps when Slashie is out of the Dock.
+Slashie asks it to show that update in focus. With the Dock icon on, Sparkle still waits until the
+person is back in Slashie.
+
 Rejected: `LSUIElement`. It makes every launch worse for everyone who keeps the default, to save a
 brief icon for those who turn it off.
 
@@ -46,4 +50,5 @@ brief icon for those who turn it off.
   opened again or a link reaches it.
 - `activate(ignoringOtherApps:)` is marked for deprecation. If macOS drops it, the windows can open
   behind other apps, and there is no Dock icon to reach them with.
+- With the setting off, an update found on schedule takes the front from the app the person is in.
 - macOS 15 wasn't tried.
