@@ -676,6 +676,19 @@ import Testing
     #expect(hub.toast?.workspace == "Hooli")
   }
 
+  @Test func `a link leaves a name still being typed unsaved, and in the field`() throws {
+    let gone = Item(kind: .app(AppItem(url: URL(filePath: "/nowhere/Gone.app"), name: "Gone")))
+    hub.add(Workspace(name: "Hooli", icon: "briefcase", groups: [LaunchGroup(items: [gone])]))
+    hub.selection = hub.store.workspaces.first?.id
+    hub.nameDraft = "Acme Renamed"
+
+    hub.openLink(try #require(URL(string: "slashie://open/Hooli"))) {}
+
+    #expect(hub.toast?.workspace == "Hooli")
+    #expect(hub.store.workspaces.first?.name == "Acme")
+    #expect(hub.nameDraft == "Acme Renamed")
+  }
+
   @Test func `a link naming no workspace shows the hub and says so`() throws {
     var showsHub = false
 

@@ -425,7 +425,10 @@ final class Hub {
   /// quits anything.
   func open(_ workspace: Workspace, group: LaunchGroup.ID? = nil) {
     commitName()
-    let workspace = store.workspaces.first { $0.id == workspace.id } ?? workspace
+    openSaved(store.workspaces.first { $0.id == workspace.id } ?? workspace, group: group)
+  }
+
+  private func openSaved(_ workspace: Workspace, group: LaunchGroup.ID? = nil) {
     let groups = workspace.groups.filter { group == nil || $0.id == group }
     let browsers = ChromiumBrowser.detectInstalled()
     let plan = LaunchPlan(
@@ -465,11 +468,13 @@ final class Hub {
 
   /// A link or the Open Workspace intent. Neither has an Open button to grey out, so a workspace
   /// with nothing to open, or one deleted since the shortcut was made, beeps, as a hotkey does.
+  /// Unlike a hotkey it saves no name being typed in the editor: a web page can send a link, and
+  /// no link changes saved data.
   func openFromLauncher(_ id: Workspace.ID) {
     guard let workspace = store.workspaces.first(where: { $0.id == id }),
       workspace.items.contains(where: \.isEnabled)
     else { return NSSound.beep() }
-    open(workspace)
+    openSaved(workspace)
   }
 
   /// Focus Mode: hides the other workspaces' apps and minimizes their profile windows as Hide
