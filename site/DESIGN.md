@@ -250,14 +250,15 @@ Mac where its windows fly into place and its tabs open, a toast reading "Opening
 1 tab", and floating app icons around it.
 
 - A workspace picker of three tiles (Day Job ⌃⌥⌘1, Freelance ⌃⌥⌘2, Side Project ⌃⌥⌘3) selects a
-  slide; the tiles are toggle buttons with `aria-pressed`. ⌃⌥⌘1–3 select from anywhere on the
-  page, ←/→ move between tiles while one has focus, and a horizontal swipe moves too. While the
-  page is zoomed in, a swipe pans it instead.
+  slide; the tiles are toggle buttons with `aria-pressed`. The key labels show Slashie's
+  default hotkeys; the page doesn't answer them, because a visitor's own Slashie would. ←/→ move
+  between tiles while one has focus, and a horizontal swipe moves too. While the page is zoomed
+  in, a swipe pans it instead.
 - Between slides, a 970 ms wipe: the outgoing slide is clipped away on a measured
   slow-start, rush, soft-settle curve while the incoming layers slide in at different depths (the
   icons travel farther than the word).
-- Autoplay moves on every 7 s. It holds for 9 s after a click, hotkey, arrow or swipe, and while
-  a tile has keyboard focus or the tab is hidden. A pause button beside "Pick a workspace" stops
+- Autoplay moves on every 7 s. It holds for 9 s after a click, arrow or swipe, and while a
+  tile has keyboard focus or the tab is hidden. A pause button beside "Pick a workspace" stops
   and restarts it.
 - Reduced motion: slides swap with no wipe, autoplay and the pause button are off, and every CSS
   animation and transition is turned off site-wide.

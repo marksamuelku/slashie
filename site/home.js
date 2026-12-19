@@ -1,6 +1,6 @@
 // The home page's workspace slider: a panel wipe between pastel slides, each replaying its
-// workspace opening. Autoplays until paused or while a tile has keyboard focus; a tile click, hotkey,
-// arrow key or swipe holds it for a while.
+// workspace opening. Autoplays until paused or while a tile has keyboard focus; a tile click, arrow
+// key or swipe holds it for a while.
 const hero = document.querySelector(".hero");
 const slides = [...hero.querySelectorAll(".slide")];
 const tiles = [...hero.querySelectorAll(".ws-tile")];
@@ -93,14 +93,6 @@ function userGo(i, dir) {
 }
 
 tiles.forEach((tile, i) => tile.addEventListener("click", () => userGo(i)));
-
-addEventListener("keydown", (e) => {
-  const n = Number(e.code.replace("Digit", ""));
-  if (e.ctrlKey && e.altKey && e.metaKey && n >= 1 && n <= slides.length) {
-    e.preventDefault();
-    userGo(n - 1);
-  }
-});
 
 // Arrow keys move between the tiles only while one has focus, so they still scroll the page.
 picker.addEventListener("keydown", (e) => {

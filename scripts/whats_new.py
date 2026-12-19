@@ -26,7 +26,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RELEASES = "https://github.com/marksamuelku/slashie/releases/tag/"
 LIST = re.compile(r'(<div class="prose">\n).*?(\n    </div>\n  </main>)', re.S)
-INLINE = re.compile(r"`([^`]+)`|\*\*(?=\S)(.+?)(?<=\S)\*\*|\[([^\]]+)\]\((https://(?:[^()\s]|\([^()\s]*\))+)\)")
+INLINE = re.compile(r"`([^`]+)`|\*\*(?=\S)(.+?)(?<=\S)\*\*|\[([^\[\]]+)\]\((https://(?:[^()\s]|\([^()\s]*\))+)\)")
 # What the app renders and the site would show as raw marks: italics, strikethrough, a link that
 # isn't https, an autolink, a bare address it links, an entity, a backslash escape. A lone [ or ],
 # and a ~ that strikes nothing (~2 s, ~/Library), are text in both.
@@ -47,6 +47,8 @@ def inline(text, where):
     for m in INLINE.finditer(text):
         out.append(plain(text[end : m.start()], where))
         code, bold, label, url = m.groups()
+        if text[: m.start()].endswith("\\"):
+            raise NotesError(f"{where}: unsupported escape before {m.group()}")
         if code is not None:
             out.append(f"<code>{html.escape(code, quote=False)}</code>")
         elif bold is not None:

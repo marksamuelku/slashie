@@ -290,7 +290,6 @@ kbd, code { font-family: var(--mono); font-size: 0.92em; font-variant-ligatures:
 .pause svg { width: 11px; height: 11px; fill: currentColor; }
 .pause .i-play, .pause[data-paused] .i-pause { display: none; }
 .pause[data-paused] .i-play { display: inline; }
-@media (hover: none) { .hotkey-hint { display: none; } }
 .ws-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 6px; border-radius: 22px; background: rgba(255, 255, 255, 0.35); }
 .ws-tile {
   display: flex;
