@@ -29,19 +29,20 @@ that adds one moves it from planned to real.
 | Favicons | `Slashie/Favicons.swift` | reading tab favicons from a copy of a Chromium profile's `Favicons` database (`docs/decisions/0016-favicons-from-the-browser.md`), and the tab rows' favicon, or the `globe` symbol when there is none |
 | Global hotkeys | `Slashie/Hotkey.swift`, `Slashie/GlobalHotkeys.swift`, `Slashie/HotkeyRecorder.swift` | a workspace's or the quick switcher's key combo and its defaults, registering every combo with Carbon (`docs/decisions/0006-global-hotkeys-with-carbon.md`), and the recorder the editor and Settings › Shortcuts share |
 | Quick switcher | `Slashie/QuickSwitcher.swift`, `Slashie/QuickSwitcherPanel.swift` | the results for a query and how the selection moves (pure functions), and the floating panel its hotkey or ⌘K in the hub shows: non-activating, so it takes the keys while the app the person was in stays frontmost |
+| Launcher entry points | `Slashie/WorkspaceLink.swift`, `Slashie/OpenWorkspaceIntent.swift` | the `slashie://open/<workspace>` link (`docs/decisions/0017-links-only-open.md`): its name and which workspace it matches (pure functions); the Open Workspace App Intent, its workspace entity and query over the saved workspaces, and its App Shortcut phrase |
 | Menu bar popover | `Slashie/MenuBarPopover.swift` | the menu bar item, with the active workspace's name when Settings turns it on, and its window: the workspaces as tiles, filtered, each opening its workspace on a click, and "Capture Current Session…" |
 | Window layout | `Slashie/WindowLayout.swift`, `Slashie/WindowLayoutCard.swift` | the connected displays, where a saved window frame goes (a pure placement function), reading and setting apps' front windows through Accessibility, and the editor's Window Layout card |
 | Session capture | `Slashie/Capture.swift`, `Slashie/CaptureTabs.swift`, `Slashie/CaptureSheet.swift` | reading the running apps and their front windows, and each running Chromium browser's tabs by profile: its windows over Apple Events (ScriptingBridge, by process ID) joined to its Accessibility windows, whose titles name the profile (`docs/decisions/0010-chromium-tabs-per-profile-window.md`); which apps and tabs are listed and checked, the join, and how a capture merges into a workspace (pure functions); `SessionCapture`, the scan, checks and picked profile behind a capture, and the new workspace built from them; and the Capture Current Session sheet, which shows a `SessionCapture` and saves it |
 | Switch behavior | `Slashie/SwitchBehavior.swift`, `Slashie/SwitchBehaviorCard.swift` | keep, hide or quit others; which running apps opening a workspace hides or quits, and which browser profile windows it minimizes or closes (pure functions); the editor's "When Opening This Workspace" card and the Accessibility note it shares with Settings |
 | Onboarding | `Slashie/Onboarding.swift`, `Slashie/OnboardingView.swift`, `Slashie/WelcomeAnimation.swift` | whether the welcome window shows at launch, the Full Disk Access row's state, each screen's primary button and Try It's rows (pure functions), the window's screens (Try It ticks from what the hub records reaching: the menu bar popover, the quick switcher, a workspace's hotkey), and the Welcome screen's looping animation |
 | Updates | `Slashie/SlashieApp.swift`, `project.yml` | Sparkle 2's updater, started once launch finishes (except in a test run), the "Check for Updates…" button the app menu and Settings › General share, and the feed URL and public EdDSA key in `Info.plist` |
-| What's New | `Slashie/WhatsNew.swift`, `Slashie/WhatsNewView.swift`, `project.yml` | the release notes the build copies from `docs/releases/v<version>.md` into the app (empty when the build's version has none), parsing them into headings, bullets and paragraphs, and whether the window opens at launch (pure functions); the What's New in Slashie window, which the app menu reopens |
+| What's New | `Slashie/WhatsNew.swift`, `Slashie/WhatsNewView.swift`, `project.yml` | the release notes and images the build copies from `docs/releases/v<version>.md` and `docs/releases/v<version>/` into the app (empty when the build's version has none), parsing them into headings, bullets, images and paragraphs, and whether the window opens at launch (pure functions); the What's New in Slashie window, which the app menu reopens, and its link to the version's entry on the website, whose address is `SlashieWebsiteURL` in `Info.plist` |
 | Permission helper | `Slashie/PermissionHelper.swift` | the panel beside System Settings that Slashie is dragged from into a permission's list, and each permission's pane, copy and grant check |
 | Tests | `SlashieTests/` | Swift Testing tests, hosted in the app |
 | Build | `project.yml`, `Makefile` | the Xcode project spec and the one-word commands |
 | Release | `.github/workflows/release.yml`, `.github/release-requirement.txt`, `.github/slashie.rb`, `.github/dmgbuild-requirements.txt`, `docs/design/dmg/`, `docs/releases/`, `docs/releasing.md` | turning a pushed tag `v<version>` into a signed GitHub release with the zip, the disk image and `appcast.xml`, checked against the pinned designated requirement, then writing the Homebrew cask for that release to the tap |
 | Release screenshots | `scripts/screenshots.swift`, `docs/releases/shots.json`, `docs/releases/fixture/` | `make screenshots`: launching a Debug build with its own bundle ID on a copy of the fixture home (sample workspaces, settings and a Chrome `Local State`), putting it in each shot's state through Accessibility bound to its process, and writing light and dark PNGs to `docs/releases/v<version>/` |
-| Website | `site/`, `.github/workflows/pages.yml`, `scripts/whats_new.py` | the public website: static HTML, CSS and JavaScript with its fonts and images, no runtime dependencies, published to GitHub Pages by `pages.yml` on each push to `main` that changes `site/` or `docs/releases/`, and after each release; before the upload, `whats_new.py` writes the release list into `whats-new.html` |
+| Website | `site/`, `.github/workflows/pages.yml`, `scripts/whats_new.py` | the public website: static HTML, CSS and JavaScript with its fonts and images, no runtime dependencies, published to GitHub Pages by `pages.yml` on each push to `main` that changes `site/` or `docs/releases/`, and after each release; before the upload, `whats_new.py` writes the release list into `whats-new.html` and copies its images to `site/releases/` (gitignored) |
 | Mockups | `docs/design/mockups/` | HTML prototypes of the eight v1 screens (reference only) |
 
 ## Data
@@ -129,13 +130,20 @@ from the GitHub release. The release workflow writes that cask after each releas
 
 `docs/releases/v<version>.md` is the one source of a release's notes, in the Markdown subset
 `docs/releasing.md` names. The build bundles the file for its version as `WhatsNew.md`, which the
-What's New window shows. The release workflow embeds it unchanged in `appcast.xml`, for Sparkle's
-update window, and publishes it as the GitHub release body with one line added that links the
-release's entry on the website. Then it starts `pages.yml` on `main`, where
+What's New window shows. The release workflow embeds it in `appcast.xml`, for Sparkle's update
+window, without its image lines, and publishes it as the GitHub release body with one line added
+that links the release's entry on the website. Then it starts `pages.yml` on `main`, where
 `scripts/whats_new.py` turns the notes of every published release into an entry in
 `site/whats-new.html`, newest version first, anchored `v<version>` and linked to its GitHub
 release. A notes file outside the subset, released or not, fails CI on its pull request, naming the
 file and line.
+
+The notes' images are in `docs/releases/v<version>/`: `<name>.png`, and `<name>-dark.png` for dark
+appearance. The build copies the folder into the app beside `WhatsNew.md`, so the window loads
+nothing from the network. `scripts/whats_new.py` copies each published release's folder to
+`site/releases/v<version>/`, where the page's images load from; the release body's image lines
+become absolute URLs to the same files. A missing file fails the build, CI and the site deploy,
+naming it.
 
 ## Flows
 
@@ -169,7 +177,17 @@ screen, or its bottom-right corner is off the screen's visible frame or under an
 This is checked again each time the toast changes, as when a failure is counted, since the apps
 the open brings forward can cover the hub after the toast first shows.
 The menu bar popover's Open and a workspace's hotkey run the same open, and mark that workspace
-active until another opens. With "Show Active Workspace in Menu Bar" on, the menu bar item shows
+active until another opens. So do the two launcher entry points, which beep instead for a workspace
+with nothing enabled, as a hotkey does. A `slashie://open/<workspace>` link (`slashie-debug://` in
+Debug builds) reaches the app delegate's `application(_:open:)`: SwiftUI hands it to no view while
+the hub is closed, and every window scene declines links, or SwiftUI would also bring one up for
+each. A link that launches Slashie arrives before the menu bar label appears, and
+waits until the label hands the delegate its handler, which can open the hub window. At a first
+launch the label opens the Welcome window too, which SwiftUI skips when a link launches the app. A name with
+no workspace opens the hub and shows the toast "No workspace named “<name>”". The Open Workspace
+intent runs in the app, launching it if needed, and reaches the one live hub through
+`AppDependencyManager`, so its query lists the store's workspaces and its open is the hub's. The
+App Shortcut phrase's names are updated whenever a workspace name changes. With "Show Active Workspace in Menu Bar" on, the menu bar item shows
 that workspace's name beside the icon, cut in the middle past 20 characters, and only the icon
 once the workspace is deleted.
 

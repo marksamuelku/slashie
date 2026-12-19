@@ -47,6 +47,12 @@ or a quick switcher.
   (⌃⌥⌘1…9 by default) and a quick switcher (⌃⌥Space by default; ⌘K inside the hub window) that
   finds workspaces, launch groups and commands. Every hotkey can be rebound; a combo another app
   holds shows as taken and keeps the old binding.
+- Opens from other launchers. `slashie://open/<workspace>` (the name, percent-encoded, any case
+  or accents) opens that workspace as Open Workspace does, so a Raycast quicklink, an Alfred
+  workflow or a Terminal `open` command can call it; a name with no workspace brings the hub
+  forward and says so. A link only opens: none creates, edits or deletes anything. Slashie
+  also includes an Open Workspace App Intent; whether the Shortcuts app or Spotlight lists it
+  hasn't been checked.
 - Onboards new users: what it does, the Accessibility and Full Disk Access permissions (asked up
   front; Automation is asked per browser by macOS on first use), then the first workspace, named
   by the person and made from the apps and tabs open now.
@@ -56,9 +62,10 @@ or a quick switcher.
   says so and opens System Settings at that permission, with a helper to drag Slashie into its
   list.
 - Updates itself in the app (Sparkle 2). After an update, Slashie shows that release's notes
-  once, and the app menu's What's New shows them again. Installs with Homebrew from the project's own tap, or
-  from the disk image each release ships; until notarization, the disk image needs System Settings
-  › Open Anyway on first launch.
+  once, with screenshots of what changed, and the app menu's What's New shows them again. Its All
+  Releases link opens the website's list of every release in the browser; nothing is sent.
+  Installs with Homebrew from the project's own tap, or from the disk image each release ships;
+  until notarization, the disk image needs System Settings › Open Anyway on first launch.
 
 ## What it won't do
 

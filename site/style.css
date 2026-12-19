@@ -31,6 +31,8 @@ body {
 ::selection { background: rgba(194, 176, 220, 0.6); }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 a:hover { text-decoration-thickness: 2px; }
+/* Room for the focus ring when focus scrolls the page or the nav's links row. */
+a, button, summary { scroll-margin: 8px; }
 a:focus-visible, button:focus-visible, summary:focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
@@ -52,11 +54,14 @@ kbd, code { font-family: var(--mono); font-size: 0.92em; font-variant-ligatures:
   padding: 0 var(--gutter);
   font: 500 15px/1 var(--display);
 }
-.logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font: 700 22px/1 var(--display); letter-spacing: -0.02em; }
+.logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font: 700 22px/1 var(--display); letter-spacing: -0.02em; transition: opacity 0.2s; }
+.logo:hover { opacity: 0.7; }
 .logo svg { width: 26px; height: 26px; }
 .links { display: flex; gap: 6px; margin: 0 auto; padding: 0; list-style: none; }
 .links a { display: block; padding: 9px 14px; border-radius: 999px; text-decoration: none; transition: background-color 0.2s; }
 .links a:hover { background: rgba(255, 255, 255, 0.45); }
+/* Above the next link's pill, which would cover the ring. */
+.links a:focus-visible { position: relative; z-index: 1; }
 .links a[aria-current="page"] { background: rgba(255, 255, 255, 0.75); }
 .btn {
   display: inline-flex;
@@ -91,7 +96,7 @@ kbd, code { font-family: var(--mono); font-size: 0.92em; font-variant-ligatures:
   flex-direction: column;
   overflow: clip;
   background: var(--lilac);
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 .slide { position: absolute; inset: 0; background: var(--bg); z-index: 2; }
 .slide[hidden] { display: none; }
@@ -129,7 +134,7 @@ kbd, code { font-family: var(--mono); font-size: 0.92em; font-variant-ligatures:
   border-radius: 14px;
   background: #1d1726;
   padding: 7px;
-  box-shadow: 0 30px 60px -20px rgba(40, 24, 70, 0.45), 0 4px 14px rgba(40, 24, 70, 0.18);
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(0, 0, 0, 0.15);
 }
 .floor {
   position: absolute;
@@ -139,7 +144,7 @@ kbd, code { font-family: var(--mono); font-size: 0.92em; font-variant-ligatures:
   height: 26px;
   translate: -50% 0;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(60, 40, 80, 0.24), transparent);
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.2), transparent);
   filter: blur(4px);
 }
 .menubar {
@@ -176,7 +181,7 @@ kbd, code { font-family: var(--mono); font-size: 0.92em; font-variant-ligatures:
   flex-direction: column;
   border-radius: 6px;
   background: #fff;
-  box-shadow: 0 10px 24px -8px rgba(20, 10, 40, 0.45), 0 0 0 0.5px rgba(20, 10, 40, 0.2);
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.45), 0 0 0 0.5px rgba(0, 0, 0, 0.2);
   overflow: hidden;
   transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) var(--d), opacity 0.35s ease var(--d);
 }
@@ -186,7 +191,8 @@ kbd, code { font-family: var(--mono); font-size: 0.92em; font-variant-ligatures:
 .bar i { width: 5px; height: 5px; border-radius: 50%; background: rgba(34, 26, 51, 0.25); flex: none; }
 .dark .bar i { background: rgba(255, 255, 255, 0.3); }
 .wbody { flex: 1; display: flex; flex-direction: column; gap: 7%; padding: 6% 7%; }
-.wbody .app { width: 24%; max-width: 30px; }
+/* Flex would squash the icon's height in a short window: it keeps its square. */
+.wbody .app { flex: none; min-height: 0; width: 24%; max-width: 30px; }
 .wbody b { display: block; height: 5px; border-radius: 3px; background: rgba(34, 26, 51, 0.12); }
 .dark .wbody b { background: rgba(255, 255, 255, 0.16); }
 .wbody b:nth-of-type(2) { width: 72%; }
@@ -223,7 +229,7 @@ kbd, code { font-family: var(--mono); font-size: 0.92em; font-variant-ligatures:
   color: #fff;
   font: 500 13px/1.2 var(--display);
   white-space: nowrap;
-  box-shadow: 0 12px 28px -8px rgba(20, 10, 40, 0.5);
+  box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.5);
   transition: opacity 0.45s ease 2.1s, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) 2.1s;
 }
 .toast svg { width: 18px; height: 18px; flex: none; }
@@ -251,7 +257,7 @@ kbd, code { font-family: var(--mono); font-size: 0.92em; font-variant-ligatures:
 
 .ft { position: absolute; left: var(--x); top: var(--y); width: calc(var(--s) * var(--k)); }
 .ft > .app {
-  box-shadow: 0 14px 26px -10px rgba(40, 24, 70, 0.45);
+  box-shadow: 0 14px 26px -10px rgba(0, 0, 0, 0.4);
   animation: bob var(--dur, 4s) ease-in-out var(--del, 0s) infinite alternate;
   rotate: var(--r, 0deg);
 }
@@ -303,7 +309,7 @@ kbd, code { font-family: var(--mono); font-size: 0.92em; font-variant-ligatures:
   transition: background-color 0.35s, box-shadow 0.35s;
 }
 .ws-tile:hover { background: rgba(255, 255, 255, 0.5); }
-.ws-tile[aria-pressed="true"] { background: #fff; box-shadow: 0 6px 18px -8px rgba(40, 24, 70, 0.35); }
+.ws-tile[aria-pressed="true"] { background: #fff; box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.3); }
 .ws-tile kbd { font: 500 12px/1 var(--text); color: var(--muted); letter-spacing: 0.04em; }
 .hero-cta { justify-self: end; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
 .hero-cta .sub-link { font-size: 14px; }
@@ -328,7 +334,7 @@ h3 { margin: 0 0 8px; font: 700 19px/1.25 var(--display); letter-spacing: -0.01e
 .hold p { margin: 0; color: var(--muted); }
 .card { padding: 26px; border-radius: 24px; background: var(--card); box-shadow: 0 0 0 1px var(--line); }
 .card p { margin: 0; color: var(--muted); }
-.faq { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px 64px; }
+.faq { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 32px 64px; }
 .faq h3 { margin: 0 0 8px; font-size: 18px; }
 .faq p { margin: 0; color: var(--muted); }
 .ways { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 16px; }
@@ -383,7 +389,8 @@ h3 { margin: 0 0 8px; font: 700 19px/1.25 var(--display); letter-spacing: -0.01e
 .prose code { padding: 1px 6px; border-radius: 6px; background: rgba(34, 26, 51, 0.07); word-break: break-word; }
 .cmd { display: flex; align-items: center; gap: 12px; margin: 16px 0; padding: 14px 14px 14px 20px; border-radius: 16px; background: var(--ink); color: #fff; }
 .cmd code { flex: 1; min-width: 0; padding: 0; background: none; font-size: 15px; }
-.cmd button { flex: none; padding: 9px 16px; border: 0; border-radius: 999px; background: #fff; color: var(--ink); font: 500 14px/1 var(--display); cursor: pointer; }
+.cmd button { flex: none; min-width: 6em; padding: 9px 16px; border: 0; border-radius: 999px; background: #fff; color: var(--ink); font: 500 14px/1 var(--display); cursor: pointer; transition: background-color 0.2s; }
+.cmd button:hover { background: rgba(255, 255, 255, 0.82); }
 .cmd button:focus-visible { outline-color: #fff; }
 .perm { margin-top: 16px; }
 .perm h3 { margin-top: 0; }
@@ -392,6 +399,7 @@ h3 { margin: 0 0 8px; font: 700 19px/1.25 var(--display); letter-spacing: -0.01e
 .release:first-child { border-top: 0; padding-top: 0; }
 .release-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 8px; }
 .release-head h2 { margin: 0; }
+.release img { margin-top: 12px; }
 .note { margin-top: 20px; padding: 18px 22px; border-radius: 18px; background: rgba(34, 26, 51, 0.05); }
 
 footer { margin-top: 96px; padding: 40px var(--gutter) 48px; border-top: 1px solid var(--line); }
@@ -417,7 +425,8 @@ footer { margin-top: 96px; padding: 40px var(--gutter) 48px; border-top: 1px sol
   .nav .btn { margin-left: auto; padding: 10px 16px; font-size: 14px; }
   .nav .btn .long { display: none; }
   .links { order: 3; width: 100%; overflow-x: auto; scrollbar-width: none; }
-  .links { margin: 0 -6px; gap: 0; }
+  /* The padding leaves room for a focus ring, which the scrolling row would clip. */
+  .links { width: calc(100% + 24px); margin: -6px -12px; padding: 6px; gap: 0; }
   .links a { padding: 8px 8px; font-size: 13.5px; white-space: nowrap; }
   .nav { padding-bottom: 10px; }
   .hero { --ft: 112px; --fb: 0px; height: auto; min-height: 0; max-height: none; }
@@ -437,6 +446,7 @@ footer { margin-top: 96px; padding: 40px var(--gutter) 48px; border-top: 1px sol
 
 @media (max-width: 520px) {
   .links { justify-content: space-between; }
+  .links a { padding-inline: 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

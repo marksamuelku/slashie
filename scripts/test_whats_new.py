@@ -5,6 +5,7 @@ Usage: python3 -I scripts/test_whats_new.py
 
 import pathlib
 import re
+import struct
 import subprocess
 import sys
 import tempfile
@@ -135,6 +136,68 @@ class WhatsNewTests(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn(message, result.stderr)
                 self.assertNotIn("Traceback", result.stderr)
+
+    def write_images(self, *files, folder="v1.0.0"):
+        (self.notes / folder).mkdir(exist_ok=True)
+        for name in files:
+            png = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR" + struct.pack(">II", 1040, 600)
+            (self.notes / folder / name).write_bytes(png)
+
+    def test_shows_an_image_inside_its_bullet(self):
+        self.write_images("tiles.png", "tiles-dark.png")
+        result = self.run_script({
+            "v1.0.0.md": "### Tiles\n- Bigger.\n![\"Day Job\" & more](v1.0.0/tiles.png)\n- Next.\n",
+        })
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(
+            "<li>Bigger."
+            '<picture><source srcset="releases/v1.0.0/tiles-dark.png" media="(prefers-color-scheme: dark)">'
+            '<img src="releases/v1.0.0/tiles.png" alt="&quot;Day Job&quot; &amp; more"'
+            ' width="520" height="300" loading="lazy"></picture></li>\n          <li>Next.</li>',
+            self.page.read_text(encoding="utf-8"),
+        )
+        for name in ["tiles.png", "tiles-dark.png"]:
+            self.assertTrue((self.page.parent / "releases/v1.0.0" / name).is_file(), name)
+
+    def test_copies_no_images_of_an_unlisted_release(self):
+        self.write_images("tiles.png", "tiles-dark.png", folder="v2.0.0")
+        result = self.run_script({"v2.0.0.md": "- Bigger.\n![Tiles](v2.0.0/tiles.png)\n"})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((self.page.parent / "releases").exists())
+
+    def test_names_a_missing_image_file(self):
+        for present, missing in [("tiles-dark.png", "tiles.png"), ("tiles.png", "tiles-dark.png")]:
+            with self.subTest(missing=missing):
+                self.write_images(present)
+                (self.notes / "v1.0.0" / missing).unlink(missing_ok=True)
+                result = self.run_script({"v1.0.0.md": "- Bigger.\n![Tiles](v1.0.0/tiles.png)\n"})
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("v1.0.0.md:2", result.stderr)
+                self.assertIn(f"v1.0.0/{missing}", result.stderr)
+                self.assertEqual(self.page.read_text(encoding="utf-8"), PAGE)
+
+    def test_fails_on_an_image_line_out_of_format(self):
+        self.write_images("tiles.png", "tiles-dark.png")
+        self.write_images("tiles.png", "tiles-dark.png", folder="v0.9.0")
+        (self.notes / "v1.0.0" / "text.png").write_text("not a picture")
+        (self.notes / "v1.0.0" / "text-dark.png").write_text("not a picture")
+        image = "![Tiles](v1.0.0/tiles.png)"
+        for case, notes in {
+            "no alt text": "- One.\n![ ](v1.0.0/tiles.png)\n",
+            "Markdown in the alt text": "- One.\n![**Tiles**](v1.0.0/tiles.png)\n",
+            "another release's image": "- One.\n![Tiles](v0.9.0/tiles.png)\n",
+            "another host": "- One.\n![Tiles](https://example.com/tiles.png)\n",
+            "a path out of the folder": "- One.\n![Tiles](v1.0.0/../tiles.png)\n",
+            "text after it": f"- One.\n{image} more\n",
+            "not a PNG": "- One.\n![Tiles](v1.0.0/text.png)\n",
+            "under a heading": f"### Tiles\n{image}\n",
+            "two on one bullet": f"- One.\n{image}\n{image}\n",
+        }.items():
+            with self.subTest(case):
+                result = self.run_script({"v1.0.0.md": notes})
+                self.assertNotEqual(result.returncode, 0)
+                self.assertRegex(result.stderr, r"^error: .*v1\.0\.0\.md:[23]: ")
+                self.assertEqual(self.page.read_text(encoding="utf-8"), PAGE)
 
     def test_fails_on_untagged_notes_too(self):
         result = self.run_script({"v1.0.0.md": "- Fine.\n", "v2.0.0.md": "- Fine.\n1. Numbered\n"})

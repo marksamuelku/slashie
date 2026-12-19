@@ -53,7 +53,29 @@ import Testing
     #expect(code.runs.contains { $0.link == URL(string: "https://example.com/guide") })
   }
 
+  @Test func `an image line becomes an image, and one without alt text stays a paragraph`() {
+    let blocks = WhatsNew.blocks(
+      """
+      - Bigger tiles.
+      ![The main window's tiles](v0.2.0/tiles.png)
+      ![](v0.2.0/tiles.png)
+      """)
+
+    #expect(
+      blocks.dropFirst() == [
+        .image(alt: "The main window's tiles", path: "v0.2.0/tiles"),
+        .paragraph("![](v0.2.0/tiles.png)"),
+      ])
+  }
+
   @Test func `notes holding only whitespace have no blocks`() {
     #expect(WhatsNew.blocks(" \n\n\t\n").isEmpty)
+  }
+
+  @Test func `all releases opens the website's entry for the version, and needs a website`() {
+    #expect(
+      WhatsNew.allReleases(website: "https://example.com/slashie/", version: "0.2.0")
+        == URL(string: "https://example.com/slashie/whats-new.html#v0.2.0"))
+    #expect(WhatsNew.allReleases(website: nil, version: "0.2.0") == nil)
   }
 }

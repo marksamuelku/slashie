@@ -108,6 +108,14 @@ components:
     textColor: "#ffffff"
     rounded: "{rounded.cmd}"
     padding: "14px 14px 14px 20px"
+  cmd-button:
+    backgroundColor: "#ffffff"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.full}"
+    padding: "9px 16px"
+    width: "6em"
+  cmd-button-hover:
+    backgroundColor: "rgba(255, 255, 255, 0.82)"
   note:
     backgroundColor: "rgba(34, 26, 51, 0.05)"
     rounded: "{rounded.note}"
@@ -185,20 +193,23 @@ Menlo with ligatures off.
 - Sections are 96 px apart.
 - Breakpoints: at 1100 px the nav wraps (links move to a scrolling second row) and the hero stacks
   (picker first, then copy, then the download button); at 1060 px two-column grids go to one
-  column; at 520 px the nav links spread across the row.
+  column; at 520 px the nav links spread across the row, with 6 px side padding. Where they still
+  don't fit (below about 353 px), the row scrolls, and a link focused with Tab scrolls into view
+  with room for its focus ring.
 - No horizontal overflow at any width; the root clips it.
 
 ## Elevation & Depth
 
-Flat by default: cards are outlined with a 1 px ink-12% ring, not shadowed. Shadows belong to the
-drawn things in the hero (the Mac screen, its windows, its toast, the floating app icons) and to
+Flat by default: cards are outlined with a 1 px ink-12% ring, not shadowed. Shadows are neutral
+black, never tinted, and belong to the drawn things in the hero (the Mac screen, its windows, its toast, the floating app icons) and to
 the selected workspace tile.
 
 ## Shapes
 
 Round and soft: buttons, pills and nav links are fully rounded; cards 24 px; the closing band
 32 px; workspace tiles and the command box 16 px; app icons 23% of their size. Focus rings are a
-3 px ink outline, offset 3 px, with an 8 px radius.
+3 px ink outline, offset 3 px, with an 8 px radius. A focused element scrolls into view with its
+ring, and a focused nav link sits above its neighbours so the next pill doesn't cover it.
 
 ## Components
 
@@ -217,12 +228,20 @@ White, 24 px radius, 26 px padding, a hairline ring. The "ways to open" cards pu
 ### Navigation
 
 Logo, then the five page links as rounded pills (white 45% on hover, 75% for the current page,
-marked `aria-current="page"`), then the download button.
+marked `aria-current="page"`), then the download button. The logo fades to 70% opacity on hover.
 
 ### Command box
 
 An ink box holding a command in Menlo and a white Copy button, which reads "Copied" for 1.6 s
-after a click.
+after the last click. When the clipboard refuses, it reads "Failed" for 1.6 s and selects the
+command, so ⌘C copies it. The button is 6em wide whatever it reads, so the command beside it
+doesn't move, and turns white 82% on hover.
+
+### Release screenshot
+
+On What's New, inside its bullet, 12 px below the text: at its own size, half its pixels, or the
+column's width when that is narrower. It follows the visitor's light or dark appearance; the page
+around it stays light.
 
 ### Hero slider
 
@@ -232,7 +251,8 @@ Mac where its windows fly into place and its tabs open, a toast reading "Opening
 
 - A workspace picker of three tiles (Day Job ⌃⌥⌘1, Freelance ⌃⌥⌘2, Side Project ⌃⌥⌘3) selects a
   slide; the tiles are toggle buttons with `aria-pressed`. ⌃⌥⌘1–3 select from anywhere on the
-  page, ←/→ move between tiles while one has focus, and a horizontal swipe moves too.
+  page, ←/→ move between tiles while one has focus, and a horizontal swipe moves too. While the
+  page is zoomed in, a swipe pans it instead.
 - Between slides, a 970 ms wipe: the outgoing slide is clipped away on a measured
   slow-start, rush, soft-settle curve while the incoming layers slide in at different depths (the
   icons travel farther than the word).

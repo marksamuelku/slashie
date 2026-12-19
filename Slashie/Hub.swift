@@ -124,6 +124,9 @@ final class Hub {
     let apps: Set<Item.ID>
     let tabs: Set<Item.ID>
     var failed: Set<Item.ID> = []
+    /// A link named no saved workspace: `workspace` is the name it gave, and the toast says so in
+    /// place of the counts.
+    var isUnknownName = false
     /// Shown at the bottom-right of the screen instead of in the hub, whose toast corner wasn't in
     /// view when the toast last changed.
     var floats = false
@@ -135,7 +138,10 @@ final class Hub {
     /// only the name truncates.
     var message: AttributedString { AttributedString(lead + name) + counts }
 
-    var lead: String { openingApps + openingTabs == 0 ? "Couldn’t open " : "Opening " }
+    var lead: String {
+      if isUnknownName { return "No workspace named “" }
+      return openingApps + openingTabs == 0 ? "Couldn’t open " : "Opening "
+    }
 
     // The name goes in as plain text: interpolated into a localized string, it is read as Markdown.
     // The isolates keep a right-to-left name from pulling the counts after it into its run. The
@@ -157,6 +163,7 @@ final class Hub {
     }
 
     var counts: AttributedString {
+      if isUnknownName { return AttributedString("”") }
       if openingApps + openingTabs == 0 {
         return AttributedString(" · ")
           + AttributedString(localized: "^[\(failed.count) item](inflect: true) failed")
@@ -418,7 +425,10 @@ final class Hub {
   /// quits anything.
   func open(_ workspace: Workspace, group: LaunchGroup.ID? = nil) {
     commitName()
-    let workspace = store.workspaces.first { $0.id == workspace.id } ?? workspace
+    openSaved(store.workspaces.first { $0.id == workspace.id } ?? workspace, group: group)
+  }
+
+  private func openSaved(_ workspace: Workspace, group: LaunchGroup.ID? = nil) {
     let groups = workspace.groups.filter { group == nil || $0.id == group }
     let browsers = ChromiumBrowser.detectInstalled()
     let plan = LaunchPlan(
@@ -428,16 +438,7 @@ final class Hub {
       workspace: group == nil ? workspace.name : "\(workspace.name) › \(groups[0].name)",
       apps: Set(groups.flatMap(\.apps).map(\.item).filter(\.isEnabled).map(\.id)),
       tabs: Set(groups.flatMap(\.tabs).map(\.item).filter(\.isEnabled).map(\.id)))
-    place(toast)
-    // Here, not in a view: with the hub window closed no view is left to dismiss it.
-    Task {
-      try? await Task.sleep(for: .seconds(3))
-      guard self.toast?.id == toast.id else { return }
-      self.toast = nil
-      // After the toast's exit transition, unless another toast showed meanwhile.
-      try? await Task.sleep(for: .seconds(0.2))
-      if self.toast == nil { floatingToast?.hide() }
-    }
+    show(toast)
     activeWorkspace = workspace.id
     if group == nil {
       openFailures = [:]
@@ -450,6 +451,30 @@ final class Hub {
     plan.run { self.recordOpenFailure($0, $1, from: toast.id) }
     guard group == nil else { return }
     leaveOthers(workspace.switchBehavior ?? settings.switchBehavior, keeping: workspace.id)
+  }
+
+  /// A `slashie://open/<name>` link: opens the workspace it names, as a hotkey does. With no
+  /// workspace of that name, `showHub` brings the hub forward and the toast says so. Any other link
+  /// does nothing.
+  func openLink(_ url: URL, showHub: () -> Void) {
+    guard let name = WorkspaceLink.name(in: url) else { return }
+    guard let workspace = WorkspaceLink.workspace(named: name, among: store.workspaces) else {
+      showHub()
+      show(OpenToast(workspace: name, apps: [], tabs: [], isUnknownName: true))
+      return
+    }
+    openFromLauncher(workspace.id)
+  }
+
+  /// A link or the Open Workspace intent. Neither has an Open button to grey out, so a workspace
+  /// with nothing to open, or one deleted since the shortcut was made, beeps, as a hotkey does.
+  /// Unlike a hotkey it saves no name being typed in the editor: a web page can send a link, and
+  /// no link changes saved data.
+  func openFromLauncher(_ id: Workspace.ID) {
+    guard let workspace = store.workspaces.first(where: { $0.id == id }),
+      workspace.items.contains(where: \.isEnabled)
+    else { return NSSound.beep() }
+    openSaved(workspace)
   }
 
   /// Focus Mode: hides the other workspaces' apps and minimizes their profile windows as Hide
@@ -498,6 +523,20 @@ final class Hub {
     guard var current = toast, current.id == open else { return }
     current.failed.insert(item)
     place(current)
+  }
+
+  /// Shows `toast` for about 3 s.
+  private func show(_ toast: OpenToast) {
+    place(toast)
+    // Here, not in a view: with the hub window closed no view is left to dismiss it.
+    Task {
+      try? await Task.sleep(for: .seconds(3))
+      guard self.toast?.id == toast.id else { return }
+      self.toast = nil
+      // After the toast's exit transition, unless another toast showed meanwhile.
+      try? await Task.sleep(for: .seconds(0.2))
+      if self.toast == nil { floatingToast?.hide() }
+    }
   }
 
   /// Shows `toast` in the hub, or in the floating panel when the hub's toast corner isn't in view.

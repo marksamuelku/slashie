@@ -3,11 +3,13 @@
 A pushed tag `v<version>` runs `.github/workflows/release.yml`. It builds the app, signs it with
 the stable certificate, checks it against `.github/release-requirement.txt`, and publishes a
 GitHub release holding `Slashie-<version>.zip`, `Slashie-<version>.dmg` and `appcast.xml`. The
-release body is `docs/releases/v<version>.md` plus one line,
+release body is `docs/releases/v<version>.md`, same text, image paths made absolute, plus one line,
 `Also on the website: <site>whats-new.html#v<version>`, where `<site>` is the repository's
 homepage (`gh repo view --json homepageUrl`); with no homepage set, the run fails before it
-publishes. The appcast item embeds the notes file unchanged, so Sparkle's update window shows what
-changed before someone installs, and the app bundles it unchanged for its What's New window.
+builds. The appcast item embeds the notes without their image lines, so Sparkle's update window
+shows what changed before someone installs: Sparkle's Markdown view draws no images, and would run
+the alt text into the bullet. The app bundles the notes unchanged, with their images, for its
+What's New window.
 Every copy of the app reads the appcast of the latest release
 (`docs/decisions/0011-appcast-on-github-releases.md`). Then it writes `Casks/slashie.rb` in
 `marksamuelku/homebrew-tap` for that release. Last, it starts `.github/workflows/pages.yml`, which
@@ -24,8 +26,8 @@ the next release overwrites a hand edit.
 1. Run `make screenshots VERSION=<version>` (below), so the notes can be written beside the
    release's screenshots.
 2. Write the release notes in `docs/releases/v<version>.md` (`docs/releases/v0.2.0.md` for
-   `v0.2.0`), in the format below, and merge them to `main`. A tag without that file, or with an
-   empty one, fails the run before the build.
+   `v0.2.0`), in the format below, with any images in `docs/releases/v<version>/`, and merge them
+   to `main`. A tag without the notes file, or with an empty one, fails the run before the build.
 3. Tag a commit on an up-to-date `main` that holds the notes, and push the tag:
 
    ```sh
@@ -69,6 +71,7 @@ not for the code:
 ```md
 ### Workspaces
 - **Faster opening:** apps open in parallel, so a large workspace opens in about half the time.
+![A workspace opening, with three apps already in place](v0.2.0/opening.png)
 
 ### Settings
 - **Update checks:** choose how often Slashie looks for updates.
@@ -76,10 +79,19 @@ not for the code:
 
 - No `#` title: GitHub and Sparkle each show their own.
 - The Markdown subset, which the app and the website both follow: `###` groups in plain text,
-  each holding `- ` bullets, and in bullets only bold, code and `https` links. The website is
-  stricter than the app: anything else (a `####` heading, a numbered list, a paragraph, italics,
-  a bare web address) fails, naming the file and line. CI checks every notes file, released or
-  not, so a bad file fails on its own pull request.
+  each holding `- ` bullets, in bullets only bold, code and `https` links, and image lines. The
+  website is stricter than the app: anything else (a `####` heading, a numbered list, a
+  paragraph, italics, a bare web address) fails, naming the file and line. CI checks every notes
+  file, released or not, so a bad file fails on its own pull request.
+- An image is its own line right after the bullet it belongs to:
+  `![<alt text>](v<version>/<name>.png)`, with the notes' own version and a name in `a-z`, `0-9`
+  and `-`. The alt text is required, is plain text and says what the image shows.
+- Each image is two PNG files at 2x in `docs/releases/v<version>/`: `<name>.png` (light) and
+  `<name>-dark.png` (dark). A missing one fails CI, the app's build and the site deploy, naming the
+  file. The app bundles the whole folder: delete images the notes don't use.
+- At most one image per section, and none under Fixes.
+- The release body's images load from the website, so they stay broken until the deploy the run
+  starts last has finished.
 - A release appears on the website when it is published, not when its notes merge or its tag is
   pushed: the deploy lists only notes whose GitHub release is published, newest version first,
   each under the anchor `v<version>`. The site never announces a version people can't install.

@@ -46,11 +46,13 @@ A not-found page (`404.html`) answers any missing address.
 - Zero third-party requests: no analytics, trackers, external fonts, scripts or media. The
   Privacy page's "This website" section must stay true.
 - `whats-new.html`'s release list is generated from `docs/releases/`, one entry per published release:
-  change the notes, never the list.
+  change the notes, never the list. Its screenshots are copied from there to `site/releases/`, which
+  is gitignored.
 
 ## Evidence on Hand
 
-- Screenshots: `site/assets/quick-switcher-dark.png` and `site/assets/menu-bar-popover-dark.png`,
-  copied from `docs/design/mockups/desk/`, whose names and addresses are made up.
+- Screenshots, whose names and addresses are made up: `site/assets/menu-bar-popover-dark.png` is
+  copied from `docs/design/mockups/desk/`. `site/assets/quick-switcher-dark.png` is exported from
+  `docs/design/site/quick-switcher-dark.html`, not from `desk/`, which still shows the old grid.
 - Logo: `site/assets/slashie-symbol.svg`, from `docs/design/logo/`.
 - No testimonials, user counts, ratings or press exist. Don't make any up.
