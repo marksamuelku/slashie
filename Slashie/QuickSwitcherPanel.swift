@@ -181,6 +181,8 @@ private struct QuickSwitcherView: View {
           else { return }
           // A cancelled composition still counts as marked here, with its text already gone.
           isComposing = editor.hasMarkedText() && !editor.string.isEmpty
+          // Cancelling a composition that replaced the whole query doesn't update it.
+          if editor.string.isEmpty { query = "" }
         }
         .font(.system(size: 20))
         .focused($isSearchFocused)
