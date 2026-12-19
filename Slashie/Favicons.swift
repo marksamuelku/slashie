@@ -26,9 +26,9 @@ enum Favicons {
   /// the browser keeps its own file under an exclusive lock. A page matches as given, or as
   /// Chromium stores it: an empty path is "/", the host in lowercase, no default port, and the
   /// query's `[\]^`{|}` unescaped or as given. The row of the page the tab opens wins over the
-  /// other spellings: its saved spelling, with the query escaped, or the page as given when saving
-  /// refuses it. Empty when the database can't be read; a missing file and a refusal for want of
-  /// Full Disk Access are expected, and not logged.
+  /// other spellings: its saved spelling, with the query escaped, or when saving refuses it, the
+  /// page as given, then with the query escaped. Empty when the database can't be read; a missing
+  /// file and a refusal for want of Full Disk Access are expected, and not logged.
   @concurrent static func read(_ pages: [String], from database: URL) async -> [String: Data] {
     let folder = URL.temporaryDirectory.appending(path: "favicons-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: folder) }
@@ -62,7 +62,7 @@ enum Favicons {
         """
         SELECT b.image_data FROM icon_mapping m JOIN favicon_bitmaps b ON b.icon_id = m.icon_id
         WHERE m.page_url IN (?1, ?2, ?3) AND length(b.image_data) > 0
-        ORDER BY m.page_url != ?4, abs(b.width - 32) LIMIT 1
+        ORDER BY m.page_url != ?4, m.page_url != ?2, abs(b.width - 32) LIMIT 1
         """, -1, &statement, nil) == SQLITE_OK
     else {
       log.error(

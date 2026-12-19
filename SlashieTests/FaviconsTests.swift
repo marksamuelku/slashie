@@ -107,10 +107,17 @@ private func makeDatabase() throws -> URL {
   let captured = "https://dev_box.example.com/q?x=1|2"
   // A hand-edited tab, as loading the file escapes it.
   let saved = "https://dev_box.example.com/q?x=1%7C2"
+  // No row holds these as given: Chromium stores the host in lowercase and drops the port.
+  let capitalised = "https://DEV_BOX.example.com/q?x=1%7C2"
+  let withPort = "https://dev_box.example.com:443/q?x=1%7C2"
 
-  let images = await Favicons.read([captured, saved], from: database)
+  let images = await Favicons.read([captured, saved, capitalised, withPort], from: database)
 
-  #expect(images == [captured: Data([0x32]), saved: Data([0x64])])
+  #expect(
+    images == [
+      captured: Data([0x32]), saved: Data([0x64]), capitalised: Data([0x64]),
+      withPort: Data([0x64]),
+    ])
 }
 
 @Test func prefersTheRowOfThePageASavedTabOpens() async throws {
