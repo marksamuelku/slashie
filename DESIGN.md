@@ -157,7 +157,7 @@ status text branches on light and dark.
   6.1:1 in light, and 7.4:1, 6.8:1 and 6.2:1 in dark.
 - The system's secondary label stays for symbols, for dimmed text in the menu bar popover, and for
   text a system control draws, such as a field's placeholder. A symbol in a line with secondary text
-  takes the text's colour.
+  takes the text's colour, except in the quick switcher, whose symbols keep the secondary label.
 - Accent: the person's system accent colour (`Color.accentColor`). The app sets no accent colour
   of its own, so "Multicolor" gives system blue. It is used for the selected ring, the one
   prominent button per view, switches that are on, setting icons, and the symbol of a workspace

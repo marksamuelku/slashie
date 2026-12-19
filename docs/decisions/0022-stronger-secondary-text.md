@@ -19,8 +19,8 @@ Secondary text in the whole app is the label colour at 75%, in light and dark. I
 `secondaryText` in `Tokens.swift`, and the quick switcher uses it too. The maintainer chose this on
 2026-12-20 (#443).
 
-The system's secondary label stays for symbols that are not in a line with this text, for dimmed text
-in the menu bar popover, and for text a system control draws.
+The system's secondary label stays for symbols that are not in a line with this text, for the quick
+switcher's symbols, for dimmed text in the menu bar popover, and for text a system control draws.
 
 ## Rejected
 
@@ -35,7 +35,7 @@ in the menu bar popover, and for text a system control draws.
 - New secondary text uses `.foregroundStyle(.secondaryText)`, also for the second line of a form
   control's label, which the system would otherwise draw in its secondary label.
 - The menu bar popover's glass still leaves secondary text under 4.5:1 over some windows. Measured on
-  macOS 27.2 over plain windows, before and after: light over white 3.03 and 6.24, light over black
+  macOS 27.2 over plain windows, with the popover not focused, before and after: light over white 3.03 and 6.24, light over black
   4.47 and 3.58, dark over white 2.62 and 3.15, dark over black 2.93 and 8.69. Light over black is the
   one case that got worse: on glass the system draws its own secondary label darker there.
 - How it looks under Increase Contrast is not measured.
