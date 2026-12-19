@@ -29,7 +29,10 @@ let bundleID = "dev.marksamuelku.Slashie.debug.shots"
 let app = URL(filePath: ".build/DerivedData/Build/Products/Debug/Slashie.app")
 /// Wide enough for the grid's three columns and the editor's four cards.
 let hubSize = CGSize(width: 1100, height: 720)
+let shotList = "docs/releases/shots.json"
 var isInterrupted = false
+/// Held for the whole run: a released source stops reporting its signal.
+var interrupts: [DispatchSourceSignal] = []
 
 // MARK: - Processes
 
@@ -62,10 +65,12 @@ func running() -> [pid_t] {
 
 func launch(home: URL, isDark: Bool) throws -> pid_t {
   // Set for this process only, so every release's shots look the same on any Mac: a blue accent,
-  // overlay scroll bars, and the Welcome animation still.
+  // overlay scroll bars, the Welcome animation still, and app icons that match the appearance
+  // whatever icon style the person chose.
   var arguments = [
     "-n", "-g", "--env", "CFFIXED_USER_HOME=\(home.path)", app.path, "--args",
     "-AppleAccentColor", "4", "-AppleShowScrollBars", "WhenScrolling", "-reduceMotion", "YES",
+    "-AppleIconAppearanceTheme", isDark ? "RegularDark" : "RegularLight",
   ]
   if !isDark { arguments += ["-NSRequiresAquaSystemAppearance", "YES"] }
   guard try run("/usr/bin/open", arguments) == 0 else {
@@ -144,7 +149,9 @@ func pressMenuItem(_ title: String, of slashie: AXUIElement) throws {
 func prepare(_ shot: Shot, in slashie: AXUIElement) throws -> AXUIElement {
   switch shot.window {
   case .grid, .editor:
-    guard let workspace = shot.workspace else { throw Failure("\(shot.name) needs a workspace.") }
+    guard let workspace = shot.workspace else {
+      throw Failure("\(shotList): \(shot.name) needs a workspace.")
+    }
     let hub = try window("hub", of: slashie)
     var size = hubSize
     AXUIElementSetAttributeValue(
@@ -153,7 +160,7 @@ func prepare(_ shot: Shot, in slashie: AXUIElement) throws -> AXUIElement {
       hub.size == hubSize ? true : nil
     }
     hub.first(kAXButtonRole, named: "All Workspaces")?.press()
-    let tile = try wait(for: "the tile \(workspace)") {
+    let tile = try wait(for: "the tile \(workspace), named in \(shotList)") {
       hub.first(kAXGroupRole, named: workspace)
     }
     tile.press()
@@ -169,10 +176,12 @@ func prepare(_ shot: Shot, in slashie: AXUIElement) throws -> AXUIElement {
     }
     return hub
   case .settings:
-    guard let tab = shot.tab else { throw Failure("\(shot.name) needs a tab.") }
+    guard let tab = shot.tab else { throw Failure("\(shotList): \(shot.name) needs a tab.") }
     try pressMenuItem("Settings…", of: slashie)
     let settings = try window("com_apple_SwiftUI_Settings_window", of: slashie)
-    try wait(for: "the \(tab) tab") { settings.first(kAXButtonRole, named: tab) }.press()
+    try wait(for: "the \(tab) tab, named in \(shotList)") {
+      settings.first(kAXButtonRole, named: tab)
+    }.press()
     _ = try wait(for: "the \(tab) tab to show") {
       settings.string(kAXTitleAttribute) == tab ? true : nil
     }
@@ -281,8 +290,12 @@ func take(_ shots: [Shot], isDark: Bool, scratch: URL, output: URL) throws {
 }
 
 func takeShots(version: String, scratch: URL) throws {
-  let shots = try JSONDecoder().decode(
-    [Shot].self, from: Data(contentsOf: URL(filePath: "docs/releases/shots.json")))
+  let shots: [Shot]
+  do {
+    shots = try JSONDecoder().decode([Shot].self, from: Data(contentsOf: URL(filePath: shotList)))
+  } catch let error as DecodingError {
+    throw Failure("\(shotList): \(error)")
+  }
   let output = URL(filePath: "docs/releases/v\(version)")
   try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
 
@@ -315,10 +328,15 @@ func main() throws {
     throw Failure("Turn on Dark in System Settings › Appearance first: the dark shots need it.")
   }
 
-  signal(SIGINT, SIG_IGN)
-  let interrupt = DispatchSource.makeSignalSource(signal: SIGINT, queue: .main)
-  interrupt.setEventHandler { isInterrupted = true }
-  interrupt.resume()
+  // Ctrl-C, a kill, a closed terminal and a closed pipe: each would end the script with its
+  // Slashie still open, and the next run refuses to start beside it.
+  for number in [SIGINT, SIGTERM, SIGHUP, SIGPIPE] {
+    signal(number, SIG_IGN)
+    let source = DispatchSource.makeSignalSource(signal: number, queue: .main)
+    source.setEventHandler { isInterrupted = true }
+    source.resume()
+    interrupts.append(source)
+  }
 
   let scratch = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
   try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
@@ -332,7 +350,6 @@ func main() throws {
 do {
   try main()
 } catch {
-  FileHandle.standardError.write(
-    Data("\((error as? Failure)?.message ?? error.localizedDescription)\n".utf8))
+  fputs("\((error as? Failure)?.message ?? error.localizedDescription)\n", stderr)
   exit(1)
 }
