@@ -123,7 +123,8 @@ addEventListener("pointerup", (e) => {
   const dy = e.clientY - down[1];
   down = null;
   if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
-    userGo(dx < 0 ? (current + 1) % slides.length : (current + slides.length - 1) % slides.length, dx < 0 ? 1 : -1);
+    const step = dx < 0 ? 1 : -1;
+    userGo(((queued?.[0] ?? current) + slides.length + step) % slides.length, step);
   }
 });
 
