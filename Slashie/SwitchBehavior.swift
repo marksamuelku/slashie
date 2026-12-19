@@ -56,12 +56,7 @@ enum SwitchBehavior: String, Codable, CaseIterable {
     let listed = Set(own.flatMap(\.apps).compactMap { bundleIdentifier($0.app.url) })
     return Set(workspaces.filter { $0.id != opening }.compactMap(\.browserProfile))
       .subtracting(own.compactMap(\.browserProfile))
-      .filter {
-        switch $0 {
-        case .chromium(let browser, _): !listed.contains(browser.bundleIdentifier)
-        case .safari: !listed.contains(BrowserTarget.safariBundleIdentifier)
-        }
-      }
+      .filter { !listed.contains($0.bundleIdentifier) }
   }
 
   /// The profile a window belongs to: Safari's one profile; for a Chromium browser, its only

@@ -22,23 +22,12 @@ struct LaunchPlan {
     let display: TargetDisplay?
   }
 
-  enum TabLaunch: Equatable {
-    case chromium(
-      ChromiumBrowser, arguments: [String], items: [Item.ID], display: TargetDisplay?)
-    case safari(urls: [URL], items: [Item.ID], display: TargetDisplay?)
-
-    var items: [Item.ID] {
-      switch self {
-      case .chromium(_, _, let items, _), .safari(_, let items, _): items
-      }
-    }
-
+  struct TabLaunch: Equatable {
+    let profile: BrowserTarget
+    let urls: [URL]
+    let items: [Item.ID]
     /// The group's target display.
-    var display: TargetDisplay? {
-      switch self {
-      case .chromium(_, _, _, let display), .safari(_, _, let display): display
-      }
-    }
+    let display: TargetDisplay?
   }
 
   /// `browsers` is what `ChromiumBrowser.detectInstalled()` found: the profile is checked
@@ -66,13 +55,11 @@ struct LaunchPlan {
       let tabs = group.tabs.filter(\.item.isEnabled)
       guard !tabs.isEmpty else { continue }
       let items = tabs.map(\.item.id)
-      let urls = tabs.map(\.tab.url)
-      switch browserProfile {
-      case nil:
+      guard let browserProfile else {
         fail(items, "Choose a browser profile in the workspace’s editor to open tabs.")
-      case .safari:
-        self.tabs.append(.safari(urls: urls, items: items, display: group.display))
-      case .chromium(let browser, let directory):
+        continue
+      }
+      if case .chromium(let browser, let directory) = browserProfile {
         guard installed.contains(browser) else {
           fail(items, "\(browser.rawValue) isn’t installed.")
           continue
@@ -92,14 +79,11 @@ struct LaunchPlan {
           fail(items, "The \(browser.rawValue) profile “\(directory)” no longer exists.")
           continue
         }
-        // --new-window: without it a running browser adds the tabs to the profile's open window.
-        self.tabs.append(
-          .chromium(
-            browser,
-            arguments: ["--profile-directory=\(directory)", "--new-window"]
-              + urls.map(\.absoluteString),
-            items: items, display: group.display))
       }
+      self.tabs.append(
+        TabLaunch(
+          profile: browserProfile, urls: tabs.map(\.tab.url), items: items, display: group.display)
+      )
     }
   }
 
@@ -153,11 +137,7 @@ extension LaunchPlan {
     }
     Task {
       for (index, launch) in tabs.enumerated() {
-        let browser =
-          switch launch {
-          case .chromium(let browser, _, _, _): browser.bundleIdentifier
-          case .safari: BrowserTarget.safariBundleIdentifier
-          }
+        let browser = launch.profile.bundleIdentifier
         let shown = Self.windows(of: browser)
         if let message = await Self.open(launch) {
           log.error("\(message, privacy: .public)")
@@ -205,9 +185,14 @@ extension LaunchPlan {
       OnScreenWindow.all().filter { $0.layer == 0 && pids.contains($0.pid) }.map(\.number))
   }
 
+  static func chromiumArguments(profileDirectory: String, urls: [URL]) -> [String] {
+    // --new-window: without it a running browser adds the tabs to the profile's open window.
+    ["--profile-directory=\(profileDirectory)", "--new-window"] + urls.map(\.absoluteString)
+  }
+
   @MainActor private static func open(_ tabs: TabLaunch) async -> String? {
-    switch tabs {
-    case .chromium(let browser, let arguments, _, _):
+    switch tabs.profile {
+    case .chromium(let browser, let directory):
       guard
         let url = NSWorkspace.shared.urlForApplication(
           withBundleIdentifier: browser.bundleIdentifier)
@@ -216,15 +201,15 @@ extension LaunchPlan {
       // to the running one and quits.
       let configuration = NSWorkspace.OpenConfiguration()
       configuration.createsNewApplicationInstance = true
-      configuration.arguments = arguments
+      configuration.arguments = chromiumArguments(profileDirectory: directory, urls: tabs.urls)
       do {
         try await NSWorkspace.shared.openApplication(at: url, configuration: configuration)
         return nil
       } catch {
         return "\(browser.rawValue) couldn’t open: \(error.localizedDescription)"
       }
-    case .safari(let urls, _, _):
-      return openInSafari(urls)
+    case .safari:
+      return openInSafari(tabs.urls)
     }
   }
 

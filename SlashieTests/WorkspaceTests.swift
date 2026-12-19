@@ -381,6 +381,24 @@ struct WorkspaceTests {
     #expect(workspace.tabs.map(\.item.id) == tabs.map(\.id))
   }
 
+  @Test(
+    arguments: [
+      (
+        .chromium(.chrome, profileDirectory: "Profile 2"),
+        ["browser": "com.google.Chrome", "profileDirectory": "Profile 2"]
+      ),
+      (.safari, ["browser": "com.apple.Safari"]),
+    ] as [(BrowserTarget, [String: String])])
+  func `a browser profile is saved by bundle id, Safari's without a directory`(
+    profile: BrowserTarget, expected: [String: String]
+  ) throws {
+    let workspace = Workspace(name: "Acme", icon: "briefcase", browserProfile: profile)
+    let saved = try #require(
+      JSONSerialization.jsonObject(with: JSONEncoder().encode(workspace)) as? [String: Any])
+
+    #expect(saved["browserProfile"] as? [String: String] == expected)
+  }
+
   @Test func `a workspace saved before groups loads as one Main group and saves groups only`()
     throws
   {
