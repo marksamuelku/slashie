@@ -53,6 +53,8 @@ the next release overwrites a hand edit.
   again. Run inside the checkout, the delete removes the local tag as well, so save its commit
   first: `sha=$(git rev-list -n 1 v0.2.0)`, `gh release delete v0.2.0 --cleanup-tag --yes`, then
   `git tag -f v0.2.0 "$sha" && git push origin v0.2.0`.
+- A release published by hand starts no deploy: run `gh workflow run pages.yml --ref main`, or the
+  website lacks it until the next deploy.
 - To take a release back: `gh release delete v0.2.0 --cleanup-tag`, then
   `gh workflow run pages.yml --ref main`, or the website keeps listing it: a delete starts no
   deploy. If its cask step passed, the

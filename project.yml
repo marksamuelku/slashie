@@ -24,6 +24,8 @@ targets:
     type: application
     platform: macOS
     sources: [Slashie]
+    scheme:
+      testTargets: [SlashieTests]
     dependencies:
       - package: Sparkle
     # The hardened runtime refuses to send Apple Events without the first entitlement: opening
@@ -115,10 +117,3 @@ targets:
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
-schemes:
-  Slashie:
-    build:
-      targets:
-        Slashie: all
-    test:
-      targets: [SlashieTests]
