@@ -137,18 +137,18 @@ private struct MenuBarMenu: View {
   var body: some View {
     Button("Open Slashie Window") {
       openWindow(id: "hub")
-      NSApp.activate()
+      NSApp.bringForward()
     }
     Button("Capture Current Session…") {
       openWindow(id: "hub")
-      NSApp.activate()
+      NSApp.bringForward()
       hub.requestCapture(saveTo: nil)
     }
     .disabled(hub.isPresenting)
     Divider()
     Button("Settings…") {
       openSettings()
-      NSApp.activate()
+      NSApp.bringForward()
     }
     CheckForUpdatesButton(updater: updater)
     Divider()

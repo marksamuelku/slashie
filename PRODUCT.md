@@ -58,11 +58,14 @@ or a quick switcher.
 - Onboards new users: what it does, the Accessibility and Full Disk Access permissions (asked up
   front; Automation is asked per browser by macOS on first use), then the first workspace, named
   by the person and made from the apps and tabs open now.
-- Settings: launch at login, active workspace in the menu bar, the "When opening a workspace"
-  default, automatic update checks, browser profile mapping and shortcuts. Browser profiles need
-  Full Disk Access: macOS refuses another app's profile files without it, so a refused browser
-  says so and opens System Settings at that permission, with a helper to drag Slashie into its
-  list.
+- Settings: launch at login, active workspace in the menu bar, Slashie in the Dock (on by
+  default), the "When opening a workspace" default, automatic update checks, browser profile
+  mapping and shortcuts. Browser profiles need Full Disk Access: macOS refuses another app's
+  profile files without it, so a refused browser says so and opens System Settings at that
+  permission, with a helper to drag Slashie into its list.
+- Runs from the menu bar alone with "Show Slashie in the Dock" off: hotkeys, the quick switcher
+  and links work as before. macOS then also leaves Slashie out of ⌘Tab and shows no menus for it
+  at the top of the screen; its ⌘ shortcuts still work in its windows.
 - Updates itself in the app (Sparkle 2). After an update, Slashie shows that release's notes
   once, with screenshots of what changed, and the app menu's What's New shows them again. Its All
   Releases link opens the website's list of every release in the browser; nothing is sent.

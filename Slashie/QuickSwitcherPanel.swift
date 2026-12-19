@@ -279,7 +279,7 @@ private struct QuickSwitcherView: View {
   private func edit(_ workspace: Workspace) {
     close()
     openWindow(id: "hub")
-    NSApp.activate()
+    NSApp.bringForward()
     // The Workspace menu's Edit is off behind a sheet: the sheet acts on the selected workspace.
     if !hub.isPresenting { hub.edit(workspace.id) }
   }
@@ -299,18 +299,18 @@ private struct QuickSwitcherView: View {
       hub.hideOthersOfActiveWorkspace()
     case .command(.newWorkspace, _):
       openWindow(id: "hub")
-      NSApp.activate()
+      NSApp.bringForward()
       hub.requestNewWorkspace()
     case .command(.captureSession, _):
       openWindow(id: "hub")
-      NSApp.activate()
+      NSApp.bringForward()
       hub.requestCapture(saveTo: nil)
     case .command(.openSettings, _):
       openSettings()
-      NSApp.activate()
+      NSApp.bringForward()
     case .command(.openSlashieWindow, _):
       openWindow(id: "hub")
-      NSApp.activate()
+      NSApp.bringForward()
     }
   }
 }

@@ -17,6 +17,7 @@ import Testing
     let settings = AppSettings(fileURL: file, workspaces: [])
 
     #expect(!settings.showsActiveWorkspaceInMenuBar)
+    #expect(settings.showsInDock)
     #expect(settings.switchBehavior == .keep)
     #expect(settings.quickSwitcherHotkey == .quickSwitcherDefault)
     #expect(!settings.onboardingCompleted)
@@ -27,11 +28,13 @@ import Testing
   @Test func `a change saves and loads in new settings, keeping the others`() {
     AppSettings(fileURL: file, workspaces: []).switchBehavior = .hide
     AppSettings(fileURL: file, workspaces: []).showsActiveWorkspaceInMenuBar = true
+    AppSettings(fileURL: file, workspaces: []).showsInDock = false
     AppSettings(fileURL: file, workspaces: []).onboardingCompleted = true
     AppSettings(fileURL: file, workspaces: []).lastSeenVersion = "0.2.0"
 
     let settings = AppSettings(fileURL: file, workspaces: [])
     #expect(settings.showsActiveWorkspaceInMenuBar)
+    #expect(!settings.showsInDock)
     #expect(settings.switchBehavior == .hide)
     #expect(settings.onboardingCompleted)
     #expect(settings.lastSeenVersion == "0.2.0")
@@ -39,7 +42,7 @@ import Testing
 
   @Test(arguments: [
     #"{}"#,
-    #"{"showsActiveWorkspaceInMenuBar": "yes", "switchBehavior": "minimize", "quickSwitcherHotkey": 49, "onboardingCompleted": "yes", "lastSeenVersion": 7}"#,
+    #"{"showsActiveWorkspaceInMenuBar": "yes", "showsInDock": "no", "switchBehavior": "minimize", "quickSwitcherHotkey": 49, "onboardingCompleted": "yes", "lastSeenVersion": 7}"#,
   ])
   func `a missing key or a bad value takes its default and keeps the file`(text: String) throws {
     try write(text)
@@ -47,11 +50,34 @@ import Testing
     let settings = AppSettings(fileURL: file, workspaces: [])
 
     #expect(!settings.showsActiveWorkspaceInMenuBar)
+    #expect(settings.showsInDock)
     #expect(settings.switchBehavior == .keep)
     #expect(settings.quickSwitcherHotkey == .quickSwitcherDefault)
     #expect(!settings.onboardingCompleted)
     #expect(settings.lastSeenVersion == nil)
     #expect(try String(contentsOf: file, encoding: .utf8) == text)
+  }
+
+  @Test func `a file from v0.1.1 keeps its values and shows Slashie in the Dock`() throws {
+    try write(
+      """
+      {
+        "lastSeenVersion" : "0.1.1",
+        "onboardingCompleted" : true,
+        "quickSwitcherHotkey" : null,
+        "showsActiveWorkspaceInMenuBar" : true,
+        "switchBehavior" : "hide"
+      }
+      """)
+
+    let settings = AppSettings(fileURL: file, workspaces: [])
+
+    #expect(settings.showsInDock)
+    #expect(settings.showsActiveWorkspaceInMenuBar)
+    #expect(settings.switchBehavior == .hide)
+    #expect(settings.quickSwitcherHotkey == nil)
+    #expect(settings.onboardingCompleted)
+    #expect(settings.lastSeenVersion == "0.1.1")
   }
 
   @Test func `a rebound or cleared quick switcher hotkey survives a reload`() throws {

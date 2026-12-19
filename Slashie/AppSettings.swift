@@ -12,6 +12,10 @@ final class AppSettings {
   var showsActiveWorkspaceInMenuBar: Bool {
     didSet { save() }
   }
+  /// Off, Slashie runs from the menu bar alone.
+  var showsInDock: Bool {
+    didSet { save() }
+  }
   /// What opening a workspace does to the others, unless the workspace overrides it.
   var switchBehavior: SwitchBehavior {
     didSet { save() }
@@ -38,6 +42,7 @@ final class AppSettings {
 
   fileprivate struct File: Codable {
     var showsActiveWorkspaceInMenuBar = false
+    var showsInDock = true
     var switchBehavior = SwitchBehavior.keep
     /// nil when the file has none, or one that can't be decoded; `.some(nil)` once cleared.
     var quickSwitcherHotkey: Hotkey??
@@ -61,6 +66,7 @@ final class AppSettings {
       file.quickSwitcherHotkey ?? (takenByWorkspace ? nil : .quickSwitcherDefault)
     lastSeenVersion = file.lastSeenVersion
     showsActiveWorkspaceInMenuBar = file.showsActiveWorkspaceInMenuBar
+    showsInDock = file.showsInDock
     switchBehavior = file.switchBehavior
     onboardingCompleted = file.onboardingCompleted
     if takenByWorkspace { save() }
@@ -89,6 +95,7 @@ final class AppSettings {
       try encoder.encode(
         File(
           showsActiveWorkspaceInMenuBar: showsActiveWorkspaceInMenuBar,
+          showsInDock: showsInDock,
           switchBehavior: switchBehavior,
           quickSwitcherHotkey: .some(quickSwitcherHotkey),
           onboardingCompleted: onboardingCompleted,
@@ -109,6 +116,9 @@ extension AppSettings.File {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     if let shows = try? container.decode(Bool.self, forKey: .showsActiveWorkspaceInMenuBar) {
       showsActiveWorkspaceInMenuBar = shows
+    }
+    if let shows = try? container.decode(Bool.self, forKey: .showsInDock) {
+      showsInDock = shows
     }
     if let behavior = try? container.decode(SwitchBehavior.self, forKey: .switchBehavior) {
       switchBehavior = behavior

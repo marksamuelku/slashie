@@ -51,7 +51,7 @@ struct MenuBarPopover: View {
               .disabled(!workspace.items.contains(where: \.isEnabled))
               Button("Edit Workspace") {
                 openWindow(id: "hub")
-                NSApp.activate()
+                NSApp.bringForward()
                 // Behind a sheet, the editor would change under it: the sheet acts on the
                 // selected workspace.
                 if !hub.isPresenting { hub.edit(workspace.id) }
@@ -71,7 +71,7 @@ struct MenuBarPopover: View {
       HStack(spacing: 4) {
         Button {
           openWindow(id: "hub")
-          NSApp.activate()
+          NSApp.bringForward()
           hub.requestCapture(saveTo: nil)
           dismiss()
         } label: {
@@ -82,7 +82,7 @@ struct MenuBarPopover: View {
         Spacer()
         Button {
           openWindow(id: "hub")
-          NSApp.activate()
+          NSApp.bringForward()
           dismiss()
         } label: {
           Label("Open Slashie Window", systemImage: "macwindow")
@@ -92,7 +92,7 @@ struct MenuBarPopover: View {
         .help("Open Slashie Window")
         Button {
           openSettings()
-          NSApp.activate()
+          NSApp.bringForward()
           dismiss()
         } label: {
           Label("Settings", systemImage: "gearshape")
