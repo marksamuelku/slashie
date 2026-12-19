@@ -36,4 +36,20 @@ struct AppCardTests {
   {
     #expect(try #require(URL(string: url)).displayName == expected)
   }
+
+  @Test(arguments: [
+    ("https://example.com/wiki/C%23", "https://example.com/wiki/C#"),
+    ("https://example.com/?q=a%26b=1", "https://example.com/?q=a&b=1"),
+    ("https://example.com/a%3Fb", "https://example.com/a?b"),
+    ("https://example.com/?q=a%2Bb", "https://example.com/?q=a+b"),
+    ("https://example.com/wiki/C%2523", "https://example.com/wiki/C%23"),
+    ("https://example.com/a%2F", "https://example.com/a"),
+    ("https://example.com/a%2f/", "https://example.com/a//"),
+  ])
+  func `display name tells an encoded reserved character from a plain one`(
+    encoded: String, plain: String
+  ) throws {
+    #expect(try #require(URL(string: encoded)).displayName == encoded.dropFirst(8))
+    #expect(try #require(URL(string: plain)).displayName == plain.dropFirst(8))
+  }
 }

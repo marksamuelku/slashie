@@ -13,15 +13,19 @@ struct AppIcon: View {
 }
 
 extension URL {
-  /// A web URL as a person reads it: the host and path in Unicode, not punycode and %-escapes.
+  /// A web URL as a person reads it: in Unicode, not punycode and %-escapes. An escape stays where
+  /// decoding it would make the address read the same as another page's.
   var displayAddress: String {
     var shown = self
     // The formatter drops a path, query or fragment whose escapes aren't UTF-8 ("%aB"), so such
-    // a part keeps every escape, shown as typed. Elsewhere only a "%25" before two hex digits stays
-    // an escape, or a valid "%25aB" would read the same as that raw "%aB".
+    // a part keeps every escape, shown as typed. Elsewhere two kinds stay: a "%25" before two hex
+    // digits, or a valid "%25aB" would read the same as that raw "%aB"; and a reserved character
+    // (RFC 3986), or "C%23" would read the same as "C#". "[" and "]" are reserved too, but the
+    // parser always escapes them, so decoding them is safe.
     func escaped(_ part: String, decodes: Bool) -> String {
       decodes
-        ? part.replacing(/%25(?=[0-9A-Fa-f]{2})/, with: "%2525")
+        ? part.replacing(
+          /%(?=25[0-9A-F]{2}|2[1346-9ABCF]|3[ABDF]|40)/.ignoresCase(), with: "%25")
         : part.replacing("%", with: "%25")
     }
     if var parts = URLComponents(url: self, resolvingAgainstBaseURL: false) {
