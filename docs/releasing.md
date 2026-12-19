@@ -110,7 +110,8 @@ make screenshots VERSION=0.2.0
 It builds the app, launches it in light and then in dark on the sample data in
 `docs/releases/fixture/`, and writes each shot in `docs/releases/shots.json` to
 `docs/releases/v<version>/<name>.png` and `<name>-dark.png`. It runs in the background: no window
-comes forward and the pointer doesn't move.
+comes forward and the pointer doesn't move. The images are written together at the end: a run that
+fails while taking them leaves the folder as it was.
 
 It needs:
 

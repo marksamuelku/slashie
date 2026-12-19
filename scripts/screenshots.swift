@@ -20,6 +20,14 @@ struct Shot: Decodable {
   enum Window: String, Decodable { case grid, editor, settings, welcome }
 }
 
+/// A finished shot, not yet in the release folder.
+struct Screenshot {
+  let file: URL
+  let png: Data
+  let width: Int
+  let height: Int
+}
+
 struct Failure: Error {
   let message: String
   init(_ message: String) { self.message = message }
@@ -236,9 +244,9 @@ func capture(
   return image
 }
 
-/// Writes `image` on a transparent margin with a window shadow. The system's own shadow is left
-/// out of the capture: its dithering alone adds about 160 KB.
-func write(_ image: CGImage, to file: URL) throws {
+/// `image` on a transparent margin with a window shadow. The system's own shadow is left out of the
+/// capture: its dithering alone adds about 160 KB.
+func render(_ image: CGImage, for file: URL) throws -> Screenshot {
   let margin = 80
   let width = image.width + 2 * margin
   let height = image.height + 2 * margin
@@ -261,8 +269,7 @@ func write(_ image: CGImage, to file: URL) throws {
     }
     data = try png(context.makeImage()!)
   }
-  try data.write(to: file)
-  print("\(file.relativePath)  \(width)×\(height)  \(data.count / 1000) KB")
+  return Screenshot(file: file, png: data, width: width, height: height)
 }
 
 func png(_ image: CGImage) throws -> Data {
@@ -277,7 +284,7 @@ func png(_ image: CGImage) throws -> Data {
 // MARK: - The run
 
 /// Launches the app on a fresh copy of the sample data, takes `shots` in one appearance and quits it.
-func take(_ shots: [Shot], isDark: Bool, scratch: URL, output: URL) throws {
+func take(_ shots: [Shot], isDark: Bool, scratch: URL, output: URL) throws -> [Screenshot] {
   let home = scratch.appending(path: UUID().uuidString)
   try FileManager.default.copyItem(at: URL(filePath: "docs/releases/fixture"), to: home)
   // Without the build's own version here, What's New would open over the shots.
@@ -292,11 +299,12 @@ func take(_ shots: [Shot], isDark: Bool, scratch: URL, output: URL) throws {
   let pid = slashie.processIdentifier
   guard pid > 0 else { throw Failure("Slashie quit as soon as it opened.") }
   let element = AXUIElementCreateApplication(pid)
-  for shot in shots {
+  return try shots.map { shot in
     let window = try prepare(shot, in: element)
     let image = try capture(
       window, of: slashie, pid: pid, to: scratch.appending(path: "capture.png"))
-    try write(image, to: output.appending(path: "\(shot.name)\(isDark ? "-dark" : "").png"))
+    return try render(
+      image, for: output.appending(path: "\(shot.name)\(isDark ? "-dark" : "").png"))
   }
 }
 
@@ -308,12 +316,20 @@ func takeShots(version: String, scratch: URL) throws {
     throw Failure("\(shotList): \(error)")
   }
   let output = URL(filePath: "docs/releases/v\(version)")
-  try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
 
   // One instance at a time: two would compete for the sample hotkeys, and the second's editor
   // would say they are taken.
-  for isDark in [false, true] {
-    try take(shots, isDark: isDark, scratch: scratch, output: output)
+  let screenshots = try [false, true].flatMap {
+    try take(shots, isDark: $0, scratch: scratch, output: output)
+  }
+
+  // Only once every shot is taken: a run that fails partway would leave new images beside old ones.
+  try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+  for screenshot in screenshots {
+    try screenshot.png.write(to: screenshot.file)
+    print(
+      "\(screenshot.file.relativePath)  \(screenshot.width)×\(screenshot.height)  \(screenshot.png.count / 1000) KB"
+    )
   }
 }
 
