@@ -110,13 +110,13 @@ private struct QuickSwitcherView: View {
 
   var body: some View {
     let rows = rows
-    VStack(alignment: .leading, spacing: 16) {
-      searchRow(rows)
-      if rows.isEmpty {
-        Text(verbatim: "No results for “\(query)”").foregroundStyle(.secondary)
-      } else {
-        let editing = QuickSwitcher.workspaceToEdit(selection, in: rows)
-        ScrollViewReader { proxy in
+    ScrollViewReader { proxy in
+      VStack(alignment: .leading, spacing: 16) {
+        searchRow(rows, proxy)
+        if rows.isEmpty {
+          Text(verbatim: "No results for “\(query)”").foregroundStyle(.secondary)
+        } else {
+          let editing = QuickSwitcher.workspaceToEdit(selection, in: rows)
           ScrollView {
             VStack(spacing: 0) {
               ForEach(rows) { row($0, editing: editing) }
@@ -124,27 +124,35 @@ private struct QuickSwitcherView: View {
           }
           .frame(maxHeight: Self.rowHeight * 8)
           .fixedSize(horizontal: false, vertical: true)
-          .onChange(of: selection) { proxy.scrollTo(selection) }
         }
       }
-    }
-    .padding(20)
-    .frame(width: QuickSwitcherPanel.width, alignment: .leading)
-    .background(HUDMaterial())
-    .clipShape(.rect(cornerRadius: 26))
-    .fixedSize(horizontal: false, vertical: true)
-    .onGeometryChange(for: CGFloat.self, of: \.size.height, action: fit)
-    .onAppear {
-      selection = QuickSwitcher.firstSelection(in: rows)
-      isSearchFocused = true
-    }
-    .onChange(of: query) {
-      selection = QuickSwitcher.firstSelection(in: self.rows)
-      keyedPointer = NSEvent.mouseLocation
+      .padding(20)
+      .frame(width: QuickSwitcherPanel.width, alignment: .leading)
+      .background(HUDMaterial())
+      .clipShape(.rect(cornerRadius: 26))
+      .fixedSize(horizontal: false, vertical: true)
+      .onGeometryChange(for: CGFloat.self, of: \.size.height, action: fit)
+      .onAppear {
+        select(QuickSwitcher.firstSelection(in: rows), proxy)
+        isSearchFocused = true
+      }
+      .onChange(of: query) {
+        select(QuickSwitcher.firstSelection(in: self.rows), proxy)
+      }
     }
   }
 
-  private func searchRow(_ rows: [QuickSwitcher.Row]) -> some View {
+  /// Selects a row without the pointer and scrolls it into view. A hover sets `selection` alone:
+  /// scrolling a half-hidden row under the pointer would move the list while the person scrolls it.
+  private func select(_ id: QuickSwitcher.Row.ID?, _ proxy: ScrollViewProxy) {
+    selection = id
+    keyedPointer = NSEvent.mouseLocation
+    // On the next turn: a changed query's rows aren't laid out yet, and the scroll would go by the
+    // old ones.
+    DispatchQueue.main.async { proxy.scrollTo(id) }
+  }
+
+  private func searchRow(_ rows: [QuickSwitcher.Row], _ proxy: ScrollViewProxy) -> some View {
     HStack(spacing: 10) {
       Image(systemName: "magnifyingglass")
         .font(.system(size: 18))
@@ -155,9 +163,8 @@ private struct QuickSwitcherView: View {
         .focused($isSearchFocused)
         // ←→ aren't handled: they stay with the field's caret.
         .onKeyPress(keys: [.upArrow, .downArrow]) { press in
-          selection = QuickSwitcher.move(
-            selection, press.key == .upArrow ? .up : .down, in: rows)
-          keyedPointer = NSEvent.mouseLocation
+          select(
+            QuickSwitcher.move(selection, press.key == .upArrow ? .up : .down, in: rows), proxy)
           return .handled
         }
         .onKeyPress(.escape) {
