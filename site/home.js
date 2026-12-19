@@ -55,7 +55,8 @@ function go(i, dir) {
   to.style.zIndex = 1;
   const width = hero.clientWidth;
   const wipe = (el, frame) => el.animate(COVER.map(([offset, c]) => ({ offset, easing: "cubic-bezier(0.333333, 0, 0.666667, 1)", ...frame(c) })), 970);
-  for (const [el] of layers(from)) wipe(el, (c) => ({ transform: `translateX(${-dir * c * 0.14 * width}px)` }));
+  // Added, not replaced: the first slide may still be gliding in from the page load.
+  for (const [el] of layers(from)) wipe(el, (c) => ({ transform: `translateX(${-dir * c * 0.14 * width}px)`, composite: "add" }));
   for (const [el, f] of layers(to)) {
     el.animate([{ transform: `translateX(${dir * f * width}px)` }, { transform: "none" }], { delay: 485, duration: 407.4, fill: "backwards", easing: "cubic-bezier(0.333333, 0.666667, 0.666667, 1)" });
   }
