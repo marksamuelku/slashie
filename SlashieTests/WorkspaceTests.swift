@@ -129,6 +129,8 @@ struct WorkspaceTests {
     ("dup.example.com", "dup.example.com/a", false),
     ("dup.example.com", "dup.example.com?q=1", false),
     ("dup.example.com", "dup.example.com#x", false),
+    ("dup.example.com", "dup.example.com/p%aB", false),
+    ("dup.example.com/p%aB", "dup.example.com/q%aB", false),
   ])
   func `adding a web URL skips the same page and returns the listed one`(
     listed: String, added: String, isSamePage: Bool
