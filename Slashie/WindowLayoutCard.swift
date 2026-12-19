@@ -26,7 +26,7 @@ struct WindowLayoutCard: View {
         }
       }
       .font(.subheadline)
-      .foregroundStyle(.secondary)
+      .foregroundStyle(.secondaryText)
       if !hub.isAccessibilityGranted {
         Label(Self.accessibilityMessage, systemImage: "exclamationmark.triangle")
           .font(.callout)

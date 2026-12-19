@@ -93,7 +93,7 @@ struct WorkspaceEditor: View {
             Text(WorkspaceGrid.summary(workspace, browsers: browsers))
           }
           .font(.callout)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(.secondaryText)
           .lineLimit(1)
         }
       }
@@ -109,6 +109,7 @@ struct WorkspaceEditor: View {
         if isGrouped {
           Button("New Launch Group", systemImage: "plus", action: hub.addGroup)
             .buttonStyle(.borderless)
+            .foregroundStyle(.secondaryText)
         }
       }
       CardRows(
@@ -168,7 +169,7 @@ struct EditorCard<Content: View>: View {
       // heading pushed its card's control below the others in the row.
       Label(title, systemImage: symbol)
         .font(.callout.weight(.semibold))
-        .foregroundStyle(.secondary)
+        .foregroundStyle(.secondaryText)
         .lineLimit(1)
         .minimumScaleFactor(0.9)
       content

@@ -33,7 +33,7 @@ struct AppItemSheet: View {
           if app.opens.isEmpty {
             Text("Nothing yet: the app opens on its own.")
               .font(.callout)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(.secondaryText)
           } else {
             // Scrolls past about six rows, so a long list can't push Done off the screen.
             ScrollView {

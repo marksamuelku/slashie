@@ -110,7 +110,7 @@ struct MenuBarPopover: View {
                 : "No workspaces match “\(list.query)”."
             )
             .font(.callout)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.secondaryText)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, 8)
           }
@@ -343,14 +343,17 @@ private struct WorkspaceRow: View {
             .foregroundStyle(workspace.canOpen ? .primary : .secondary)
           HStack(spacing: 5) {
             if isActive { Circle().fill(.green).frame(width: 7, height: 7) }
-            line.foregroundStyle(.secondary)
+            line.foregroundStyle(workspace.canOpen ? .secondaryText : .secondary)
           }
           .font(.subheadline)
         }
         .lineLimit(1)
         Spacer(minLength: 0)
         if let hotkey = workspace.hotkey {
-          Text(hotkey.description).font(.callout).foregroundStyle(.secondary).fixedSize()
+          Text(hotkey.description)
+            .font(.callout)
+            .foregroundStyle(workspace.canOpen ? .secondaryText : .secondary)
+            .fixedSize()
         }
       }
       .padding(.leading, MenuBarPopover.inset)
@@ -374,7 +377,7 @@ private struct WorkspaceRow: View {
       Button(action: toggleActions) {
         Image(systemName: isExpanded ? "chevron.down" : "chevron.right")
           .fontWeight(.medium)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(.secondaryText)
           .frame(width: Self.disclosureWidth)
           .frame(maxHeight: .infinity)
           .contentShape(.rect)

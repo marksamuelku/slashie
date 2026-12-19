@@ -74,7 +74,7 @@ The maintainer's complaint was "too much text", so the budget is a rule, not a g
   button that opens the permission helper for Accessibility.
 - A **Full Disk Access** row: the `lock.shield` symbol, "Full Disk Access", and "Finds your
   browser profiles." On the right, "Granted", "Grant Access" (opens the permission helper for Full
-  Disk Access), or "Not Needed Yet" in secondary label when no installed Chromium browser has
+  Disk Access), or "Not Needed Yet" in secondary text when no installed Chromium browser has
   a `Local State` file on this Mac (see **Full Disk Access state**).
 - Both rows are read again whenever Slashie becomes active: the permission helper brings Slashie
   back to the front on the grant.
@@ -100,7 +100,7 @@ The maintainer's complaint was "too much text", so the budget is a rule, not a g
 - "Add App…" (bordered, under the list) opens a file panel on `/Applications` for one or more `.app` bundles,
   each added checked. "Rescan" (bordered, `arrow.clockwise`) reads the running apps again and
   resets the checks; added apps stay.
-- With no app listed: "No apps are open." in secondary label in place of the list.
+- With no app listed: "No apps are open." in secondary text in place of the list.
 - Primary: "Continue". It is always enabled: a job can be tabs only.
 
 ### 5. Tabs

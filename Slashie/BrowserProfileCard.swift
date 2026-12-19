@@ -38,7 +38,7 @@ struct BrowserProfileCard: View {
       .focused(focusedSetting, equals: .browserProfile)
       Text("Opens each launch group’s tabs in one new window of this profile.")
         .font(.subheadline)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(.secondaryText)
       if isProfileMissing {
         Label(Self.missingMessage, systemImage: "exclamationmark.triangle")
           .font(.callout)

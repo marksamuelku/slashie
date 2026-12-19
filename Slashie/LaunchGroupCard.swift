@@ -26,7 +26,7 @@ struct LaunchGroupCard: View {
         Button("Add Tab…", systemImage: "plus") { hub.addingTabTo = group.id }
       }
       .buttonStyle(.borderless)
-      .foregroundStyle(.secondary)
+      .foregroundStyle(.secondaryText)
       .padding(.top, 10)
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -73,7 +73,7 @@ struct LaunchGroupCard: View {
       }
       .font(.callout)
       .monospacedDigit()
-      .foregroundStyle(.secondary)
+      .foregroundStyle(.secondaryText)
       .fixedSize()
       Spacer()
       targetDisplayPicker
@@ -95,7 +95,7 @@ struct LaunchGroupCard: View {
     let choices = Display.pickerChoices(target: group.display, connected: displays)
     return HStack(spacing: 4) {
       Image(systemName: "display")
-        .foregroundStyle(.secondary)
+        .foregroundStyle(.secondaryText)
         .accessibilityHidden(true)
       // Tagged by UUID: two displays can share a name, and a saved name can be out of date.
       Picker(
@@ -129,7 +129,7 @@ struct LaunchGroupCard: View {
     if group.apps.isEmpty {
       Text("No apps yet. Add the apps this workspace opens.")
         .font(.callout)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(.secondaryText)
         .padding(.vertical, 8)
     } else {
       LazyVGrid(
@@ -154,7 +154,7 @@ struct LaunchGroupCard: View {
       Divider()
       Text("No tabs yet. Add the pages this workspace opens.")
         .font(.callout)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(.secondaryText)
         .padding(.vertical, 8)
     }
     ForEach(group.tabs, id: \.item.id) { item, tab in
@@ -223,7 +223,7 @@ private struct AppRow<Menu: View>: View {
           AppIcon(url: app.url, size: 32)
           VStack(alignment: .leading, spacing: 1) {
             Text(app.name)
-            Text(detail).font(.subheadline).foregroundStyle(.secondary)
+            Text(detail).font(.subheadline).foregroundStyle(.secondaryText)
           }
           .lineLimit(1)
           Spacer(minLength: 0)
@@ -273,7 +273,7 @@ private struct TabRow<Menu: View>: View {
         if !isUntitled { Text(tab.title) }
         Text(tab.url.displayAddress)
           .font(.subheadline)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(.secondaryText)
           .truncationMode(.middle)
         Spacer(minLength: 0)
       }

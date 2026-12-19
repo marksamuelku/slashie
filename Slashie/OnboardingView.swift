@@ -143,7 +143,7 @@ struct OnboardingView: View {
     .overlay(alignment: .topTrailing) {
       Button("Skip", action: close)
         .buttonStyle(.borderless)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(.secondaryText)
     }
     .padding(.horizontal, 18)
     .padding(.top, 8)
@@ -205,7 +205,7 @@ private struct StepTitle: View {
       // A long name in Apps' title would push the list out of the fixed-height window.
       Text(title).font(.title.bold()).lineLimit(2)
       if let text {
-        Text(text).foregroundStyle(.secondary)
+        Text(text).foregroundStyle(.secondaryText)
       }
     }
     .multilineTextAlignment(.center)
@@ -235,7 +235,7 @@ private struct PermissionsStep: View {
           case .granted: granted
           case .notGranted: grantButton(.fullDiskAccess)
           case .notNeededYet:
-            Text("Not Needed Yet").foregroundStyle(.secondary)
+            Text("Not Needed Yet").foregroundStyle(.secondaryText)
           }
         }
       }
@@ -273,7 +273,7 @@ private struct PermissionRow<Status: View>: View {
         .accessibilityHidden(true)
       VStack(alignment: .leading, spacing: 2) {
         Text(title)
-        Text(line).font(.subheadline).foregroundStyle(.secondary)
+        Text(line).font(.subheadline).foregroundStyle(.secondaryText)
       }
       Spacer()
       status.fixedSize()
@@ -326,7 +326,7 @@ private struct AppsStep: View {
           RowBox {
             if rows.isEmpty {
               Text("No apps are open.")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.secondaryText)
                 .frame(maxWidth: .infinity, minHeight: 38)
             } else {
               ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
@@ -440,7 +440,7 @@ private struct TabsStep: View {
       } else if session.profiles.isEmpty, session.notes.isEmpty {
         RowBox {
           Text("No Chrome, Brave or Edge window is open.")
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.secondaryText)
             .frame(maxWidth: .infinity, minHeight: 38)
         }
       }
@@ -488,7 +488,7 @@ private struct TabsStep: View {
       Text(verbatim: tab.displayTitle).lineLimit(1)
       Spacer(minLength: 12)
       if !isWebPage {
-        Text("Not a web page").font(.subheadline).foregroundStyle(.secondary)
+        Text("Not a web page").font(.subheadline).foregroundStyle(.secondaryText)
       }
       Toggle(tab.displayTitle, isOn: Bindable(capture)[isTabChecked: index])
         .toggleStyle(.checkbox)

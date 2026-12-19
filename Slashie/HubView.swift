@@ -166,7 +166,7 @@ struct HubView: View {
           .frame(maxWidth: .infinity, alignment: .leading)
         Text(verbatim: "⌘K")
       }
-      .foregroundStyle(.secondary)
+      .foregroundStyle(.secondaryText)
       .padding(.horizontal, 8)
       .frame(width: 300, height: 28)
       .background(.quaternary, in: .rect(cornerRadius: 8))

@@ -120,7 +120,7 @@ struct CaptureSheet: View {
   private func count(_ checked: Int, of all: Int) -> some View {
     Text("\(checked) of \(all) selected")
       .font(.callout)
-      .foregroundStyle(.secondary)
+      .foregroundStyle(.secondaryText)
       .monospacedDigit()
   }
 
@@ -178,7 +178,7 @@ struct CaptureSheet: View {
   @ViewBuilder private var apps: some View {
     if let rows = capture.rows {
       if rows.isEmpty {
-        Text("No other apps are open.").foregroundStyle(.secondary)
+        Text("No other apps are open.").foregroundStyle(.secondaryText)
       } else {
         list {
           ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
@@ -201,7 +201,7 @@ struct CaptureSheet: View {
         if let title = app.window.title, !title.isEmpty {
           Text(verbatim: title)
             .font(.subheadline)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.secondaryText)
             .lineLimit(1)
         }
       }
@@ -211,7 +211,7 @@ struct CaptureSheet: View {
       }
       Text(verbatim: app.window.position)
         .font(.callout)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(.secondaryText)
         .monospacedDigit()
         .lineLimit(1)
       Toggle(
@@ -256,7 +256,7 @@ struct CaptureSheet: View {
       let profile = capture.profile
       if profile == .safari {
         Text("Slashie can’t read Safari’s tabs. Add them in the workspace editor.")
-          .foregroundStyle(.secondary)
+          .foregroundStyle(.secondaryText)
       } else {
         if let open = session.profiles.first(where: { $0.target == profile }) {
           if let tabs = open.tabs {
@@ -278,10 +278,10 @@ struct CaptureSheet: View {
           !session.notes.contains(where: { $0.browser == browser })
         {
           Text(verbatim: "No window of \(profile.label(among: capture.browsers)) is open.")
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.secondaryText)
         } else if profile == nil, session.profiles.isEmpty, session.notes.isEmpty {
           Text("No Chrome, Brave or Edge window is open.")
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.secondaryText)
         }
         ForEach(session.notes, id: \.self) { note in
           VStack(alignment: .leading, spacing: 8) {
@@ -313,14 +313,14 @@ struct CaptureSheet: View {
         Text(verbatim: tab.displayTitle)
         Text(verbatim: tab.address)
           .font(.subheadline)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(.secondaryText)
           .truncationMode(.middle)
       }
       .lineLimit(1)
       Spacer(minLength: 12)
       switch listing {
       case .notWebPage:
-        Text("Not a web page").font(.callout).foregroundStyle(.secondary)
+        Text("Not a web page").font(.callout).foregroundStyle(.secondaryText)
       case .inWorkspace:
         Text("In workspace").font(.callout).foregroundStyle(.tint)
       case .repeated, .new:
