@@ -338,6 +338,10 @@ func main() throws {
   guard UserDefaults.standard.string(forKey: "AppleInterfaceStyle") == "Dark" else {
     throw Failure("Turn on Dark in System Settings › Appearance first: the dark shots need it.")
   }
+  guard NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.google.Chrome") != nil
+  else {
+    throw Failure("Install Google Chrome first: the sample browser profiles need it.")
+  }
 
   // Ctrl-C, a kill, a closed terminal and a closed pipe: each would end the script with its
   // Slashie still open, and the next run refuses to start beside it.
