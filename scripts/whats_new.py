@@ -4,8 +4,9 @@ Only notes whose tag v<version> exists are listed. A tag exists before its relea
 deploy also passes the published releases' tags in --released, and the site never announces a
 version people can't install. Every notes file is checked, listed or not, against the Markdown
 subset the app's What's New window and the site both render the same: plain `### ` headings and
-`- ` bullets, with inline bold, code and https links. Anything else stops the run, naming the file
-and line, so a bad file fails CI on its own pull request.
+`- ` bullets, with inline bold, code and https links, and an image line under a bullet. Anything
+else, or a missing image file, stops the run, naming the file and line, so a bad file fails CI on
+its own pull request. The listed releases' image folders are copied to releases/ beside the page.
 
 Usage: python3 -I scripts/whats_new.py [notes folder] [page] [--released "<tag> <tag> ..."]
 """
@@ -14,8 +15,11 @@ import argparse
 import datetime
 import html
 import itertools
+import os
 import pathlib
 import re
+import shutil
+import struct
 import subprocess
 import sys
 
@@ -31,6 +35,7 @@ UNSUPPORTED = re.compile(
     r"|&#?\w+;|\\[!-/:-@\[-`{-~]"
 )
 VERSION = re.compile(r"v\d+\.\d+\.\d+")
+IMAGE = re.compile(r"!\[([^\[\]]+)\]\(([^/()]+)/([a-z0-9-]+)\.png\)")
 
 
 class NotesError(Exception):
@@ -63,6 +68,31 @@ def plain(text, where):
     return html.escape(text, quote=False)
 
 
+def picture(line, path, where):
+    m = IMAGE.fullmatch(line)
+    if not m or not m[1].strip() or m[2] != path.stem:
+        raise NotesError(f"{where}: an image line is ![<alt text>]({path.stem}/<name>.png), <name> in a-z, 0-9 and -: {line}")
+    alt, tag, name = m.groups()
+    plain(alt, where)
+    folder = path.with_suffix("")
+    # Listed: on a Mac a name in another case exists too, and the website then can't find it.
+    files = os.listdir(folder) if folder.is_dir() else []
+    for file in (f"{name}.png", f"{name}-dark.png"):
+        if file not in files:
+            raise NotesError(f"{where}: missing image file {folder / file}")
+    with open(folder / f"{name}.png", "rb") as file:
+        header = file.read(24)
+    if len(header) < 24 or not header.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise NotesError(f"{where}: {folder / name}.png is not a PNG")
+    width, height = struct.unpack(">II", header[16:])
+    # Screenshots are 2x.
+    return (
+        f'<picture><source srcset="releases/{tag}/{name}-dark.png" media="(prefers-color-scheme: dark)">'
+        f'<img src="releases/{tag}/{name}.png" alt="{html.escape(alt)}"'
+        f' width="{width // 2}" height="{height // 2}" loading="lazy"></picture>'
+    )
+
+
 def entry(path):
     try:
         notes = path.read_text(encoding="utf-8")
@@ -76,10 +106,17 @@ def entry(path):
     blocks = []
     if not numbered:
         raise NotesError(f"{path}: empty notes")
-    for is_bullet, group in itertools.groupby(numbered, lambda item: item[1].startswith("- ")):
-        if is_bullet:
-            items = [f"          <li>{inline(content(line, 2, where), where)}</li>" for where, line in group]
-            blocks.append("        <ul>\n" + "\n".join(items) + "\n        </ul>")
+    for is_list, group in itertools.groupby(numbered, lambda item: item[1].startswith(("- ", "!["))):
+        if is_list:
+            items = []
+            for where, line in group:
+                if line.startswith("- "):
+                    items.append(inline(content(line, 2, where), where))
+                elif items and not items[-1].endswith("</picture>"):
+                    items[-1] += picture(line, path, where)
+                else:
+                    raise NotesError(f"{where}: an image goes right after its bullet, one per bullet: {line}")
+            blocks.append("        <ul>\n" + "\n".join(f"          <li>{item}</li>" for item in items) + "\n        </ul>")
             continue
         for where, line in group:
             if not line.startswith("### "):
@@ -132,6 +169,9 @@ def generate(notes, page, published):
     if count != 1:
         raise NotesError(f"{page}: no release list to replace")
     page.write_text(text, encoding="utf-8")
+    for tag in released:
+        if (notes / tag).is_dir():
+            shutil.copytree(notes / tag, page.parent / "releases" / tag, dirs_exist_ok=True)
 
 
 if __name__ == "__main__":

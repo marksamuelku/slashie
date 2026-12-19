@@ -224,6 +224,12 @@ marked `aria-current="page"`), then the download button.
 An ink box holding a command in Menlo and a white Copy button, which reads "Copied" for 1.6 s
 after a click.
 
+### Release screenshot
+
+On What's New, inside its bullet, 12 px below the text: at its own size, half its pixels, or the
+column's width when that is narrower. It follows the visitor's light or dark appearance; the page
+around it stays light.
+
 ### Hero slider
 
 Home's hero shows one sample workspace at a time: its colour, its name as a ghost word, a drawn

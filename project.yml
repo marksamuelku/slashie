@@ -60,18 +60,34 @@ targets:
           cp "$SCRIPT_INPUT_FILE_0" "$SCRIPT_OUTPUT_FILE_0"
           plutil -replace SUEnableAutomaticChecks -bool NO "$SCRIPT_OUTPUT_FILE_0"
           plutil -replace CFBundleURLTypes.0.CFBundleURLSchemes -json '["slashie-debug"]' "$SCRIPT_OUTPUT_FILE_0"
-    # The What's New window's notes, empty in a build between releases, which has none. No
-    # declared input: Xcode fails a phase whose input is missing. The output is declared so the
-    # signature covers a changed copy, and an unchanged one isn't rewritten, so the app isn't
-    # re-signed every build.
+    # The What's New window's notes and their images, empty in a build between releases, which has
+    # none. No declared input: Xcode fails a phase whose input is missing. The outputs are declared
+    # so the signature covers a changed copy, and an unchanged one isn't rewritten, so the app
+    # isn't re-signed every build. The images are checked in the app, where an image line that
+    # names another release's folder is missing too.
     postBuildScripts:
       - name: Bundle this release's notes
         basedOnDependencyAnalysis: false
-        outputFiles: [$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/WhatsNew.md]
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/WhatsNew.md
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/v$(MARKETING_VERSION)
         script: |
           notes="$SRCROOT/docs/releases/v$MARKETING_VERSION.md"
+          images="${notes%.md}"
           [ -f "$notes" ] || notes=/dev/null
           cmp -s "$notes" "$SCRIPT_OUTPUT_FILE_0" || cp "$notes" "$SCRIPT_OUTPUT_FILE_0"
+          if ! diff -rq "$images" "$SCRIPT_OUTPUT_FILE_1" > /dev/null 2>&1; then
+            rm -rf "$SCRIPT_OUTPUT_FILE_1"
+            [ ! -d "$images" ] || cp -R "$images" "$SCRIPT_OUTPUT_FILE_1"
+          fi
+          sed -nE 's/^!\[[^]]*\]\((.*)\.png\)$/\1/p' "$notes" | while read -r image || [ -n "$image" ]; do
+            for file in "$image.png" "$image-dark.png"; do
+              if [ ! -f "${SCRIPT_OUTPUT_FILE_0%/*}/$file" ]; then
+                echo "error: $notes: missing image file docs/releases/$file"
+                exit 1
+              fi
+            done
+          done || exit 1
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.marksamuelku.Slashie

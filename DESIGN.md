@@ -249,10 +249,11 @@ own app icon, tabs their favicon.
     the timing it shows with. Under Reduce Motion it switches with no animation.
 - **What's New:** a window, 520 pt wide. A `title2` bold title ("What's new in Slashie
   <version>"), then the release's notes: each group a `title3` semibold heading, each line a
-  bullet with inline Markdown. The notes take up to 600 pt, then scroll. A footer with an
-  "All Releases" link at the leading end, which opens the website's What's New page at this
-  version, and the prominent "Continue" at the trailing end; Return, Escape and the close button
-  close it.
+  bullet with inline Markdown. A screenshot goes under its bullet at the notes' full width, with
+  the `card` radius, in the window's light or dark appearance. The notes take up to 600 pt, then
+  scroll. A footer with an "All Releases" link at the leading end, which opens the website's
+  What's New page at this version, and the prominent "Continue" at the trailing end; Return,
+  Escape and the close button close it.
 - **Permission helper:** shown when Slashie sends the person to System Settings for a
   permission they grant by adding it to a list (Full Disk Access, Accessibility).
   - A borderless panel, 352 pt wide, on the window background, with a 1 px separator border and

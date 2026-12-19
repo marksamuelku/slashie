@@ -39,6 +39,24 @@ jobs:
             echo "::error::docs/releases/$GITHUB_REF_NAME.md is missing or empty. Nothing was built or published: commit the notes, then tag again."
             exit 1
           fi
+      # Sparkle's Markdown view draws no images: it runs the alt text into the bullet above, so the
+      # appcast's copy has no image lines. GitHub can't resolve a path relative to the notes file,
+      # so the release body's images load from the website.
+      - name: Write the appcast's and the release body's notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          site=$(gh repo view --json homepageUrl -q .homepageUrl)
+          if [[ -z $site ]]; then
+            echo "::error::The repository has no homepage, so the release body can't link the website. Nothing was built or published: set it with gh repo edit --homepage <site URL>, then rerun."
+            exit 1
+          fi
+          site="${site%/}/"
+          notes="docs/releases/$GITHUB_REF_NAME.md"
+          sed '/^!\[/d' "$notes" > "$RUNNER_TEMP/appcast-notes.md"
+          sed -E "s#^(!\[[^]]*\]\()#\1${site}releases/#" "$notes" > "$RUNNER_TEMP/release-body.md"
+          printf '\n\nAlso on the website: %swhats-new.html#%s\n' "$site" "$GITHUB_REF_NAME" \
+            >> "$RUNNER_TEMP/release-body.md"
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode_26.6.app
       - name: Install XcodeGen
@@ -95,7 +113,7 @@ jobs:
           ditto -c -k --keepParent "$APP" "dist/Slashie-${GITHUB_REF_NAME#v}.zip"
           # Embedded: without --embed-release-notes the item links to this file, which Publish
           # never uploads.
-          cp "docs/releases/$GITHUB_REF_NAME.md" "dist/Slashie-${GITHUB_REF_NAME#v}.md"
+          cp "$RUNNER_TEMP/appcast-notes.md" "dist/Slashie-${GITHUB_REF_NAME#v}.md"
           echo "$SPARKLE_PRIVATE_KEY" \
             | .build/Release/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_appcast \
               --ed-key-file - -o appcast.xml --embed-release-notes \
@@ -128,17 +146,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          site=$(gh repo view --json homepageUrl -q .homepageUrl)
-          if [[ -z $site ]]; then
-            echo "::error::The repository has no homepage, so the release body can't link the website. Nothing was published: set it with gh repo edit --homepage <site URL>, then rerun."
-            exit 1
-          fi
-          # A copy: the appcast embeds the notes file and the app bundles it, both unchanged.
-          body="$RUNNER_TEMP/release-body.md"
-          cp "docs/releases/$GITHUB_REF_NAME.md" "$body"
-          printf '\n\nAlso on the website: %swhats-new.html#%s\n' "${site%/}/" "$GITHUB_REF_NAME" >> "$body"
           gh release create "$GITHUB_REF_NAME" dist/*.zip Slashie-*.dmg appcast.xml --verify-tag \
-            --title "Slashie ${GITHUB_REF_NAME#v}" --notes-file "$body"
+            --title "Slashie ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/release-body.md"
       # After Publish, so the cask never names a zip that isn't up. The tap's cask is rewritten
       # whole from .github/slashie.rb: a hand edit in the tap is lost.
       - name: Update the Homebrew cask

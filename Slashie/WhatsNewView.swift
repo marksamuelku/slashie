@@ -61,11 +61,33 @@ struct WhatsNewView: View {
           }
         case .paragraph(let text):
           Text(verbatim: text)
+        case .image(let alt, let path):
+          NotesImage(alt: alt, path: path)
         }
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .fixedSize(horizontal: false, vertical: true)
+  }
+}
+
+private struct NotesImage: View {
+  let alt: String
+  let path: String
+
+  @Environment(\.colorScheme) private var colorScheme
+
+  var body: some View {
+    // The build fails when a file is missing, so this always finds one.
+    if let image = Bundle.main.url(
+      forResource: colorScheme == .dark ? "\(path)-dark" : path, withExtension: "png"
+    ).flatMap(NSImage.init(contentsOf:)) {
+      Image(nsImage: image)
+        .resizable()
+        .scaledToFit()
+        .clipShape(.rect(cornerRadius: 14))
+        .accessibilityLabel(alt)
+    }
   }
 }
 
