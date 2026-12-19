@@ -224,6 +224,8 @@ struct MenuBarPopover: View {
         Text(verbatim: group?.name ?? "Edit Workspace").lineLimit(1)
         Spacer(minLength: 0)
       }
+      // As the row's name: opacity alone barely dims primary text on glass.
+      .foregroundStyle(canRun ? .primary : .secondary)
       .padding(.horizontal, Self.inset)
       .frame(minHeight: 28)
     }
@@ -330,7 +332,10 @@ private struct WorkspaceRow: View {
         WorkspaceIconTile(
           icon: workspace.icon, color: workspace.iconColor, size: Self.iconSize, symbolSize: 16)
         VStack(alignment: .leading, spacing: 2) {
-          Text(workspace.name).font(.headline)
+          Text(workspace.name)
+            .font(.headline)
+            // Opacity alone barely dims primary text on glass.
+            .foregroundStyle(workspace.canOpen ? .primary : .secondary)
           HStack(spacing: 5) {
             if isActive { Circle().fill(.green).frame(width: 7, height: 7) }
             line.foregroundStyle(.secondary)

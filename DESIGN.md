@@ -262,7 +262,8 @@ Apps show their own icon from the system, browsers their own app icon, tabs thei
   - A row that can open takes `tertiarySystemFill` on hover, the active one included. While the mouse
     button is down, the fill is `systemFill`. The change has no animation.
   - A row with nothing on is dimmed and has no hover or pressed state; its chevron stays at full
-    strength.
+    strength. Dimmed text is in the secondary style as well as at half opacity: on glass, opacity
+    alone barely dims primary text.
   - The keyboard highlight is the accent ring, at full strength on a dimmed row too. The active row
     has no ring.
   - The footer buttons use the stock `.accessoryBar` style, which brings the hover fill and the
