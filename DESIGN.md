@@ -231,7 +231,8 @@ own app icon, tabs their favicon.
   grouped boxes, a footer with Cancel and the prominent action at the trailing end.
 - **Settings:** the `Settings` scene with toolbar tabs; each tab a grouped `Form`. A row has a
   name, at most one line, and its control at the trailing end.
-- **Menu bar popover:** system popover material. A search field, workspace tiles in two columns
+- **Menu bar popover:** Liquid Glass on macOS 26 and later, as a `MenuBarExtra` window has, and
+  the system popover material before. A search field, workspace tiles in two columns
   (the active one ringed), and a footer with a text button and icon buttons.
   - A tile that can open takes `tertiarySystemFill` over its resting fill on hover, the active one
     included, and shows "Open" with `play.fill` at the bottom right. While the mouse button is
@@ -294,7 +295,8 @@ product hard limit stays in `PRODUCT.md`'s Hard limits: point at it rather than 
 - **Do** keep app-owned values to the tokens marked app-owned above. **Don't** add a colour set
   for something a system colour covers.
 - **Do** let launching stay one click: the grid, the popover and the switcher open a workspace;
-  editing happens in the editor.
+  editing happens in the editor. A popover tile's right-click menu has Edit Workspace, which only
+  takes the person there.
 - **Do** keep one row of controls above a list and filter by what the user is trying to do.
   **Don't** build walls of chips, counts or filters for every field.
 - **Do** name what a button does ("Open Workspace", "Save Window Layout"). **Don't** use a bare

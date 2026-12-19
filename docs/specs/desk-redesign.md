@@ -47,8 +47,8 @@ Made while drawing; the maintainer confirmed them on 2026-12-16.
    checkbox turns it on or off.
 6. Sheets are opaque, as macOS sheets are. Settings has three toolbar tabs: General, Browsers and
    Shortcuts. General gains "Check for Updates Automatically". The quick switcher gains an
-   "Edit <workspace>…" chip and ⌘E. The menu bar popover only opens workspaces; editing happens
-   in the window. Counts and hotkeys use SF Pro, not SF Mono. Section headers are in title case,
+   "Edit <workspace>…" chip and ⌘E. A click in the menu bar popover only opens workspaces;
+   editing happens in the window, where a tile's right-click menu can take the person. Counts and hotkeys use SF Pro, not SF Mono. Section headers are in title case,
    never uppercase.
 7. Also confirmed on 2026-12-16: arrow keys move the grid selection; a tile has a context menu;
    group chips past what fits collapse into "+n"; an item's ⋯ menu has Move Up and Move Down; the
@@ -326,9 +326,12 @@ today's; only the look changes.
 
 ### Menu bar
 
-- The menu bar item is unchanged: the Slashie icon, and the active workspace's name after it
-  when that setting is on.
-- **Popover**, 400 pt wide, on the system popover material:
+- The menu bar item looks unchanged: the Slashie icon, and the active workspace's name after it
+  when that setting is on. A left click opens the popover.
+- A right-click or a Control-click on the item opens a menu: "Open Slashie Window", "Capture
+  Current Session…", a divider, "Settings…", "Check for Updates…", a divider, "Quit Slashie". Each
+  does what the same command does elsewhere, and is disabled in the same cases.
+- **Popover**, 400 pt wide, on Liquid Glass (the system popover material before macOS 26):
   - On top, the field "Jump to Workspace…", which filters by name as today.
   - Then the workspaces as tiles in two columns, 10 pt apart, 118 pt tall, scrolling past
     420 pt. A tile shows its app icons (at most 4, then "+<n>"), its hotkey at the top right,
@@ -341,6 +344,8 @@ today's; only the look changes.
   - A tile that can open reacts to the pointer, the active one included: on hover, a stronger fill
     and "Open" with `play.fill` at the bottom right; while the mouse button is down, a stronger
     fill still. A tile with nothing on doesn't react.
+  - A tile's context menu: "Open Workspace" (disabled with nothing on) and "Edit Workspace", which
+    brings the hub forward in that workspace's editor. Duplicate and Delete stay in the window.
   - Footer, after a hairline:
     - "Capture Current Session…" (`camera.viewfinder`) on the left, which brings the hub
       forward with the capture sheet.

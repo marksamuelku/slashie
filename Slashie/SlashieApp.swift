@@ -158,6 +158,16 @@ struct SlashieApp: App {
         }
       }
     }
+    // On a scene, not in a window's view: it runs at every launch, with every window closed too.
+    .onChange(of: MenuBarLabel.title(hub: hub), initial: true) { _, title in
+      appDelegate.menuBarItem?.title = title
+    }
+    // The phrase "Open <workspace> in Slashie" is registered per name.
+    .onChange(of: hub.store.workspaces.map(\.name), initial: true) {
+      SlashieShortcuts.updateAppShortcutParameters()
+    }
+    // Runs once: only the scenes can hand the delegate `openWindow`.
+    .onChange(of: 0, initial: true) { appDelegate.finishLaunch = finishLaunch }
     Window("Welcome to Slashie", id: "onboarding") {
       OnboardingView(hub: hub, starts: onboardingStarts)
     }
@@ -177,44 +187,35 @@ struct SlashieApp: App {
     Settings {
       SettingsView(hub: hub, updater: appDelegate.updaterController.updater)
     }
-    MenuBarExtra {
-      MenuBarPopover(hub: hub)
-    } label: {
-      MenuBarLabel(hub: hub, settings: hub.settings)
-        // Opened from the menu bar item, which exists at every launch: a presented launch behavior
-        // didn't open it beside the hub. The window records the version, so a later appear of
-        // the label doesn't open it again.
-        .onAppear {
-          if showsWhatsNew, hub.settings.lastSeenVersion != WhatsNew.version {
-            openWindow(id: "whats-new")
-          }
-        }
-        // The label is the one view alive at every launch, with the hub window closed too.
-        .onAppear {
-          appDelegate.openLink = { url in
-            hub.openLink(url) {
-              openWindow(id: "hub")
-              NSApp.activate()
-            }
-          }
-          // SwiftUI opens no launch window for a link that launches Slashie. After the link, so
-          // Welcome is in front of a hub the link brought up.
-          if showsOnboarding, !hub.settings.onboardingCompleted { openWindow(id: "onboarding") }
-        }
-        // The phrase "Open <workspace> in Slashie" is registered per name.
-        .onChange(of: hub.store.workspaces.map(\.name), initial: true) {
-          SlashieShortcuts.updateAppShortcutParameters()
-        }
+  }
+
+  private func finishLaunch() {
+    let item = MenuBarItem(hub: hub, updater: appDelegate.updaterController.updater)
+    item.title = MenuBarLabel.title(hub: hub)
+    appDelegate.menuBarItem = item
+    if showsWhatsNew { openWindow(id: "whats-new") }
+    appDelegate.openLink = { url in
+      hub.openLink(url) {
+        openWindow(id: "hub")
+        NSApp.activate()
+      }
     }
-    .menuBarExtraStyle(.window)
+    // SwiftUI opens no launch window for a link that launches Slashie. After the link, so
+    // Welcome is in front of a hub the link brought up.
+    if showsOnboarding { openWindow(id: "onboarding") }
   }
 }
 
 @MainActor private final class AppDelegate: NSObject, NSApplicationDelegate {
   let updaterController = SPUStandardUpdaterController(
     startingUpdater: false, updaterDelegate: nil, userDriverDelegate: nil)
-  /// Set as the menu bar label appears. A link that launches Slashie arrives before that, and
-  /// waits.
+  var menuBarItem: MenuBarItem?
+  /// Runs once both it is set and launch has finished: SwiftUI documents no order for the two.
+  var finishLaunch: (() -> Void)? {
+    didSet { if hasFinishedLaunching { finishLaunch?() } }
+  }
+  private var hasFinishedLaunching = false
+  /// Set as the launch finishes. A link that launches Slashie arrives before that, and waits.
   var openLink: ((URL) -> Void)? {
     didSet {
       for url in waitingLinks { openLink?(url) }
@@ -233,10 +234,15 @@ struct SlashieApp: App {
     for url in urls { openLink(url) }
   }
 
+  // SwiftUI quits an app whose main scene is a single window when that window closes.
+  func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+
   // Started any earlier, Sparkle's "check automatically?" prompt opens before the launch window
   // and SwiftUI then opens neither the hub nor onboarding. A test run hosts the tests in the app:
   // it never checks for updates or asks to.
   func applicationDidFinishLaunching(_ notification: Notification) {
+    hasFinishedLaunching = true
+    finishLaunch?()
     if ProcessInfo.processInfo.environment["XCTestBundlePath"] == nil {
       updaterController.startUpdater()
     }
@@ -248,9 +254,13 @@ struct CheckForUpdatesButton: View {
   @State private var canCheckForUpdates = false
 
   var body: some View {
-    Button("Check for Updates…", action: updater.checkForUpdates)
-      .disabled(!canCheckForUpdates)
-      .onReceive(updater.publisher(for: \.canCheckForUpdates)) { canCheckForUpdates = $0 }
+    Button("Check for Updates…") {
+      // From the menu bar item, Slashie can be behind another app, and so would Sparkle's windows.
+      NSApp.activate()
+      updater.checkForUpdates()
+    }
+    .disabled(!canCheckForUpdates)
+    .onReceive(updater.publisher(for: \.canCheckForUpdates)) { canCheckForUpdates = $0 }
   }
 }
 

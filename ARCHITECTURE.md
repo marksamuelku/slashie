@@ -30,7 +30,7 @@ that adds one moves it from planned to real.
 | Global hotkeys | `Slashie/Hotkey.swift`, `Slashie/GlobalHotkeys.swift`, `Slashie/HotkeyRecorder.swift` | a workspace's or the quick switcher's key combo and its defaults, registering every combo with Carbon (`docs/decisions/0006-global-hotkeys-with-carbon.md`), and the recorder the editor and Settings › Shortcuts share |
 | Quick switcher | `Slashie/QuickSwitcher.swift`, `Slashie/QuickSwitcherPanel.swift` | the results for a query and how the selection moves (pure functions), and the floating panel its hotkey or ⌘K in the hub shows: non-activating, so it takes the keys while the app the person was in stays frontmost |
 | Launcher entry points | `Slashie/WorkspaceLink.swift`, `Slashie/OpenWorkspaceIntent.swift` | the `slashie://open/<workspace>` link (`docs/decisions/0017-links-only-open.md`): its name and which workspace it matches (pure functions); the Open Workspace App Intent, its workspace entity and query over the saved workspaces, and its App Shortcut phrase |
-| Menu bar popover | `Slashie/MenuBarPopover.swift` | the menu bar item, with the active workspace's name when Settings turns it on, and its window: the workspaces as tiles, filtered, each opening its workspace on a click, and "Capture Current Session…" |
+| Menu bar item | `Slashie/MenuBarItem.swift`, `Slashie/MenuBarPopover.swift` | the menu bar item (`docs/decisions/0018-menu-bar-item-with-nsstatusitem.md`), with the active workspace's name when Settings turns it on, its right-click menu, and the non-activating panel a left click shows, with the popover: the workspaces as tiles, filtered, each opening its workspace on a click and with a right-click menu to open or edit it, and "Capture Current Session…" |
 | Window layout | `Slashie/WindowLayout.swift`, `Slashie/WindowLayoutCard.swift` | the connected displays, the list of on-screen windows, where a saved window frame goes (a pure placement function), reading and setting apps' front windows through Accessibility, and the editor's Window Layout card |
 | Session capture | `Slashie/Capture.swift`, `Slashie/CaptureTabs.swift`, `Slashie/CaptureSheet.swift` | reading the running apps and their front windows, and each running Chromium browser's tabs by profile: its windows over Apple Events (ScriptingBridge, by process ID) joined to its Accessibility windows, whose titles name the profile (`docs/decisions/0010-chromium-tabs-per-profile-window.md`); which apps and tabs are listed and checked, the join, and how a capture merges into a workspace (pure functions); `SessionCapture`, the scan, checks and picked profile behind a capture, and the new workspace built from them; and the Capture Current Session sheet, which shows a `SessionCapture` and saves it |
 | Switch behavior | `Slashie/SwitchBehavior.swift`, `Slashie/SwitchBehaviorCard.swift` | keep, hide or quit others; which running apps opening a workspace hides or quits, and which browser profile windows it minimizes or closes (pure functions); the editor's "When Opening This Workspace" card and the Accessibility note it shares with Settings |
@@ -181,9 +181,10 @@ active until another opens. So do the two launcher entry points, which beep inst
 with nothing enabled, as a hotkey does. A `slashie://open/<workspace>` link (`slashie-debug://` in
 Debug builds) reaches the app delegate's `application(_:open:)`: SwiftUI hands it to no view while
 the hub is closed, and every window scene declines links, or SwiftUI would also bring one up for
-each. A link that launches Slashie arrives before the menu bar label appears, and
-waits until the label hands the delegate its handler, which can open the hub window. At a first
-launch the label opens the Welcome window too, which SwiftUI skips when a link launches the app. A name with
+each. A link that launches Slashie arrives before launch finishes, and
+waits until then for its handler, which can open the hub window. The menu bar item is made and What's
+New opens at that point too, once SwiftUI has opened its launch window. At a first
+launch the Welcome window is opened there as well, which SwiftUI skips when a link launches the app. A name with
 no workspace opens the hub and shows the toast "No workspace named “<name>”". The Open Workspace
 intent runs in the app, launching it if needed, and reaches the one live hub through
 `AppDependencyManager`, so its query lists the store's workspaces and its open is the hub's. The

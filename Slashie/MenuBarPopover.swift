@@ -3,11 +3,11 @@ import SwiftUI
 /// The menu bar item's window: every workspace as a tile, filtered; a click opens it.
 struct MenuBarPopover: View {
   let hub: Hub
+  let dismiss: () -> Void
 
   @State private var query = ""
   @Environment(\.openWindow) private var openWindow
   @Environment(\.openSettings) private var openSettings
-  @Environment(\.dismiss) private var dismiss
 
   private var matches: [Workspace] {
     let query = query.trimmingCharacters(in: .whitespaces)
@@ -41,6 +41,22 @@ struct MenuBarPopover: View {
             WorkspaceTile(workspace: workspace, isActive: hub.activeWorkspace == workspace.id) {
               hub.open(workspace)
               dismiss()
+            }
+            // Outside the tile, whose button is disabled with nothing on: it can still be edited.
+            .contextMenu {
+              Button("Open Workspace") {
+                hub.open(workspace)
+                dismiss()
+              }
+              .disabled(!workspace.items.contains(where: \.isEnabled))
+              Button("Edit Workspace") {
+                openWindow(id: "hub")
+                NSApp.activate()
+                // Behind a sheet, the editor would change under it: the sheet acts on the
+                // selected workspace.
+                if !hub.isPresenting { hub.edit(workspace.id) }
+                dismiss()
+              }
             }
           }
         }
@@ -192,19 +208,15 @@ struct WorkspaceTileStyle: ButtonStyle {
   }
 }
 
-/// The menu bar item: the icon, and the active workspace's name when Settings asks for it.
-struct MenuBarLabel: View {
-  let hub: Hub
-  let settings: AppSettings
-
-  var body: some View {
-    Image(.menuBarIcon)
-    // Looked up by id on each render, so a rename shows and a deleted workspace leaves the icon.
-    if settings.showsActiveWorkspaceInMenuBar,
+/// The text beside the menu bar item's icon.
+enum MenuBarLabel {
+  /// The active workspace's name when Settings asks for it, else empty.
+  @MainActor static func title(hub: Hub) -> String {
+    // Looked up by id on each read, so a rename shows and a deleted workspace leaves the icon.
+    guard hub.settings.showsActiveWorkspaceInMenuBar,
       let name = hub.store.workspaces.first(where: { $0.id == hub.activeWorkspace })?.name
-    {
-      Text(Self.title(name))
-    }
+    else { return "" }
+    return title(name)
   }
 
   static func title(_ name: String) -> String {
