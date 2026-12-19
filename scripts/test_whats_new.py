@@ -83,6 +83,14 @@ class WhatsNewTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("<li>Show All Workspaces (⌘[) goes back, ⌘] forward.</li>", self.page.read_text(encoding="utf-8"))
 
+    def test_keeps_a_lone_bracket_out_of_a_later_link(self):
+        result = self.run_script({"v1.0.0.md": "- Press ⌘[ to go back, see [docs](https://x.com).\n"})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(
+            '<li>Press ⌘[ to go back, see <a href="https://x.com">docs</a>.</li>',
+            self.page.read_text(encoding="utf-8"),
+        )
+
     def test_keeps_parentheses_in_a_link(self):
         result = self.run_script({"v1.0.0.md": "- [wiki](https://en.wikipedia.org/wiki/Foo_(bar)) here\n"})
         self.assertEqual(result.returncode, 0, result.stderr)
