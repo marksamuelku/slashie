@@ -592,10 +592,11 @@ final class Hub {
           notRunning += 1
           continue
         }
-        switch await WindowLayout.savedFrame(pid: pid, displays: displays) {
-        case .frame(let frame): frames[item.id] = frame
-        case .skipped(let reason): skipped.append(SkippedApp(name: app.name, reason: reason))
-        case nil: break
+        switch await WindowLayout.capturedWindow(pid: pid, displays: displays) {
+        case .shown(_, let frame): frames[item.id] = frame
+        case .fullScreen: skipped.append(SkippedApp(name: app.name, reason: .fullScreen))
+        case .minimized: skipped.append(SkippedApp(name: app.name, reason: .minimized))
+        case .none, .unread: break
         }
       }
       savingLayouts.remove(workspace.id)
