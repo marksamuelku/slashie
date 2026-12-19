@@ -594,7 +594,9 @@ In `docs/design/mockups/desk/`:
   the macOS display names, as `launch-groups.md` says.
 - The mockups use made-up glyph tiles for apps. The app shows each app's own icon from the
   system.
-- The quick switcher mockup shows the panel over a wallpaper, without the app behind it.
+- The quick switcher mockup shows the panel over a wallpaper, without the app behind it. It draws
+  the HUD material and secondary text; the app uses the sheet material and a stronger quiet text
+  (#387).
 - `quick-switcher-dark.png` still shows the old grid: workspace tiles with chips under them. The
   switcher is one list of rows (#307).
 - Both sheet mockups show Client A selected behind the sheet while Save To reads "New

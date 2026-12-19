@@ -148,6 +148,8 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
 - Focus Mode's "⌘⇧F" shortcut is left out: there is no such shortcut in the app.
 - Launch group results are added: `PRODUCT.md` says the switcher finds launch groups.
 - The mockup's window chrome around the panel is left out.
+- The Desk mockup draws the HUD material and secondary text; the panel uses the sheet material and a
+  stronger quiet text, for contrast (#387).
 
 ## Tests
 

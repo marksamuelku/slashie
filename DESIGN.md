@@ -149,7 +149,8 @@ status text, which branches on light and dark (below).
   is white; the mockups in `docs/design/mockups/desk/` draw it #ECECEC, but the app uses the
   system's.
 - Text: label, secondary label (summaries, counts, URLs, card headings) and tertiary label
-  (inactive progress dots, empty checklist circles).
+  (inactive progress dots, empty checklist circles). The quick switcher's quiet text is the label
+  colour at 75% in place of the secondary label (record 0021).
 - Accent: the person's system accent colour (`Color.accentColor`). The app sets no accent colour
   of its own, so "Multicolor" gives system blue. It is used for the selected ring, the one
   prominent button per view, switches that are on, setting icons, and the symbol of a workspace
