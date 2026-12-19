@@ -143,9 +143,9 @@ struct SwitchBehaviorWindowTests {
   }
 
   private static let recorded = [
-    BrowserProfile(directory: "Profile 1", name: "Northwind Work", account: nil),
-    BrowserProfile(directory: "Profile 2", name: "Contoso Client", account: nil),
-    BrowserProfile(directory: "Profile 3", name: "Work", account: nil),
+    BrowserProfile(directory: "Profile 1", name: "Northwind Work"),
+    BrowserProfile(directory: "Profile 2", name: "Contoso Client"),
+    BrowserProfile(directory: "Profile 3", name: "Work"),
   ]
 
   // Titles as record 0007 recorded them.
@@ -173,7 +173,7 @@ struct SwitchBehaviorWindowTests {
       ("Beta page - Google Chrome", "com.google.Chrome", [], nil),
       (
         "Beta page - Google Chrome - Work", "com.google.Chrome",
-        recorded + [BrowserProfile(directory: "Profile 4", name: "Work", account: nil)], nil
+        recorded + [BrowserProfile(directory: "Profile 4", name: "Work")], nil
       ),
     ] as [(String, String, [BrowserProfile], String?)])
   func `a Chromium window belongs to the profile its title ends with`(

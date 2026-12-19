@@ -4,9 +4,9 @@ import Testing
 @testable import Slashie
 
 struct CaptureTabsTests {
-  private static let acme = BrowserProfile(directory: "Default", name: "Acme Work", account: nil)
+  private static let acme = BrowserProfile(directory: "Default", name: "Acme Work")
   private static let contoso = BrowserProfile(
-    directory: "Profile 1", name: "Contoso Client", account: nil)
+    directory: "Profile 1", name: "Contoso Client")
   private static let left = CGRect(x: 0, y: 25, width: 800, height: 600)
   private static let right = CGRect(x: 800, y: 25, width: 800, height: 600)
 
@@ -153,7 +153,7 @@ struct CaptureTabsTests {
 
   // #187: a candidate whose title gives no profile.
   @Test func `a tie with a candidate of no profile leaves the window out`() {
-    let shared = BrowserProfile(directory: "Profile 2", name: "Acme Work", account: nil)
+    let shared = BrowserProfile(directory: "Profile 2", name: "Acme Work")
     #expect(
       Self.join(
         [Self.script("Alpha")], [Self.accessibility("Alpha", Self.acme)],

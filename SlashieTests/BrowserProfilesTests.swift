@@ -9,21 +9,21 @@ private func fixture(_ name: String) throws -> Data {
       .appending(path: "Fixtures/\(name).json"))
 }
 
-@Test func parsesSignedInProfile() throws {
+@Test func parsesSingleProfile() throws {
   let profiles = try LocalState.profiles(from: fixture("local-state-normal"))
 
   #expect(
-    profiles == [BrowserProfile(directory: "Default", name: "Work", account: "avery@example.com")])
+    profiles == [BrowserProfile(directory: "Default", name: "Work")])
 }
 
-@Test func parsesSeveralProfilesInDirectoryOrderWithoutEmptyAccounts() throws {
+@Test func parsesSeveralProfilesInDirectoryOrder() throws {
   let profiles = try LocalState.profiles(from: fixture("local-state-several"))
 
   #expect(
     profiles == [
-      BrowserProfile(directory: "Default", name: "Personal", account: nil),
-      BrowserProfile(directory: "Profile 2", name: "Acme Ops", account: "ops@acme.example.com"),
-      BrowserProfile(directory: "Profile 10", name: "Side Project", account: "builder@example.com"),
+      BrowserProfile(directory: "Default", name: "Personal"),
+      BrowserProfile(directory: "Profile 2", name: "Acme Ops"),
+      BrowserProfile(directory: "Profile 10", name: "Side Project"),
     ])
 }
 

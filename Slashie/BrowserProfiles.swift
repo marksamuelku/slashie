@@ -50,7 +50,6 @@ struct BrowserProfile: Hashable {
   /// opened in a profile by this, not by its display name.
   let directory: String
   let name: String
-  let account: String?
 }
 
 enum LocalState {
@@ -70,9 +69,7 @@ enum LocalState {
   static func profiles(from data: Data) throws -> [BrowserProfile] {
     try JSONDecoder().decode(File.self, from: data).profile.infoCache
       .map { directory, entry in
-        BrowserProfile(
-          directory: directory, name: entry.name,
-          account: entry.userName?.isEmpty == false ? entry.userName : nil)
+        BrowserProfile(directory: directory, name: entry.name)
       }
       .sorted { $0.directory.localizedStandardCompare($1.directory) == .orderedAscending }
   }
@@ -91,13 +88,6 @@ enum LocalState {
 
   private struct Entry: Decodable {
     let name: String
-    // Empty, not absent, for a profile that isn't signed in.
-    let userName: String?
-
-    enum CodingKeys: String, CodingKey {
-      case name
-      case userName = "user_name"
-    }
   }
 }
 

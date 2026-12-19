@@ -2,16 +2,13 @@
   "profile": {
     "info_cache": {
       "Profile 10": {
-        "name": "Side Project",
-        "user_name": "builder@example.com"
+        "name": "Side Project"
       },
       "Default": {
-        "name": "Personal",
-        "user_name": ""
+        "name": "Personal"
       },
       "Profile 2": {
-        "name": "Acme Ops",
-        "user_name": "ops@acme.example.com"
+        "name": "Acme Ops"
       }
     },
     "profiles_order": ["Default", "Profile 2", "Profile 10"]

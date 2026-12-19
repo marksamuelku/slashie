@@ -29,7 +29,7 @@ struct LauncherTests {
     [DetectedBrowser(browser: .chrome, profiles: profiles)]
   }
 
-  private let work = BrowserProfile(directory: "Profile 2", name: "Work", account: nil)
+  private let work = BrowserProfile(directory: "Profile 2", name: "Work")
 
   @Test func `enabled apps open with their documents; missing ones fail`() {
     let ledger = URL(filePath: "/tmp/Ledger.xlsx")

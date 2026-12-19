@@ -33,7 +33,7 @@ struct WorkspaceGridTests {
     let browsers = [
       DetectedBrowser(
         browser: .chrome,
-        profiles: .success([BrowserProfile(directory: "Profile 1", name: "Client A", account: nil)])
+        profiles: .success([BrowserProfile(directory: "Profile 1", name: "Client A")])
       )
     ]
 
