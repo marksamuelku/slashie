@@ -1,14 +1,15 @@
 """Writes the release list in site/whats-new.html from docs/releases/v<version>.md.
 
 Only notes whose tag v<version> exists are listed. A tag exists before its release does, so the
-deploy also passes the published releases' tags in --released, and the site never announces a
-version people can't install. Every notes file is checked, listed or not, against the Markdown
+deploy also passes the published releases in --released, one `<tag> <YYYY-MM-DD>` line each: the
+site never announces a version people can't install, and shows the day each was published. Without
+--released the dates are the tags'. Every notes file is checked, listed or not, against the Markdown
 subset the app's What's New window and the site both render the same: plain `### ` headings and
 `- ` bullets, with inline bold, code and https links, and an image line under a bullet. Anything
 else, or a missing image file, stops the run, naming the file and line, so a bad file fails CI on
 its own pull request. The listed releases' image folders are copied to releases/ beside the page.
 
-Usage: python3 -I scripts/whats_new.py [notes folder] [page] [--released "<tag> <tag> ..."]
+Usage: python3 -I scripts/whats_new.py [notes folder] [page] [--released "<tag> <date>\\n..."]
 """
 
 import argparse
@@ -156,13 +157,14 @@ def generate(notes, page, published):
     )
     if refs.returncode:
         raise NotesError(f"{notes}: can't read tags: {refs.stderr.strip()}")
-    dates = dict(line.split() for line in refs.stdout.splitlines())
+    tagged = dict(line.split() for line in refs.stdout.splitlines())
+    dates = tagged if published is None else dict(line.split() for line in published.splitlines())
     files = sorted(notes.glob("v*.md"))
     if bad := [p for p in files if not VERSION.fullmatch(p.stem)]:
         raise NotesError(f"{bad[0]}: name it v<major>.<minor>.<patch>.md, as release tags are")
     checked = {p.stem: entry(p) for p in files}
     released = sorted(
-        (tag for tag in checked if tag in dates and (published is None or tag in published.split())),
+        (tag for tag in checked if tag in tagged and tag in dates),
         key=lambda tag: tuple(int(n) for n in tag[1:].split(".")),
         reverse=True,
     )

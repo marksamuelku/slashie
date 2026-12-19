@@ -30,17 +30,18 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      # Full history: the generator dates each release by its tag.
+      # Full history: the generator lists only notes whose tag exists.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       # A tag is pushed up to 30 minutes before its release, and outlives a failed release run, so
-      # only published releases are listed.
+      # only published releases are listed, each with the day it was published (UTC).
       - name: Write the release list
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          released=$(gh release list --exclude-drafts --limit 1000 --json tagName -q '.[].tagName')
+          released=$(gh release list --exclude-drafts --limit 1000 --json tagName,publishedAt \
+            -q '.[] | "\(.tagName) \(.publishedAt[:10])"')
           python3 -I scripts/whats_new.py --released "$released"
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
