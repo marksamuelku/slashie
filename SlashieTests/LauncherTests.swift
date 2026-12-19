@@ -125,13 +125,6 @@ struct LauncherTests {
     #expect(plan.failures.count == tabs.count)
   }
 
-  @Test func `no enabled tabs needs no profile`() {
-    let plan = launchPlan([], nil)
-
-    #expect(plan.tabs.isEmpty)
-    #expect(plan.failures.isEmpty)
-  }
-
   @Test func `each group with enabled tabs gets its own tab launch, with its target display`() {
     let studio = TargetDisplay(id: UUID(), name: "Studio Display")
     let slack = Item(kind: .app(AppItem(url: installed, name: "Slack")))

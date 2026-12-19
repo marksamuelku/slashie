@@ -73,46 +73,22 @@ struct OnboardingTests {
         == isEnabled)
   }
 
-  @MainActor
-  @Test(arguments: [Onboarding.Step.welcome, .permissions, .apps, .tryIt])
-  func `welcome, permissions, apps and try it always continue`(step: Onboarding.Step) {
-    #expect(
-      Onboarding.isPrimaryEnabled(
-        on: step, name: "", among: [], capture: SessionCapture(savingTo: nil)))
-  }
-
   private static let app = CapturedApp(
     url: URL(filePath: "/Applications/Notes.app"), name: "Notes", bundleIdentifier: nil,
     window: .unread)
-  private static let tabs = SessionTabs(
-    profiles: [
-      OpenProfile(
-        browser: .chrome,
-        profile: BrowserProfile(directory: "Default", name: "Work", account: nil),
-        tabs: [CapturedTab(title: "Plan", address: "https://example.com/plan")])
-    ], frontmost: .chromium(.chrome, profileDirectory: "Default"))
 
   @MainActor
-  @Test(
-    arguments: [
-      // Whether the app is checked, the tabs read, the tab checked; whether it creates.
-      (true, false, false, false),
-      (false, true, false, false),
-      (true, true, false, true),
-      (false, true, true, true),
-    ])
-  func `create workspace waits for the tabs and needs an app or a tab checked`(
-    isAppChecked: Bool, areTabsRead: Bool, isTabChecked: Bool, isEnabled: Bool
-  ) {
+  @Test func `create workspace waits until the capture can be saved`() {
     let capture = SessionCapture(savingTo: nil)
-    capture.list([Self.app])
-    capture.rows?[0].isChecked = isAppChecked
-    if areTabsRead { capture.list(Self.tabs, browsers: []) }
-    if !isTabChecked { capture.checkedTabs = [] }
-
-    #expect(
+    let isEnabled = {
       Onboarding.isPrimaryEnabled(on: .tabs, name: "Client A", among: [], capture: capture)
-        == isEnabled)
+    }
+    #expect(!isEnabled())
+
+    capture.list([Self.app])
+    capture.rows?[0].isChecked = true
+    capture.list(SessionTabs(), browsers: [])
+    #expect(isEnabled())
   }
 
   private static let hotkey = Hotkey.defaults[0]

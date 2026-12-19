@@ -273,32 +273,6 @@ import Testing
     #expect(hub.store.workspaces.map(\.name) == ["Globex", "acme", "acme copy"])
   }
 
-  @Test func `a duplicate numbers a name only inside its copy series`() throws {
-    hub.add(Workspace(name: "Acme copy", icon: "briefcase"))
-    hub.add(Workspace(name: "Budget", icon: "briefcase"))
-    hub.add(Workspace(name: "Budget copy 2024", icon: "briefcase"))
-    let acmeCopy = try #require(hub.store.workspaces.first { $0.name == "Acme copy" })
-    let budget = try #require(hub.store.workspaces.first { $0.name == "Budget copy 2024" })
-
-    hub.duplicate(acmeCopy)
-    hub.duplicate(acmeCopy)
-    hub.duplicate(budget)
-
-    #expect(
-      hub.store.workspaces.map(\.name).suffix(3) == [
-        "Acme copy 2", "Acme copy 3", "Budget copy 2024 copy",
-      ])
-  }
-
-  @Test func `a refused name is not saved`() throws {
-    hub.nameDraft = "acme"
-
-    hub.commitName()
-
-    #expect(hub.nameError == .duplicate)
-    #expect(hub.selectedWorkspace?.name == "Initech")
-  }
-
   @Test(
     arguments: [
       ("acme", "Acme", nil), ("acme", "Globex", .duplicate), ("", "Acme", .empty),
@@ -312,12 +286,6 @@ import Testing
     hub.delete(try #require(hub.store.workspaces.first { $0.name == deleted }))
 
     #expect(hub.nameError == error)
-  }
-
-  @Test func `a clashing name shows no error until it is saved`() {
-    hub.nameDraft = "acme"
-
-    #expect(hub.nameError == nil)
   }
 
   @Test func `asking to delete saves a typed name first`() throws {

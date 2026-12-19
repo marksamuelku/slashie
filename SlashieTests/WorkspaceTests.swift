@@ -160,13 +160,10 @@ struct WorkspaceTests {
     #expect(app.opens == opens.map { URL(filePath: $0) })
   }
 
-  @Test func `moving tabs leaves apps in place`() throws {
+  @Test func `moving tabs leaves apps in place`() {
     let app = Item(
       kind: .app(AppItem(url: URL(filePath: "/Applications/Notes.app"), name: "Notes")))
-    let tabs = try (1...3).map {
-      Item(
-        kind: .tab(TabItem(title: "\($0)", url: try #require(URL(string: "https://e.com/\($0)")))))
-    }
+    let tabs = Self.tabs("1", "2", "3")
     var group = LaunchGroup(items: [tabs[0], app, tabs[1], tabs[2]])
 
     group.moveTabs(fromOffsets: [2], toOffset: 0)
@@ -174,12 +171,9 @@ struct WorkspaceTests {
     #expect(group.items.map(\.id) == [tabs[2].id, app.id, tabs[0].id, tabs[1].id])
   }
 
-  @Test func `moving an item up or down swaps it with the next one of its kind`() throws {
+  @Test func `moving an item up or down swaps it with the next one of its kind`() {
     let apps = Self.items("Notes", "Mail")
-    let tabs = try (1...2).map {
-      Item(
-        kind: .tab(TabItem(title: "\($0)", url: try #require(URL(string: "https://e.com/\($0)")))))
-    }
+    let tabs = Self.tabs("1", "2")
     var group = LaunchGroup(items: [apps[0], tabs[0], apps[1], tabs[1]])
 
     group.moveItem(apps[1].id, by: -1)
@@ -194,11 +188,8 @@ struct WorkspaceTests {
     #expect(group.items.map(\.id) == [apps[1].id, tabs[1].id, apps[0].id, tabs[0].id])
   }
 
-  @Test func `a tab dropped on a tab of its group takes that tab's place`() throws {
-    let tabs = try (1...3).map {
-      Item(
-        kind: .tab(TabItem(title: "\($0)", url: try #require(URL(string: "https://e.com/\($0)")))))
-    }
+  @Test func `a tab dropped on a tab of its group takes that tab's place`() {
+    let tabs = Self.tabs("1", "2", "3")
     var workspace = Workspace(
       name: "Acme", icon: "briefcase", groups: [LaunchGroup(items: tabs)])
 
@@ -209,9 +200,8 @@ struct WorkspaceTests {
     #expect(workspace.groups[0].items.map(\.id) == [tabs[0].id, tabs[1].id, tabs[2].id])
   }
 
-  @Test func `an item dropped on a tab of another group goes to the end of that group`() throws {
-    let tab = Item(
-      kind: .tab(TabItem(title: "Board", url: try #require(URL(string: "https://e.com/board")))))
+  @Test func `an item dropped on a tab of another group goes to the end of that group`() {
+    let tab = Self.tabs("Board")[0]
     let (main, morning) = (Self.items("Notes"), Self.items("Slack"))
     var workspace = Workspace(
       name: "Acme", icon: "briefcase",
@@ -226,6 +216,12 @@ struct WorkspaceTests {
   static func items(_ names: String...) -> [Item] {
     names.map {
       Item(kind: .app(AppItem(url: URL(filePath: "/Applications/\($0).app"), name: $0)))
+    }
+  }
+
+  static func tabs(_ titles: String...) -> [Item] {
+    titles.map {
+      Item(kind: .tab(TabItem(title: $0, url: URL(string: "https://e.com/\($0)")!)))
     }
   }
 
@@ -299,11 +295,10 @@ struct WorkspaceTests {
     #expect(workspace.groups[1].items == morning + [main[0]])
   }
 
-  @Test func `a duplicate gets fresh ids and a free name`() throws {
+  @Test func `a duplicate gets fresh ids and a free name`() {
     let notes = Item(
       kind: .app(AppItem(url: URL(filePath: "/Applications/Notes.app"), name: "Notes")))
-    let board = Item(
-      kind: .tab(TabItem(title: "Board", url: try #require(URL(string: "https://e.com/board")))))
+    let board = Self.tabs("Board")[0]
     let studio = TargetDisplay(id: UUID(), name: "Studio Display")
     let original = Workspace(
       name: "Acme", icon: "briefcase",
@@ -350,25 +345,15 @@ struct WorkspaceTests {
         .switchBehavior == expected)
   }
 
-  @Test func `a duplicate of a copy numbers the copy`() {
-    let original = Workspace(name: "Acme", icon: "briefcase")
-    let copy = Workspace(name: "Acme copy", icon: "briefcase")
-
-    #expect(copy.duplicated(among: [original, copy]).name == "Acme copy 2")
-  }
-
-  @Test func `a name that only looks like a copy keeps its number`() {
-    let budget = Workspace(name: "Budget copy 2024", icon: "briefcase")
-
-    #expect(budget.duplicated(among: [budget]).name == "Budget copy 2024 copy")
-  }
-
   @Test(arguments: [
     (["MASS copy"], "Maß", "Maß copy 2"),
     (["Acme", "Acme copy"], "Acme Copy 9", "Acme copy 2"),
     (["Delta"], "Delta COPY", "Delta copy 2"),
+    (["Acme"], "Acme copy", "Acme copy 2"),
+    (["Acme", "Acme copy 2"], "Acme copy", "Acme copy 3"),
+    ([], "Budget copy 2024", "Budget copy 2024 copy"),
   ])
-  func `a duplicate compares names as name validation does`(
+  func `a duplicate numbers a name only inside its copy series, compared as name validation does`(
     others: [String], name: String, expected: String
   ) {
     let workspace = Workspace(name: name, icon: "briefcase")
@@ -377,32 +362,27 @@ struct WorkspaceTests {
     #expect(workspace.duplicated(among: existing).name == expected)
   }
 
-  @Test func `apps and tabs list every group's, in group order`() throws {
+  @Test func `apps and tabs list every group's, in group order`() {
     let notes = Item(
       kind: .app(AppItem(url: URL(filePath: "/Applications/Notes.app"), name: "Notes")))
     let slack = Item(
       kind: .app(AppItem(url: URL(filePath: "/Applications/Slack.app"), name: "Slack")))
-    let one = Item(
-      kind: .tab(TabItem(title: "1", url: try #require(URL(string: "https://e.com/1")))))
-    let two = Item(
-      kind: .tab(TabItem(title: "2", url: try #require(URL(string: "https://e.com/2")))))
+    let tabs = Self.tabs("1", "2")
     let workspace = Workspace(
       name: "Acme", icon: "briefcase",
       groups: [
-        LaunchGroup(items: [one, notes]), LaunchGroup(name: "Morning", items: [slack, two]),
+        LaunchGroup(items: [tabs[0], notes]),
+        LaunchGroup(name: "Morning", items: [slack, tabs[1]]),
       ])
 
     #expect(workspace.apps.map(\.item.id) == [notes.id, slack.id])
-    #expect(workspace.tabs.map(\.item.id) == [one.id, two.id])
+    #expect(workspace.tabs.map(\.item.id) == tabs.map(\.id))
   }
 
   @Test func `a workspace saved before groups loads as one Main group and saves groups only`()
     throws
   {
-    let items = [
-      Item(kind: .app(AppItem(url: URL(filePath: "/Applications/Notes.app"), name: "Notes"))),
-      Item(kind: .tab(TabItem(title: "Board", url: try #require(URL(string: "https://e.com/b"))))),
-    ]
+    let items = Self.items("Notes") + Self.tabs("Board")
     let saved = String(decoding: try JSONEncoder().encode(items), as: UTF8.self)
 
     let workspace = try #require(
