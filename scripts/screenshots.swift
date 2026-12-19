@@ -18,6 +18,8 @@ struct Shot: Decodable {
   var tab: String?
 
   enum Window: String, Decodable { case grid, editor, settings, welcome }
+
+  func fileName(isDark: Bool) -> String { "\(name)\(isDark ? "-dark" : "").png" }
 }
 
 /// A finished shot, not yet in the release folder.
@@ -303,8 +305,7 @@ func take(_ shots: [Shot], isDark: Bool, scratch: URL, output: URL) throws -> [S
     let window = try prepare(shot, in: element)
     let image = try capture(
       window, of: slashie, pid: pid, to: scratch.appending(path: "capture.png"))
-    return try render(
-      image, for: output.appending(path: "\(shot.name)\(isDark ? "-dark" : "").png"))
+    return try render(image, for: output.appending(path: shot.fileName(isDark: isDark)))
   }
 }
 
@@ -314,6 +315,13 @@ func takeShots(version: String, scratch: URL) throws {
     shots = try JSONDecoder().decode([Shot].self, from: Data(contentsOf: URL(filePath: shotList)))
   } catch let error as DecodingError {
     throw Failure("\(shotList): \(error)")
+  }
+  var taken: Set<String> = []
+  for file in shots.flatMap({ [$0.fileName(isDark: false), $0.fileName(isDark: true)] }) {
+    // Lowercased: a Mac's disk usually ignores case, so Editor.png would replace editor.png.
+    guard taken.insert(file.lowercased()).inserted else {
+      throw Failure("\(shotList): more than one shot would be saved as \(file). Rename one.")
+    }
   }
   let output = URL(filePath: "docs/releases/v\(version)")
 

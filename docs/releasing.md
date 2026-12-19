@@ -120,7 +120,9 @@ It needs:
 - A Retina main display, and no app full screen.
 - Google Chrome installed, for the sample browser profiles. It is never launched.
 
-A shot in `shots.json` has a `name` and a `window`, and the state that window is put in first:
+A shot in `shots.json` has a `name` and a `window`, and the state that window is put in first. Two
+shots that would be saved to the same file, whatever the case of their names, stop the run before
+any is taken:
 
 | `window` | Shows | State |
 |---|---|---|
