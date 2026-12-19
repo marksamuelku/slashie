@@ -7,7 +7,7 @@ struct WorkspaceGrid: View {
   /// How far down the grid is scrolled, kept while the editor replaces it.
   @Binding var offset: CGFloat
 
-  @State private var position = ScrollPosition()
+  @State private var position: ScrollPosition
   @FocusState private var isFocused: Bool
   /// The grid's column count, which ↑ and ↓ step by.
   @State private var columns = 1
@@ -18,6 +18,13 @@ struct WorkspaceGrid: View {
   private nonisolated static let minimumColumnWidth: CGFloat = 320
   private nonisolated static let gap: CGFloat = 18
   private nonisolated static let inset: CGFloat = 24
+
+  init(hub: Hub, offset: Binding<CGFloat>) {
+    self.hub = hub
+    _offset = offset
+    // Not in onAppear: the scroll view reports its first offset before that, over the saved one.
+    _position = State(initialValue: ScrollPosition(y: offset.wrappedValue))
+  }
 
   var body: some View {
     ScrollViewReader { proxy in
@@ -52,6 +59,17 @@ struct WorkspaceGrid: View {
       } action: {
         offset = $1
       }
+      // A window resized in the editor, or reopened, can leave the selected tile out of view at the
+      // offset the grid had. Only once the toolbar's inset is in, and a turn later: before that,
+      // scrollTo measures from the top and loses the offset even when the tile is in view.
+      .onScrollGeometryChange(for: Bool.self) {
+        $0.contentInsets.top > 0
+      } action: { _, hasInset in
+        guard hasInset else { return }
+        DispatchQueue.main.async {
+          if let id = hub.selection { proxy.scrollTo(id) }
+        }
+      }
       // Taps a tile doesn't take land here: the empty grid clears the selection.
       .contentShape(.rect)
       .onTapGesture {
@@ -63,7 +81,6 @@ struct WorkspaceGrid: View {
       .focused($isFocused)
       .onAppear {
         isFocused = true
-        position.scrollTo(y: offset)
       }
       .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow]) { press in
         let offset =
@@ -87,9 +104,7 @@ struct WorkspaceGrid: View {
         return .handled
       }
       // A duplicate or a new workspace is selected at the end, maybe out of view.
-      // Initial too: a window resized in the editor, or reopened, can leave the selected tile out
-      // of view at the offset the grid had.
-      .onChange(of: hub.selection, initial: true) {
+      .onChange(of: hub.selection) {
         if let id = hub.selection { proxy.scrollTo(id) }
       }
     }
