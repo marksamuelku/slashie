@@ -405,7 +405,7 @@ struct PopoverRowStyle: ButtonStyle {
     }
   }
 
-  static func fill(canOpen: Bool, isHovered: Bool, isPressed: Bool) -> NSColor? {
+  nonisolated static func fill(canOpen: Bool, isHovered: Bool, isPressed: Bool) -> NSColor? {
     guard canOpen else { return nil }
     if isPressed { return .systemFill }
     return isHovered ? .tertiarySystemFill : nil
