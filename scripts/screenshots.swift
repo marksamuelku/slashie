@@ -16,10 +16,8 @@ struct Shot: Decodable {
   var workspace: String?
   /// The Settings tab, by its title.
   var tab: String?
-  /// What the quick switcher's field holds.
-  var query: String?
 
-  enum Window: String, Decodable { case grid, editor, settings, welcome, quickSwitcher }
+  enum Window: String, Decodable { case grid, editor, settings, welcome }
 }
 
 struct Failure: Error {
@@ -142,11 +140,6 @@ func pressMenuItem(_ title: String, of slashie: AXUIElement) throws {
   }.press()
 }
 
-func searchButton(of slashie: AXUIElement) throws -> AXUIElement {
-  let hub = try window("hub", of: slashie)
-  return try wait(for: "the Search button") { hub.first(kAXButtonRole, named: "Search, ⌘K") }
-}
-
 /// Puts the app in the state `shot` names and returns the window to capture.
 func prepare(_ shot: Shot, in slashie: AXUIElement) throws -> AXUIElement {
   switch shot.window {
@@ -187,20 +180,6 @@ func prepare(_ shot: Shot, in slashie: AXUIElement) throws -> AXUIElement {
   case .welcome:
     try pressMenuItem("Welcome to Slashie", of: slashie)
     return try window("onboarding", of: slashie)
-  case .quickSwitcher:
-    try searchButton(of: slashie).press()
-    let (panel, field) = try wait(for: "the quick switcher") {
-      slashie.windows.lazy.filter { $0.string(kAXIdentifierAttribute) != "hub" }
-        .compactMap { window in
-          window.first { $0.string(kAXRoleAttribute) == kAXTextFieldRole }.map { (window, $0) }
-        }.first
-    }
-    if let query = shot.query {
-      // Unfocused, the field shows the text but the results don't follow it.
-      AXUIElementSetAttributeValue(field, kAXFocusedAttribute as CFString, kCFBooleanTrue)
-      AXUIElementSetAttributeValue(field, kAXValueAttribute as CFString, query as CFString)
-    }
-    return panel
   }
 }
 
@@ -281,11 +260,6 @@ func png(_ image: CGImage) throws -> Data {
 
 // MARK: - The run
 
-func idleSeconds() -> TimeInterval {
-  CGEventSource.secondsSinceLastEventType(
-    .hidSystemState, eventType: CGEventType(rawValue: ~0)!)
-}
-
 /// Launches the app on a fresh copy of the sample data, takes `shots` in one appearance and quits it.
 func take(_ shots: [Shot], isDark: Bool, scratch: URL, output: URL) throws {
   let home = scratch.appending(path: UUID().uuidString)
@@ -300,25 +274,8 @@ func take(_ shots: [Shot], isDark: Bool, scratch: URL, output: URL) throws {
   let pid = try launch(home: home, isDark: isDark)
   let slashie = AXUIElementCreateApplication(pid)
   for shot in shots {
-    if shot.window == .quickSwitcher {
-      // The panel takes the keys from the app the person is typing in.
-      print("Leave the keyboard and mouse alone: the quick switcher opens after 10 seconds.")
-      _ = try wait(for: "10 seconds with no input", seconds: 300) {
-        idleSeconds() > 10 ? true : nil
-      }
-    }
-    let start = Date()
     let window = try prepare(shot, in: slashie)
     let image = try capture(window, pid: pid, to: scratch.appending(path: "capture.png"))
-    if shot.window == .quickSwitcher {
-      // Typing changes the query, and the pointer moving over the panel changes the selected row.
-      guard idleSeconds() > Date().timeIntervalSince(start) else {
-        throw Failure(
-          "The keyboard or mouse was used with the quick switcher open. Run this again.")
-      }
-      // Pressed again, Search closes the panel, which holds the keyboard until then.
-      try searchButton(of: slashie).press()
-    }
     try write(image, to: output.appending(path: "\(shot.name)\(isDark ? "-dark" : "").png"))
   }
 }
@@ -332,13 +289,7 @@ func takeShots(version: String, scratch: URL) throws {
   // One instance at a time: two would compete for the sample hotkeys, and the second's editor
   // would say they are taken.
   for isDark in [false, true] {
-    try take(
-      shots.filter { $0.window != .quickSwitcher }, isDark: isDark, scratch: scratch,
-      output: output)
-  }
-  let switcher = shots.filter { $0.window == .quickSwitcher }
-  for isDark in [false, true] where !switcher.isEmpty {
-    try take(switcher, isDark: isDark, scratch: scratch, output: output)
+    try take(shots, isDark: isDark, scratch: scratch, output: output)
   }
 }
 

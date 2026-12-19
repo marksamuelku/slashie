@@ -95,8 +95,7 @@ make screenshots VERSION=0.2.0
 It builds the app, launches it in light and then in dark on the sample data in
 `docs/releases/fixture/`, and writes each shot in `docs/releases/shots.json` to
 `docs/releases/v<version>/<name>.png` and `<name>-dark.png`. It runs in the background: no window
-comes forward and the pointer doesn't move. Before the quick switcher's shots it waits for 10
-seconds with no input, since the switcher takes the keyboard while it is open.
+comes forward and the pointer doesn't move.
 
 It needs:
 
@@ -113,14 +112,14 @@ A shot in `shots.json` has a `name` and a `window`, and the state that window is
 | `editor` | the main window's editor | `workspace`: the one being edited |
 | `settings` | Settings | `tab`: its title |
 | `welcome` | the Welcome tour's first page | none |
-| `quickSwitcher` | the quick switcher | `query`: what its field holds |
 
 Before picking shots for the notes, know how they differ from the app in use: windows look inactive
-(grey window buttons and Open button), the editor shows its Accessibility note, since a fresh build
-has no grant, and the quick switcher's translucent material comes out flat grey.
+(grey window buttons and Open button), and the editor shows its Accessibility note, since a fresh
+build has no grant.
 
-The menu bar popover can't be one: opening it takes a click on the menu bar item, so the pointer
-would have to move.
+The quick switcher and the menu bar popover can't be shots. A window captured alone loses the
+switcher's translucent material, and opening the popover takes a click on the menu bar item, so the
+pointer would have to move.
 
 The sample data holds invented names and `example.com` addresses only. Its hotkeys read ⌃⌥⌘1 and
 so on, but their `keyCode` is one no keyboard sends, so a run never takes a key from the person.
