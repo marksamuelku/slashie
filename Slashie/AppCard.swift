@@ -34,9 +34,10 @@ extension URL {
         parts.percentEncodedQuery = escaped(query, decodes: parts.query != nil)
       }
       if let fragment = parts.percentEncodedFragment {
+        let decodes = parts.fragment != nil
+        let kept = escaped(fragment, decodes: decodes)
         // The parser always escapes a "#" inside a fragment, so showing it plain is safe there.
-        parts.percentEncodedFragment = escaped(fragment, decodes: parts.fragment != nil)
-          .replacing("%2523", with: "%23")
+        parts.percentEncodedFragment = decodes ? kept.replacing("%2523", with: "%23") : kept
       }
       shown = parts.url ?? self
     }
