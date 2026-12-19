@@ -26,7 +26,7 @@ struct HotkeyRecorder: View {
           Text(label)
             .font(.callout)
             .monospacedDigit()
-            .foregroundStyle(hotkey == nil && monitor == nil ? .secondary : .primary)
+            .foregroundStyle(hotkey == nil && monitor == nil ? .secondaryText : .primary)
             .padding(.horizontal, 12)
             .padding(.vertical, 4)
             .background(Color(nsColor: .textBackgroundColor), in: .rect(cornerRadius: 6))

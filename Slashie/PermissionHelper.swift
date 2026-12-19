@@ -105,7 +105,7 @@ final class PermissionHelper: NSObject {
     title.font = .systemFont(ofSize: 14, weight: .semibold)
     title.textColor = .labelColor
     subtitle.font = .systemFont(ofSize: 12)
-    subtitle.textColor = .secondaryLabelColor
+    subtitle.textColor = NSColor(.secondaryText)
     let closeButton = NSHostingView(
       rootView: Button { [unowned self] in
         close()

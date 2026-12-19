@@ -1,10 +1,16 @@
 import SwiftUI
 
 // DESIGN.md's app-owned tokens. System colours and text styles go by their own names
-// (`Color.accentColor`, `.secondary`, `.title2`); the app-owned colours are the colour sets in
-// Assets.xcassets (`Color(.card)`) and the light status-text shades below.
+// (`Color.accentColor`, `.primary`, `.title2`); the app-owned colours are the colour sets in
+// Assets.xcassets (`Color(.card)`), and the secondary text and light status-text shades below.
 extension Font {
   static let tileTitle = Font.system(size: 20, weight: .semibold)
+}
+
+extension ShapeStyle where Self == Color {
+  /// Secondary text. The system's secondary label is under 4.5:1 in light appearance, even on white;
+  /// `.secondary` stays for symbols and dimmed text.
+  static var secondaryText: Color { .primary.opacity(0.75) }
 }
 
 /// A status line: Active, a warning or an error. The glyph and dark appearance keep the system

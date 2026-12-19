@@ -16,14 +16,14 @@ struct NewWorkspaceSheet: View {
       VStack(alignment: .leading, spacing: 4) {
         Text("New Workspace").font(.title2).bold()
         Text("Name the workspace and pick the apps it opens. You can add tabs next.")
-          .foregroundStyle(.secondary)
+          .foregroundStyle(.secondaryText)
       }
 
       HStack(alignment: .top, spacing: 12) {
         IconPicker(icon: $icon, color: $iconColor, size: 52)
         VStack(alignment: .leading, spacing: 4) {
           VStack(alignment: .leading, spacing: 4) {
-            Text("Workspace Name").font(.callout).foregroundStyle(.secondary)
+            Text("Workspace Name").font(.callout).foregroundStyle(.secondaryText)
             // A rounded field ignores the control size and grows only with its font.
             TextField("Workspace Name", text: $name, prompt: Text("Workspace Name"))
               .textFieldStyle(.roundedBorder)
@@ -60,7 +60,7 @@ struct NewWorkspaceSheet: View {
                   Spacer(minLength: 12)
                   Button("Remove") { apps.removeAll { $0.url == app.url } }
                     .buttonStyle(.borderless)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.secondaryText)
                     .accessibilityLabel("Remove \(app.name)")
                 }
                 .frame(minHeight: 44)
@@ -73,7 +73,7 @@ struct NewWorkspaceSheet: View {
       }
 
       HStack {
-        Text("Saved on this Mac.").font(.callout).foregroundStyle(.secondary)
+        Text("Saved on this Mac.").font(.callout).foregroundStyle(.secondaryText)
         Spacer()
         Button("Cancel", role: .cancel) { dismiss() }
           .keyboardShortcut(.cancelAction)

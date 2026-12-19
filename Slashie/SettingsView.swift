@@ -106,7 +106,7 @@ private struct GeneralSettings: View {
         // A closure, not the method: CI's Swift 6.3.3 crashes in IRGen on the method reference.
         Toggle(isOn: Binding(get: { launchAtLogin != .off }, set: { setLaunchesAtLogin($0) })) {
           Text("Launch Slashie at Login")
-          Text("Keeps the menu bar switcher ready.")
+          Text("Keeps the menu bar switcher ready.").foregroundStyle(.secondaryText)
         }
         if let launchAtLoginProblem {
           HStack(spacing: 12) {
@@ -121,11 +121,11 @@ private struct GeneralSettings: View {
         }
         Toggle(isOn: $settings.showsActiveWorkspaceInMenuBar) {
           Text("Show Active Workspace in Menu Bar")
-          Text("Its name sits beside the Slashie icon.")
+          Text("Its name sits beside the Slashie icon.").foregroundStyle(.secondaryText)
         }
         Toggle(isOn: $settings.showsInDock) {
           Text("Show Slashie in the Dock")
-          Text("When off, Slashie stays in the menu bar.")
+          Text("When off, Slashie stays in the menu bar.").foregroundStyle(.secondaryText)
         }
       }
       Section("Switching") {
@@ -133,7 +133,7 @@ private struct GeneralSettings: View {
           ForEach(SwitchBehavior.allCases, id: \.self) { Text($0.title).tag($0) }
         } label: {
           Text("When opening a workspace")
-          Text("Each workspace can choose its own.")
+          Text("Each workspace can choose its own.").foregroundStyle(.secondaryText)
         }
         if settings.switchBehavior != .keep, !isAccessibilityGranted {
           SwitchAccessibilityNote()
@@ -152,7 +152,7 @@ private struct GeneralSettings: View {
             verbatim:
               "Slashie \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as! String)"
           )
-          Text(SettingsView.lastCheckedLine(lastCheck))
+          Text(SettingsView.lastCheckedLine(lastCheck)).foregroundStyle(.secondaryText)
         }
       }
     }
@@ -238,7 +238,7 @@ private struct BrowserSettings: View {
           Text(
             "No Chrome, Brave or Edge profiles found. Install or open one to give workspaces their own browser profile."
           )
-          .foregroundStyle(.secondary)
+          .foregroundStyle(.secondaryText)
         }
       }
     }
@@ -268,7 +268,7 @@ private struct ProfileRow: View {
         Text(title).lineLimit(1)
         Text(line)
           .font(.subheadline)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(.secondaryText)
           .lineLimit(1)
       }
     }
@@ -288,7 +288,7 @@ private struct UnreadableRow: View {
         Text(browser.rawValue).lineLimit(1)
         Text(failure.note(for: browser))
           .font(.subheadline)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(.secondaryText)
           .fixedSize(horizontal: false, vertical: true)
       }
       Spacer()
@@ -332,7 +332,7 @@ private struct ShortcutsSettings: View {
         }
         if hub.store.workspaces.isEmpty {
           Text("No workspaces yet. Each workspace you create gets a hotkey here.")
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.secondaryText)
         }
         ForEach(hub.store.workspaces) { workspace in
           LabeledContent {
@@ -354,7 +354,7 @@ private struct ShortcutsSettings: View {
         Text("Global Hotkeys")
       } footer: {
         Text("Work from any app. Click a shortcut to record a new one.")
-          .foregroundStyle(.secondary)
+          .foregroundStyle(.secondaryText)
       }
     }
   }

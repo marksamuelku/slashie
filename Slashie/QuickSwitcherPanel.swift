@@ -103,8 +103,6 @@ private struct QuickSwitcherView: View {
   @Environment(\.openSettings) private var openSettings
 
   private static let rowHeight: CGFloat = 44
-  /// The system's secondary label is under 4.5:1 in light appearance, even on white.
-  private static let quietText = Color.primary.opacity(0.75)
   private static let searchLabel = "Search workspaces, groups and commands"
 
   private var rows: [QuickSwitcher.Row] {
@@ -119,7 +117,7 @@ private struct QuickSwitcherView: View {
       VStack(alignment: .leading, spacing: 16) {
         searchRow(rows, proxy)
         if rows.isEmpty {
-          Text(verbatim: "No results for “\(query)”").foregroundStyle(Self.quietText)
+          Text(verbatim: "No results for “\(query)”").foregroundStyle(.secondaryText)
         } else {
           let editing = QuickSwitcher.workspaceToEdit(selection, in: rows)
           ScrollView {
@@ -170,7 +168,7 @@ private struct QuickSwitcherView: View {
         .background(alignment: .leading) {
           if query.isEmpty && !isComposing {
             Text(Self.searchLabel)
-              .foregroundStyle(Self.quietText)
+              .foregroundStyle(.secondaryText)
               .accessibilityHidden(true)
           }
         }
@@ -199,7 +197,7 @@ private struct QuickSwitcherView: View {
         .onSubmit { run(rows.first { $0.id == selection }) }
       Text(verbatim: "↩ Open · ⌘E Edit · esc Close")
         .font(.callout)
-        .foregroundStyle(Self.quietText)
+        .foregroundStyle(.secondaryText)
         .fixedSize()
     }
   }
@@ -246,7 +244,7 @@ private struct QuickSwitcherView: View {
       runButton(row) {
         Text(shortcut ?? "")
           .font(.callout)
-          .foregroundStyle(Self.quietText)
+          .foregroundStyle(.secondaryText)
           .padding(.leading, 10)
           .padding(.trailing, 12)
       }

@@ -237,7 +237,7 @@ private struct WorkspaceTile: View {
       header
       Text(summary)
         .font(.callout)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(.secondaryText)
         .lineLimit(1)
         .padding(.top, 14)
       GroupChips(workspace: workspace, hub: hub)
@@ -279,14 +279,14 @@ private struct WorkspaceTile: View {
             Text("Active")
           }
           .font(.callout)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(.secondaryText)
         }
       }
       Spacer(minLength: 0)
       if let hotkey = workspace.hotkey {
         Text(hotkey.description)
           .font(.callout)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(.secondaryText)
           .fixedSize()
       }
     }
@@ -381,7 +381,7 @@ private struct AppIconRow: View {
   private func count(_ rest: Int) -> some View {
     Text(verbatim: "+\(rest)")
       .font(.callout)
-      .foregroundStyle(.secondary)
+      .foregroundStyle(.secondaryText)
   }
 }
 
@@ -485,12 +485,13 @@ struct NewTile: View {
           .padding(.bottom, 2)
         Text(kind == .capture ? "Capture Current Session" : "New Workspace")
           .font(.title3.weight(.semibold))
-          .foregroundStyle(.primary)
+          // Not `.primary`, which inside a coloured container is the container's colour.
+          .foregroundStyle(Color.primary)
         Text(kind == .capture ? "Save what’s open now" : "Pick its apps and tabs")
         Text(verbatim: kind == .capture ? "⌥⌘N" : "⌘N")
           .font(.subheadline)
       }
-      .foregroundStyle(.secondary)
+      .foregroundStyle(.secondaryText)
       .frame(maxWidth: .infinity, maxHeight: .infinity)
       .contentShape(.rect(cornerRadius: 16))
     }
@@ -522,7 +523,7 @@ struct EmptyWorkspaceGrid: View {
         Text("Make your first workspace")
           .font(.title.bold())
         Text("A workspace opens one job’s apps and tabs in one click.")
-          .foregroundStyle(.secondary)
+          .foregroundStyle(.secondaryText)
       }
       .multilineTextAlignment(.center)
       HStack(spacing: 18) {

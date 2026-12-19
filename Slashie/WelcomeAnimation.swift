@@ -101,7 +101,7 @@ struct WelcomeAnimation: View {
               .foregroundStyle(.white)
               .frame(width: 10, height: 10)
               .background(tab.color, in: .rect(cornerRadius: 3))
-            Text(tab.title).font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(1)
+            Text(tab.title).font(.system(size: 10)).foregroundStyle(.secondaryText).lineLimit(1)
           }
           .padding(.horizontal, 6)
           .frame(maxWidth: .infinity, minHeight: 18, alignment: .leading)

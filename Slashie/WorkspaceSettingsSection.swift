@@ -35,7 +35,7 @@ struct WorkspaceSettingsSection: View {
         if let layoutSave = hub.layoutSave, layoutSave.workspace == workspace.id {
           Text(WindowLayoutCard.savedMessage(layoutSave))
             .font(.callout)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.secondaryText)
             .padding(.horizontal, 14)
         }
         ForEach(problems, id: \.setting) { problem in
@@ -61,7 +61,7 @@ struct WorkspaceSettingsSection: View {
       HStack(spacing: 10) {
         Image(systemName: isExpanded ? "chevron.down" : "chevron.right")
           .font(.callout.weight(.semibold))
-          .foregroundStyle(.secondary)
+          .foregroundStyle(.secondaryText)
           // One width for both symbols, so the title stays put.
           .frame(width: 12)
         Text("Workspace Settings")
@@ -69,7 +69,7 @@ struct WorkspaceSettingsSection: View {
         Spacer()
         Text(Self.summary(workspace, default: hub.settings.switchBehavior))
           .font(.callout)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(.secondaryText)
       }
       .lineLimit(1)
       .padding(.vertical, 12)
@@ -97,7 +97,7 @@ struct WorkspaceSettingsSection: View {
         .focused($focusedSetting, equals: .hotkey)
         Text("Works from any app.")
           .font(.subheadline)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(.secondaryText)
       }
       .id(WorkspaceSetting.hotkey)
       SwitchBehaviorCard(
