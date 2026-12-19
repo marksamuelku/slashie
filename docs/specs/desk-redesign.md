@@ -631,8 +631,8 @@ QA (the Native QA rules in `CLAUDE.md`; dark and light):
 - The grid and the popover with 0, 1, 4 and 12 workspaces, and the grid at 760 × 560 and
   1280 × 800. Include long names, overflowing groups, disabled items, a missing profile, refused
   access, keyboard only, VoiceOver labels, Increase Contrast and Reduce Motion.
-- The popover with the hub hidden, minimized and closed, and with Slashie out of the Dock once that
-  option exists (#417): the hub stays as it was until an action that names it.
+- The popover with the hub hidden, minimized and closed, and with "Show Slashie in the Dock" off: the
+  hub stays as it was until an action that names it.
 - Screenshots of the grid, the editor with two groups and with one, the empty state, both sheets,
   the three Settings tabs, the popover, the quick switcher and onboarding's six screens. Check
   each against its mockup.
