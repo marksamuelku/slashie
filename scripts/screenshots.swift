@@ -58,34 +58,34 @@ func wait<T>(for what: String, seconds: Double = 10, _ value: () throws -> T?) t
   }
 }
 
-/// Only this run's: it doesn't start while another's is open.
-func running() -> [NSRunningApplication] {
-  NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)
-}
-
-func launch(home: URL, isDark: Bool) throws -> pid_t {
+/// Starts a new instance and returns that one, whatever else runs with the same bundle ID.
+func launch(home: URL, isDark: Bool) throws -> NSRunningApplication {
+  let configuration = NSWorkspace.OpenConfiguration()
+  configuration.createsNewApplicationInstance = true
+  configuration.activates = false
+  configuration.environment = ["CFFIXED_USER_HOME": home.path]
   // Set for this process only, so every release's shots look the same on any Mac: a blue accent,
   // overlay scroll bars, the Welcome animation still, and app icons that match the appearance
   // whatever icon style the person chose.
-  var arguments = [
-    "-n", "-g", "--env", "CFFIXED_USER_HOME=\(home.path)", app.path, "--args",
+  configuration.arguments = [
     "-AppleAccentColor", "4", "-AppleShowScrollBars", "WhenScrolling", "-reduceMotion", "YES",
     "-AppleIconAppearanceTheme", isDark ? "RegularDark" : "RegularLight",
   ]
-  if !isDark { arguments += ["-NSRequiresAquaSystemAppearance", "YES"] }
-  guard try run("/usr/bin/open", arguments) == 0 else {
-    throw Failure("Could not open \(app.path).")
+  if !isDark { configuration.arguments += ["-NSRequiresAquaSystemAppearance", "YES"] }
+
+  var result: Result<NSRunningApplication, Error>?
+  NSWorkspace.shared.openApplication(at: app, configuration: configuration) { slashie, error in
+    DispatchQueue.main.async { result = slashie.map { .success($0) } ?? .failure(error!) }
   }
-  // An app that has exited reads -1, which is no process to drive or capture.
-  return try wait(for: "Slashie to launch") {
-    running().map(\.processIdentifier).first { $0 > 0 }
-  }
+  // Not `wait`, which an interrupt ends: the app would still open, with nothing left to quit it.
+  while result == nil { RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05)) }
+  return try result!.get()
 }
 
 /// Never by pid: an app that has exited reads -1, and `kill(-1)` kills every process the person owns.
-func quit() {
-  while !running().isEmpty {
-    for slashie in running() { slashie.forceTerminate() }
+func quit(_ slashie: NSRunningApplication) {
+  while !slashie.isTerminated {
+    slashie.forceTerminate()
     RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
   }
 }
@@ -210,9 +210,12 @@ func number(of window: AXUIElement, pid: pid_t) -> CGWindowID? {
 }
 
 /// The window's pixels once it stops changing: two captures in a row that match.
-func capture(_ window: AXUIElement, pid: pid_t, to file: URL) throws -> CGImage {
+func capture(
+  _ window: AXUIElement, of slashie: NSRunningApplication, pid: pid_t, to file: URL
+) throws -> CGImage {
   var last: Data?
   let data = try wait(for: "the window to stop changing") { () -> Data? in
+    if slashie.isTerminated { throw Failure("Slashie quit before its window was captured.") }
     guard let number = number(of: window, pid: pid) else { return nil }
     guard try run("/usr/sbin/screencapture", ["-x", "-o", "-l\(number)", file.path]) == 0 else {
       throw Failure("screencapture failed.")
@@ -221,7 +224,7 @@ func capture(_ window: AXUIElement, pid: pid_t, to file: URL) throws -> CGImage 
     defer { last = data }
     return data == last ? data : nil
   }
-  guard NSRunningApplication(processIdentifier: pid)?.isActive == false else {
+  guard !slashie.isActive else {
     throw Failure("Slashie came to the front, where its windows look different. Run this again.")
   }
   guard let source = CGImageSourceCreateWithData(data as CFData, nil),
@@ -283,12 +286,16 @@ func take(_ shots: [Shot], isDark: Bool, scratch: URL, output: URL) throws {
   values["lastSeenVersion"] = Bundle(url: app)?.infoDictionary?["CFBundleShortVersionString"]
   try JSONSerialization.data(withJSONObject: values).write(to: settings)
 
-  defer { quit() }
-  let pid = try launch(home: home, isDark: isDark)
-  let slashie = AXUIElementCreateApplication(pid)
+  let slashie = try launch(home: home, isDark: isDark)
+  defer { quit(slashie) }
+  // Read once: it turns to -1 when the app exits.
+  let pid = slashie.processIdentifier
+  guard pid > 0 else { throw Failure("Slashie quit as soon as it opened.") }
+  let element = AXUIElementCreateApplication(pid)
   for shot in shots {
-    let window = try prepare(shot, in: slashie)
-    let image = try capture(window, pid: pid, to: scratch.appending(path: "capture.png"))
+    let window = try prepare(shot, in: element)
+    let image = try capture(
+      window, of: slashie, pid: pid, to: scratch.appending(path: "capture.png"))
     try write(image, to: output.appending(path: "\(shot.name)\(isDark ? "-dark" : "").png"))
   }
 }
@@ -319,7 +326,7 @@ func main() throws {
   guard Bundle(url: app)?.bundleIdentifier == bundleID else {
     throw Failure("\(app.path) isn’t \(bundleID). Run make build QA=shots first.")
   }
-  guard running().isEmpty else {
+  guard NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).isEmpty else {
     throw Failure("Another run’s Slashie (\(bundleID)) is still open. Quit it first.")
   }
   guard AXIsProcessTrusted(), CGPreflightScreenCaptureAccess() else {
