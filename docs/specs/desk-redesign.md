@@ -432,9 +432,8 @@ today's; only the look changes.
     brings the hub forward in that workspace's editor. With a sheet open, it only brings the hub
     forward. Duplicate and Delete stay in the window.
   - **Keyboard:** the field has the focus when the popover opens, and keeps it while ↓, ↑, ↩, → and
-    ← work the list. With Keyboard Navigation on in macOS, Tab goes from the field to the footer's
-    Capture Current Session, Open Slashie Window and Settings. It skips the rows, which ↓ and ↑
-    reach.
+    ← work the list. With Keyboard Navigation on in macOS, Tab still reaches Capture Current Session,
+    Open Slashie Window and Settings.
     - ↓ and ↑ move a highlight, with the accent ring, through the rows and the expanded row's
       actions, and scroll it into view. Each change to the text highlights the first match that can
       open, or the first match when none can, and ↓ and ↑ move it from there. While the field is
