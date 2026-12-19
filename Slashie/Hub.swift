@@ -342,13 +342,38 @@ final class Hub {
     change(&store.workspaces[index])
   }
 
-  /// Adds the apps chosen in the Applications panel to a group of the selected workspace.
+  /// The workspace `group` is in, whichever is selected: a sheet or dialog acts on the workspace it
+  /// was opened for.
+  private func index(holding group: LaunchGroup.ID) -> Int? {
+    store.workspaces.firstIndex { $0.groups.contains { $0.id == group } }
+  }
+
+  func add(_ items: [Item], to group: LaunchGroup.ID) {
+    guard let index = index(holding: group) else { return }
+    store.workspaces[index].add(items, to: group)
+  }
+
+  /// Saves what the app sheet edits, and only that: a frame saved while it was open stays.
+  func saveApp(_ edited: AppItem, to id: Item.ID) {
+    guard
+      let index = store.workspaces.firstIndex(where: { $0.items.contains { $0.id == id } })
+    else { return }
+    store.workspaces[index].updateItem(id) {
+      guard case .app(var app) = $0.kind else { return }
+      app.opens = edited.opens
+      app.note = edited.note
+      $0.kind = .app(app)
+    }
+  }
+
+  /// Adds the apps chosen in the Applications panel to `group`.
   func addApps(to group: LaunchGroup.ID) {
-    guard let workspace = selectedWorkspace else { return }
+    guard let index = index(holding: group) else { return }
+    let workspace = store.workspaces[index]
     // The panel runs before the store is touched: while it is up the hub redraws and reads the
     // store, which crashes on an exclusive access still open.
     let apps = AppItem.chooseFromApplications(excluding: workspace.apps.map(\.app))
-    updateSelection { $0.add(apps.map { Item(kind: .app($0)) }, to: group) }
+    add(apps.map { Item(kind: .app($0)) }, to: group)
   }
 
   func commitGroupName() {
@@ -376,7 +401,13 @@ final class Hub {
   }
 
   func deleteGroup(_ id: LaunchGroup.ID) {
-    updateSelection { $0.deleteGroup(id) }
+    guard let index = index(holding: id) else { return }
+    store.workspaces[index].deleteGroup(id)
+  }
+
+  /// The group that takes the items of the deleted group `id`.
+  func heir(of id: LaunchGroup.ID) -> LaunchGroup? {
+    index(holding: id).flatMap { store.workspaces[$0].heir(of: id) }
   }
 
   func revertName() {
@@ -401,8 +432,7 @@ final class Hub {
   }
 
   /// The tab sheet, the group delete dialog and the group name fields are the editor's: asked for
-  /// from the Workspace menu on the grid, they bring the editor up. Shown on the grid, nothing
-  /// would present them, and the sheet left pending would disable every menu command.
+  /// from the Workspace menu on the grid, they bring the editor up, where their result shows.
   private func showEditor() {
     if selection != nil { isEditing = true }
   }

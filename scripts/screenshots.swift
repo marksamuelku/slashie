@@ -178,12 +178,13 @@ func prepare(_ shot: Shot, in slashie: AXUIElement) throws -> AXUIElement {
       hub.first(kAXGroupRole, named: workspace)
     }
     tile.press()
-    // Only the selected tile has Edit.
-    let edit = try wait(for: "\(workspace) to be selected") {
-      tile.first(kAXButtonRole, named: "Edit")
+    _ = try wait(for: "\(workspace) to be selected") {
+      tile.value(kAXSelectedAttribute) as? Bool == true ? true : nil
     }
     if shot.window == .editor {
-      edit.press()
+      try wait(for: "\(workspace)’s Edit button") {
+        tile.first(kAXButtonRole, named: "Edit \(workspace)")
+      }.press()
       _ = try wait(for: "\(workspace)’s editor") {
         hub.first(kAXButtonRole, named: "All Workspaces")
       }

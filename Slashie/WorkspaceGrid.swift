@@ -4,7 +4,10 @@ import SwiftUI
 /// double-click opens its editor.
 struct WorkspaceGrid: View {
   let hub: Hub
+  /// How far down the grid is scrolled, kept while the editor replaces it.
+  @Binding var offset: CGFloat
 
+  @State private var position = ScrollPosition()
   @FocusState private var isFocused: Bool
   /// The grid's column count, which ↑ and ↓ step by.
   @State private var columns = 1
@@ -34,10 +37,6 @@ struct WorkspaceGrid: View {
             }
             .id(workspace.id)
           }
-          NewTile(kind: .newWorkspace) { hub.requestNewWorkspace() }
-            .frame(height: 292)
-          NewTile(kind: .capture) { hub.requestCapture(saveTo: hub.selection) }
-            .frame(height: 292)
         }
         .padding(Self.inset)
         // On the grid, not the scroll view: a legacy scroll bar takes its width from the columns.
@@ -46,6 +45,12 @@ struct WorkspaceGrid: View {
         } action: {
           columns = $0
         }
+      }
+      .scrollPosition($position)
+      .onScrollGeometryChange(for: CGFloat.self) {
+        $0.contentOffset.y + $0.contentInsets.top
+      } action: {
+        offset = $1
       }
       // Taps a tile doesn't take land here: the empty grid clears the selection.
       .contentShape(.rect)
@@ -56,7 +61,10 @@ struct WorkspaceGrid: View {
       .focusable()
       .focusEffectDisabled()
       .focused($isFocused)
-      .onAppear { isFocused = true }
+      .onAppear {
+        isFocused = true
+        position.scrollTo(y: offset)
+      }
       .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow]) { press in
         let offset =
           switch press.key {
@@ -79,8 +87,8 @@ struct WorkspaceGrid: View {
         return .handled
       }
       // A duplicate or a new workspace is selected at the end, maybe out of view.
-      // Initial too: back from the editor, or reopened, the grid starts at the top, maybe with the
-      // selected tile below the window's edge.
+      // Initial too: a window resized in the editor, or reopened, can leave the selected tile out
+      // of view at the offset the grid had.
       .onChange(of: hub.selection, initial: true) {
         if let id = hub.selection { proxy.scrollTo(id) }
       }
@@ -115,7 +123,7 @@ struct WorkspaceGrid: View {
   nonisolated static let appIconSize: CGFloat = 36
   nonisolated static let appCountSpacing: CGFloat = 6
   /// 6 pt when the row has room; at most 20, enough for 5 icons and a two-digit "+<n>" on the
-  /// narrowest selected tile.
+  /// narrowest tile.
   nonisolated static let appIconOverlap: ClosedRange<CGFloat> = 6...20
 
   /// How many of `count` app icons a row `width` wide shows, and how far they overlap: at most 5,
@@ -206,25 +214,23 @@ private struct WorkspaceTile: View {
 
   private var card: some View {
     VStack(alignment: .leading, spacing: 0) {
-      status
-      Spacer(minLength: 12)
-      Text(workspace.name)
-        .font(.tileTitle)
-        .lineLimit(1)
+      header
       Text(summary)
         .font(.callout)
         .foregroundStyle(.secondary)
         .lineLimit(1)
-        .padding(.top, 2)
+        .padding(.top, 14)
       GroupChips(workspace: workspace, hub: hub)
-        // Reserved with one group too, so names line up along a row of tiles.
-        .frame(height: 22)
+        // Reserved with one group too, so the hairlines line up along a row of tiles.
+        .frame(minHeight: 22)
         .padding(.top, 10)
+      Spacer(minLength: 14)
+      Divider()
       actions
-        .padding(.top, 12)
+        .padding(.top, 14)
     }
     .padding(20)
-    .frame(height: 292)
+    .frame(minHeight: 216, maxHeight: .infinity)
     .background {
       RoundedRectangle(cornerRadius: 16)
         .fill(Color(isSelected ? .cardSelected : .card))
@@ -237,37 +243,46 @@ private struct WorkspaceTile: View {
     }
   }
 
-  private var status: some View {
-    HStack(spacing: 6) {
-      Image(systemName: workspace.icon)
-        .font(.system(size: 22))
-        .foregroundStyle(.tint)
-        .accessibilityHidden(true)
-      Spacer()
-      if isActive {
-        Circle().fill(.green).frame(width: 7, height: 7)
-        Text("Active")
+  private var header: some View {
+    HStack(spacing: 12) {
+      WorkspaceIconTile(
+        icon: workspace.icon, color: workspace.iconColor, size: 44, symbolSize: 22
+      )
+      .accessibilityHidden(true)
+      VStack(alignment: .leading, spacing: 2) {
+        Text(workspace.name)
+          .font(.tileTitle)
+          .lineLimit(1)
+        if isActive {
+          HStack(spacing: 6) {
+            Circle().fill(.green).frame(width: 7, height: 7)
+            Text("Active")
+          }
+          .font(.callout)
+          .foregroundStyle(.secondary)
+        }
       }
+      Spacer(minLength: 0)
       if let hotkey = workspace.hotkey {
-        Text(hotkey.description).padding(.leading, 6)
+        Text(hotkey.description)
+          .font(.callout)
+          .foregroundStyle(.secondary)
+          .fixedSize()
       }
     }
-    .font(.callout)
-    .foregroundStyle(.secondary)
   }
 
   private var actions: some View {
     HStack(spacing: 8) {
       AppIconRow(apps: workspace.apps)
-      if isSelected {
-        Button("Edit") { hub.edit(workspace.id) }
-          .buttonStyle(.bordered)
-      }
+      Button("Edit") { hub.edit(workspace.id) }
+        .buttonStyle(.bordered)
+        .accessibilityLabel(Text(verbatim: "Edit \(workspace.name)"))
       openButton
     }
     .buttonBorderShape(.capsule)
     .controlSize(.large)
-    // As tall as the app icons, so a tile with no apps lines its name up with the others.
+    // As tall as the app icons, so a tile with no apps is as tall as the others.
     .frame(minHeight: 36)
   }
 
