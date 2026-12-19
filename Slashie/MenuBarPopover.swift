@@ -146,15 +146,16 @@ struct MenuBarPopover: View {
       TextField("Jump to Workspace…", text: $list.query)
         .textFieldStyle(.plain)
         .onKeyPress(keys: [.upArrow, .downArrow]) { press in
+          guard !isComposing else { return .ignored }
           list.move(press.key == .upArrow ? .up : .down, in: hub.store.workspaces)
           reveal(proxy)
           return .handled
         }
         .onKeyPress(keys: [.leftArrow, .rightArrow]) { press in
           // With a modifier, they select text or move the caret by a word or a line.
-          guard press.modifiers.isDisjoint(with: [.shift, .control, .option, .command]) else {
-            return .ignored
-          }
+          guard !isComposing,
+            press.modifiers.isDisjoint(with: [.shift, .control, .option, .command])
+          else { return .ignored }
           let isHandled =
             press.key == .rightArrow
             ? list.showActions(isCaretAtEnd: isCaretAtEnd) : list.hideActions()
@@ -165,8 +166,7 @@ struct MenuBarPopover: View {
         // Not onSubmit: a submitted field selects its text, so after a beep → would move the caret
         // and the next letter would replace the search. \u{3} is the keypad's Enter.
         .onKeyPress(keys: [.return, "\u{3}"]) { _ in
-          // An input method's ↩ accepts the text being composed.
-          guard fieldEditor?.hasMarkedText() != true else { return .ignored }
+          guard !isComposing else { return .ignored }
           runHighlight()
           return .handled
         }
@@ -181,6 +181,9 @@ struct MenuBarPopover: View {
   }
 
   private var fieldEditor: NSTextView? { NSApp.keyWindow?.firstResponder as? NSTextView }
+
+  /// Whether an input method is composing text: its arrows pick a candidate and its ↩ accepts one.
+  private var isComposing: Bool { fieldEditor?.hasMarkedText() == true }
 
   private var isCaretAtEnd: Bool {
     guard let editor = fieldEditor else { return false }
