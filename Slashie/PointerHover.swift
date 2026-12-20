@@ -82,6 +82,14 @@ private struct HoverTracker: NSViewRepresentable {
 }
 
 private final class HoverTrackingView: NSView {
+  private static let mouseReleased = Notification.Name("HoverTrackingView.mouseReleased")
+  /// One for every tracker. A press dragged off a view can end without its `mouseExited`, which then
+  /// waits for the pointer's next move.
+  private static let releaseMonitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseUp) {
+    NotificationCenter.default.post(name: mouseReleased, object: NSApp)
+    return $0
+  }
+
   var onChange: (Bool) -> Void = { _ in }
 
   private var isHovered = false {
@@ -94,6 +102,8 @@ private final class HoverTrackingView: NSView {
 
   override func viewDidMoveToWindow() {
     super.viewDidMoveToWindow()
+    _ = Self.releaseMonitor
+    observe(Self.mouseReleased, of: NSApp)
     // Each of these can change what is under a pointer that doesn't move: a sheet, the quick
     // switcher or another app takes the key status, and a scroll moves the tiles.
     observe(NSWindow.didBecomeKeyNotification, of: window)

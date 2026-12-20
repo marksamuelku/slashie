@@ -57,6 +57,20 @@ import Testing
     #expect(!hover.isOn)
   }
 
+  @Test func `a press released off a view ends its hover, with no exit event`() throws {
+    window.pointer = CGPoint(x: 50, y: 50)
+    #expect(hover.isOn)
+
+    NSApp.sendEvent(
+      try #require(
+        NSEvent.mouseEvent(
+          with: .leftMouseUp, location: window.pointer, modifierFlags: [], timestamp: 0,
+          windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1,
+          pressure: 0)))
+
+    #expect(!hover.isOn)
+  }
+
   @Test func `a window that stops being key drops its hover until it is key again`() {
     window.isKey = false
     NotificationCenter.default.post(name: NSWindow.didResignKeyNotification, object: window)
