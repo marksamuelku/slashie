@@ -68,9 +68,8 @@ struct HubView: View {
       } action: {
         hasRoomForLabels = $0
       }
-      // On the window, not the name field: Tab can take focus out with the name still refused, and
-      // every other workspace action then refuses. Outside the field the draft is saved or refused,
-      // so reverting it is a no-op unless it was refused.
+      // Reached only while the name field has focus. Once focus has left a refused name, Esc goes
+      // to a group name's own handler or nowhere, so that name is put back from the field itself.
       .onExitCommand(perform: hub.revertName)
       // The window reopens on the grid. Opening on the editor, AppKit would focus the name field
       // with its text selected, where a stray key replaces the name.
