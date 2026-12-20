@@ -16,6 +16,12 @@ The pointer is the pointing hand over everything clickable in the grid view, its
 included, and in the menu bar popover. Over a disabled control it stays the arrow, and over a text
 field the text cursor. The maintainer chose this on 2026-12-20 (#466).
 
+Two things that came with it are the agents' choices, not the maintainer's (#466):
+
+- On the toolbar's Search, Capture Current Session and New Workspace, the app's own hover tracker sets
+  the hand, because the system's pointer style often left the arrow there.
+- The popover's hover and pressed fills became stronger, about as strong as its footer buttons' own.
+
 ## Rejected
 
 - **Keep the arrow, as macOS does, and show only the hover fill.** The maintainer wants the pointer to
