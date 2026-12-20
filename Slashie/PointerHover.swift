@@ -81,7 +81,7 @@ private struct HoverTracker: NSViewRepresentable {
   }
 }
 
-private final class HoverTrackingView: NSView {
+final class HoverTrackingView: NSView {
   private static let mouseReleased = Notification.Name("HoverTrackingView.mouseReleased")
   /// One for every tracker. A press dragged off a view can end without its `mouseExited`, which then
   /// waits for the pointer's next move.
@@ -125,14 +125,19 @@ private final class HoverTrackingView: NSView {
     addTrackingArea(
       NSTrackingArea(
         rect: uncoveredRect,
-        options: [.mouseEnteredAndExited, .activeInKeyWindow, .enabledDuringMouseDrag], owner: self)
-    )
+        options: [
+          .mouseEnteredAndExited, .mouseMoved, .activeInKeyWindow, .enabledDuringMouseDrag,
+        ], owner: self))
     readPointer()
   }
 
   override func mouseEntered(with event: NSEvent) { isHovered = true }
 
   override func mouseExited(with event: NSEvent) { isHovered = false }
+
+  /// After a read below ends the hover, AppKit can still count the pointer as inside, and then it
+  /// sends no `mouseEntered` when the pointer comes back.
+  override func mouseMoved(with event: NSEvent) { readPointer() }
 
   @objc private func readPointer() {
     guard let window else { return }

@@ -61,14 +61,34 @@ import Testing
     window.pointer = CGPoint(x: 50, y: 50)
     #expect(hover.isOn)
 
-    NSApp.sendEvent(
-      try #require(
-        NSEvent.mouseEvent(
-          with: .leftMouseUp, location: window.pointer, modifierFlags: [], timestamp: 0,
-          windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1,
-          pressure: 0)))
+    NSApp.sendEvent(try mouseEvent(.leftMouseUp))
 
     #expect(!hover.isOn)
+  }
+
+  @Test func `a pointer that comes back after a release off a view lights it, with no enter event`()
+    throws
+  {
+    let tracker: HoverTrackingView = try #require(Self.descendant(of: scrollView))
+    tracker.updateTrackingAreas()
+    let inside = window.pointer
+    window.pointer = CGPoint(x: 50, y: 50)
+    NSApp.sendEvent(try mouseEvent(.leftMouseUp))
+    #expect(!hover.isOn)
+
+    window.pointer = inside
+    #expect(tracker.trackingAreas.contains { $0.options.contains(.mouseMoved) })
+    tracker.mouseMoved(with: try mouseEvent(.mouseMoved))
+
+    #expect(hover.isOn)
+  }
+
+  private func mouseEvent(_ type: NSEvent.EventType) throws -> NSEvent {
+    try #require(
+      NSEvent.mouseEvent(
+        with: type, location: window.pointer, modifierFlags: [], timestamp: 0,
+        windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 0)
+    )
   }
 
   @Test func `a window that stops being key drops its hover until it is key again`() {
