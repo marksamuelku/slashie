@@ -1,9 +1,43 @@
-import Foundation
+import SwiftUI
 import Testing
 
 @testable import Slashie
 
 struct WorkspaceGridTests {
+  @Test(.timeLimit(.minutes(1))) @MainActor
+  func `↩ opens the selected workspace on a press, not on a key repeat`() async throws {
+    let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    let hub = Hub(
+      store: WorkspaceStore(fileURL: folder.appending(path: "workspaces.json")),
+      settings: AppSettings(fileURL: folder.appending(path: "settings.json"), workspaces: []),
+      toastFloats: { _ in false })
+    // An app that isn't there fails while planning, so nothing launches.
+    let gone = Item(kind: .app(AppItem(url: URL(filePath: "/nowhere/Gone.app"), name: "Gone")))
+    hub.add(Workspace(name: "Acme", icon: "briefcase", groups: [LaunchGroup(items: [gone])]))
+    let window = NSWindow(
+      contentRect: CGRect(x: 0, y: 0, width: 800, height: 600), styleMask: .titled,
+      backing: .buffered, defer: true)
+    window.isReleasedWhenClosed = false
+    window.contentView = NSHostingView(rootView: WorkspaceGrid(hub: hub))
+    window.layoutIfNeeded()
+    // The grid takes the focus a turn after it appears.
+    while window.firstResponder === window { try await Task.sleep(for: .milliseconds(10)) }
+
+    window.sendEvent(try returnKeyDown(isRepeat: true))
+    #expect(hub.activeWorkspace == nil)
+
+    window.sendEvent(try returnKeyDown(isRepeat: false))
+    #expect(hub.activeWorkspace == hub.selection)
+  }
+
+  private func returnKeyDown(isRepeat: Bool) throws -> NSEvent {
+    try #require(
+      NSEvent.keyEvent(
+        with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0,
+        context: nil, characters: "\r", charactersIgnoringModifiers: "\r", isARepeat: isRepeat,
+        keyCode: 36))
+  }
+
   @Test(arguments: [(705, 1), (706, 2), (1280, 3)])
   func `the grid fits columns at least 320 pt wide, 18 apart, inside 24 pt edges`(
     width: Double, columns: Int
