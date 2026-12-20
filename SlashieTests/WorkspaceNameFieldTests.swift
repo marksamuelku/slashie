@@ -66,6 +66,26 @@ import Testing
   #expect(field.commits == ["Client B"])
 }
 
+@MainActor @Test func `leaving the field after an undo saves the text it shows`() throws {
+  let field = HostedField(name: "Client A")
+  let editor = try field.edit()
+  editor.insertText("Client B", replacementRange: NSRange(location: 0, length: 8))
+
+  editor.undoManager?.undo()
+  field.window.makeFirstResponder(nil)
+  #expect(field.commits == ["Client A"])
+}
+
+@MainActor @Test func `leaving the field during a composition saves the composed name`() throws {
+  let field = HostedField(name: "Acme")
+  try field.edit().setMarkedText(
+    "か", selectedRange: NSRange(location: 1, length: 0),
+    replacementRange: NSRange(location: 4, length: 0))
+
+  field.window.makeFirstResponder(nil)
+  #expect(field.commits == ["Acmeか"])
+}
+
 @MainActor @Test func `a redraw keeps an input method's composition`() throws {
   let field = HostedField(name: "Acme")
   let editor = try field.edit()
