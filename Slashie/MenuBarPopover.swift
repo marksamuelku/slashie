@@ -116,10 +116,12 @@ struct MenuBarPopover: View {
           }
           VStack(spacing: 2) {
             ForEach(matches) { workspace in
-              row(workspace)
-              if list.expanded == workspace.id {
-                ForEach(PopoverList.actions(of: workspace), id: \.self) {
-                  action($0, of: workspace)
+              VStack(spacing: 2) {
+                row(workspace)
+                if list.expanded == workspace.id {
+                  ForEach(PopoverList.actions(of: workspace), id: \.self) {
+                    action($0, of: workspace)
+                  }
                 }
               }
             }
@@ -130,6 +132,7 @@ struct MenuBarPopover: View {
         // With "Show scroll bars: Always", a visible scroller takes its width from the rows, which
         // then no longer line up with the field and the footer.
         .scrollIndicators(.never)
+        .onChange(of: list.expanded) { revealActions(proxy) }
 
         Divider()
         footer
@@ -195,6 +198,15 @@ struct MenuBarPopover: View {
   private func reveal(_ proxy: ScrollViewProxy) {
     DispatchQueue.main.async {
       if let highlight = list.highlight { proxy.scrollTo(highlight) }
+    }
+  }
+
+  /// Scrolls to the row and its actions as one: two scrolls in a turn don't add up, the last one
+  /// wins. Taller than the list, they show from the row down.
+  private func revealActions(_ proxy: ScrollViewProxy) {
+    DispatchQueue.main.async {
+      guard let id = list.expanded else { return }
+      proxy.scrollTo(id)
     }
   }
 
