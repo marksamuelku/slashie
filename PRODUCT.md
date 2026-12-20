@@ -40,9 +40,9 @@ or a quick switcher.
   global default with a per-workspace override. Apps in both workspaces are left alone;
   browsers are handled per profile window, not per app: hiding minimizes other profiles'
   windows, and quitting closes them.
-- Captures the current session: running apps, their front window frames, and the tabs of each
-  Chromium profile window, saved into a new or an existing workspace after the user picks what
-  to keep.
+- Captures the current session: running apps, their front window frames, and the tabs of the
+  one Chromium browser profile the user picks, saved into a new or an existing workspace after
+  the user picks what to keep.
 - Switches from anywhere: a menu bar popover listing workspaces (a click on one opens it; its
   actions, or a right-click, edit it, and its actions also launch one of its groups; a right-click
   on the menu bar icon has the app's commands, Quit included), a global hotkey per workspace

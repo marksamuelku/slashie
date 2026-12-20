@@ -1,8 +1,8 @@
 # Capture session
 
 Covers `PRODUCT.md`: "Captures the current session: running apps, their front window frames, and
-the tabs of each Chromium profile window, saved into a new or an existing workspace after the user
-picks what to keep."
+the tabs of the one Chromium browser profile the user picks, saved into a new or an existing
+workspace after the user picks what to keep."
 
 Mockup: `docs/design/mockups/desk/capture-sheet-dark.png` for the look, and
 `docs/design/mockups/capture-session.html` for the flow. Builds on `launch-groups.md` (groups) and
@@ -11,8 +11,8 @@ Mockup: `docs/design/mockups/desk/capture-sheet-dark.png` for the look, and
 ## End state
 
 - "Capture Current Session…" opens a sheet over the hub that lists the running apps, each with its
-  front window's display and size, and the tabs of the open Chromium browser windows, grouped by
-  profile.
+  front window's display and size, and the tabs of the one open Chromium profile picked in the
+  sheet.
 - The person unchecks what they don't want, picks a new or an existing workspace, and saves.
 - Into a new workspace: one group, the checked apps with their frames, the checked tabs, and the
   picked browser profile.
@@ -133,8 +133,8 @@ title row. "Save To", "Name" and "Group" are right-aligned labels before their c
   bundle, except Slashie and every browser (Chrome, Brave, Edge, Safari), in the order they were
   launched. A process with a Dock icon and no bundle, such as an emulator's binary, can't be
   opened again, so it isn't listed.
-- Tabs: Chromium browsers only. Safari's tabs aren't captured (`PRODUCT.md` names Chromium profile
-  windows).
+- Tabs: Chromium browsers only. Safari's tabs aren't captured (`PRODUCT.md` names a Chromium browser
+  profile).
 
 ### Missing grants
 
