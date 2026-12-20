@@ -55,7 +55,13 @@ struct NameField: NSViewRepresentable {
       parent.name = field.stringValue
     }
 
-    func controlTextDidEndEditing(_ notification: Notification) { parent.commit() }
+    // An undo reports no text change, and the character an input method commits as the field is
+    // left is reported only after this call.
+    func controlTextDidEndEditing(_ notification: Notification) {
+      guard let field = notification.object as? NSTextField else { return }
+      parent.name = field.stringValue
+      parent.commit()
+    }
 
     func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool
     {
