@@ -25,8 +25,11 @@ struct WorkspaceNameField: NSViewRepresentable {
 
   func updateNSView(_ field: NSTextField, context: Context) {
     context.coordinator.parent = self
-    // Setting the text moves the insertion point to the end, even to the same text.
-    if field.stringValue != name { field.stringValue = name }
+    // Setting the text moves the insertion point to the end, even to the same text, and ends an
+    // input method's composition, which isn't in `name` yet.
+    if (field.currentEditor() as? NSTextView)?.hasMarkedText() != true, field.stringValue != name {
+      field.stringValue = name
+    }
   }
 
   // One line, also with line breaks pasted in: they go once the name is saved.

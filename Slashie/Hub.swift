@@ -24,7 +24,7 @@ final class Hub {
   /// every action that reads the workspace (duplicate, selecting another) saves it first.
   var nameDraft: String
   /// The draft the last save refused, on one line. Its error shows while the draft still reads as
-  /// that name, not until the draft changes: the field writes its text back after a commit on blur.
+  /// that name.
   var refusedName: String?
   /// Re-checked against the current list, so the error goes once the clashing workspace does.
   var nameError: Workspace.NameError? {

@@ -14,10 +14,19 @@ import Testing
   init(name: String) {
     self.name = name
     window.isReleasedWhenClosed = false
-    window.contentView = NSHostingView(
-      rootView: WorkspaceNameField(
-        name: Binding(get: { self.name }, set: { self.name = $0 }),
-        commit: { self.commits.append(self.name) }))
+    window.contentView = NSHostingView(rootView: view)
+    window.layoutIfNeeded()
+  }
+
+  private var view: WorkspaceNameField {
+    WorkspaceNameField(
+      name: Binding(get: { self.name }, set: { self.name = $0 }),
+      commit: { self.commits.append(self.name) })
+  }
+
+  func redraw() throws {
+    let host = try #require(window.contentView as? NSHostingView<WorkspaceNameField>)
+    host.rootView = view
     window.layoutIfNeeded()
   }
 
@@ -55,6 +64,18 @@ import Testing
 
   field.window.makeFirstResponder(nil)
   #expect(field.commits == ["Client B"])
+}
+
+@MainActor @Test func `a redraw keeps an input method's composition`() throws {
+  let field = HostedField(name: "Acme")
+  let editor = try field.edit()
+  editor.setMarkedText(
+    "k", selectedRange: NSRange(location: 1, length: 0),
+    replacementRange: NSRange(location: 4, length: 0))
+
+  try field.redraw()
+  editor.insertText("か", replacementRange: NSRange(location: NSNotFound, length: 0))
+  #expect(field.name == "Acmeか")
 }
 
 @MainActor @Test(arguments: ["Client A", "Client\nA"])
