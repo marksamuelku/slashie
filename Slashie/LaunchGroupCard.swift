@@ -49,7 +49,7 @@ struct LaunchGroupCard: View {
         .lineLimit(1)
         .padding(.trailing, 4)
         .hidden()
-        // SwiftUI sometimes gives the field the height of the workspace name's larger font. The text
+        // SwiftUI sometimes gives the field another font's height (see WorkspaceNameField). The text
         // draws at the field's top, so from there it stays on the row's baseline at either height.
         .overlay(alignment: .top) {
           TextField(
