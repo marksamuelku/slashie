@@ -95,6 +95,7 @@ struct MenuBarPopover: View {
   /// The stock `.accessoryBar` button's own leading inset, which the field and the rows copy so
   /// that their symbols line up with the footer's.
   fileprivate static let inset: CGFloat = 12
+  private static let maxListHeight: CGFloat = 420
 
   var body: some View {
     let matches = list.matches(in: hub.store.workspaces)
@@ -116,20 +117,28 @@ struct MenuBarPopover: View {
           }
           VStack(spacing: 2) {
             ForEach(matches) { workspace in
-              row(workspace)
-              if list.expanded == workspace.id {
-                ForEach(PopoverList.actions(of: workspace), id: \.self) {
-                  action($0, of: workspace)
+              VStack(spacing: 2) {
+                row(workspace)
+                if list.expanded == workspace.id {
+                  ForEach(PopoverList.actions(of: workspace), id: \.self) {
+                    action($0, of: workspace)
+                  }
                 }
+              }
+              // What showing the actions scrolls to. No taller than the list: a target that already
+              // fills the list doesn't scroll, even with its row out of view.
+              .background(alignment: .top) {
+                Color.clear.frame(maxHeight: Self.maxListHeight).id(Self.blockID(workspace.id))
               }
             }
           }
         }
-        .frame(maxHeight: 420)
+        .frame(maxHeight: Self.maxListHeight)
         .fixedSize(horizontal: false, vertical: true)
         // With "Show scroll bars: Always", a visible scroller takes its width from the rows, which
         // then no longer line up with the field and the footer.
         .scrollIndicators(.never)
+        .onChange(of: list.expanded) { revealActions(proxy) }
 
         Divider()
         footer
@@ -197,6 +206,16 @@ struct MenuBarPopover: View {
       if let highlight = list.highlight { proxy.scrollTo(highlight) }
     }
   }
+
+  /// On the next turn, as `reveal`. One scroll, as the last one in a turn wins.
+  private func revealActions(_ proxy: ScrollViewProxy) {
+    DispatchQueue.main.async {
+      guard let id = list.expanded else { return }
+      proxy.scrollTo(Self.blockID(id))
+    }
+  }
+
+  private static func blockID(_ id: Workspace.ID) -> String { "block-\(id)" }
 
   private func row(_ workspace: Workspace) -> some View {
     let entry = PopoverList.Entry.workspace(workspace.id)
