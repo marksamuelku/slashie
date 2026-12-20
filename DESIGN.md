@@ -250,7 +250,7 @@ Apps show their own icon from the system, browsers their own app icon, tabs thei
   - The pointer is the pointing hand over everything clickable in the grid view: the tile, its
     buttons and chips, the toolbar's Search, Capture Current Session and New Workspace, and the empty
     state's dashed tiles. Over a disabled button and the empty grid it stays the arrow. macOS apps
-    normally keep the arrow over buttons: the hand is the maintainer's choice (2026-12-20, #466).
+    normally keep the arrow over buttons: the hand is the maintainer's choice (record 0023).
   - Hover shows only in the key window, and no hover or pressed change in the grid has an animation.
 - **Dashed tile:** in the grid's empty state only, 240 pt tall, 1.5 pt dashed separator
   border, no fill; a symbol, a title, one line and a shortcut. On hover it takes
