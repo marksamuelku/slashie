@@ -8,6 +8,9 @@ The one place kit skills and agents read project facts from. Change a fact here,
 
 - **Tracker:** GitHub Issues, `marksamuelku/slashie`
 - **Unit of work:** one issue per PR
+- **Shared PRs:** small related issues share one PR (`/agent-kit:dispatch 12+13`), so they share
+  one QA and one review. The usual groups here: one app window or sheet, or one page of `site/`.
+  Never group a change to launching, quitting, saved data, permissions or releases.
 - **Ticket id:** `#<issue>`, the GitHub issue number
 - **Issue title prefix:** `SLS` (issue titles start `SLS-<n>`)
 - **Commit title:** `<type>: <summary> (#<issue>)`; PR titles use the same format
@@ -38,6 +41,10 @@ The one place kit skills and agents read project facts from. Change a fact here,
   "--isolated" in the browser server's .mcp.json args, so each session gets a fresh, logged-out
   profile: without it a second Playwright browser fails with "Browser is already in use" (tested).
   Chrome DevTools MCP documents the same flag; not tested here. -->
+- **QA skipped for:** what `/agent-kit:ship` step 8 lists. Here that covers `docs/`, the root `.md`
+  files, `.claude/`, `SlashieTests/`, `.github/` workflows other than the release ones, and
+  `scripts/`. Any change under `Slashie/` gets QA, and so does one under `site/`, except a cleanup
+  whose before and after screenshots match.
 - **Native QA:** `/agent-kit:qa` runs with these replacements, because the app has no dev server
   and no browser surface. Everything else in the skill (rounds, fixes, verdict, PR body) holds.
   - Preflight's browser check and step 1's dev server don't apply. Instead, in the worktree, run
