@@ -283,8 +283,9 @@ Apps show their own icon from the system, browsers their own app icon, tabs thei
   - A row is at least 48 pt tall, on the `control` radius, with no resting fill: the icon tile
     (32 pt, `card` fill), the name (`headline`) over Active or the counts (`subheadline`), the
     hotkey, and a disclosure chevron. Expanded, its actions sit under it, indented to the name.
-  - A row that can open takes `tertiarySystemFill` on hover, the active one included. While the mouse
-    button is down, the fill is `systemFill`. The change has no animation.
+  - A row that can open, the active one included, and an action that can run take the label colour at
+    14% on hover, about the strength of the footer buttons' own hover. While the mouse button is down,
+    the fill is the label colour at 24%. The change has no animation.
   - The pointer is the pointing hand over a row that can open, every disclosure chevron, an action that
     can run and the footer buttons, as in the grid view. Over a row with nothing on, except its
     chevron, and over a disabled action it stays the arrow. The search field keeps the text cursor.

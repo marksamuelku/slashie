@@ -443,7 +443,7 @@ struct PopoverRowStyle: ButtonStyle {
           if let fill = PopoverRowStyle.fill(
             canOpen: canOpen, isHovered: isHovered, isPressed: configuration.isPressed)
           {
-            shape.fill(Color(nsColor: fill))
+            shape.fill(fill)
           }
         }
         .overlay {
@@ -458,10 +458,11 @@ struct PopoverRowStyle: ButtonStyle {
     }
   }
 
-  nonisolated static func fill(canOpen: Bool, isHovered: Bool, isPressed: Bool) -> NSColor? {
+  nonisolated static func fill(canOpen: Bool, isHovered: Bool, isPressed: Bool) -> Color? {
     guard canOpen else { return nil }
-    if isPressed { return .systemFill }
-    return isHovered ? .tertiarySystemFill : nil
+    // The footer's stock buttons set the strength; the system's fills are all fainter than theirs.
+    if isPressed { return .primary.opacity(0.24) }
+    return isHovered ? .primary.opacity(0.14) : nil
   }
 }
 

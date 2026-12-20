@@ -1,4 +1,4 @@
-import AppKit
+import SwiftUI
 import Testing
 
 @testable import Slashie
@@ -15,14 +15,14 @@ struct MenuBarPopoverTests {
 
   @Test(arguments: [
     (true, false, false, nil),
-    (true, true, false, NSColor.tertiarySystemFill),
-    (true, true, true, .systemFill),
-    (true, false, true, .systemFill),
+    (true, true, false, Color.primary.opacity(0.14)),
+    (true, true, true, .primary.opacity(0.24)),
+    (true, false, true, .primary.opacity(0.24)),
     (false, true, false, nil),
     (false, true, true, nil),
   ])
   func `a row that can open is filled on hover and more while pressed`(
-    canOpen: Bool, isHovered: Bool, isPressed: Bool, fill: NSColor?
+    canOpen: Bool, isHovered: Bool, isPressed: Bool, fill: Color?
   ) {
     #expect(
       PopoverRowStyle.fill(canOpen: canOpen, isHovered: isHovered, isPressed: isPressed) == fill)
