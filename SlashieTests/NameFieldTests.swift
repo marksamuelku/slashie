@@ -7,6 +7,7 @@ import Testing
 @MainActor private final class HostedField {
   private(set) var name: String
   private(set) var commits: [String] = []
+  private(set) var cancels = 0
   let window = NSWindow(
     contentRect: CGRect(x: 0, y: 0, width: 300, height: 200), styleMask: .titled,
     backing: .buffered, defer: false)
@@ -18,14 +19,15 @@ import Testing
     window.layoutIfNeeded()
   }
 
-  private var view: WorkspaceNameField {
-    WorkspaceNameField(
-      name: Binding(get: { self.name }, set: { self.name = $0 }),
-      commit: { self.commits.append(self.name) })
+  private var view: NameField {
+    NameField(
+      name: Binding(get: { self.name }, set: { self.name = $0 }), font: .workspaceName,
+      placeholder: "Workspace Name", commit: { self.commits.append(self.name) },
+      cancel: { self.cancels += 1 })
   }
 
   func redraw() throws {
-    let host = try #require(window.contentView as? NSHostingView<WorkspaceNameField>)
+    let host = try #require(window.contentView as? NSHostingView<NameField>)
     host.rootView = view
     window.layoutIfNeeded()
   }
@@ -82,4 +84,14 @@ import Testing
 @MainActor @Test(arguments: ["Client A", "Client\nA"])
 func `the workspace name is one line of its own font tall`(name: String) throws {
   #expect(try HostedField(name: name).textField().frame.height == 32)
+}
+
+@MainActor @Test func `Esc cancels without saving and keeps the field focused`() throws {
+  let field = HostedField(name: "Client A")
+  let editor = try field.edit()
+
+  editor.doCommand(by: #selector(NSResponder.cancelOperation))
+  #expect(field.cancels == 1)
+  #expect(field.commits.isEmpty)
+  #expect(field.window.firstResponder === editor)
 }

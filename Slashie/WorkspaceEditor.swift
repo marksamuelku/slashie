@@ -74,13 +74,13 @@ struct WorkspaceEditor: View {
       VStack(alignment: .leading, spacing: 2) {
         // A field losing focus as its workspace is left, or deleted, still reports its text. By then
         // the draft is the next workspace's.
-        WorkspaceNameField(
+        NameField(
           name: Binding(
             get: { hub.nameDraft },
-            set: { if hub.selection == workspace.id { hub.nameDraft = $0 } })
-        ) {
-          if hub.selection == workspace.id { hub.commitName() }
-        }
+            set: { if hub.selection == workspace.id { hub.nameDraft = $0 } }),
+          font: .workspaceName, placeholder: String(localized: "Workspace Name"),
+          commit: { if hub.selection == workspace.id { hub.commitName() } }, cancel: nil
+        )
         // The editor's own arrow would reach over the AppKit field.
         .pointerStyle(.horizontalText)
         if let nameError = hub.nameError {
