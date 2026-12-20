@@ -18,7 +18,7 @@ import Testing
   private let window: Window
   private let scrollView: NSScrollView
 
-  /// A 100 pt square at the top of a page that scrolls, with the pointer over it.
+  /// A 100 pt square at the top of a page that scrolls under a 40 pt bar, with the pointer over it.
   init() throws {
     window = Window(
       contentRect: CGRect(x: 0, y: 0, width: 100, height: 300), styleMask: .borderless,
@@ -37,7 +37,8 @@ import Testing
             }
           )
           .padding(.bottom, 900)
-      })
+      }
+      .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 40) })
     window.contentView = content
     window.layoutIfNeeded()
     scrollView = try #require(Self.descendant(of: content))
@@ -53,6 +54,17 @@ import Testing
     #expect(hover.isOn)
 
     scrollView.contentView.scroll(to: CGPoint(x: 0, y: 200))
+
+    #expect(!hover.isOn)
+  }
+
+  @Test func `a view scrolled under a bar is lit only where the bar doesn't cover it`() throws {
+    let tracker: HoverTrackingView = try #require(Self.descendant(of: scrollView))
+    scrollView.contentView.scroll(to: CGPoint(x: 0, y: 20))
+    #expect(hover.isOn)
+
+    window.pointer = CGPoint(x: 50, y: 280)
+    tracker.mouseMoved(with: try mouseEvent(.mouseMoved))
 
     #expect(!hover.isOn)
   }

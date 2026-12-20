@@ -180,11 +180,14 @@ final class HoverTrackingView: NSView {
       && uncoveredRect.contains(convert(window.mouseLocationOutsideOfEventStream, from: nil))
   }
 
-  /// A scroll view reaches under the toolbar, where its tiles show through but take no clicks.
+  /// A scroll view reaches under the toolbar and the problem banner, where its tiles take no clicks.
   private var uncoveredRect: CGRect {
     // A view that doesn't clip has a visibleRect larger than itself.
     let visible = visibleRect.intersection(bounds)
-    guard let window, enclosingScrollView != nil else { return visible }
-    return visible.intersection(convert(window.contentLayoutRect, from: nil))
+    guard let scrollView = enclosingScrollView else { return visible }
+    var uncovered = scrollView.bounds
+    uncovered.origin.y += scrollView.contentInsets.top
+    uncovered.size.height -= scrollView.contentInsets.top
+    return visible.intersection(convert(uncovered, from: scrollView))
   }
 }
