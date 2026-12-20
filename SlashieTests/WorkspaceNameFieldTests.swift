@@ -74,6 +74,7 @@ import Testing
     replacementRange: NSRange(location: 4, length: 0))
 
   try field.redraw()
+  #expect(editor.hasMarkedText())
   editor.insertText("か", replacementRange: NSRange(location: NSNotFound, length: 0))
   #expect(field.name == "Acmeか")
 }

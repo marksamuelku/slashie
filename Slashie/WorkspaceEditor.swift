@@ -72,7 +72,15 @@ struct WorkspaceEditor: View {
     HStack(spacing: 16) {
       IconPicker(icon: $workspace.icon, color: $workspace.iconColor, size: 56)
       VStack(alignment: .leading, spacing: 2) {
-        WorkspaceNameField(name: $hub.nameDraft) { hub.commitName() }
+        // A field losing focus as its workspace is left, or deleted, still reports its text. By then
+        // the draft is the next workspace's.
+        WorkspaceNameField(
+          name: Binding(
+            get: { hub.nameDraft },
+            set: { if hub.selection == workspace.id { hub.nameDraft = $0 } })
+        ) {
+          if hub.selection == workspace.id { hub.commitName() }
+        }
         if let nameError = hub.nameError {
           Label(nameError.message, systemImage: "exclamationmark.circle")
             .font(.callout)
