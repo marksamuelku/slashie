@@ -431,6 +431,10 @@ today's; only the look changes.
     button and context menu still work. The row's accessibility label is "Open <name>".
   - A row that can open reacts to the pointer, the active one included: on hover, a stronger fill;
     while the mouse button is down, a stronger fill still. A row with nothing on doesn't react.
+  - The pointer becomes the pointing hand over everything clickable: a row that can open, every
+    disclosure button, the actions under a row and the footer's buttons. It stays the arrow over a row
+    with nothing on, except over its disclosure button, and over a disabled action. The search field
+    keeps the text cursor.
   - **Disclosure** (`chevron.right`, `chevron.down` while expanded; tooltip "Show Actions" or "Hide
     Actions"): shows the workspace's actions under its row, and opens nothing. One row is expanded
     at a time, and none when the popover opens. Its accessibility label names the workspace: "Show

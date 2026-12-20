@@ -302,6 +302,7 @@ struct MenuBarPopover: View {
           .foregroundStyle(Color.primary)
           .frame(height: 20)
       }
+      .pointerStyle(.link)
       Spacer()
       Button {
         openWindow(id: "hub")
@@ -313,6 +314,7 @@ struct MenuBarPopover: View {
           .frame(height: 20)
       }
       .help("Open Slashie Window")
+      .pointerStyle(.link)
       Button {
         openSettings()
         NSApp.bringForward()
@@ -323,6 +325,7 @@ struct MenuBarPopover: View {
           .frame(height: 20)
       }
       .help("Settings")
+      .pointerStyle(.link)
     }
     .buttonStyle(.accessoryBar)
   }
@@ -402,6 +405,7 @@ private struct WorkspaceRow: View {
           .contentShape(.rect)
       }
       .buttonStyle(.plain)
+      .pointerStyle(.link)
       .focusable(false)
       .help(isExpanded ? "Hide Actions" : "Show Actions")
       .accessibilityLabel(
@@ -457,6 +461,7 @@ struct PopoverRowStyle: ButtonStyle {
         }
         .contentShape(shape)
         .onHover { isHovered = $0 }
+        .pointerStyle(canOpen ? .link : .default)
         .accessibilityAddTraits(isHighlighted ? .isSelected : [])
         // Tab goes from the field to the footer: ↓ and ↑ reach the rows.
         .focusable(false)

@@ -285,6 +285,9 @@ Apps show their own icon from the system, browsers their own app icon, tabs thei
     hotkey, and a disclosure chevron. Expanded, its actions sit under it, indented to the name.
   - A row that can open takes `tertiarySystemFill` on hover, the active one included. While the mouse
     button is down, the fill is `systemFill`. The change has no animation.
+  - The pointer is the pointing hand over a row that can open, every disclosure chevron, an action that
+    can run and the footer buttons, as in the grid view. Over a row with nothing on, except its
+    chevron, and over a disabled action it stays the arrow. The search field keeps the text cursor.
   - A row with nothing on is dimmed and has no hover or pressed state; its chevron stays at full
     strength. Dimmed text is in the secondary style as well as at half opacity: on glass, opacity
     alone barely dims primary text.
