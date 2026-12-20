@@ -81,6 +81,8 @@ struct WorkspaceEditor: View {
         ) {
           if hub.selection == workspace.id { hub.commitName() }
         }
+        // The editor's own arrow would reach over the AppKit field.
+        .pointerStyle(.horizontalText)
         if let nameError = hub.nameError {
           Label(nameError.message, systemImage: "exclamationmark.circle")
             .font(.callout)

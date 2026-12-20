@@ -135,7 +135,8 @@ reintroduces the bug.
   its symbol and its name where the window has room, else the symbol alone. The tooltip and the
   accessibility label are there at every width.
 - The toolbar, centred: a field that reads "Search" with "⌘K" at its trailing end. Clicking it,
-  or ⌘K, shows the quick switcher. It isn't a text field: the grid has no filter of its own.
+  or ⌘K, shows the quick switcher. It isn't a text field: the grid has no filter of its own. It has a
+  hover fill and a pressed state.
 
 #### A workspace tile
 
@@ -164,6 +165,15 @@ Behaviour:
   separate: with one workspace active and another selected, the first has the green dot and the
   word, the second the ring. One tile is selected at a time. Clicking the empty grid
   clears the selection.
+- A tile reacts to the pointer: on hover, a fill between a tile's and a selected tile's, and a stronger
+  border, with no accent colour. A selected tile reacts too, and keeps its ring. Edit, Open and the
+  group chips get a stronger fill of their own on hover, and a pressed state, so it is clear which one
+  a click hits. A disabled one doesn't react. Nothing is animated. The hover goes when the pointer
+  leaves, when the tile scrolls away from it, and when a sheet or another window takes the keyboard.
+- The pointer becomes the pointing hand over everything clickable in the grid view: a tile, Edit,
+  Open, the group chips and "+<n>", the toolbar's Search, Capture Current Session and New Workspace,
+  and the empty state's two tiles. It stays the arrow over a disabled button and over the empty grid.
+  macOS apps normally keep the arrow over buttons; the maintainer chose the hand.
 - ←→↑↓ move the selection through the tiles. ↩ opens the selected workspace, as Open does.
 - A double-click on a tile opens its editor, as Edit does. So does the Workspace menu's "Edit
   Workspace" (⌘E) for the selected tile.
@@ -203,6 +213,7 @@ Behaviour:
   "⌘N". A click opens the New Workspace sheet.
 - **Capture Current Session:** `camera.viewfinder`, "Capture Current Session", the line "Save
   what’s open now", and the shortcut "⌥⌘N". A click opens the capture sheet.
+- Each has a hover fill, and a stronger one while the mouse button is down.
 - They take no selection and have no context menu.
 
 #### Empty state
@@ -420,6 +431,10 @@ today's; only the look changes.
     button and context menu still work. The row's accessibility label is "Open <name>".
   - A row that can open reacts to the pointer, the active one included: on hover, a stronger fill;
     while the mouse button is down, a stronger fill still. A row with nothing on doesn't react.
+  - The pointer becomes the pointing hand over everything clickable: a row that can open, every
+    disclosure button, the actions under a row and the footer's buttons. It stays the arrow over a row
+    with nothing on, except over its disclosure button, and over a disabled action. The search field
+    keeps the text cursor.
   - **Disclosure** (`chevron.right`, `chevron.down` while expanded; tooltip "Show Actions" or "Hide
     Actions"): shows the workspace's actions under its row, and opens nothing. One row is expanded
     at a time, and none when the popover opens. Its accessibility label names the workspace: "Show

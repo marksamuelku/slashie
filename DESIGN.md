@@ -241,8 +241,23 @@ Apps show their own icon from the system, browsers their own app icon, tabs thei
   trailing end; then the summary; then group chips; then, under a hairline, app icons with Edit
   (bordered) and the Open capsule, on every tile. Selected: `card-selected` and the accent ring.
   Active: the green dot and the word. A tile can be both, and neither mark stands for the other.
+  - On hover: the label colour at 3% over the fill, which stays under `card-selected`, and a border in
+    the label colour at 30%. No accent. A selected tile takes the same layer and keeps its ring.
+  - Edit, Open and the group chips take the label colour at 14% over the stock style on hover. The
+    selected tile's Open takes the accent colour mixed with 15% black instead, so its label stays
+    white. The pressed state is the stock style's; under the pointer the selected tile's Open uses the
+    light one in dark too, which darkens it further. A disabled one doesn't react.
+  - The pointer is the pointing hand over everything clickable in the grid view: the tile, its
+    buttons and chips, the toolbar's Search, Capture Current Session and New Workspace, and the empty
+    state's dashed tiles. Over a disabled button and the empty grid it stays the arrow. macOS apps
+    normally keep the arrow over buttons: the hand is the maintainer's choice (record 0023).
+  - Hover shows only in the key window, and no hover or pressed change in the grid has an animation.
 - **Dashed tile:** in the grid's empty state only, 240 pt tall, 1.5 pt dashed separator
-  border, no fill; a symbol, a title, one line and a shortcut.
+  border, no fill; a symbol, a title, one line and a shortcut. On hover it takes
+  `tertiarySystemFill`, and `systemFill` while the mouse button is down, over the selected one's fill
+  too.
+- **Toolbar search:** a button that looks like a field, on the quaternary fill. Hover and pressed add
+  the same two fills as the dashed tile's.
 - **Icon picker:** a popover with the symbols in a grid and, under them, the icon colours as a row of
   swatches: Default, Blue, Purple, Orange, Green. Each has its name as tooltip and
   accessibility label; the picked one is marked by more than its colour. Default is `circle.slash`,
@@ -269,8 +284,12 @@ Apps show their own icon from the system, browsers their own app icon, tabs thei
   - A row is at least 48 pt tall, on the `control` radius, with no resting fill: the icon tile
     (32 pt, `card` fill), the name (`headline`) over Active or the counts (`subheadline`), the
     hotkey, and a disclosure chevron. Expanded, its actions sit under it, indented to the name.
-  - A row that can open takes `tertiarySystemFill` on hover, the active one included. While the mouse
-    button is down, the fill is `systemFill`. The change has no animation.
+  - A row that can open, the active one included, and an action that can run take the label colour at
+    14% on hover, about the strength of the footer buttons' own hover. While the mouse button is down,
+    the fill is the label colour at 24%. The change has no animation.
+  - The pointer is the pointing hand over a row that can open, every disclosure chevron, an action that
+    can run and the footer buttons, as in the grid view. Over a row with nothing on, except its
+    chevron, and over a disabled action it stays the arrow. The search field keeps the text cursor.
   - A row with nothing on is dimmed and has no hover or pressed state; its chevron stays at full
     strength. Dimmed text is in the secondary style as well as at half opacity: on glass, opacity
     alone barely dims primary text.

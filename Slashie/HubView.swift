@@ -114,6 +114,9 @@ struct HubView: View {
                   ? "Open this workspace’s apps and tabs (⌘O)" : "Turn on an app or tab to open")
           }
         }
+        // SwiftUI keeps the last pointer until it meets another style: opened with ⌘E, the editor
+        // would keep the hand of the tile that was under the pointer.
+        .pointerStyle(.default)
         .transition(.push(from: .trailing))
     } else {
       Group {
@@ -147,6 +150,8 @@ struct HubView: View {
               .help("New Workspace (⌘N)")
           }
           .labelStyle(ToolbarLabelStyle(showsTitle: hasRoomForLabels))
+          .pointerStyle(.link)
+          .trackHover(.constant(false), setsHand: true)
           // New buttons, not restyled ones: a toolbar item that dropped its name keeps its narrow
           // width when the name comes back.
           .id(hasRoomForLabels)
@@ -170,9 +175,8 @@ struct HubView: View {
       .padding(.horizontal, 8)
       .frame(width: 300, height: 28)
       .background(.quaternary, in: .rect(cornerRadius: 8))
-      .contentShape(.rect(cornerRadius: 8))
     }
-    .buttonStyle(.plain)
+    .buttonStyle(HoverFillButtonStyle(cornerRadius: 8, isInToolbar: true))
   }
 }
 
