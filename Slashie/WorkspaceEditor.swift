@@ -6,7 +6,6 @@ struct WorkspaceEditor: View {
   @Binding var workspace: Workspace
   @Bindable var hub: Hub
 
-  @FocusState private var isNameFocused: Bool
   @FocusState private var focusedGroup: LaunchGroup.ID?
   @State private var displays = Display.connected()
   /// The content's width as if no scroll bar showed, which sets how many cards share a row.
@@ -73,12 +72,7 @@ struct WorkspaceEditor: View {
     HStack(spacing: 16) {
       IconPicker(icon: $workspace.icon, color: $workspace.iconColor, size: 56)
       VStack(alignment: .leading, spacing: 2) {
-        TextField("Workspace Name", text: $hub.nameDraft)
-          .textFieldStyle(.plain)
-          .font(.largeTitle.bold())
-          .focused($isNameFocused)
-          .onSubmit { hub.commitName() }
-          .onChange(of: isNameFocused) { if !isNameFocused { hub.commitName() } }
+        WorkspaceNameField(name: $hub.nameDraft) { hub.commitName() }
         if let nameError = hub.nameError {
           Label(nameError.message, systemImage: "exclamationmark.circle")
             .font(.callout)
