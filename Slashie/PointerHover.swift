@@ -32,7 +32,7 @@ private struct CapsuleHover: ViewModifier {
       .overlay {
         if isLit && !isProminent {
           Capsule()
-            .fill(Color(nsColor: .tertiarySystemFill))
+            .fill(.primary.opacity(0.14))
             .allowsHitTesting(false)
         }
       }

@@ -243,7 +243,7 @@ Apps show their own icon from the system, browsers their own app icon, tabs thei
   Active: the green dot and the word. A tile can be both, and neither mark stands for the other.
   - On hover: the label colour at 3% over the fill, which stays under `card-selected`, and a border in
     the label colour at 30%. No accent. A selected tile takes the same layer and keeps its ring.
-  - Edit, Open and the group chips take `tertiarySystemFill` over the stock style on hover. The
+  - Edit, Open and the group chips take the label colour at 14% over the stock style on hover. The
     selected tile's Open takes the accent colour mixed with 15% black instead, so its label stays
     white. The pressed state is the stock style's. A disabled one doesn't react.
   - The pointer is the pointing hand over everything clickable in the grid view: the tile, its
