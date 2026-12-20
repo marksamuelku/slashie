@@ -114,6 +114,9 @@ struct HubView: View {
                   ? "Open this workspace’s apps and tabs (⌘O)" : "Turn on an app or tab to open")
           }
         }
+        // SwiftUI keeps the last pointer until it meets another style: opened with ⌘E, the editor
+        // would keep the hand of the tile that was under the pointer.
+        .pointerStyle(.default)
         .transition(.push(from: .trailing))
     } else {
       Group {
