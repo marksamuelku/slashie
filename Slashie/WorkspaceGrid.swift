@@ -90,7 +90,10 @@ struct WorkspaceGrid: View {
         hub.moveSelection(by: offset)
         return .handled
       }
-      .onKeyPress(.return) {
+      .onKeyPress(keys: [.return]) { press in
+        // A ↩ that opened a workspace from the popover or the quick switcher closed it too, so while
+        // the key is held its repeats land here. Handled, as an ignored key beeps.
+        guard press.phase != .repeat else { return .handled }
         guard let workspace = hub.selectedWorkspace else { return .ignored }
         // Open is disabled for these; the key has no button to grey out.
         guard workspace.items.contains(where: \.isEnabled) else {
