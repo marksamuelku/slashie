@@ -245,7 +245,8 @@ Apps show their own icon from the system, browsers their own app icon, tabs thei
     the label colour at 30%. No accent. A selected tile takes the same layer and keeps its ring.
   - Edit, Open and the group chips take the label colour at 14% over the stock style on hover. The
     selected tile's Open takes the accent colour mixed with 15% black instead, so its label stays
-    white. The pressed state is the stock style's. A disabled one doesn't react.
+    white. The pressed state is the stock style's; under the pointer the selected tile's Open uses the
+    light one in dark too, which darkens it further. A disabled one doesn't react.
   - The pointer is the pointing hand over everything clickable in the grid view: the tile, its
     buttons and chips, the toolbar's Search, Capture Current Session and New Workspace, and the empty
     state's dashed tiles. Over a disabled button and the empty grid it stays the arrow. macOS apps

@@ -151,6 +151,7 @@ struct HubView: View {
           }
           .labelStyle(ToolbarLabelStyle(showsTitle: hasRoomForLabels))
           .pointerStyle(.link)
+          .trackHover(.constant(false), setsHand: true)
           // New buttons, not restyled ones: a toolbar item that dropped its name keeps its narrow
           // width when the name comes back.
           .id(hasRoomForLabels)

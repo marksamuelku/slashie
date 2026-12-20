@@ -22,6 +22,7 @@ private struct CapsuleHover: ViewModifier {
   let isProminent: Bool
 
   @Environment(\.isEnabled) private var isEnabled
+  @Environment(\.colorScheme) private var colorScheme
   @State private var isHovered = false
 
   func body(content: Content) -> some View {
@@ -29,6 +30,8 @@ private struct CapsuleHover: ViewModifier {
     content
       // Not a layer over the accent fill: that would dim the white label too.
       .tint(isLit && isProminent ? Color.accentColor.mix(with: .black, by: 0.15) : nil)
+      // The stock pressed state lightens the fill in dark, which would undo the hover's darker one.
+      .environment(\.colorScheme, isLit && isProminent ? .light : colorScheme)
       .overlay {
         if isLit && !isProminent {
           Capsule()
@@ -149,7 +152,15 @@ final class HoverTrackingView: NSView {
 
   override func mouseEntered(with event: NSEvent) { readPointer() }
 
-  override func mouseExited(with event: NSEvent) { isHovered = false }
+  override func mouseExited(with event: NSEvent) {
+    isHovered = false
+    // Nothing on the empty toolbar sets the arrow again. Below it, the content sets its own pointer.
+    if setsHand, let window,
+      window.mouseLocationOutsideOfEventStream.y > window.contentLayoutRect.maxY
+    {
+      NSCursor.arrow.set()
+    }
+  }
 
   /// After a read below ends the hover, AppKit can still count the pointer as inside, and then it
   /// sends no `mouseEntered` when the pointer comes back.
