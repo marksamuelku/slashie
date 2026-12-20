@@ -95,6 +95,7 @@ struct MenuBarPopover: View {
   /// The stock `.accessoryBar` button's own leading inset, which the field and the rows copy so
   /// that their symbols line up with the footer's.
   fileprivate static let inset: CGFloat = 12
+  private static let maxListHeight: CGFloat = 420
 
   var body: some View {
     let matches = list.matches(in: hub.store.workspaces)
@@ -124,10 +125,15 @@ struct MenuBarPopover: View {
                   }
                 }
               }
+              // What showing the actions scrolls to. No taller than the list: a target that already
+              // fills the list doesn't scroll, even with its row out of view.
+              .background(alignment: .top) {
+                Color.clear.frame(maxHeight: Self.maxListHeight).id(Self.blockID(workspace.id))
+              }
             }
           }
         }
-        .frame(maxHeight: 420)
+        .frame(maxHeight: Self.maxListHeight)
         .fixedSize(horizontal: false, vertical: true)
         // With "Show scroll bars: Always", a visible scroller takes its width from the rows, which
         // then no longer line up with the field and the footer.
@@ -201,14 +207,15 @@ struct MenuBarPopover: View {
     }
   }
 
-  /// Scrolls to the row and its actions as one: two scrolls in a turn don't add up, the last one
-  /// wins. Taller than the list, they show from the row down.
+  /// On the next turn, as `reveal`. One scroll, as the last one in a turn wins.
   private func revealActions(_ proxy: ScrollViewProxy) {
     DispatchQueue.main.async {
       guard let id = list.expanded else { return }
-      proxy.scrollTo(id)
+      proxy.scrollTo(Self.blockID(id))
     }
   }
+
+  private static func blockID(_ id: Workspace.ID) -> String { "block-\(id)" }
 
   private func row(_ workspace: Workspace) -> some View {
     let entry = PopoverList.Entry.workspace(workspace.id)
