@@ -223,8 +223,8 @@ On Home, between the first section's heading and its two columns: the app's main
 appearance, since the page is light only. It is whole, without its shadow, as wide as the content,
 with a 24 px radius and the cards' hairline ring, 48 px above the columns. A narrower page gets its
 own crop of the window's top left, so the tiles stay readable: two columns of tiles at 800 px and
-below, one at 520 px and below. The alt text holds for every crop. The picture comes from the
-release screenshots in `docs/releases/`, with sample data only.
+below, one at 520 px and below. The alt text holds for every crop. The picture comes from
+`make screenshots`, with sample data only.
 
 ### Navigation
 
