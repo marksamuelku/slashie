@@ -172,7 +172,7 @@ struct HubView: View {
       .frame(width: 300, height: 28)
       .background(.quaternary, in: .rect(cornerRadius: 8))
     }
-    .buttonStyle(HoverFillButtonStyle(cornerRadius: 8))
+    .buttonStyle(HoverFillButtonStyle(cornerRadius: 8, isInToolbar: true))
   }
 }
 

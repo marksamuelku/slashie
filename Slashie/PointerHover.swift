@@ -4,8 +4,11 @@ extension View {
   /// Keeps `isHovered` true while the pointer is over this view in the key window. SwiftUI's
   /// `onHover` hears nothing while a mouse button is down, so a press dragged off a control would
   /// leave it lit until the pointer moves again.
-  func trackHover(_ isHovered: Binding<Bool>) -> some View {
-    background { HoverTracker(isHovered: isHovered).accessibilityHidden(true) }
+  /// With `setsHand`, the tracker also sets the pointing hand, for where `pointerStyle` can't hold it.
+  func trackHover(_ isHovered: Binding<Bool>, setsHand: Bool = false) -> some View {
+    background {
+      HoverTracker(isHovered: isHovered, setsHand: setsHand).accessibilityHidden(true)
+    }
   }
 
   /// A hover layer and the pointing hand for a stock capsule button, whose style brings the pressed
@@ -43,14 +46,17 @@ private struct CapsuleHover: ViewModifier {
 /// pressed, over what the label has at rest.
 struct HoverFillButtonStyle: ButtonStyle {
   let cornerRadius: CGFloat
+  /// In the toolbar AppKit can put the arrow back over `pointerStyle`.
+  var isInToolbar = false
 
   func makeBody(configuration: Configuration) -> some View {
-    Fill(configuration: configuration, cornerRadius: cornerRadius)
+    Fill(configuration: configuration, cornerRadius: cornerRadius, isInToolbar: isInToolbar)
   }
 
   private struct Fill: View {
     let configuration: Configuration
     let cornerRadius: CGFloat
+    let isInToolbar: Bool
 
     @State private var isHovered = false
 
@@ -65,7 +71,7 @@ struct HoverFillButtonStyle: ButtonStyle {
           }
         }
         .contentShape(shape)
-        .trackHover($isHovered)
+        .trackHover($isHovered, setsHand: isInToolbar)
         .pointerStyle(.link)
     }
   }
@@ -73,11 +79,13 @@ struct HoverFillButtonStyle: ButtonStyle {
 
 private struct HoverTracker: NSViewRepresentable {
   @Binding var isHovered: Bool
+  let setsHand: Bool
 
   func makeNSView(context: Context) -> HoverTrackingView { HoverTrackingView() }
 
   func updateNSView(_ view: HoverTrackingView, context: Context) {
     view.onChange = { isHovered = $0 }
+    view.setsHand = setsHand
   }
 }
 
@@ -91,6 +99,7 @@ final class HoverTrackingView: NSView {
   }
 
   var onChange: (Bool) -> Void = { _ in }
+  var setsHand = false
 
   private var isHovered = false {
     didSet {
@@ -125,19 +134,33 @@ final class HoverTrackingView: NSView {
     addTrackingArea(
       NSTrackingArea(
         rect: uncoveredRect,
-        options: [
-          .mouseEnteredAndExited, .mouseMoved, .activeInKeyWindow, .enabledDuringMouseDrag,
-        ], owner: self))
+        // Always active: the popover is key while another app is the active one. `readPointer` asks
+        // for the key window.
+        options: [.mouseEnteredAndExited, .mouseMoved, .activeAlways, .enabledDuringMouseDrag],
+        owner: self))
+    if setsHand {
+      // Its own area: AppKit refuses `cursorUpdate` in one that is always active.
+      addTrackingArea(
+        NSTrackingArea(
+          rect: uncoveredRect, options: [.cursorUpdate, .activeInKeyWindow], owner: self))
+    }
     readPointer()
   }
 
-  override func mouseEntered(with event: NSEvent) { isHovered = true }
+  override func mouseEntered(with event: NSEvent) { readPointer() }
 
   override func mouseExited(with event: NSEvent) { isHovered = false }
 
   /// After a read below ends the hover, AppKit can still count the pointer as inside, and then it
   /// sends no `mouseEntered` when the pointer comes back.
-  override func mouseMoved(with event: NSEvent) { readPointer() }
+  override func mouseMoved(with event: NSEvent) {
+    readPointer()
+    if setsHand && isHovered { NSCursor.pointingHand.set() }
+  }
+
+  override func cursorUpdate(with event: NSEvent) {
+    if setsHand { NSCursor.pointingHand.set() } else { super.cursorUpdate(with: event) }
+  }
 
   @objc private func readPointer() {
     guard let window else { return }
