@@ -1,0 +1,141 @@
+import SwiftUI
+
+extension View {
+  /// Keeps `isHovered` true while the pointer is over this view in the key window. SwiftUI's
+  /// `onHover` hears nothing while a mouse button is down, so a press dragged off a control would
+  /// leave it lit until the pointer moves again.
+  func trackHover(_ isHovered: Binding<Bool>) -> some View {
+    background { HoverTracker(isHovered: isHovered).accessibilityHidden(true) }
+  }
+
+  /// A hover layer and the pointing hand for a stock capsule button, whose style brings the pressed
+  /// state. Goes inside `.disabled`, which turns both off.
+  func capsuleHover(isProminent: Bool = false) -> some View {
+    modifier(CapsuleHover(isProminent: isProminent))
+  }
+}
+
+private struct CapsuleHover: ViewModifier {
+  let isProminent: Bool
+
+  @Environment(\.isEnabled) private var isEnabled
+  @State private var isHovered = false
+
+  func body(content: Content) -> some View {
+    let isLit = isEnabled && isHovered
+    content
+      // Not a layer over the accent fill: that would dim the white label too.
+      .tint(isLit && isProminent ? Color.accentColor.mix(with: .black, by: 0.15) : nil)
+      .overlay {
+        if isLit && !isProminent {
+          Capsule()
+            .fill(Color(nsColor: .tertiarySystemFill))
+            .allowsHitTesting(false)
+        }
+      }
+      .trackHover($isHovered)
+      // Not nil when disabled: the tile's hand would show through.
+      .pointerStyle(isEnabled ? .link : .default)
+  }
+}
+
+/// A button drawn by its label: the pointing hand, and a fill on hover and a stronger one while
+/// pressed, over what the label has at rest.
+struct HoverFillButtonStyle: ButtonStyle {
+  let cornerRadius: CGFloat
+
+  func makeBody(configuration: Configuration) -> some View {
+    Fill(configuration: configuration, cornerRadius: cornerRadius)
+  }
+
+  private struct Fill: View {
+    let configuration: Configuration
+    let cornerRadius: CGFloat
+
+    @State private var isHovered = false
+
+    var body: some View {
+      let shape = RoundedRectangle(cornerRadius: cornerRadius)
+      configuration.label
+        .background {
+          if configuration.isPressed {
+            shape.fill(Color(nsColor: .systemFill))
+          } else if isHovered {
+            shape.fill(Color(nsColor: .tertiarySystemFill))
+          }
+        }
+        .contentShape(shape)
+        .trackHover($isHovered)
+        .pointerStyle(.link)
+    }
+  }
+}
+
+private struct HoverTracker: NSViewRepresentable {
+  @Binding var isHovered: Bool
+
+  func makeNSView(context: Context) -> HoverTrackingView { HoverTrackingView() }
+
+  func updateNSView(_ view: HoverTrackingView, context: Context) {
+    view.onChange = { isHovered = $0 }
+  }
+}
+
+private final class HoverTrackingView: NSView {
+  var onChange: (Bool) -> Void = { _ in }
+
+  private var isHovered = false {
+    didSet {
+      if isHovered != oldValue { onChange(isHovered) }
+    }
+  }
+
+  override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+  override func viewDidMoveToWindow() {
+    super.viewDidMoveToWindow()
+    // Each of these can change what is under a pointer that doesn't move: a sheet, the quick
+    // switcher or another app takes the key status, and a scroll moves the tiles.
+    observe(NSWindow.didBecomeKeyNotification, of: window)
+    observe(NSWindow.didResignKeyNotification, of: window)
+    observe(NSView.boundsDidChangeNotification, of: enclosingScrollView?.contentView)
+  }
+
+  private func observe(_ name: Notification.Name, of object: NSObject?) {
+    NotificationCenter.default.removeObserver(self, name: name, object: nil)
+    // With no object it would hear every window's.
+    guard let object else { return }
+    NotificationCenter.default.addObserver(
+      self, selector: #selector(readPointer), name: name, object: object)
+  }
+
+  override func updateTrackingAreas() {
+    super.updateTrackingAreas()
+    trackingAreas.forEach(removeTrackingArea)
+    addTrackingArea(
+      NSTrackingArea(
+        rect: uncoveredRect,
+        options: [.mouseEnteredAndExited, .activeInKeyWindow, .enabledDuringMouseDrag], owner: self)
+    )
+    readPointer()
+  }
+
+  override func mouseEntered(with event: NSEvent) { isHovered = true }
+
+  override func mouseExited(with event: NSEvent) { isHovered = false }
+
+  @objc private func readPointer() {
+    guard let window else { return }
+    isHovered =
+      window.isKeyWindow
+      && uncoveredRect.contains(convert(window.mouseLocationOutsideOfEventStream, from: nil))
+  }
+
+  /// A scroll view reaches under the toolbar, where its tiles show through but take no clicks.
+  private var uncoveredRect: CGRect {
+    // A view that doesn't clip has a visibleRect larger than itself.
+    let visible = visibleRect.intersection(bounds)
+    guard let window, enclosingScrollView != nil else { return visible }
+    return visible.intersection(convert(window.contentLayoutRect, from: nil))
+  }
+}

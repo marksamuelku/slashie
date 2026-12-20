@@ -241,8 +241,22 @@ Apps show their own icon from the system, browsers their own app icon, tabs thei
   trailing end; then the summary; then group chips; then, under a hairline, app icons with Edit
   (bordered) and the Open capsule, on every tile. Selected: `card-selected` and the accent ring.
   Active: the green dot and the word. A tile can be both, and neither mark stands for the other.
+  - On hover: the label colour at 3% over the fill, which stays under `card-selected`, and a border in
+    the label colour at 30%. No accent. A selected tile takes the same layer and keeps its ring.
+  - Edit, Open and the group chips take `tertiarySystemFill` over the stock style on hover. The
+    selected tile's Open takes the accent colour mixed with 15% black instead, so its label stays
+    white. The pressed state is the stock style's. A disabled one doesn't react.
+  - The pointer is the pointing hand over everything clickable in the grid view: the tile, its
+    buttons and chips, the toolbar's Search, Capture Current Session and New Workspace, and the empty
+    state's dashed tiles. Over a disabled button and the empty grid it stays the arrow. macOS apps
+    normally keep the arrow over buttons: the hand is the maintainer's choice (2026-12-20, #466).
+  - Hover shows only in the key window, and no hover or pressed change in the grid has an animation.
 - **Dashed tile:** in the grid's empty state only, 240 pt tall, 1.5 pt dashed separator
-  border, no fill; a symbol, a title, one line and a shortcut.
+  border, no fill; a symbol, a title, one line and a shortcut. On hover it takes
+  `tertiarySystemFill`, and `systemFill` while the mouse button is down, over the selected one's fill
+  too.
+- **Toolbar search:** a button that looks like a field, on the quaternary fill. Hover and pressed add
+  the same two fills as the dashed tile's.
 - **Icon picker:** a popover with the symbols in a grid and, under them, the icon colours as a row of
   swatches: Default, Blue, Purple, Orange, Green. Each has its name as tooltip and
   accessibility label; the picked one is marked by more than its colour. Default is `circle.slash`,

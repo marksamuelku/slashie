@@ -206,11 +206,14 @@ private struct WorkspaceTile: View {
   let hub: Hub
   let select: () -> Void
 
+  @State private var isHovered = false
+
   private var canOpen: Bool { workspace.items.contains(where: \.isEnabled) }
 
   var body: some View {
     card
       .contentShape(.rect(cornerRadius: 16))
+      .pointerStyle(.link)
       // One gesture read by click count, not a count-2 gesture beside this one: that would delay
       // the first click's selection, or, made simultaneous, fire on a double-click on Open too.
       .onTapGesture {
@@ -257,13 +260,21 @@ private struct WorkspaceTile: View {
     .background {
       RoundedRectangle(cornerRadius: 16)
         .fill(Color(isSelected ? .cardSelected : .card))
+        .overlay {
+          // Less than the step from `card` to `card-selected`, so a hover can't pass for selection.
+          if isHovered { RoundedRectangle(cornerRadius: 16).fill(.primary.opacity(0.03)) }
+        }
     }
-    .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color(.cardBorder)))
+    .overlay {
+      RoundedRectangle(cornerRadius: 16)
+        .strokeBorder(isHovered ? Color.primary.opacity(0.3) : Color(.cardBorder))
+    }
     .overlay {
       if isSelected {
         RoundedRectangle(cornerRadius: 16).strokeBorder(Color.accentColor, lineWidth: 2.5)
       }
     }
+    .trackHover($isHovered)
   }
 
   private var header: some View {
@@ -300,6 +311,7 @@ private struct WorkspaceTile: View {
       AppIconRow(apps: workspace.apps)
       Button("Edit") { hub.edit(workspace.id) }
         .buttonStyle(.bordered)
+        .capsuleHover()
         .accessibilityLabel(Text(verbatim: "Edit \(workspace.name)"))
       openButton
     }
@@ -311,6 +323,7 @@ private struct WorkspaceTile: View {
 
   @ViewBuilder private var openButton: some View {
     let button = Button("Open", systemImage: "play.fill") { hub.open(workspace) }
+      .capsuleHover(isProminent: isSelected)
       .disabled(!canOpen)
       .help(canOpen ? "Open this workspace’s apps and tabs" : "Turn on an app or tab to open")
       .accessibilityLabel(Text(verbatim: "Open \(workspace.name)"))
@@ -450,6 +463,7 @@ private struct GroupChips: View {
     let canLaunch = group.items.contains(where: \.isEnabled)
     return Button(group.name, systemImage: "play.fill") { hub.open(workspace, group: group.id) }
       .imageScale(.small)
+      .capsuleHover()
       .disabled(!canLaunch)
       .help(canLaunch ? "Launch Group" : "Turn on an app or tab in this group to open")
       .accessibilityLabel(Text(verbatim: "Launch \(group.name)"))
@@ -465,6 +479,7 @@ private struct GroupChips: View {
       Text(verbatim: "+\(folded.count)")
     }
     .menuIndicator(.hidden)
+    .capsuleHover()
     .accessibilityLabel("^[\(folded.count) more launch group](inflect: true)")
   }
 }
@@ -496,9 +511,8 @@ struct NewTile: View {
       }
       .foregroundStyle(.secondaryText)
       .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .contentShape(.rect(cornerRadius: 16))
     }
-    .buttonStyle(.plain)
+    .buttonStyle(HoverFillButtonStyle(cornerRadius: 16))
     .background {
       if isSelected {
         RoundedRectangle(cornerRadius: 16).fill(Color(.cardSelected))
