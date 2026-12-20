@@ -49,18 +49,16 @@ struct LaunchGroupCard: View {
         .lineLimit(1)
         .padding(.trailing, 4)
         .hidden()
-        // SwiftUI sometimes gives the field another font's height (see WorkspaceNameField). The text
-        // draws at the field's top, so from there it stays on the row's baseline at either height.
+        // The text's line is 1 pt shorter than the field's.
         .overlay(alignment: .top) {
-          TextField(
-            "Group Name",
-            text: Binding(get: { shownName }, set: { hub.groupNameDraft = (group.id, $0) })
+          NameField(
+            name: Binding(get: { shownName }, set: { hub.groupNameDraft = (group.id, $0) }),
+            font: .groupName, placeholder: String(localized: "Group Name"),
+            commit: hub.commitGroupName, cancel: { hub.groupNameDraft = nil }
           )
-          .textFieldStyle(.plain)
-          .font(.title2.weight(.semibold))
           .focused(focusedGroup, equals: group.id)
-          .onSubmit(hub.commitGroupName)
-          .onExitCommand { hub.groupNameDraft = nil }
+          // The card's own arrow would reach over the AppKit field.
+          .pointerStyle(.horizontalText)
         }
         // Ahead of the target display picker, which truncates a long display name instead.
         .layoutPriority(1)
