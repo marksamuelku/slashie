@@ -57,5 +57,5 @@ A not-found page (`404.html`) answers any missing address.
   the v0.1.3 notes show no pictures. `workspaces-tablet.png` and `workspaces-phone.png` are the
   window's first two columns and its first. `site/assets/quick-switcher-dark.png` is exported from
   `docs/design/site/quick-switcher-dark.html`, not from `desk/`, which still shows the old grid.
-- Logo: `site/assets/slashie-symbol.svg`, from `docs/design/logo/`.
+- Logo: `site/assets/favicon.svg`, the symbol from `docs/design/logo/` on a lilac tile.
 - No testimonials, user counts, ratings or press exist. Don't make any up.
