@@ -127,14 +127,13 @@ Mockup: `docs/design/mockups/launch-groups.html`. This spec also defines the sto
 
 ### Migration
 
-- A workspace saved with `items` and no `groups` loads as one group named "Main" holding those
-  items in their order, with no target display. The next save writes `groups` and no `items`.
-- A workspace with both keys uses `groups` and ignores `items`.
+- A workspace with no `groups` makes the whole file unreadable, and Slashie sets it aside. Only
+  builds from before v0.1.0 saved one, with a workspace-level `items` list (record 0024).
 - A workspace whose `groups` is an empty array loads with one empty group named "Main".
 - A group whose `display` can't be decoded loads with no target display: a bad display costs that
   group its target, not the workspace or the file, as a bad hotkey does today.
 - A build from before this change can't read a file the new build saved: it sets the whole file
-  aside as unreadable. Nothing is released yet, so no one has such a build installed.
+  aside as unreadable. Every release has launch groups, so no released build is affected.
 
 ### Duplicating
 
@@ -180,11 +179,10 @@ Mockup: `docs/design/mockups/launch-groups.html`. This spec also defines the sto
 
 ## Tests
 
-Decisions live in pure code, unit-tested in `SlashieTests/WorkspaceTests.swift` and
-`SlashieTests/LauncherTests.swift`:
+Decisions live in pure code, unit-tested in `SlashieTests/WorkspaceTests.swift`,
+`SlashieTests/WorkspaceStoreTests.swift` and `SlashieTests/LauncherTests.swift`:
 
-- Decoding a workspace with `items` and no `groups` gives one "Main" group with those items, and
-  encoding it writes `groups` and no `items`.
+- A file with a workspace that has `items` and no `groups` is set aside as unreadable.
 - Decoding a group with a malformed `display` keeps the group and drops only its target.
 - An empty `groups` array loads as one empty "Main" group.
 - `duplicated(among:)` gives every group and item a fresh id and keeps names, displays and frames.

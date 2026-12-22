@@ -53,8 +53,8 @@ the app: an array of workspaces, each with its name, icon and an ordered list of
 (at least one). A group has a name, an optional target display (its UUID from
 `CGDisplayCreateUUIDFromDisplayID` and its name when picked) and its own ordered list of items, so
 an item is in exactly one group (`docs/decisions/0009-items-nested-in-launch-groups.md`). A
-workspace saved before groups has an `items` list and no `groups`: it loads as one group named
-"Main" holding those items, and the next save writes `groups` only. An empty `groups` loads as one
+workspace with no `groups`, which only builds from before v0.1.0 saved, makes the file unreadable
+(`docs/decisions/0024-no-files-from-before-v0-1-0.md`). An empty `groups` loads as one
 empty "Main" group, and a target display that can't be read costs only that group its target.
 An item is an app (its bundle, the documents, folders and URLs it opens with, a note, and an
 optional saved frame of its front window: the display's UUID and name, the display's full size,
@@ -63,8 +63,7 @@ can't be read is dropped on load and the app kept) or a tab
 (title and URL), tagged by a `type` field, and can be turned off without being removed. A workspace's
 browser profile is optional (absent in files saved before it existed): the browser's bundle id,
 plus the profile directory for a Chromium browser. A workspace's hotkey is its Carbon key code,
-modifier mask and key name, or `null` once cleared; a workspace saved before hotkeys existed has
-no `hotkey` key and gets the first free ⌃⌥⌘1…9 on load, in grid order. A workspace's
+modifier mask and key name, or `null` once cleared; with no `hotkey` key it has none. A workspace's
 `switchBehavior` (`"keep"`, `"hide"` or `"quit"`) overrides the Settings default; absent, or a
 value this build doesn't know, is Default (the Settings default applies), and a duplicate copies it. The whole file is
 rewritten on every change. A file that can't be read is renamed to

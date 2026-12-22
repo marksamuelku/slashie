@@ -413,23 +413,19 @@ extension Workspace {
     name = try container.decode(String.self, forKey: .name)
     icon = try container.decode(String.self, forKey: .icon)
     iconColor = try? container.decodeIfPresent(IconColor.self, forKey: .iconColor)
-    // Files saved before groups hold one `items` list. Once `groups` is there, `items` is never
-    // read, so a stale or broken one can't cost the workspace.
-    if let groups = try container.decodeIfPresent([LaunchGroup].self, forKey: .groups) {
-      self.groups = groups.isEmpty ? [LaunchGroup()] : groups
-    } else {
-      groups = [LaunchGroup(items: try container.decode([Item].self, forKey: .items))]
-    }
+    let groups = try container.decode([LaunchGroup].self, forKey: .groups)
+    self.groups = groups.isEmpty ? [LaunchGroup()] : groups
     browserProfile = try? container.decodeIfPresent(BrowserTarget.self, forKey: .browserProfile)
     hotkey = try? container.decodeIfPresent(Hotkey.self, forKey: .hotkey)
     switchBehavior = try? container.decodeIfPresent(SwitchBehavior.self, forKey: .switchBehavior)
   }
 
   private enum CodingKeys: String, CodingKey {
-    case id, name, icon, iconColor, groups, items, browserProfile, hotkey, switchBehavior
+    case id, name, icon, iconColor, groups, browserProfile, hotkey, switchBehavior
   }
 
-  // A cleared hotkey is saved as null, not left out: a missing one gets a default on load.
+  // A cleared hotkey is saved as null, not left out: builds up to v0.1.4 give a missing one a
+  // default on load.
   func encode(to encoder: any Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
     try container.encode(id, forKey: .id)
@@ -440,26 +436,6 @@ extension Workspace {
     try container.encodeIfPresent(browserProfile, forKey: .browserProfile)
     try container.encode(hotkey, forKey: .hotkey)
     try container.encodeIfPresent(switchBehavior, forKey: .switchBehavior)
-  }
-
-  /// Decodes the workspaces file. A workspace saved before hotkeys existed gets the first free
-  /// default, in sidebar order; one saved with its hotkey cleared keeps none.
-  static func decodeFile(_ data: Data) throws -> [Workspace] {
-    var workspaces = try JSONDecoder().decode([Workspace].self, from: data)
-    let saved = try JSONDecoder().decode([HotkeyPresence].self, from: data)
-    for (index, presence) in zip(workspaces.indices, saved) where !presence.isSaved {
-      // Settings aren't loaded yet; a file this old predates the quick switcher's hotkey.
-      workspaces[index].hotkey = Hotkey.firstFreeDefault(among: workspaces, quickSwitcher: nil)
-    }
-    return workspaces
-  }
-
-  private struct HotkeyPresence: Decodable {
-    let isSaved: Bool
-
-    init(from decoder: any Decoder) throws {
-      isSaved = try decoder.container(keyedBy: CodingKeys.self).contains(.hotkey)
-    }
   }
 }
 

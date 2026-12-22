@@ -42,7 +42,7 @@ import Testing
     try FileManager.default.createDirectory(
       at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
     try Data(
-      #"[{"id": "\#(UUID())", "name": "Acme", "icon": "briefcase", "items": []\#(profile)}]"#.utf8
+      #"[{"id": "\#(UUID())", "name": "Acme", "icon": "briefcase", "groups": []\#(profile)}]"#.utf8
     ).write(to: file)
 
     let store = WorkspaceStore(fileURL: file)
@@ -84,25 +84,15 @@ import Testing
     #expect(try !String(contentsOf: file, encoding: .utf8).contains("iconColor"))
   }
 
-  @Test
-  func `workspaces saved before hotkeys get the free defaults in order, and a cleared one none`()
-    throws
-  {
-    let one = #"{"keyCode": 18, "modifiers": 6400, "key": "1"}"#
+  @Test(arguments: ["", #", "hotkey": null"#])
+  func `a workspace with no hotkey, or a cleared one, loads with none`(hotkey: String) throws {
     try FileManager.default.createDirectory(
       at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
     try Data(
-      """
-      [{"id": "\(UUID())", "name": "Acme", "icon": "briefcase", "items": []},
-       {"id": "\(UUID())", "name": "Globex", "icon": "house", "items": [], "hotkey": \(one)},
-       {"id": "\(UUID())", "name": "Initech", "icon": "house", "items": [], "hotkey": null},
-       {"id": "\(UUID())", "name": "Hooli", "icon": "house", "items": []}]
-      """.utf8
+      #"[{"id": "\#(UUID())", "name": "Acme", "icon": "briefcase", "groups": []\#(hotkey)}]"#.utf8
     ).write(to: file)
 
-    #expect(
-      WorkspaceStore(fileURL: file).workspaces.map(\.hotkey)
-        == [Hotkey.defaults[1], Hotkey.defaults[0], nil, Hotkey.defaults[2]])
+    #expect(WorkspaceStore(fileURL: file).workspaces.map(\.hotkey) == [nil])
   }
 
   @Test func `a missing file starts empty`() {
@@ -112,11 +102,16 @@ import Testing
     #expect(store.problem == nil)
   }
 
-  @Test func `an unreadable file is kept aside and never overwritten`() throws {
-    let garbage = Data("not json".utf8)
+  @Test(arguments: [
+    "not json",
+    // Saved before launch groups.
+    #"[{"id": "\#(UUID())", "name": "Acme", "icon": "briefcase", "items": [], "hotkey": null}]"#,
+  ])
+  func `an unreadable file is kept aside and never overwritten`(contents: String) throws {
+    let unreadable = Data(contents.utf8)
     try FileManager.default.createDirectory(
       at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-    try garbage.write(to: file)
+    try unreadable.write(to: file)
 
     let store = WorkspaceStore(fileURL: file)
     #expect(store.workspaces.isEmpty)
@@ -125,10 +120,10 @@ import Testing
       return
     }
     #expect(aside.lastPathComponent.hasPrefix("workspaces-unreadable-"))
-    #expect(try Data(contentsOf: aside) == garbage)
+    #expect(try Data(contentsOf: aside) == unreadable)
 
     store.workspaces.append(Workspace(name: "Acme", icon: "briefcase"))
-    #expect(try Data(contentsOf: aside) == garbage)
+    #expect(try Data(contentsOf: aside) == unreadable)
     #expect(WorkspaceStore(fileURL: file).workspaces == store.workspaces)
   }
 
