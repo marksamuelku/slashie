@@ -1,6 +1,6 @@
 # Publishes site/ to GitHub Pages, after scripts/whats_new.py writes the release list into
-# whats-new.html. Needs Settings › Pages › Source set to "GitHub Actions". Actions are pinned to a
-# commit; the comment names the release.
+# whats-new.html and the newest disk image's link into install.html. Needs Settings › Pages › Source
+# set to "GitHub Actions". Actions are pinned to a commit; the comment names the release.
 name: Pages
 
 on:
@@ -31,7 +31,7 @@ jobs:
           fetch-depth: 0
       # A tag is pushed up to 30 minutes before its release, and outlives a failed release run, so
       # only published releases are listed, each with the day it was published (UTC).
-      - name: Write the release list
+      - name: Write the release list and the download link
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

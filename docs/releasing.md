@@ -13,7 +13,8 @@ What's New window.
 Every copy of the app reads the appcast of the latest release
 (`docs/decisions/0011-appcast-on-github-releases.md`). Then it writes `Casks/slashie.rb` in
 `marksamuelku/homebrew-tap` for that release. Last, it starts `.github/workflows/pages.yml`, which
-redeploys the website with the release's notes on What's New. The zip is what the
+redeploys the website with the release's notes on What's New and its disk image behind Download for
+Mac. The zip is what the
 cask and the appcast point at; the disk image is for a manual install, built with dmgbuild from
 `docs/design/dmg/` (`docs/decisions/0013-disk-image-with-dmgbuild.md`).
 
