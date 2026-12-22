@@ -338,12 +338,10 @@ struct WorkspaceTests {
   func `a switch behavior saves and loads, and a missing or unknown one is Default`(
     saved: String, expected: SwitchBehavior?
   ) throws {
-    let workspace = try #require(
-      Workspace.decodeFile(
-        Data(
-          #"[{"id": "\#(UUID())", "name": "Acme", "icon": "briefcase", "groups": []\#(saved)}]"#
-            .utf8)
-      ).first)
+    let workspace = try JSONDecoder().decode(
+      Workspace.self,
+      from: Data(
+        #"{"id": "\#(UUID())", "name": "Acme", "icon": "briefcase", "groups": []\#(saved)}"#.utf8))
 
     #expect(workspace.switchBehavior == expected)
     #expect(
@@ -403,47 +401,13 @@ struct WorkspaceTests {
     #expect(saved["browserProfile"] as? [String: String] == expected)
   }
 
-  @Test func `a workspace saved before groups loads as one Main group and saves groups only`()
-    throws
-  {
-    let items = Self.items("Notes") + Self.tabs("Board")
-    let saved = String(decoding: try JSONEncoder().encode(items), as: UTF8.self)
-
-    let workspace = try #require(
-      Workspace.decodeFile(
-        Data(
-          #"[{"id": "\#(UUID())", "name": "Acme", "icon": "briefcase", "items": \#(saved)}]"#.utf8)
-      ).first)
+  @Test func `an empty groups list loads as one empty Main group`() throws {
+    let workspace = try JSONDecoder().decode(
+      Workspace.self,
+      from: Data(
+        #"{"id": "\#(UUID())", "name": "Acme", "icon": "briefcase", "groups": []}"#.utf8))
 
     #expect(workspace.groups.map(\.name) == ["Main"])
-    #expect(workspace.groups.first?.items == items)
-    #expect(workspace.groups.first?.display == nil)
-    let encoded = try #require(
-      JSONSerialization.jsonObject(with: JSONEncoder().encode(workspace)) as? [String: Any])
-    #expect(encoded["items"] == nil)
-    #expect(encoded["groups"] != nil)
-  }
-
-  @Test(arguments: [
-    (#"[{"id": "\#(UUID())", "name": "Morning", "items": []}]"#, "Morning"),
-    ("[]", "Main"),
-  ])
-  func `saved groups win over saved items, and no groups load as an empty Main`(
-    groups: String, name: String
-  ) throws {
-    let item = String(
-      decoding: try JSONEncoder().encode(
-        Item(kind: .app(AppItem(url: URL(filePath: "/Applications/Notes.app"), name: "Notes")))),
-      as: UTF8.self)
-
-    let workspace = try #require(
-      Workspace.decodeFile(
-        Data(
-          #"[{"id": "\#(UUID())", "name": "Acme", "icon": "briefcase", "items": [\#(item)], "groups": \#(groups)}]"#
-            .utf8)
-      ).first)
-
-    #expect(workspace.groups.map(\.name) == [name])
     #expect(workspace.items.isEmpty)
   }
 
@@ -454,12 +418,11 @@ struct WorkspaceTests {
       kind: .app(AppItem(url: URL(filePath: "/Applications/Notes.app"), name: "Notes")))
     let saved = String(decoding: try JSONEncoder().encode(item), as: UTF8.self)
 
-    let workspace = try #require(
-      Workspace.decodeFile(
-        Data(
-          #"[{"id": "\#(UUID())", "name": "Acme", "icon": "briefcase", "groups": [{"id": "\#(UUID())", "name": "Morning", "display": {"id": "not a uuid"}, "items": [\#(saved)]}]}]"#
-            .utf8)
-      ).first)
+    let workspace = try JSONDecoder().decode(
+      Workspace.self,
+      from: Data(
+        #"{"id": "\#(UUID())", "name": "Acme", "icon": "briefcase", "groups": [{"id": "\#(UUID())", "name": "Morning", "display": {"id": "not a uuid"}, "items": [\#(saved)]}]}"#
+          .utf8))
 
     #expect(workspace.groups.map(\.name) == ["Morning"])
     #expect(workspace.groups.first?.display == nil)
