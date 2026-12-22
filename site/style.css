@@ -388,6 +388,9 @@ h3 { margin: 0 0 8px; font: 700 19px/1.25 var(--display); letter-spacing: -0.01e
 .cmd button { flex: none; min-width: 6em; padding: 9px 16px; border: 0; border-radius: 999px; background: #fff; color: var(--ink); font: 500 14px/1 var(--display); cursor: pointer; transition: background-color 0.2s; }
 @media (hover: hover) { .cmd button:hover { background: rgba(255, 255, 255, 0.82); } }
 .cmd button:focus-visible { outline-color: #fff; }
+#disk-image { scroll-margin-top: 32px; }
+.settings { margin-top: 10px; }
+#started:empty { display: none; }
 .perm { margin-top: 16px; }
 .perm h3 { margin-top: 0; }
 .perm p + p { margin-top: 10px; }

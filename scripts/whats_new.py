@@ -1,4 +1,5 @@
-"""Writes the release list in site/whats-new.html from docs/releases/v<version>.md.
+"""Writes the release list in site/whats-new.html from docs/releases/v<version>.md, and the
+disk image link in site/install.html.
 
 Only notes whose tag v<version> exists are listed. A tag exists before its release does, so the
 deploy also passes the published releases in --released, one `<tag> <YYYY-MM-DD>` line each: the
@@ -8,7 +9,8 @@ subset the app's What's New window and the site both render the same: plain `###
 `- ` bullets, with inline bold, code and https links, and an image line under a bullet. Anything
 else, or an image file that is missing or not a PNG, stops the run, naming the file and line, so a
 bad file fails CI on its own pull request. The listed releases' image folders are copied to
-releases/ beside the page.
+releases/ beside the page, and the download link in install.html, also beside it, gets the newest
+listed release's disk image.
 
 Usage: python3 -I scripts/whats_new.py [notes folder] [page] [--released "<tag> <date>\\n..."]
 """
@@ -27,6 +29,8 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RELEASES = "https://github.com/marksamuelku/slashie/releases/tag/"
+DOWNLOADS = "https://github.com/marksamuelku/slashie/releases/download/"
+DMG_LINK = re.compile(r'(<a class="btn" id="dmg" href=")[^"]*')
 LIST = re.compile(r'(<div class="prose">\n).*?(\n    </div>\n  </main>)', re.S)
 INLINE = re.compile(r"`([^`]+)`|\*\*(?=\S)(.+?)(?<=\S)\*\*|\[([^\[\]]+)\]\((https://(?:[^()\s]|\([^()\s]*\))+)\)")
 # What the app renders and the site would show as raw marks: italics, strikethrough, a link that
@@ -176,6 +180,13 @@ def generate(notes, page, published):
     if count != 1:
         raise NotesError(f"{page}: no release list to replace")
     page.write_text(text, encoding="utf-8")
+    if released:
+        install = page.with_name("install.html")
+        dmg = f"{DOWNLOADS}{released[0]}/Slashie-{released[0][1:]}.dmg"
+        text, count = DMG_LINK.subn(lambda m: m[1] + dmg, install.read_text(encoding="utf-8"))
+        if count != 1:
+            raise NotesError(f"{install}: no download link to fill")
+        install.write_text(text, encoding="utf-8")
     for tag in released:
         if (notes / tag).is_dir():
             shutil.copytree(notes / tag, page.parent / "releases" / tag, dirs_exist_ok=True)

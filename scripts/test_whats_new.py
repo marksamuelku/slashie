@@ -18,6 +18,7 @@ PAGE = """<main class="page">
     </div>
   </main>
 """
+INSTALL = '<a class="btn" id="dmg" href="https://github.com/marksamuelku/slashie/releases/latest">Download</a>\n'
 
 
 class WhatsNewTests(unittest.TestCase):
@@ -27,6 +28,8 @@ class WhatsNewTests(unittest.TestCase):
         self.notes = pathlib.Path(temp.name)
         self.page = self.notes / "whats-new.html"
         self.page.write_text(PAGE, encoding="utf-8")
+        self.install = self.notes / "install.html"
+        self.install.write_text(INSTALL, encoding="utf-8")
         git = ["git", "-C", temp.name, "-c", "user.name=t", "-c", "user.email=t@t"]
         subprocess.run([*git, "init", "-q"], check=True)
         subprocess.run([*git, "-c", "commit.gpgsign=false", "commit", "-q", "--allow-empty", "-m", "c"], check=True)
@@ -65,6 +68,28 @@ class WhatsNewTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 page = self.page.read_text(encoding="utf-8")
                 self.assertEqual(re.findall(r'<h2 id="([^"]+)"', page), listed)
+
+    def test_links_the_newest_published_disk_image(self):
+        notes = {"v0.9.0.md": "- Older.\n", "v0.10.0.md": "- Newer.\n", "v1.0.0.md": "- Tagged only.\n"}
+        for published, version in [("v0.9.0 2026-12-01", "0.9.0"), ("v0.10.0 2026-12-02\nv0.9.0 2026-12-01", "0.10.0")]:
+            with self.subTest(version):
+                result = self.run_script(notes, options=["--released", published])
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(
+                    f'href="https://github.com/marksamuelku/slashie/releases/download/v{version}/Slashie-{version}.dmg"',
+                    self.install.read_text(encoding="utf-8"),
+                )
+
+    def test_keeps_the_download_link_with_nothing_released(self):
+        result = self.run_script({"v1.0.0.md": "- One.\n"}, options=["--released", ""])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.install.read_text(encoding="utf-8"), INSTALL)
+
+    def test_fails_without_a_download_link_to_fill(self):
+        self.install.write_text("<p>No link</p>", encoding="utf-8")
+        result = self.run_script({"v1.0.0.md": "- One.\n"})
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("install.html: no download link to fill", result.stderr)
 
     def test_dates_a_release_by_its_published_day_not_its_tag(self):
         result = self.run_script({"v1.0.0.md": "- One.\n"}, options=["--released", "v1.0.0 2020-01-02"])

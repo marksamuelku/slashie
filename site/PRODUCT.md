@@ -14,7 +14,7 @@ web
 ## Stack
 
 Static HTML, CSS and a little JavaScript in `site/`, hand-written except `whats-new.html`'s release
-list, which `scripts/whats_new.py` writes before each deploy. Published to GitHub Pages by
+list and `install.html`'s disk image link, which `scripts/whats_new.py` writes before each deploy. Published to GitHub Pages by
 `.github/workflows/pages.yml`.
 
 ## Users
@@ -28,8 +28,8 @@ The site must make a visitor do three things:
 
 1. **Understand** what Slashie does: saves each job as a workspace and opens its apps, browser
    profile and tabs in one click.
-2. **Download** it: from the latest GitHub release or with Homebrew, knowing it is free, needs
-   macOS 15 or later and isn't notarized yet.
+2. **Download** it: the disk image, landing on the steps that get it past macOS's block, or with
+   Homebrew, knowing it is free, needs macOS 15 or later and isn't notarized yet.
 3. **Trust the privacy promise:** nothing leaves the Mac except the update check, and the site
    itself loads nothing from anywhere else.
 

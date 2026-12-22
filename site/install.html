@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Install Slashie on a Mac: Homebrew or disk image</title>
-  <meta name="description" content="Install Slashie with Homebrew or the disk image, then get past the “Slashie.app” Not Opened dialog the first time. Free, for macOS 15 or later.">
+  <meta name="description" content="Install Slashie with Homebrew or the disk image, then get past macOS’s Not Opened dialogs the first time. Free, for macOS 15 or later.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Slashie">
   <meta property="og:url" content="https://marksamuelku.github.io/slashie/install.html">
   <link rel="canonical" href="https://marksamuelku.github.io/slashie/install.html">
   <meta property="og:title" content="Install Slashie on a Mac: Homebrew or disk image">
-  <meta property="og:description" content="Install Slashie with Homebrew or the disk image, then get past the “Slashie.app” Not Opened dialog the first time. Free, for macOS 15 or later.">
+  <meta property="og:description" content="Install Slashie with Homebrew or the disk image, then get past macOS’s Not Opened dialogs the first time. Free, for macOS 15 or later.">
   <meta property="og:image" content="https://marksamuelku.github.io/slashie/assets/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -31,7 +31,7 @@
     <nav class="nav" aria-label="Main">
       <a class="logo" href="index.html"><svg viewBox="0 0 256 256" aria-hidden="true" fill="currentColor"><path d="M16 112 A88 88 0 0 1 192 112 Z"/><path d="M64 144 A88 88 0 0 0 240 144 Z"/></svg>Slashie</a>
       <ul class="links"><li><a href="index.html">Home</a></li><li><a href="install.html" aria-current="page">Install</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="whats-new.html">What’s New</a></li><li><a href="support.html">Support</a></li></ul>
-      <a class="btn" href="https://github.com/marksamuelku/slashie/releases/latest"><svg><use href="#g-down"/></svg><span>Download<span class="long"> for Mac</span></span></a>
+      <a class="btn" href="install.html?download#disk-image"><svg><use href="#g-down"/></svg><span>Download<span class="long"> for Mac</span></span></a>
     </nav>
     <div class="page-head-inner" id="main">
       <h1>Install Slashie</h1>
@@ -46,16 +46,21 @@
       <p>One command. Slashie updates itself afterwards.</p>
       <div class="cmd"><code id="brew">brew install --cask marksamuelku/tap/slashie</code><button type="button" data-copy="brew">Copy</button></div>
 
-      <h2>From the disk image</h2>
-      <p>Each release has <code>Slashie-&lt;version&gt;.dmg</code>: open it and drag Slashie onto Applications.</p>
-      <p><a class="btn" href="https://github.com/marksamuelku/slashie/releases/latest"><svg><use href="#g-down"/></svg>Download for Mac</a></p>
-      <p>Free · macOS 15 or later.</p>
-      <h3>If macOS says “Slashie.app” Not Opened</h3>
-      <p>Slashie isn’t notarized yet, so macOS refuses to open a copy installed this way. The first time:</p>
+      <h2 id="disk-image">From the disk image</h2>
+      <p><a class="btn" id="dmg" href="https://github.com/marksamuelku/slashie/releases/latest"><svg><use href="#g-down"/></svg>Download for Mac</a></p>
+      <p id="started" role="status"></p>
+      <p>Free · macOS 15 or later. Slashie isn’t notarized yet, so the first time macOS blocks the disk image, then the app. Homebrew, above, skips both.</p>
+      <h3>1. Open the disk image</h3>
       <ol>
-        <li>Open Slashie. In the <strong>“Slashie.app” Not Opened</strong> dialog, choose <strong>Done</strong>.</li>
-        <li>Open System Settings, or quit and reopen it if it was already open: the Open Anyway line appears only then. Go to Privacy &amp; Security, then the Security section. Find the line saying Slashie.app “was blocked to protect your Mac”, choose <strong>Open Anyway</strong> next to it, and confirm with Touch ID or your password.</li>
-        <li>In the <strong>Open “Slashie.app”?</strong> dialog that follows, choose <strong>Open Anyway</strong>. Its default button is <strong>Move to Trash</strong>.</li>
+        <li>Open <code>Slashie-&lt;version&gt;.dmg</code> from your Downloads folder. In the <strong>Not Opened</strong> dialog, choose <strong>Done</strong>, not Move to Trash.</li>
+        <li>Open Privacy &amp; Security in System Settings. Your browser may ask first.<br><a class="btn settings" href="x-apple.systempreferences:com.apple.preference.security?Security">Open Privacy &amp; Security</a></li>
+        <li>Scroll down to Security and find the line saying Slashie “was blocked to protect your Mac”. Choose <strong>Open Anyway</strong> next to it, and confirm with Touch ID or your password. No such line? Quit System Settings and open it again.</li>
+        <li>If macOS asks once more, choose <strong>Open Anyway</strong>. The default button is <strong>Move to Trash</strong>.</li>
+      </ol>
+      <h3>2. Open Slashie</h3>
+      <ol>
+        <li>In the disk image’s window, drag Slashie onto Applications.</li>
+        <li>Open Slashie from Applications. If it says <strong>“Slashie.app” Not Opened</strong>, choose <strong>Done</strong> and allow it the same way: Privacy &amp; Security, then <strong>Open Anyway</strong>.</li>
       </ol>
 
       <h2>The first time it opens</h2>
@@ -76,6 +81,7 @@
     </div>
   </footer>
   <script src="copy.js"></script>
+  <script src="download.js"></script>
   <script src="nav.js"></script>
 </body>
 </html>

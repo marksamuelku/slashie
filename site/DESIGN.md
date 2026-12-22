@@ -209,8 +209,9 @@ ring, and a focused nav link sits above its neighbours so the next pill doesn't 
 
 Ink fill, white Poppins 500 label, fully rounded, a download glyph before the label. Hover
 lightens to `#3a2f52`; press scales to 0.97. In the nav the button turns white at 80% with ink
-text, and below 1100 px it shortens to "Download". Every download button links to the latest
-GitHub release.
+text, and below 1100 px it shortens to "Download". Every download button starts the
+newest disk image and lands on Install's disk image steps; the one on those steps only downloads.
+The steps' Open Privacy & Security button has no glyph.
 
 ### Cards
 

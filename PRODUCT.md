@@ -69,8 +69,9 @@ or a quick switcher.
 - Updates itself in the app (Sparkle 2). After an update, Slashie shows that release's notes
   once, with screenshots of what changed, and the app menu's What's New shows them again. Its All
   Releases link opens the website's list of every release in the browser; nothing is sent.
-  Installs with Homebrew from the project's own tap, or from the disk image each release ships;
-  until notarization, the disk image needs System Settings › Open Anyway on first launch.
+  Installs with Homebrew from the project's own tap, or from the disk image each release ships,
+  which the website downloads in one click. Until notarization, the disk image and then the app
+  each need System Settings › Open Anyway the first time; the website shows the steps.
 
 ## What it won't do
 
@@ -87,7 +88,6 @@ or a quick switcher.
 - iCloud sync of workspaces.
 - Developer ID signing and notarization ($99 a year), once real users show up.
 - Submission to the official `homebrew/cask`, after notarization.
-- Direct download from a website.
 - Docs site (agent-kit docs skill), on Fumadocs.
 
 ## Hard limits
