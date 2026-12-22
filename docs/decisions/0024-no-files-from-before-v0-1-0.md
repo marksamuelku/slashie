@@ -29,7 +29,8 @@ Rejected:
 ## Consequences
 
 - Slashie renames a file from before launch groups to `workspaces-unreadable-<time>.json`, starts
-  with no workspaces, and the hub says so. To convert such a file, open it in v0.1.4 or earlier and
-  make any edit: loading alone doesn't save it.
+  with no workspaces, and the hub says so. To convert such a file, quit Slashie and rename it back to
+  `workspaces.json`, replacing any new one. Then open v0.1.4 or earlier and make any edit: loading
+  alone doesn't save it.
 - A cleared hotkey is still saved as `null`: v0.1.0 to v0.1.4 give a workspace with no `hotkey` key
   a default.
