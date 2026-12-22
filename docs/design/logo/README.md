@@ -4,7 +4,8 @@ The mark is **Slide**: a disc cut in two, its halves slid apart. It shows the mo
 shifts to the next, and two halves that still make one whole: a slashie, one person split
 across several jobs.
 
-Chosen from three round-one concepts (Patch S, Dial, Slide), kept in `concepts/`.
+Chosen from three round-one concepts (Patch S, Dial, Slide). Their files, the presentation board and
+the exported PNGs are in git history, up to v0.1.4.
 
 ## Files
 
@@ -18,9 +19,7 @@ Paths starting with `Slashie/` are from the repository root, the rest from this 
 | `slashie-symbol-mono-1d4ed8.svg` | One colour, `primary-container`, on light surfaces. |
 | `Slashie/Slashie.icon` | The app icon the app builds from, an Icon Composer document (macOS 26 layered format). |
 | `Slashie/Assets.xcassets/MenuBarIcon.imageset` | The menu bar template glyph the app builds from. |
-| `renders/` | PNGs: each app-icon appearance at 512 px, the symbol variants, `macos-contexts.png`. |
-| `board/` | Presentation board (`board.html`, `slides/`), built from `board/spec.json`. Its "App icon" mockup is a generic phone with a flat tile; `renders/macos-contexts.png` shows the real macOS icon. |
-| `concepts/` | Round one: the three concepts, their iterations, `concepts.png`, `contexts.png`. |
+| `renders/macos-contexts.png` | The app icon on light and dark Docks, and the menu bar glyph. |
 
 ## Construction
 
@@ -48,7 +47,7 @@ The mark is symmetric under a 180° turn, and not under a mirror.
 The app icon is a vertical gradient from `primary` to `primary-container`, with the two halves as
 white glass layers. In the Dark appearance the halves switch to `primary`, set in the file, because
 the system's own dark tint left them too dim at 16 px. macOS draws the Clear and Tinted
-appearances itself (see `renders/`).
+appearances itself; the command under App icon exports each one.
 
 Where a gradient can't be used (a flat tile, a sticker, one-colour print), use a flat
 `#1D4ED8` tile with a white mark. White on `#60A5FA` is only 2.5:1.

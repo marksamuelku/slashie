@@ -233,9 +233,10 @@ Apps show their own icon from the system, browsers their own app icon, tabs thei
 
 - **Buttons:** stock styles. Prominent (`.borderedProminent`) for the one main action per view
   ("Open Workspace", "Create Workspace", the selected tile's "Open"). Bordered for secondary
-  actions. Borderless for "Add App…", "Add Tab…" and "New Launch Group". Toolbar icon buttons
-  have a tooltip and an accessibility label. The grid's two toolbar buttons show their names from a
-  window width of 1080 pt, and only their symbols below it.
+  actions, and for the New Workspace sheet's "Add App…". Borderless in the editor for "Add App…",
+  "Add Tab…" and "New Launch Group". Toolbar icon buttons have a tooltip and an accessibility
+  label. The grid's two toolbar buttons show their names from a window width of 1080 pt, and only
+  their symbols below it.
 - **Workspace tile:** `card`, `tile` radius, about 216 pt tall. From the top: the icon tile
   (44 pt, `card` fill), with the name (`tile-title`) and Active beside it and the hotkey at the
   trailing end; then the summary; then group chips; then, under a hairline, app icons with Edit
@@ -304,9 +305,10 @@ Apps show their own icon from the system, browsers their own app icon, tabs thei
   and commands. One accent-ring selection, on the `control` radius. Its placeholder, key hints,
   hotkeys and "No results" line are secondary text. Over black, mid grey and white, in both
   appearances, the panel's text is 4.5:1 or more; a dimmed row is exempt.
-- **Toast:** bottom-right, on the system HUD material, for "Opening …" feedback. It disappears
-  after about 3 s. At most 512 pt wide, on one line: a long workspace name is truncated in the
-  middle, and the counts after it stay whole.
+- **Toast:** bottom-right, for "Opening …" feedback, on an inverse surface: the window background
+  colour for its text and icon, on a fill of the text colour. It disappears after about 3 s. At
+  most 512 pt wide, on one line: a long workspace name is truncated in the middle, and the counts
+  after it stay whole.
   - When a `slashie://open/<workspace>` link names no saved workspace, it reads "No workspace
     named “<name>”", with a warning icon and no counts.
   - When some items fail to open, " · <n> items failed" follows the app and tab counts, which
