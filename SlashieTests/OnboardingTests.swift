@@ -52,6 +52,7 @@ struct OnboardingTests {
 
   @Test func `back shows on every screen but Welcome and Try It, and Tabs creates the workspace`() {
     #expect(Onboarding.Step.allCases.map(\.showsBack) == [false, true, true, true, true, false])
+    #expect(Onboarding.Step.allCases.map(\.showsSkip) == [true, true, true, true, true, false])
     #expect(
       Onboarding.Step.allCases.map(\.primaryTitle) == [
         "Get Started", "Continue", "Continue", "Continue", "Create Workspace", "Done",
@@ -88,6 +89,43 @@ struct OnboardingTests {
     capture.list([Self.app])
     capture.list(SessionTabs(), browsers: [])
     #expect(isEnabled())
+  }
+
+  private static func open(_ tabs: [CapturedTab]?) -> SessionTabs {
+    SessionTabs(
+      profiles: [OpenProfile(browser: .chrome, profile: profile, tabs: tabs)],
+      frontmost: .chromium(.chrome, profileDirectory: "Default"))
+  }
+  private static let plan = CapturedTab(title: "Plan", address: "https://example.com/plan")
+  private static let settings = CapturedTab(title: "Settings", address: "chrome://settings")
+
+  @MainActor
+  @Test(
+    arguments: [
+      // The apps and the session read, nil while reading; whether what is listed stays checked.
+      (nil, open([plan]), true, "Reading what’s open…"),
+      ([app], nil, true, "Reading what’s open…"),
+      ([app], open([plan, settings]), true, "1 app · 1 tab"),
+      ([app], SessionTabs(), true, "1 app"),
+      ([], open([plan, plan]), true, "1 tab"),
+      ([app], open([plan]), false, "Choose a tab or go back to add an app."),
+      // No browser or Safari only, a browser that refused Automation, and no web page.
+      ([], SessionTabs(), true, "Go back to add an app."),
+      ([], open(nil), true, "Go back to add an app."),
+      ([], open([settings]), true, "Go back to add an app."),
+    ] as [([CapturedApp]?, SessionTabs?, Bool, String)])
+  func `beside Create Workspace shows what it saves, or what is missing`(
+    apps: [CapturedApp]?, session: SessionTabs?, keepsChecks: Bool, status: String
+  ) {
+    let capture = SessionCapture(savingTo: nil)
+    if let apps { capture.list(apps) }
+    if let session { capture.list(session, browsers: []) }
+    if !keepsChecks {
+      capture[isAppChecked: Self.app] = false
+      capture.profile = nil
+    }
+
+    #expect(String(Onboarding.createStatus(capture).characters) == status)
   }
 
   private static let hotkey = Hotkey.defaults[0]

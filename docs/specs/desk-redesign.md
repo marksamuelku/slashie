@@ -519,8 +519,9 @@ changes:
 
 - The window: 720 pt wide (as today), 540 pt tall, system window background. The header has the
   six dots (current in the label colour, others in tertiary label) and "Skip" (borderless,
-  secondary) at the top right. The footer is 64 pt: "Back" (bordered) and the primary
-  (prominent), with "Make Another" (bordered) on the left on Try It.
+  secondary) at the top right, except on Try It. The footer is 64 pt: "Back" (bordered) and the
+  primary (prominent), with "Make Another" (bordered) on the left on Try It, and on Tabs the line
+  saying what is saved or missing before them.
 - Titles use `title`, bold, centred; the line under a title uses `body`, secondary.
 - Rows (permissions, apps, tabs, Try It's checklist) sit in a grouped box, 520 pt wide (440 on
   Try It). Apps show their own icons; tabs their favicons.

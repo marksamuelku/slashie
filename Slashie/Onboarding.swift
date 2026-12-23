@@ -21,6 +21,8 @@ enum Onboarding {
     case tryIt
 
     var showsBack: Bool { self != .welcome && self != .tryIt }
+    /// Not on Try It: the workspace is saved, so Done skips the rest.
+    var showsSkip: Bool { self != .tryIt }
 
     var primaryTitle: String {
       switch self {
@@ -41,6 +43,19 @@ enum Onboarding {
     case .name: (try? Workspace.validatedName(name, excluding: nil, among: workspaces).get()) != nil
     case .tabs: capture.canSave
     }
+  }
+
+  /// What shows beside Create Workspace: what it saves, or why it is disabled.
+  @MainActor static func createStatus(_ capture: SessionCapture) -> AttributedString {
+    guard capture.apps != nil, let session = capture.session else {
+      return AttributedString("Reading what’s open…")
+    }
+    guard !capture.canSave else { return capture.changes(to: nil, group: nil).summary }
+    let hasTab = session.profiles.contains {
+      $0.tabs?.contains { TabItem.validatedURL($0.address) != nil } == true
+    }
+    return AttributedString(
+      hasTab ? "Choose a tab or go back to add an app." : "Go back to add an app.")
   }
 
   /// Where Try It's rows tick. Only the hotkey opens the workspace: opening it again from the

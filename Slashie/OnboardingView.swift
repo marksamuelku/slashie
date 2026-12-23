@@ -141,9 +141,11 @@ struct OnboardingView: View {
     }
     .frame(maxWidth: .infinity)
     .overlay(alignment: .topTrailing) {
-      Button("Skip", action: close)
-        .buttonStyle(.borderless)
-        .foregroundStyle(.secondaryText)
+      if entries.step.showsSkip {
+        Button("Skip", action: close)
+          .buttonStyle(.borderless)
+          .foregroundStyle(.secondaryText)
+      }
     }
     .padding(.horizontal, 18)
     .padding(.top, 8)
@@ -158,6 +160,13 @@ struct OnboardingView: View {
         Button("Make Another") { entries = Entries(step: .name) }
       }
       Spacer()
+      if step == .tabs {
+        Text(Onboarding.createStatus(entries.capture))
+          .font(.callout)
+          .foregroundStyle(.secondaryText)
+          .monospacedDigit()
+          .padding(.trailing, 4)
+      }
       if step.showsBack {
         Button("Back") {
           if let previous = Onboarding.Step(rawValue: step.rawValue - 1) { entries.step = previous }
@@ -488,7 +497,7 @@ private struct TryItStep: View {
         .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(Color(.cardBorder)) }
         .padding(.top, 16)
         .accessibilityHidden(true)
-      StepTitle(title: "\(workspace.name) is ready", text: "Open it from anywhere.")
+      StepTitle(title: "\(workspace.name) is ready", text: "Optional · Try a shortcut")
       RowBox {
         let rows = Onboarding.tryItRows(
           for: workspace, quickSwitcher: hub.settings.quickSwitcherHotkey,
