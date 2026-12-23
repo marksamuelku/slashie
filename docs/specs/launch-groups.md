@@ -95,7 +95,9 @@ Mockup: `docs/design/mockups/launch-groups.html`. This spec also defines the sto
 - A failure marks the item in the editor as today. A Launch Group run clears only the marks of
   the items in that group; Open Workspace clears all of that workspace's, and leaves other
   workspaces' marks alone. A mark also goes once its item is turned off, changed or removed, and a
-  tab's once another browser profile is picked.
+  tab's once another browser profile is picked. A failure that arrives after a newer open tried the
+  item again is dropped. While a mark shows, the workspace's row in the menu bar popover says how many
+  items failed, with "Review…" (`desk-redesign.md`).
 - Launch Group never hides or quits anything: switch behavior applies to opening a whole workspace
   only (`switch-behavior.md`).
 - Launch Group marks the workspace active, as Open Workspace does, unless the group can open

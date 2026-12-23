@@ -288,7 +288,8 @@ Behaviour:
   "Edit…". A click on an app row outside its checkbox and ⋯ opens the same sheet, as a click on
   its card does today.
 - Dragging rows to reorder them, or onto another group's card, works as `launch-groups.md` says.
-- A failed item keeps today's mark (`exclamationmark.circle`) and its tooltip.
+- A failed item keeps today's mark (`exclamationmark.circle`) and its tooltip, and shows the reason
+  in the error text colour in place of its secondary line or URL, cut when it doesn't fit.
 
 #### Workspace Settings
 
@@ -430,6 +431,10 @@ today's; only the look changes.
     32 pt icon tile; its name (`headline`), on one line, truncated at the end; its hotkey in
     secondary text, when it has one; and a disclosure button. Under the name is "Active" after a
     green dot for the active workspace, else "<n> apps · <n> tabs".
+  - While something of the workspace failed to open, "<n> items failed" with
+    `exclamationmark.circle` in `systemRed` takes the counts' place, and follows "Active ·" for the
+    active workspace. It is there however late the failure came, and goes as the item's mark in the
+    editor does (`launch-groups.md`). It isn't kept past a quit.
   - The active workspace's row has no ring: the dot and the word mark it.
   - A click on a row opens the workspace, once, and closes the popover. A row with nothing on is
     dimmed and doesn't open, with the tooltip "Turn on an app or tab to open"; its disclosure
@@ -444,10 +449,16 @@ today's; only the look changes.
     Actions"): shows the workspace's actions under its row, and opens nothing. One row is expanded
     at a time, and none when the popover opens. Its accessibility label names the workspace: "Show
     Actions for <name>" or "Hide Actions for <name>".
+    - "Review…" (`exclamationmark.circle`), first, while something failed to open. It brings the hub
+      forward in the workspace's editor, scrolled to the first failed item, or to the Browser Profile
+      card in Workspace Settings when the tabs were left out for want of a usable profile. VoiceOver
+      goes to the item's reason. It opens nothing, and with a sheet open it only brings the hub
+      forward.
     - With two or more groups, one action per group (`play.fill`, the group's name), which launches
       that group as Launch Group does and closes the popover. It is disabled, with the tooltip
       "Turn on an app or tab in this group to open", when the group has no item on.
-    - "Edit Workspace" (`pencil`), as in the context menu. With one group it is the only action.
+    - "Edit Workspace" (`pencil`), as in the context menu. With one group and nothing failed it is the
+      only action.
   - A row's context menu: "Open Workspace" (disabled with nothing on) and "Edit Workspace", which
     brings the hub forward in that workspace's editor. With a sheet open, it only brings the hub
     forward. Duplicate and Delete stay in the window.
@@ -466,7 +477,7 @@ today's; only the look changes.
       move the caret.
     - Esc closes the popover.
   - Showing the popover, searching, and expanding a row leave the hub as it is: hidden, minimized or
-    closed. Only "Edit Workspace", "Open Slashie Window", "Capture Current Session…" and "Settings"
+    closed. Only "Review…", "Edit Workspace", "Open Slashie Window", "Capture Current Session…" and "Settings"
     bring Slashie forward.
   - Footer, after a hairline:
     - "Capture Current Session…" (`camera.viewfinder`) on the left, which brings the hub
@@ -640,8 +651,8 @@ Unit tests over pure code, next to the code they cover:
   with no saved position or target display that keeps others open.
 - `iconColor`: saved and read back, copied by Duplicate, and Default for a missing or unknown value,
   with the rest of the workspace intact.
-- The popover's rows and actions for one group and for several, and its highlight moving through
-  them, landing on a row with nothing on. No highlight with an empty field, also after its text is
+- The popover's rows and actions for one group and for several, with and without a failure, and its
+  highlight moving through them, landing on a row with nothing on. No highlight with an empty field, also after its text is
   deleted. Back to the first match when the text changes after an arrow key. ← hiding the actions
   from the row and from an action.
 - Settings › General: the "Checked <when>." and "Not checked yet." lines.

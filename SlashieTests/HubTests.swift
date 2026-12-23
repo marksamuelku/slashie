@@ -699,6 +699,47 @@ import Testing
     #expect(hub.failures(in: hooli) == [:])
   }
 
+  @Test func `Review shows the first thing left out, in the editor's order, and opens nothing`()
+    throws
+  {
+    let app = Self.installed()
+    let tabs = [Self.tab("board"), Self.tab("docs")]
+    let hooli = try addHooli(
+      [tabs[0], app], [tabs[1]], profile: .chromium(.chrome, profileDirectory: "Default"))
+    hub.open(hooli)
+    let report = effects.reportFailure[0]
+    hub.toast = nil
+    // The second group's tabs fail long after the toast, with another workspace selected.
+    hub.showAllWorkspaces()
+    hub.selection = hub.store.workspaces.first?.id
+    report(tabs[1].id, "late")
+
+    hub.review(hooli.id)
+    #expect(hub.selection == hooli.id)
+    #expect(hub.isEditing)
+    #expect(hub.reveal == .item(tabs[1].id))
+
+    // The editor lists a group's apps before its tabs.
+    report(tabs[0].id, "late")
+    report(app.id, "late")
+    hub.review(hooli.id)
+    #expect(hub.reveal == .item(app.id))
+    #expect(effects.launched.count == 1)
+  }
+
+  @Test(
+    arguments: [nil, .chromium(.chrome, profileDirectory: "Profile 9")] as [BrowserTarget?])
+  func `Review shows the Browser Profile setting for tabs left out for want of one`(
+    profile: BrowserTarget?
+  ) throws {
+    let hooli = try addHooli([Self.tab(), Self.installed()], profile: profile)
+    hub.open(hooli)
+
+    hub.review(hooli.id)
+
+    #expect(hub.reveal == .setting(.browserProfile))
+  }
+
   @Test func `a failure goes once its item is turned off, changed or removed`() throws {
     let items = [Self.installed(), Self.installed(), Self.installed(), Self.installed()]
     let hooli = try addHooli(items)

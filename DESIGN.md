@@ -274,7 +274,9 @@ Apps show their own icon from the system, browsers their own app icon, tabs thei
   with "Go to Setting" (bordered).
 - **Launch-group card:** `card`, `tile` radius. A header (name, count, target display picker,
   Launch Group), two columns of app rows, then tab rows on hairlines, then the Add buttons. An
-  item row has an on/off checkbox, an icon, a name, a secondary line and a ⋯ menu.
+  item row has an on/off checkbox, an icon, a name, a secondary line and a ⋯ menu. On an item that
+  failed to open, the reason takes the secondary line's place in the error text colour, beside the
+  error mark.
 - **Sheet:** opaque system sheet. A `title2` bold title, at most one line under it, content in
   grouped boxes, a footer with Cancel and the prominent action at the trailing end.
 - **Settings:** the `Settings` scene with toolbar tabs; each tab a grouped `Form`. A row has a
@@ -285,6 +287,8 @@ Apps show their own icon from the system, browsers their own app icon, tabs thei
   - A row is at least 48 pt tall, on the `control` radius, with no resting fill: the icon tile
     (32 pt, `card` fill), the name (`headline`) over Active or the counts (`subheadline`), the
     hotkey, and a disclosure chevron. Expanded, its actions sit under it, indented to the name.
+    While something of it failed to open, "<n> items failed" takes the counts' place, after Active
+    on the active row: `exclamationmark.circle` in `systemRed`, the text in secondary text.
   - A row that can open, the active one included, and an action that can run take the label colour at
     14% on hover, about the strength of the footer buttons' own hover. While the mouse button is down,
     the fill is the label colour at 24%. The change has no animation.

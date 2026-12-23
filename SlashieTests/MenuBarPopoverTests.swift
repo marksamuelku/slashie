@@ -102,11 +102,11 @@ struct PopoverListTests {
 
   @Test func `a row's actions are its groups, when it has several, then Edit Workspace`() {
     #expect(
-      PopoverList.actions(of: studio) == [
+      PopoverList.actions(of: studio, hasFailures: false) == [
         .group(studio.groups[0].id, in: studio.id), .group(studio.groups[1].id, in: studio.id),
         .edit(studio.id),
       ])
-    #expect(PopoverList.actions(of: home) == [.edit(home.id)])
+    #expect(PopoverList.actions(of: home, hasFailures: false) == [.edit(home.id)])
   }
 
   @Test func `the highlight moves through rows and shown actions, and stays at either end`() {
@@ -116,16 +116,28 @@ struct PopoverListTests {
 
     var visited: [PopoverList.Entry?] = []
     for _ in 1...7 {
-      list.move(.down, in: all)
+      list.move(.down, in: all, failing: [])
       visited.append(list.highlight)
     }
     #expect(
       visited
-        == [.workspace(studio.id)] + PopoverList.actions(of: studio)
+        == [.workspace(studio.id)] + PopoverList.actions(of: studio, hasFailures: false)
         + [.workspace(stale.id), .workspace(home.id), .workspace(home.id)])
 
-    for _ in 1...7 { list.move(.up, in: all) }
+    for _ in 1...7 { list.move(.up, in: all, failing: []) }
     #expect(list.highlight == .workspace(studio.id))
+  }
+
+  @Test func `Review… comes first among a row's actions while something of it failed to open`() {
+    var list = PopoverList()
+    list.toggleActions(of: home.id)
+    let entries = list.entries(in: all, failing: [home.id, studio.id])
+    #expect(
+      entries == [
+        .workspace(studio.id), .workspace(stale.id), .workspace(home.id), .review(home.id),
+        .edit(home.id),
+      ])
+    #expect(!list.entries(in: all, failing: [studio.id]).contains(.review(home.id)))
   }
 
   @Test(arguments: [
@@ -168,7 +180,7 @@ struct PopoverListTests {
     list.highlightFirstMatch(in: [west, off])
     #expect(list.highlight == .workspace(off.id))
 
-    list.move(.down, in: [west, off])
+    list.move(.down, in: [west, off], failing: [])
     #expect(list.highlight == .workspace(west.id))
   }
 
@@ -181,7 +193,7 @@ struct PopoverListTests {
 
   @Test func `changed text takes the highlight back to the first match, and no text clears it`() {
     var list = searching("o")
-    list.move(.down, in: all)
+    list.move(.down, in: all, failing: [])
     #expect(list.highlight == .workspace(home.id))
     list.query = "ho"
     list.highlightFirstMatch(in: all)
@@ -208,7 +220,7 @@ struct PopoverListTests {
     let whileCollapsed = list.hideActions()
     #expect(!whileCollapsed)
     _ = list.showActions(isCaretAtEnd: true)
-    for _ in 0..<moves { list.move(.down, in: all) }
+    for _ in 0..<moves { list.move(.down, in: all, failing: []) }
     let whileExpanded = list.hideActions()
     #expect(whileExpanded)
     #expect(list.expanded == nil)
@@ -226,7 +238,7 @@ struct PopoverListTests {
   @Test func `one row is expanded at a time, and a hidden action's highlight goes to its row`() {
     var list = searching("studio")
     _ = list.showActions(isCaretAtEnd: true)
-    list.move(.down, in: all)
+    list.move(.down, in: all, failing: [])
     list.toggleActions(of: home.id)
     #expect(list.expanded == home.id)
     #expect(list.highlight == .workspace(studio.id))

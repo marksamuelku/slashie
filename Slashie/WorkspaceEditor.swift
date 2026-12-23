@@ -7,6 +7,8 @@ struct WorkspaceEditor: View {
   @Bindable var hub: Hub
 
   @FocusState private var focusedGroup: LaunchGroup.ID?
+  /// The item whose failure VoiceOver reads next.
+  @AccessibilityFocusState private var reviewedItem: Item.ID?
   @State private var displays = Display.connected()
   /// The content's width as if no scroll bar showed, which sets how many cards share a row.
   @State private var width: CGFloat = 0
@@ -51,6 +53,17 @@ struct WorkspaceEditor: View {
           // during the push is dropped: the focused field stayed off-screen.
           try? await Task.sleep(for: .seconds(0.3))
           proxy.scrollTo(id, anchor: .top)
+        }
+      }
+      .onChange(of: hub.reveal, initial: true) {
+        guard case .item(let id) = hub.reveal else { return }
+        hub.reveal = nil
+        // Twice, as for a new group.
+        Task {
+          proxy.scrollTo(id, anchor: .center)
+          try? await Task.sleep(for: .seconds(0.3))
+          proxy.scrollTo(id, anchor: .center)
+          reviewedItem = id
         }
       }
     }
@@ -122,7 +135,7 @@ struct WorkspaceEditor: View {
         ForEach(workspace.groups) { group in
           LaunchGroupCard(
             group: group, workspace: $workspace, hub: hub, displays: displays,
-            favicons: favicons, focusedGroup: $focusedGroup
+            favicons: favicons, focusedGroup: $focusedGroup, reviewedItem: $reviewedItem
           )
           .id(group.id)
         }

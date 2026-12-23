@@ -5,12 +5,14 @@ import SwiftUI
 struct PopoverList {
   enum Entry: Hashable {
     case workspace(Workspace.ID)
+    /// Shows what the last open left out.
+    case review(Workspace.ID)
     case group(LaunchGroup.ID, in: Workspace.ID)
     case edit(Workspace.ID)
 
     var workspace: Workspace.ID {
       switch self {
-      case .workspace(let id), .group(_, in: let id), .edit(let id): id
+      case .workspace(let id), .review(let id), .group(_, in: let id), .edit(let id): id
       }
     }
   }
@@ -26,16 +28,21 @@ struct PopoverList {
     NameMatch.ranked(workspaces, query) { [$0.name] }
   }
 
-  /// What a row's disclosure shows: its groups, when it has several, then Edit Workspace.
-  static func actions(of workspace: Workspace) -> [Entry] {
-    (workspace.groups.count > 1 ? workspace.groups.map { .group($0.id, in: workspace.id) } : [])
+  /// What a row's disclosure shows: Review… when something of it failed to open, its groups, when it
+  /// has several, then Edit Workspace.
+  static func actions(of workspace: Workspace, hasFailures: Bool) -> [Entry] {
+    (hasFailures ? [.review(workspace.id)] : [])
+      + (workspace.groups.count > 1 ? workspace.groups.map { .group($0.id, in: workspace.id) } : [])
       + [.edit(workspace.id)]
   }
 
-  /// The rows and the expanded row's actions, from the top.
-  func entries(in workspaces: [Workspace]) -> [Entry] {
+  /// The rows and the expanded row's actions, from the top. `failing` are the workspaces with
+  /// something that failed to open.
+  func entries(in workspaces: [Workspace], failing: Set<Workspace.ID>) -> [Entry] {
     matches(in: workspaces).flatMap {
-      [.workspace($0.id)] + ($0.id == expanded ? Self.actions(of: $0) : [])
+      [.workspace($0.id)]
+        + ($0.id == expanded
+          ? Self.actions(of: $0, hasFailures: failing.contains($0.id)) : [])
     }
   }
 
@@ -51,8 +58,10 @@ struct PopoverList {
   }
 
   /// At either end the highlight stays. With none, or one no longer listed, it goes to the first row.
-  mutating func move(_ direction: Direction, in workspaces: [Workspace]) {
-    let entries = entries(in: workspaces)
+  mutating func move(
+    _ direction: Direction, in workspaces: [Workspace], failing: Set<Workspace.ID>
+  ) {
+    let entries = entries(in: workspaces, failing: failing)
     guard let index = entries.firstIndex(where: { $0 == highlight }) else {
       highlight = entries.first
       return
@@ -122,7 +131,11 @@ struct MenuBarPopover: View {
               VStack(spacing: 2) {
                 row(workspace)
                 if list.expanded == workspace.id {
-                  ForEach(PopoverList.actions(of: workspace), id: \.self) {
+                  ForEach(
+                    PopoverList.actions(
+                      of: workspace, hasFailures: !hub.failures(in: workspace).isEmpty),
+                    id: \.self
+                  ) {
                     action($0, of: workspace)
                   }
                 }
@@ -158,7 +171,10 @@ struct MenuBarPopover: View {
         .textFieldStyle(.plain)
         .onKeyPress(keys: [.upArrow, .downArrow]) { press in
           guard !isComposing else { return .ignored }
-          list.move(press.key == .upArrow ? .up : .down, in: hub.store.workspaces)
+          let workspaces = hub.store.workspaces
+          list.move(
+            press.key == .upArrow ? .up : .down, in: workspaces,
+            failing: Set(workspaces.filter { !hub.failures(in: $0).isEmpty }.map(\.id)))
           reveal(proxy)
           return .handled
         }
@@ -224,6 +240,7 @@ struct MenuBarPopover: View {
     let entry = PopoverList.Entry.workspace(workspace.id)
     return WorkspaceRow(
       workspace: workspace, isActive: hub.activeWorkspace == workspace.id,
+      failures: hub.failures(in: workspace).count,
       isHighlighted: list.highlight == entry, isExpanded: list.expanded == workspace.id,
       open: { run(entry, of: workspace) }, toggleActions: { list.toggleActions(of: workspace.id) }
     )
@@ -239,14 +256,21 @@ struct MenuBarPopover: View {
   {
     let group = workspace.groups.first { .group($0.id, in: workspace.id) == entry }
     let canRun = group?.canOpen ?? true
+    let (title, symbol, label): (String, String, String) =
+      switch entry {
+      case .review: ("Review…", "exclamationmark.circle", "Review what failed in \(workspace.name)")
+      case .group:
+        (group?.name ?? "", "play.fill", "Launch \(group?.name ?? "")")
+      case .workspace, .edit: ("Edit Workspace", "pencil", "Edit \(workspace.name)")
+      }
     Button {
       run(entry, of: workspace)
     } label: {
       HStack(spacing: 8) {
-        Image(systemName: group == nil ? "pencil" : "play.fill")
+        Image(systemName: symbol)
           .imageScale(group == nil ? .medium : .small)
           .frame(width: 14)
-        Text(verbatim: group?.name ?? "Edit Workspace").lineLimit(1)
+        Text(verbatim: title).lineLimit(1)
         Spacer(minLength: 0)
       }
       // As the row's name: opacity alone barely dims primary text on glass.
@@ -259,9 +283,7 @@ struct MenuBarPopover: View {
     )
     .disabled(!canRun)
     .help(canRun ? "" : "Turn on an app or tab in this group to open")
-    .accessibilityLabel(
-      Text(verbatim: group.map { "Launch \($0.name)" } ?? "Edit \(workspace.name)")
-    )
+    .accessibilityLabel(Text(verbatim: label))
     .padding(.leading, WorkspaceRow.nameLeading - Self.inset)
     .id(entry)
   }
@@ -284,11 +306,13 @@ struct MenuBarPopover: View {
         return NSSound.beep()
       }
       hub.open(workspace, group: id)
-    case .edit:
+    case .edit, .review:
       openWindow(id: "hub")
       NSApp.bringForward()
       // With a sheet up, the window behind it would change to another workspace's editor.
-      if !hub.isPresenting { hub.edit(workspace.id) }
+      if !hub.isPresenting {
+        if entry == .edit(workspace.id) { hub.edit(workspace.id) } else { hub.review(workspace.id) }
+      }
     }
     dismiss()
   }
@@ -337,6 +361,8 @@ struct MenuBarPopover: View {
 private struct WorkspaceRow: View {
   let workspace: Workspace
   let isActive: Bool
+  /// How many items its last opens left out.
+  let failures: Int
   let isHighlighted: Bool
   let isExpanded: Bool
   let open: () -> Void
@@ -349,12 +375,17 @@ private struct WorkspaceRow: View {
   static let nameLeading = MenuBarPopover.inset + iconSize + iconSpacing
 
   var body: some View {
-    let line =
-      isActive
-      ? Text("Active")
-      : Text(
-        "^[\(workspace.apps.count) app](inflect: true) · ^[\(workspace.tabs.count) tab](inflect: true)"
-      )
+    let failed = Text("^[\(failures) item](inflect: true) failed")
+    let counts = Text(
+      "^[\(workspace.apps.count) app](inflect: true) · ^[\(workspace.tabs.count) tab](inflect: true)"
+    )
+    let status =
+      switch (isActive, failures > 0) {
+      case (true, true): Text("Active, \(failed)")
+      case (true, false): Text("Active")
+      case (false, true): failed
+      case (false, false): counts
+      }
     Button(action: open) {
       HStack(spacing: Self.iconSpacing) {
         WorkspaceIconTile(
@@ -365,9 +396,20 @@ private struct WorkspaceRow: View {
             // Opacity alone barely dims primary text on glass.
             .foregroundStyle(workspace.canOpen ? .primary : .secondary)
           HStack(spacing: 5) {
-            if isActive { Circle().fill(.green).frame(width: 7, height: 7) }
-            line.foregroundStyle(workspace.canOpen ? .secondaryText : .secondary)
+            if isActive {
+              Circle().fill(.green).frame(width: 7, height: 7)
+              Text("Active")
+              if failures > 0 { Text(verbatim: "·") }
+            }
+            if failures > 0 {
+              // The colour stays on the symbol: red text is under 4.5:1 on glass.
+              Image(systemName: "exclamationmark.circle").foregroundStyle(.red)
+              failed
+            } else if !isActive {
+              counts
+            }
           }
+          .foregroundStyle(workspace.canOpen ? .secondaryText : .secondary)
           .font(.subheadline)
         }
         .lineLimit(1)
@@ -392,7 +434,7 @@ private struct WorkspaceRow: View {
     )
     .accessibilityLabel(Text(verbatim: "Open \(workspace.name)"))
     .accessibilityValue(
-      workspace.hotkey.map { line + Text(verbatim: ", \($0.description)") } ?? line
+      workspace.hotkey.map { status + Text(verbatim: ", \($0.description)") } ?? status
     )
     // Over the row's button, not in it: a click here opens nothing, and it works on a dimmed row.
     .overlay(alignment: .trailing) {

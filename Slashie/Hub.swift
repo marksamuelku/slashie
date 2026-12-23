@@ -119,8 +119,10 @@ final class Hub {
     let profile: BrowserTarget?
   }
 
-  struct OpenFailure: Equatable {
+  private struct OpenFailure {
     let message: String
+    /// Where the editor explains it.
+    let reveal: Reveal
     /// What was tried: the failure stands only while the item is still that.
     let kind: Item.Kind
     let profile: BrowserTarget?
@@ -136,6 +138,7 @@ final class Hub {
   }
 
   enum Reveal: Equatable {
+    case item(Item.ID)
     case setting(WorkspaceSetting)
   }
 
@@ -528,11 +531,17 @@ final class Hub {
       attempts[item.id] = OpenAttempt(
         open: toast.id, kind: item.kind, profile: workspace.browserProfile)
     }
-    for (item, message) in plan.failures { recordOpenFailure(item, message, from: toast.id) }
+    for (item, message) in plan.failures {
+      // A tab the plan leaves out has nothing wrong of its own: the workspace has no profile that
+      // can open it.
+      recordOpenFailure(
+        item, message, from: toast.id,
+        reveal: toast.tabs.contains(item) ? .setting(.browserProfile) : .item(item))
+    }
     guard !plan.opensNothing else { return }
     activeWorkspace = workspace.id
     DockIcon.lastBroughtForward = .distantPast
-    effects.launch(plan) { self.recordOpenFailure($0, $1, from: toast.id) }
+    effects.launch(plan) { self.recordOpenFailure($0, $1, from: toast.id, reveal: .item($0)) }
     guard group == nil else { return }
     effects.leaveOthers(
       workspace.switchBehavior ?? settings.switchBehavior, workspace.id, store.workspaces, browsers)
@@ -573,10 +582,12 @@ final class Hub {
 
   /// Marks `item` with why it didn't open, unless a newer open cleared its mark since. Tab
   /// failures arrive up to 10 s per group after the open, long after its toast is gone.
-  private func recordOpenFailure(_ item: Item.ID, _ message: String, from open: UUID) {
+  private func recordOpenFailure(
+    _ item: Item.ID, _ message: String, from open: UUID, reveal: Reveal
+  ) {
     guard let attempt = attempts[item], attempt.open == open else { return }
     openFailures[item] = OpenFailure(
-      message: message, kind: attempt.kind, profile: attempt.profile)
+      message: message, reveal: reveal, kind: attempt.kind, profile: attempt.profile)
     guard var current = toast, current.id == open else { return }
     current.failed.insert(item)
     place(current)
@@ -592,6 +603,15 @@ final class Hub {
         failures[item.id] = failure.message
       }
     }
+  }
+
+  /// Shows the editor for `id` at the first thing its last opens left out, in the order the editor
+  /// lists them, or at the setting that fixes it. Opens nothing.
+  func review(_ id: Workspace.ID) {
+    guard edit(id), let workspace = selectedWorkspace else { return }
+    let failures = failures(in: workspace)
+    let items = workspace.groups.flatMap { $0.apps.map(\.item.id) + $0.tabs.map(\.item.id) }
+    reveal = items.first { failures[$0] != nil }.flatMap { openFailures[$0]?.reveal }
   }
 
   /// Shows `toast` for about 3 s.
