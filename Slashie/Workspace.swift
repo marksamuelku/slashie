@@ -425,15 +425,21 @@ struct TabItem: Codable, Hashable {
       | [\p{Emoji}--\p{ASCII}--[\x{1F1E6}-\x{1F1FF}]] \x{FE0F}? \p{Emoji_Modifier}?
         (?: \x{200D} [\p{Emoji}--\p{ASCII}--[\x{1F1E6}-\x{1F1FF}]] \x{FE0F}? \p{Emoji_Modifier}? )*
       /#.matchingSemantics(.unicodeScalar)
-    let nonJoiner = /(\p{L}\p{M}*)\x{200C}(?=(\p{L}))/.matchingSemantics(.unicodeScalar)
+    let nonJoiner = /\p{L}\p{M}*\x{200C}(?=\p{L})/.matchingSemantics(.unicodeScalar)
     return
       text
+      // Before the emoji: taking one out would put the letters around it side by side.
+      .replacing(nonJoiner) {
+        let index = text.unicodeScalars.index(before: $0.range.upperBound)
+        // Letters further off can change how these two are drawn. All of a long address would take
+        // seconds to lay out once per non-joiner.
+        let before = text[..<index].suffix(32)
+        let after = text[$0.range.upperBound...].prefix(32)
+        return glyphs(before + "\u{200C}" + after) == glyphs(before + after)
+          ? $0.output : text[$0.range.lowerBound..<index]
+      }
       .replacing(emoji) {
         $0.output.unicodeScalars.contains("\u{200D}") && !isOnePicture($0.output) ? $0.output : ""
-      }
-      .replacing(nonJoiner) {
-        let (match, before, after) = $0.output
-        return glyphs(match + after) == glyphs(before + after) ? match : before
       }
   }
 
