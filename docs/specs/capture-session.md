@@ -150,6 +150,8 @@ title row. "Save To", "Name" and "Group" are right-aligned labels before their c
   read.
 - Each Save To choice has its own checks and profile, and each profile its own tab checks: going
   back to one brings them back. "Save window positions" is one choice for the whole sheet.
+- Checking or unchecking a tab also picks its profile, so another browser window in front at the
+  next read doesn't swap the list for another profile's tabs.
 - The picked profile holds while it has a window open; without one, the default applies until it has
   one again. A workspace's own profile always wins.
 - Cancel and saving forget all of it.

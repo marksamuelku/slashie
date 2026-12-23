@@ -163,6 +163,8 @@ final class SessionCapture {
         tabs.filter { $0.page == listed.page && self[isTabChecked: $0] }.map(\.copy))
       if newValue { copies.insert(listed.copy) } else { copies.remove(listed.copy) }
       choices[savingTo?.id, default: Choices()].copies[listed.page] = copies
+      // Its tabs are a choice too: another window in front at the next read mustn't swap them.
+      choices[savingTo?.id, default: Choices()].profile = .some(listed.page.profile)
     }
   }
 

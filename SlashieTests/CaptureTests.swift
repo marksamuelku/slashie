@@ -600,6 +600,21 @@ struct CaptureTests {
     #expect(Self.picked(capture) == ["docs"])
   }
 
+  @MainActor @Test(arguments: [true, false])
+  func `a tab checked or unchecked keeps its profile when another is in front at the next read`(
+    isChecked: Bool
+  ) {
+    let capture = SessionCapture(savingTo: nil)
+    let profiles = [Self.open("Default", "plan", "docs"), Self.open("Profile 1", "mail")]
+    capture.list(SessionTabs(profiles: profiles, frontmost: Self.acme), browsers: [])
+    capture[isTabChecked: capture.tabs[0]] = isChecked
+
+    capture.list(SessionTabs(profiles: profiles, frontmost: Self.contoso), browsers: [])
+
+    #expect(capture.profile == Self.acme)
+    #expect(Self.picked(capture) == (isChecked ? ["plan", "docs"] : ["docs"]))
+  }
+
   @MainActor @Test
   func `a picked profile that closes gives way to the frontmost one, None doesn't`() {
     let capture = SessionCapture(savingTo: nil)
