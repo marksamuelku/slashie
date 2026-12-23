@@ -1,3 +1,4 @@
+import CoreText
 import Foundation
 import Network
 
@@ -347,17 +348,24 @@ struct TabItem: Codable, Hashable {
 
   /// An http(s) URL with a host; a bare `example.com/path` gets `https://`. A one-word host
   /// (`http://wiki`) is accepted only with its scheme typed. Whitespace is trimmed from the ends
-  /// and refused inside, as are control and invisible format characters. Characters a URL can't
-  /// hold are percent-encoded; an escape already in the text (`%20`) is kept as it is.
+  /// and refused inside, as are control and invisible characters, except those an emoji or a word
+  /// needs. Characters a URL can't hold are percent-encoded; an escape already in the text (`%20`)
+  /// is kept as it is.
   static func validatedURL(_ text: String) -> URL? {
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
     // The parser percent-encodes whitespace and invisible characters (a zero-width space from a
-    // paste), so the saved URL would open a different page than the one shown.
-    guard
-      !trimmed.unicodeScalars.contains(where: {
-        $0.properties.isWhitespace || [.control, .format].contains($0.properties.generalCategory)
-      })
-    else { return nil }
+    // paste), so the saved URL would open a different page than the one shown. The braille blank
+    // and the object replacement character show as nothing, but Unicode doesn't class them so.
+    func hidesCharacter(_ text: String) -> Bool {
+      text.unicodeScalars.contains {
+        $0.properties.isWhitespace || $0.properties.isDefaultIgnorableCodePoint
+          || [.control, .format].contains($0.properties.generalCategory)
+          || ["\u{2800}", "\u{FFFC}"].contains($0)
+      }
+    }
+    guard !hidesCharacter(trimmed) || !hidesCharacter(removingShownJoiners(from: trimmed)) else {
+      return nil
+    }
     // Only a leading scheme counts: "example.com/?next=http://x" is still bare.
     let isBare = trimmed.prefixMatch(of: /[a-z][a-z0-9+.-]*:\/\//.ignoresCase()) == nil
     let full = isBare ? "https://\(trimmed)" : trimmed
@@ -405,6 +413,72 @@ struct TabItem: Codable, Hashable {
       labels.last!.contains(where: \.isLetter)
     else { return nil }
     return url
+  }
+
+  /// Takes out the invisible characters that change what shows: the ones in an emoji, and a
+  /// zero-width non-joiner that keeps two letters from joining. One that changes nothing stays.
+  private static func removingShownJoiners(from text: String) -> String {
+    // Keycaps, the flags of England, Scotland and Wales (a black flag and hidden letters), and
+    // joined emoji.
+    let emoji =
+      #/
+      [0-9\#*] \x{FE0F} \x{20E3}
+      | \x{1F3F4} \x{E0067} \x{E0062}
+        (?: \x{E0065} \x{E006E} \x{E0067} | \x{E0073} \x{E0063} \x{E0074}
+          | \x{E0077} \x{E006C} \x{E0073} ) \x{E007F}
+      | [\p{Emoji}--\p{ASCII}--[\x{1F1E6}-\x{1F1FF}]] \x{FE0F}? \p{Emoji_Modifier}?
+        (?: \x{200D} [\p{Emoji}--\p{ASCII}--[\x{1F1E6}-\x{1F1FF}]] \x{FE0F}? \p{Emoji_Modifier}? )*
+      /#.matchingSemantics(.unicodeScalar)
+    let nonJoiner = /\x{200C}(?=\p{L})/.matchingSemantics(.unicodeScalar)
+    // An Arabic-script letter that connects to the next one, or an Indic vowel killer. Fonts also
+    // draw other letters differently at a non-joiner, by too little to see. Swift's own regex
+    // doesn't know joining types.
+    let joinsNext = #"([\p{Joining_Type=Dual_Joining}&&\p{Arabic}]\p{M}*|\p{ccc=Virama})$"#
+    return
+      text
+      // Before the emoji: taking one out would put the letters around it side by side.
+      .replacing(nonJoiner) {
+        // Letters further off can change how these two are drawn. All of a long address would take
+        // seconds to lay out once per non-joiner.
+        let before = text[..<$0.range.lowerBound].suffix(32)
+        let after = text[$0.range.upperBound...].prefix(32)
+        return before.range(of: joinsNext, options: .regularExpression) != nil
+          && glyphs(before + "\u{200C}" + after) != glyphs(before + after) ? "" : $0.output
+      }
+      .replacing(emoji) {
+        $0.output.unicodeScalars.contains("\u{200D}") && !isOnePicture($0.output) ? $0.output : ""
+      }
+  }
+
+  /// Whether these joined emoji show as one, as wide as any other. Two that don't join show side by
+  /// side, as they do without the joiner.
+  private static func isOnePicture(_ emoji: Substring) -> Bool {
+    func width(_ text: Substring) -> Double {
+      CTLineGetTypographicBounds(line(text), nil, nil, nil)
+    }
+    return width(emoji) == width("👍")
+  }
+
+  /// What the text is drawn with, less a non-joiner's own blank glyph.
+  private static func glyphs(_ text: Substring) -> [CGGlyph] {
+    let characters = Array(text.utf16)
+    return (CTLineGetGlyphRuns(line(text)) as! [CTRun]).flatMap { run in
+      let count = CTRunGetGlyphCount(run)
+      var glyphs = [CGGlyph](repeating: 0, count: count)
+      var indices = [CFIndex](repeating: 0, count: count)
+      CTRunGetGlyphs(run, CFRange(), &glyphs)
+      CTRunGetStringIndices(run, CFRange(), &indices)
+      return zip(glyphs, indices).filter { characters[$0.1] != 0x200C }.map(\.0)
+    }
+  }
+
+  /// In the system font, which rows use: the emoji font also joins two emoji that rows draw as
+  /// plain symbols (⛹ and ♂).
+  private static func line(_ text: Substring) -> CTLine {
+    let font = CTFontCreateUIFontForLanguage(.system, 13, nil)!
+    return CTLineCreateWithAttributedString(
+      NSAttributedString(
+        string: String(text), attributes: [.init(kCTFontAttributeName as String): font]))
   }
 }
 

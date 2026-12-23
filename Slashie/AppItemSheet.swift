@@ -77,10 +77,13 @@ struct AppItemSheet: View {
           }
           HStack {
             Button("Add Files or Folders…") { addFiles() }
-            TextField("Or a URL, like example.com/board", text: $urlText)
-              .noPeriodOnDoubleSpace()
-              .onSubmit { urlIsBlank ? done() : addURL() }
-              .onChange(of: urlText) { addProblem = nil }
+            URLField(
+              text: $urlText, placeholder: String(localized: "Or a URL, like example.com/board")
+            ) {
+              urlIsBlank ? done() : addURL()
+            }
+            .noPeriodOnDoubleSpace()
+            .onChange(of: urlText) { addProblem = nil }
             Button("Add URL", action: addURL).disabled(urlIsBlank)
           }
           if addProblem == .invalidURL {

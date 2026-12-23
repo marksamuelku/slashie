@@ -14,9 +14,16 @@ struct TabSheet: View {
       Form {
         TextField("Title", text: $title, prompt: Text("Optional; the site’s address if empty"))
         VStack(alignment: .leading, spacing: 4) {
-          TextField("URL", text: $urlText, prompt: Text("example.com/board"))
+          LabeledContent("URL") {
+            URLField(
+              text: $urlText, placeholder: String(localized: "example.com/board"), submit: submit
+            )
             .noPeriodOnDoubleSpace()
-            .onChange(of: urlText) { urlIsInvalid = false }
+            .accessibilityLabel("URL")
+          }
+          // Without it, a labelled view sits closer to the row above than a `TextField` does.
+          .frame(minHeight: 24)
+          .onChange(of: urlText) { urlIsInvalid = false }
           if urlIsInvalid {
             Label(
               "Enter a web address, like example.com/board.", systemImage: "exclamationmark.circle"
