@@ -142,6 +142,9 @@ extension LaunchPlan {
       }
     }
     Task {
+      // Safari holds the main thread until it answers, which can be seconds: the toast that says
+      // what is opening has to be in by then. Its entrance takes 0.18 s.
+      if tabs.first?.profile == .safari { try? await Task.sleep(for: .milliseconds(300)) }
       for (index, launch) in tabs.enumerated() {
         let browser = launch.profile.bundleIdentifier
         let shown = Self.windows(of: browser)
