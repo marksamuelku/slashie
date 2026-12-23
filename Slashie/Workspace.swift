@@ -424,17 +424,18 @@ struct TabItem: Codable, Hashable {
     return url
   }
 
-  /// Whether the system draws these joined emoji as one. Two that don't join show side by side, as
-  /// they do without the joiner between them.
+  /// Whether these joined emoji show as one, as wide as any other. Two that don't join show side by
+  /// side, as they do without the joiner. In the system font, which rows use: the emoji font also
+  /// joins two that it draws as plain symbols (⛹ and ♂).
   private static func isOnePicture(_ emoji: Substring) -> Bool {
     func width(_ text: String) -> Double {
-      let font = CTFontCreateWithName("AppleColorEmoji" as CFString, 16, nil)
+      let font = CTFontCreateUIFontForLanguage(.system, 13, nil)!
       let line = CTLineCreateWithAttributedString(
         NSAttributedString(
           string: text, attributes: [.init(kCTFontAttributeName as String): font]))
       return CTLineGetTypographicBounds(line, nil, nil, nil)
     }
-    return width(String(emoji)) <= width("👍")
+    return width(String(emoji)) == width("👍")
   }
 }
 
