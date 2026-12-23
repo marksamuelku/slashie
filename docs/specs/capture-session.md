@@ -72,10 +72,10 @@ never listed under a guessed profile.
   command and the menu bar popover's "Capture Current Session…" open the sheet. From the quick
   switcher and the popover, the hub window comes forward first.
 - The sheet reads the session when it opens. "Rescan Windows" (bordered button with
-  `arrow.clockwise`) reads it again and resets every checkbox to its default.
+  `arrow.clockwise`) reads it again and keeps what the person chose (**Choices** below).
 - When Accessibility is granted while the sheet is open, the sheet reads the session again once,
   as "Rescan Windows" does, when Slashie next becomes active. Becoming active without a new grant
-  reads nothing, so the person's checks stay. A grant that arrives while the session is still being
+  reads nothing. A grant that arrives while the session is still being
   read starts a new read at that point too, and the earlier read's result is dropped.
 
 ### The sheet
@@ -126,6 +126,22 @@ title row. "Save To", "Name" and "Group" are right-aligned labels before their c
 
 - Every listed app is checked except Finder.
 - Every tab of the picked profile is checked, except the ones above.
+
+### Choices
+
+- What the person checked, unchecked or picked holds until the sheet closes, through "Rescan
+  Windows" and the read after a grant. Everything they left alone follows the defaults for the
+  latest read, so a new app or tab starts at its default and one that is gone leaves the list.
+- An app is the same one by its bundle's resolved path. A tab is the same one by its browser, its
+  profile and its page, whatever its place in the list.
+- A page left out stays out, however many copies of it a later read finds, and also after a read it
+  wasn't open in. A page that was checked through a second copy is checked on its first copy after a
+  read.
+- Each Save To choice has its own checks and profile, and each profile its own tab checks: going
+  back to one brings them back. "Save window positions" is one choice for the whole sheet.
+- The picked profile holds while it has a window open; without one, the default applies until it has
+  one again. A workspace's own profile always wins.
+- Cancel and saving forget all of it.
 
 ### What is listed
 
@@ -189,7 +205,7 @@ tab items, and the profile is the workspace's `browserProfile`.
   one profile. Chrome's full window list can't stand in: it holds off-screen 1×1 and 33 pt helper
   windows beside the real ones.
 - An app that quits while the sheet is open is still saved from what was read.
-- The same URL open in two tabs: the second is listed unchecked.
+- The same URL open in two tabs: the second is listed unchecked. Checking both saves the page once.
 - A window frame on a display that is later unplugged saves fine: placement falls back as
   `layout-restore.md` says.
 
@@ -228,6 +244,9 @@ Unit tests over pure code:
   tabs already in the workspace unchecked.
 - The profile picker's default: the workspace's own profile, else the frontmost window's, else
   None; a Safari workspace's is Safari, with no tabs listed.
+- Choices through a read: apps and tabs in another order, new and gone ones, a page with more or
+  fewer copies, one page in two profiles, a profile that closes, another Save To choice and back,
+  and apps added by hand.
 - Reading again on a grant: once when Accessibility goes from not granted to granted, and not when
   nothing changed. A read that a newer one overtook changes neither the apps nor the tabs.
 - Joining AppleScript windows to Accessibility windows as record 0010 decides, on recorded inputs:

@@ -10,6 +10,9 @@ struct CapturedApp: Hashable {
   var bundleIdentifier: String?
   var window: CapturedWindow
 
+  /// What makes it the same app in the next scan: `isApp(at:)`'s rule.
+  var bundlePath: String { url.resolvingSymlinksInPath().path }
+
   /// Every listed app starts checked except Finder, which runs whether or not a job needs it.
   var isCheckedByDefault: Bool { bundleIdentifier != "com.apple.finder" }
 
@@ -56,62 +59,112 @@ struct CapturedApp: Hashable {
 }
 
 /// What Capture Current Session has read and checked, kept apart from the sheet so another
-/// screen can scan, check and build a new workspace the same way.
+/// screen can scan, check and build a new workspace the same way. A scan replaces what was read and
+/// never what the person chose.
 @Observable @MainActor
 final class SessionCapture {
-  /// The workspace saved into; nil for a new one. Changing it puts the Tabs section's profile and
-  /// checks back at their defaults for it.
+  /// The workspace saved into; nil for a new one. Each has its own choices, so one picked by
+  /// mistake takes nothing along.
   var savingTo: Workspace? {
-    didSet { resetTabs() }
+    didSet { listTabs() }
   }
   /// Nil while the session is being read.
-  var rows: [Row]?
+  private(set) var apps: [CapturedApp]?
   var savesFrames = true
   /// Nil while the browsers are being read.
-  private(set) var session: SessionTabs?
+  private(set) var session: SessionTabs? {
+    didSet { listTabs() }
+  }
+  /// The open tabs of `profile`.
+  private(set) var tabs: [ListedTab] = []
   /// The installed browsers' profiles, which name a picked profile with no window open.
   private(set) var browsers: [DetectedBrowser] = []
-  /// The Tabs section's profile; nil is None. Picking another puts its tabs at their default checks.
-  var profile: BrowserTarget? {
-    didSet {
-      if profile != oldValue { checkedTabs = defaultChecks(for: profile) }
-    }
-  }
-  /// The checked tabs of `profile`, by their place in its list.
-  var checkedTabs: Set<Int> = []
   /// The last scan ran without Accessibility, so its rows and notes ask for it.
   var lacksAccessibility = false
+  private var choices: [Workspace.ID?: Choices] = [:]
+  /// Picked by the person rather than read; a scan keeps them.
+  private var addedApps: [CapturedApp] = []
   /// The number of whole-session scans started, so one that a later scan overtook lists nothing.
   private var scans = 0
   private var isScanningApps = false
   private var isScanningTabs = false
 
-  struct Row {
-    let app: CapturedApp
-    var isChecked: Bool
+  /// Only what the person changed, so everything else follows the defaults for the latest scan.
+  private struct Choices {
+    /// By resolved bundle path.
+    var apps: [String: Bool] = [:]
+    /// `.some(nil)` once None is picked.
+    var profile: BrowserTarget??
+    /// Which copies of the page are checked, counted from its first in the list. None: the page is
+    /// left out, however many copies a later scan finds.
+    var copies: [Page: Set<Int>] = [:]
+  }
+
+  struct Page: Hashable {
+    let profile: BrowserTarget?
+    let address: URLComponents?
+  }
+
+  struct ListedTab {
+    let tab: CapturedTab
+    let listing: TabListing
+    let page: Page
+    /// Which of the page's copies in the list it is, from 0.
+    let copy: Int
   }
 
   init(savingTo: Workspace?) {
     self.savingTo = savingTo
   }
 
-  /// Until the whole session is read, checks and the profile can be left from the last scan.
+  /// Until the whole session is read, what is checked isn't known.
   var canSave: Bool {
-    guard let rows, session != nil else { return false }
-    return rows.contains(where: \.isChecked) || !checkedTabs.isEmpty
+    apps != nil && session != nil && (!checkedApps.isEmpty || !checkedTabs.isEmpty)
   }
 
-  var checkedApps: [CapturedApp] { (rows ?? []).filter(\.isChecked).map(\.app) }
+  var checkedApps: [CapturedApp] { (apps ?? []).filter { self[isAppChecked: $0] } }
 
-  var pickedTabs: [CapturedTab] {
-    tabs(of: profile).enumerated().filter { checkedTabs.contains($0.offset) }.map(\.element)
+  /// The checked tabs of `profile`, by their place in its list.
+  var checkedTabs: Set<Int> { Set(tabs.indices.filter { self[isTabChecked: $0] }) }
+
+  var pickedTabs: [CapturedTab] { checkedTabs.sorted().map { tabs[$0].tab } }
+
+  /// The Tabs section's profile; nil is None. A picked one no longer open gives way to the default.
+  var profile: BrowserTarget? {
+    get {
+      if savingTo?.browserProfile == nil, let picked = choices[savingTo?.id]?.profile,
+        picked == nil || session?.profiles.contains(where: { $0.target == picked }) == true
+      {
+        return picked
+      }
+      return SessionTabs.defaultProfile(savingTo: savingTo, frontmost: session?.frontmost)
+    }
+    set {
+      choices[savingTo?.id, default: Choices()].profile = .some(newValue)
+      listTabs()
+    }
+  }
+
+  subscript(isAppChecked app: CapturedApp) -> Bool {
+    get { choices[savingTo?.id]?.apps[app.bundlePath] ?? app.isCheckedByDefault }
+    set { choices[savingTo?.id, default: Choices()].apps[app.bundlePath] = newValue }
   }
 
   /// Whether the tab at `index` in `profile`'s list is checked.
   subscript(isTabChecked index: Int) -> Bool {
-    get { checkedTabs.contains(index) }
+    get {
+      let listed = tabs[index]
+      guard listed.listing != .notWebPage else { return false }
+      return choices[savingTo?.id]?.copies[listed.page]?.contains(listed.copy)
+        ?? (listed.listing == .new)
+    }
     set {
-      if newValue { checkedTabs.insert(index) } else { checkedTabs.remove(index) }
+      let listed = tabs[index]
+      var copies = Set(
+        tabs.indices.filter { tabs[$0].page == listed.page && self[isTabChecked: $0] }
+          .map { tabs[$0].copy })
+      if newValue { copies.insert(listed.copy) } else { copies.remove(listed.copy) }
+      choices[savingTo?.id, default: Choices()].copies[listed.page] = copies
     }
   }
 
@@ -123,8 +176,8 @@ final class SessionCapture {
       savesFrames: savesFrames)
   }
 
-  /// Reads the session again, every checkbox back at its default. The apps list as soon as they
-  /// are read: a browser can hold the tabs on macOS's Automation prompt.
+  /// Reads the session again. The apps list as soon as they are read: a browser can hold the tabs
+  /// on macOS's Automation prompt.
   /// A scan started while one runs replaces it: the earlier may have read without Accessibility.
   func scan(
     readingApps readApps: () async -> [CapturedApp] = CapturedApp.readSession,
@@ -133,8 +186,7 @@ final class SessionCapture {
     scans += 1
     let scan = scans
     lacksAccessibility = !Permission.accessibility.isGranted
-    savesFrames = true
-    rows = nil
+    apps = nil
     session = nil
     async let tabs = readTabs()
     let apps = await readApps()
@@ -146,29 +198,25 @@ final class SessionCapture {
     list(session, browsers: browsers)
   }
 
-  /// Runs `scan` when Accessibility was granted since the last one. Otherwise it does nothing: a
-  /// scan would reset the person's checks.
+  /// Runs `scan` when Accessibility was granted since the last one: only then can it read more.
   func rescanOnGrant(isGranted: Bool, scan: () async -> Void) async {
     guard lacksAccessibility, isGranted else { return }
     lacksAccessibility = false
     await scan()
   }
 
-  /// Reads the apps again with `read`, each at its default check; the tabs stay as they are.
-  /// While an earlier apps scan runs it reads nothing and returns false: the earlier one would
-  /// land last and reset the checks made in between.
-  func scanApps(reading read: () async -> [CapturedApp]) async -> Bool {
-    guard !isScanningApps else { return false }
+  /// Reads the apps again with `read`; the tabs stay as they are. While an earlier apps scan runs
+  /// it reads nothing: both would read the same apps.
+  func scanApps(reading read: () async -> [CapturedApp]) async {
+    guard !isScanningApps else { return }
     isScanningApps = true
     defer { isScanningApps = false }
-    rows = nil
+    apps = nil
     list(await read())
-    return true
   }
 
-  /// Reads the tabs again with `read`, the profile and checks back at their defaults; the apps
-  /// stay as they are. While an earlier tabs scan runs it reads nothing: the earlier one would
-  /// land last and reset the profile and checks picked in between.
+  /// Reads the tabs again with `read`; the apps stay as they are. While an earlier tabs scan runs
+  /// it reads nothing: both would read the same tabs.
   func scanTabs(reading read: () async -> SessionTabs) async {
     guard !isScanningTabs else { return }
     isScanningTabs = true
@@ -177,31 +225,43 @@ final class SessionCapture {
     list(await read(), browsers: ChromiumBrowser.detectInstalled())
   }
 
-  /// Lists `apps`, each at its default check.
-  func list(_ apps: [CapturedApp]) {
-    rows = apps.map { Row(app: $0, isChecked: $0.isCheckedByDefault) }
+  /// Lists `running`, then the added apps not among them.
+  func list(_ running: [CapturedApp]) {
+    let paths = Set(running.map(\.bundlePath))
+    apps = running + addedApps.filter { !paths.contains($0.bundlePath) }
   }
 
-  /// Lists `session`'s tabs, the profile and checks at their defaults.
   func list(_ session: SessionTabs, browsers: [DetectedBrowser]) {
+    // A copy's place in the last scan says nothing about this one: a page still wanted is its first
+    // copy now.
+    choices = choices.mapValues {
+      var choices = $0
+      choices.copies = choices.copies.mapValues { $0.isEmpty ? [] : [0] }
+      return choices
+    }
     self.browsers = browsers
     self.session = session
-    resetTabs()
   }
 
-  private func tabs(of profile: BrowserTarget?) -> [CapturedTab] {
-    session?.profiles.first { $0.target == profile }?.tabs ?? []
+  /// Checks each picked app, listing those that aren't yet.
+  func add(_ picked: [AppItem]) {
+    for item in picked {
+      let app = CapturedApp(url: item.url, name: item.name, bundleIdentifier: nil, window: .none)
+      self[isAppChecked: app] = true
+      if !addedApps.contains(where: { $0.bundlePath == app.bundlePath }) { addedApps.append(app) }
+      if apps?.contains(where: { $0.bundlePath == app.bundlePath }) == false { apps?.append(app) }
+    }
   }
 
-  private func resetTabs() {
-    let profile = SessionTabs.defaultProfile(savingTo: savingTo, frontmost: session?.frontmost)
-    self.profile = profile
-    checkedTabs = defaultChecks(for: profile)
-  }
-
-  private func defaultChecks(for profile: BrowserTarget?) -> Set<Int> {
-    let listings = TabListing.listings(tabs(of: profile), savingTo: savingTo)
-    return Set(listings.indices.filter { listings[$0] == .new })
+  private func listTabs() {
+    let profile = profile
+    let open = session?.profiles.first { $0.target == profile }?.tabs ?? []
+    var copies: [Page: Int] = [:]
+    tabs = zip(open, TabListing.listings(open, savingTo: savingTo)).map { tab, listing in
+      let page = Page(profile: profile, address: TabItem.validatedURL(tab.address)?.webPage)
+      defer { copies[page, default: 0] += 1 }
+      return ListedTab(tab: tab, listing: listing, page: page, copy: copies[page, default: 0])
+    }
   }
 }
 

@@ -98,8 +98,8 @@ The maintainer's complaint was "too much text", so the budget is a rule, not a g
   name, a checkbox. Every app is checked except Finder. No window title or position: the window
   frames are saved without being shown.
 - "Add App…" (bordered, under the list) opens a file panel on `/Applications` for one or more `.app` bundles,
-  each added checked. "Rescan" (bordered, `arrow.clockwise`) reads the running apps again and
-  resets the checks; added apps stay.
+  each added checked. "Rescan" (bordered, `arrow.clockwise`) reads the running apps again and keeps
+  the person's checks (`capture-session.md`'s **Choices**); added apps stay.
 - With no app listed: "No apps are open." in secondary text in place of the list.
 - Primary: "Continue". It is always enabled: a job can be tabs only.
 
@@ -115,7 +115,7 @@ The maintainer's complaint was "too much text", so the budget is a rule, not a g
   profile never visited) shows the `globe` symbol
   (`docs/decisions/0016-favicons-from-the-browser.md`). Checked by default, except a tab
   `capture-session.md` lists dimmed ("Not a web page") or unchecked (a repeated URL).
-- "Rescan" reads the tabs again, as on Apps.
+- "Rescan" reads the tabs again and keeps the person's checks and profile, as on Apps.
 - With no Chromium window open: "No Chrome, Brave or Edge window is open." The notes for a missing
   grant or a failed read are `capture-session.md`'s **Missing grants**, word for word, each shown
   only when it applies.

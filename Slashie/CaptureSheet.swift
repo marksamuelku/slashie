@@ -39,7 +39,7 @@ struct CaptureSheet: View {
         Spacer()
         Button("Rescan Windows", systemImage: "arrow.clockwise") { Task { await capture.scan() } }
           .buttonStyle(.bordered)
-          .disabled(capture.rows == nil || capture.session == nil)
+          .disabled(capture.apps == nil || capture.session == nil)
       }
 
       ScrollView {
@@ -50,8 +50,8 @@ struct CaptureSheet: View {
             HStack(alignment: .firstTextBaseline) {
               Text("Apps").font(.headline)
               Spacer()
-              if let rows = capture.rows {
-                count(rows.filter(\.isChecked).count, of: rows.count)
+              if let apps = capture.apps {
+                count(capture.checkedApps.count, of: apps.count)
               }
             }
             apps
@@ -61,12 +61,8 @@ struct CaptureSheet: View {
             HStack(alignment: .firstTextBaseline) {
               Text("Tabs").font(.headline)
               Spacer()
-              if let open = capture.session?.profiles.first(where: {
-                $0.target == capture.profile
-              }),
-                let tabs = open.tabs
-              {
-                count(capture.checkedTabs.count, of: tabs.count)
+              if !capture.tabs.isEmpty {
+                count(capture.checkedTabs.count, of: capture.tabs.count)
               }
               if capture.session != nil { profilePicker }
             }
@@ -176,14 +172,14 @@ struct CaptureSheet: View {
   }
 
   @ViewBuilder private var apps: some View {
-    if let rows = capture.rows {
-      if rows.isEmpty {
+    if let apps = capture.apps {
+      if apps.isEmpty {
         Text("No other apps are open.").foregroundStyle(.secondaryText)
       } else {
         list {
-          ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+          ForEach(Array(apps.enumerated()), id: \.offset) { index, app in
             if index > 0 { Divider() }
-            self.row(row, at: index)
+            row(app)
           }
         }
       }
@@ -192,9 +188,8 @@ struct CaptureSheet: View {
     }
   }
 
-  private func row(_ row: SessionCapture.Row, at index: Int) -> some View {
-    let app = row.app
-    return HStack(spacing: 10) {
+  private func row(_ app: CapturedApp) -> some View {
+    HStack(spacing: 10) {
       AppIcon(url: app.url, size: 28)
       VStack(alignment: .leading, spacing: 1) {
         Text(verbatim: app.name).lineLimit(1)
@@ -214,12 +209,9 @@ struct CaptureSheet: View {
         .foregroundStyle(.secondaryText)
         .monospacedDigit()
         .lineLimit(1)
-      Toggle(
-        app.name,
-        isOn: Binding(get: { row.isChecked }, set: { capture.rows?[index].isChecked = $0 })
-      )
-      .toggleStyle(.checkbox)
-      .labelsHidden()
+      Toggle(app.name, isOn: $capture[isAppChecked: app])
+        .toggleStyle(.checkbox)
+        .labelsHidden()
     }
     .frame(minHeight: 44)
   }
@@ -259,13 +251,12 @@ struct CaptureSheet: View {
           .foregroundStyle(.secondaryText)
       } else {
         if let open = session.profiles.first(where: { $0.target == profile }) {
-          if let tabs = open.tabs {
-            let listings = TabListing.listings(tabs, savingTo: picked)
-            let request = FaviconRequest(profile: profile, pages: tabs.map(\.address))
+          if open.tabs != nil {
+            let request = FaviconRequest(profile: profile, pages: capture.tabs.map(\.tab.address))
             list {
-              ForEach(Array(zip(tabs, listings).enumerated()), id: \.offset) { index, tab in
+              ForEach(Array(capture.tabs.enumerated()), id: \.offset) { index, listed in
                 if index > 0 { Divider() }
-                tabRow(tab.0, listing: tab.1, at: index)
+                tabRow(listed.tab, listing: listed.listing, at: index)
               }
             }
             .loadingFavicons(request, into: $favicons)

@@ -86,7 +86,6 @@ struct OnboardingTests {
     #expect(!isEnabled())
 
     capture.list([Self.app])
-    capture.rows?[0].isChecked = true
     capture.list(SessionTabs(), browsers: [])
     #expect(isEnabled())
   }
