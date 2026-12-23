@@ -448,16 +448,18 @@ private struct TabsStep: View {
     return RowBox {
       ForEach(Array(capture.tabs.enumerated()), id: \.offset) { index, listed in
         if index > 0 { Divider() }
-        row(listed.tab, isWebPage: listed.listing != .notWebPage, at: index)
+        row(listed)
       }
     }
     .loadingFavicons(request, into: $favicons)
   }
 
-  private func row(_ tab: CapturedTab, isWebPage: Bool, at index: Int) -> some View {
-    CheckboxRow(
+  private func row(_ listed: SessionCapture.ListedTab) -> some View {
+    let tab = listed.tab
+    let isWebPage = listed.listing != .notWebPage
+    return CheckboxRow(
       name: tab.displayTitle, detail: isWebPage ? tab.address : "Not a web page, \(tab.address)",
-      isOn: Bindable(capture)[isTabChecked: index], minHeight: 38
+      isOn: Bindable(capture)[isTabChecked: listed], minHeight: 38
     ) {
       FaviconImage(image: favicons[tab.address])
         .frame(width: 16)

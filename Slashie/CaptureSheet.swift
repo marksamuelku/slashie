@@ -289,7 +289,7 @@ struct CaptureSheet: View {
             list {
               ForEach(Array(capture.tabs.enumerated()), id: \.offset) { index, listed in
                 if index > 0 { Divider() }
-                tabRow(listed.tab, listing: listed.listing, at: index)
+                tabRow(listed)
               }
             }
             .loadingFavicons(request, into: $favicons)
@@ -327,7 +327,9 @@ struct CaptureSheet: View {
       .labelStyle(.warning)
   }
 
-  private func tabRow(_ tab: CapturedTab, listing: TabListing, at index: Int) -> some View {
+  private func tabRow(_ listed: SessionCapture.ListedTab) -> some View {
+    let tab = listed.tab
+    let listing = listed.listing
     let status: String? =
       switch listing {
       case .notWebPage: "Not a web page"
@@ -336,7 +338,7 @@ struct CaptureSheet: View {
       }
     return CheckboxRow(
       name: tab.displayTitle, detail: status.map { "\($0), \(tab.address)" } ?? tab.address,
-      isOn: $capture[isTabChecked: index], minHeight: 34
+      isOn: $capture[isTabChecked: listed], minHeight: 34
     ) {
       HStack(alignment: .firstTextBaseline, spacing: 8) {
         // Centred in the apps' icon column.

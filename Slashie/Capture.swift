@@ -105,7 +105,7 @@ final class SessionCapture {
     let address: URLComponents?
   }
 
-  struct ListedTab {
+  struct ListedTab: Hashable {
     let tab: CapturedTab
     let listing: TabListing
     let page: Page
@@ -125,9 +125,9 @@ final class SessionCapture {
   var checkedApps: [CapturedApp] { (apps ?? []).filter { self[isAppChecked: $0] } }
 
   /// The checked tabs of `profile`, by their place in its list.
-  var checkedTabs: Set<Int> { Set(tabs.indices.filter { self[isTabChecked: $0] }) }
+  var checkedTabs: Set<Int> { Set(tabs.indices.filter { self[isTabChecked: tabs[$0]] }) }
 
-  var pickedTabs: [CapturedTab] { checkedTabs.sorted().map { tabs[$0].tab } }
+  var pickedTabs: [CapturedTab] { tabs.filter { self[isTabChecked: $0] }.map(\.tab) }
 
   /// The Tabs section's profile; nil is None. A picked one no longer open gives way to the default.
   var profile: BrowserTarget? {
@@ -150,19 +150,17 @@ final class SessionCapture {
     set { choices[savingTo?.id, default: Choices()].apps[app.bundlePath] = newValue }
   }
 
-  /// Whether the tab at `index` in `profile`'s list is checked.
-  subscript(isTabChecked index: Int) -> Bool {
+  /// By the tab, not its place in `tabs`: a row still on screen reads this after a rescan empties
+  /// the list.
+  subscript(isTabChecked listed: ListedTab) -> Bool {
     get {
-      let listed = tabs[index]
       guard listed.listing != .notWebPage else { return false }
       return choices[savingTo?.id]?.copies[listed.page]?.contains(listed.copy)
         ?? (listed.listing == .new)
     }
     set {
-      let listed = tabs[index]
       var copies = Set(
-        tabs.indices.filter { tabs[$0].page == listed.page && self[isTabChecked: $0] }
-          .map { tabs[$0].copy })
+        tabs.filter { $0.page == listed.page && self[isTabChecked: $0] }.map(\.copy))
       if newValue { copies.insert(listed.copy) } else { copies.remove(listed.copy) }
       choices[savingTo?.id, default: Choices()].copies[listed.page] = copies
     }

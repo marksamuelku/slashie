@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Testing
 
 @testable import Slashie
@@ -254,7 +255,7 @@ struct CaptureTests {
       browser: .chrome, profile: BrowserProfile(directory: "Default", name: "Acme Work"),
       tabs: pages.map { CapturedTab(title: $0, address: "https://example.com/\($0)") })
     capture.list(SessionTabs(profiles: [chrome], frontmost: Self.acme), browsers: [])
-    for index in pages.indices { capture[isTabChecked: index] = true }
+    for index in pages.indices { capture[isTabChecked: capture.tabs[index]] = true }
     capture.savesFrames = savesFrames
 
     let changes = capture.changes(to: before, group: writing)
@@ -471,10 +472,10 @@ struct CaptureTests {
     capture.list(Self.session(frontmost: Self.acme), browsers: [])
 
     // A repeat of the first.
-    capture[isTabChecked: 3] = true
+    capture[isTabChecked: capture.tabs[3]] = true
     #expect(capture.checkedTabs == [0, 2, 3])
 
-    capture[isTabChecked: 0] = false
+    capture[isTabChecked: capture.tabs[0]] = false
     #expect(capture.checkedTabs == [2, 3])
   }
 
@@ -482,7 +483,7 @@ struct CaptureTests {
     let capture = SessionCapture(savingTo: nil)
     capture.list(Self.session(frontmost: Self.acme), browsers: [])
 
-    capture[isTabChecked: 1] = true
+    capture[isTabChecked: capture.tabs[1]] = true
 
     #expect(capture.checkedTabs == [0, 2])
   }
@@ -542,9 +543,9 @@ struct CaptureTests {
   ) {
     let capture = SessionCapture(savingTo: nil)
     capture.list(Self.session(Self.open("Default", "plan", "docs", "docs")), browsers: [])
-    capture[isTabChecked: 0] = false
-    capture[isTabChecked: 1] = false
-    capture[isTabChecked: 2] = true
+    capture[isTabChecked: capture.tabs[0]] = false
+    capture[isTabChecked: capture.tabs[1]] = false
+    capture[isTabChecked: capture.tabs[2]] = true
 
     let tabs = open.map { CapturedTab(title: $0, address: "https://EXAMPLE.com/\($0)") }
     let chrome = OpenProfile(
@@ -557,7 +558,7 @@ struct CaptureTests {
   @MainActor @Test func `a page left out stays out after a scan it wasn't open in`() {
     let capture = SessionCapture(savingTo: nil)
     capture.list(Self.session(Self.open("Default", "plan", "docs")), browsers: [])
-    capture[isTabChecked: 0] = false
+    capture[isTabChecked: capture.tabs[0]] = false
 
     capture.list(Self.session(Self.open("Default", "docs")), browsers: [])
     capture.list(Self.session(Self.open("Default", "plan", "docs")), browsers: [])
@@ -565,12 +566,30 @@ struct CaptureTests {
     #expect(Self.picked(capture) == ["docs"])
   }
 
+  @MainActor @Test func `a row still on screen while the tabs are read again keeps its check`()
+    async
+  {
+    let capture = SessionCapture(savingTo: nil)
+    let session = Self.session(Self.open("Default", "plan", "docs"))
+    capture.list(session, browsers: [])
+    let row = Bindable(capture)[isTabChecked: capture.tabs[1]]
+    row.wrappedValue = false
+
+    await capture.scanTabs {
+      #expect(capture.tabs.isEmpty)
+      #expect(!row.wrappedValue)
+      return session
+    }
+
+    #expect(Self.picked(capture) == ["plan"])
+  }
+
   @MainActor @Test func `each profile has its own checks, for the same page too`() {
     let capture = SessionCapture(savingTo: nil)
     let session = Self.session(
       Self.open("Default", "plan", "docs"), Self.open("Profile 1", "plan"))
     capture.list(session, browsers: [])
-    capture[isTabChecked: 0] = false
+    capture[isTabChecked: capture.tabs[0]] = false
 
     capture.profile = Self.contoso
     #expect(Self.picked(capture) == ["plan"])
@@ -603,14 +622,14 @@ struct CaptureTests {
     capture.list([Self.captured("Notes"), Self.captured("Slack")])
     capture.list(Self.session(frontmost: Self.contoso), browsers: [])
     capture[isAppChecked: Self.captured("Slack")] = false
-    capture[isTabChecked: 0] = false
+    capture[isTabChecked: capture.tabs[0]] = false
 
     // Fixed to Acme, and it already has Docs.
     capture.savingTo = Self.saved
     #expect(capture.profile == Self.acme)
     #expect(Self.picked(capture) == ["Plan"])
     #expect(capture.checkedApps.map(\.name) == ["Notes", "Slack"])
-    capture[isTabChecked: 0] = false
+    capture[isTabChecked: capture.tabs[0]] = false
 
     capture.savingTo = nil
     #expect(capture.profile == Self.contoso)
@@ -664,7 +683,7 @@ struct CaptureTests {
     ])
     capture.list(Self.session(frontmost: Self.acme), browsers: [])
     capture[isAppChecked: Self.captured("Slack")] = false
-    capture[isTabChecked: 0] = false
+    capture[isTabChecked: capture.tabs[0]] = false
     capture.savesFrames = false
 
     let workspace = capture.workspace(named: "Globex")
