@@ -55,6 +55,13 @@ final class Hub {
   var groupNameToFocus: LaunchGroup.ID? {
     didSet { if groupNameToFocus != nil { showEditor() } }
   }
+  /// What the editor expands and scrolls to next.
+  var reveal: Reveal? {
+    didSet { if reveal != nil { showEditor() } }
+  }
+  /// `reveal` for the editor of `id` to act on. An editor another one is replacing is still on
+  /// screen, and would clear it before the new one read it.
+  func reveal(in id: Workspace.ID) -> Reveal? { selection == id ? reveal : nil }
   /// The workspace whose window layout waits on the Forget confirmation.
   var pendingLayoutForget: Workspace?
   /// The last Save Window Layout, which the Window Layout card reports for about 3 s.
@@ -64,17 +71,18 @@ final class Hub {
   /// Read again whenever Slashie becomes active, so the editor's note goes once the person
   /// grants it.
   var isAccessibilityGranted = Permission.accessibility.isGranted
-  /// Why each item didn't open, from the last open that included it.
-  var openFailures: [Item.ID: String] = [:]
-  /// The open, by its toast's id, that last cleared each item's mark: only its failures mark the
-  /// item, as a group launch or another open can clear the mark before an earlier open's late
-  /// failure arrives.
-  @ObservationIgnored private var markingOpens: [Item.ID: UUID] = [:]
+  /// Why each item didn't open, from the last open that included it. `failures(in:)` gives the ones
+  /// that still stand.
+  private var openFailures: [Item.ID: OpenFailure] = [:]
+  /// The last open that included each item: only its failures mark the item, as a group launch or
+  /// another open of the workspace can come before an earlier open's late failure.
+  @ObservationIgnored private var attempts: [Item.ID: OpenAttempt] = [:]
   var toast: OpenToast?
   /// Made the first time a toast floats.
   @ObservationIgnored private var floatingToast: FloatingToast?
   /// Made the first time the quick switcher shows.
   @ObservationIgnored private var quickSwitcher: QuickSwitcherPanel?
+  private let effects: OpenEffects
   /// Whether the toast goes to the floating panel, given the panel already made, if any.
   private let toastFloats: @MainActor (FloatingToast?) -> Bool
   /// The workspace opened last since launch; the menu bar popover marks it.
@@ -89,6 +97,53 @@ final class Hub {
   /// a workspace; the combos stay registered, where letting them go would let another app take
   /// them.
   var hotkeyListener: HotkeyListener?
+
+  /// What opening a workspace does outside Slashie: a test replaces it, so that none launches,
+  /// hides or quits a real app.
+  struct OpenEffects {
+    var detectBrowsers:
+      @MainActor () -> (installed: Set<ChromiumBrowser>, detected: [DetectedBrowser]) = {
+        (Set(ChromiumBrowser.allCases.filter(\.isInstalled)), ChromiumBrowser.detectInstalled())
+      }
+    /// The closure gets each item macOS reports it couldn't open, some long after the launch.
+    var launch: @MainActor (LaunchPlan, @escaping @MainActor (Item.ID, String) -> Void) -> Void = {
+      $0.run(failed: $1)
+    }
+    var leaveOthers:
+      @MainActor (SwitchBehavior, Workspace.ID, [Workspace], [DetectedBrowser]) -> Void = {
+        $0.leaveOthers(keeping: $1, among: $2, browsers: $3)
+      }
+  }
+
+  /// An item as an open tried it.
+  private struct OpenAttempt {
+    let open: UUID
+    let kind: Item.Kind
+    let profile: BrowserTarget?
+  }
+
+  private struct OpenFailure {
+    let message: String
+    /// Where the editor explains it.
+    let reveal: Reveal
+    /// What was tried: the failure stands only while the item is still that.
+    let kind: Item.Kind
+    let profile: BrowserTarget?
+
+    func stands(for item: Item, in profile: BrowserTarget?) -> Bool {
+      guard item.isEnabled else { return false }
+      return switch (kind, item.kind) {
+      case (.app(let tried), .app(let app)): tried.url == app.url && tried.opens == app.opens
+      case (.tab(let tried), .tab(let tab)): tried.url == tab.url && self.profile == profile
+      default: false
+      }
+    }
+  }
+
+  enum Reveal: Equatable {
+    case item(Item.ID)
+    case setting(WorkspaceSetting)
+  }
 
   struct HotkeyListener {
     let id: UUID
@@ -200,11 +255,12 @@ final class Hub {
   var canShowAllWorkspaces: Bool { isEditing && !isPresenting }
 
   init(
-    store: WorkspaceStore, settings: AppSettings,
+    store: WorkspaceStore, settings: AppSettings, effects: OpenEffects = OpenEffects(),
     toastFloats: @escaping @MainActor (FloatingToast?) -> Bool = FloatingToast.floats(panel:)
   ) {
     self.store = store
     self.settings = settings
+    self.effects = effects
     self.toastFloats = toastFloats
     selection = store.workspaces.first?.id
     nameDraft = store.workspaces.first?.name ?? ""
@@ -461,30 +517,37 @@ final class Hub {
     openSaved(store.workspaces.first { $0.id == workspace.id } ?? workspace, group: group)
   }
 
+  /// An open that can launch nothing only reports why: the active workspace stays active, and no
+  /// other app or window is touched.
   private func openSaved(_ workspace: Workspace, group: LaunchGroup.ID? = nil) {
     let groups = workspace.groups.filter { group == nil || $0.id == group }
-    let browsers = ChromiumBrowser.detectInstalled()
+    let (installed, browsers) = effects.detectBrowsers()
     let plan = LaunchPlan(
-      groups, browserProfile: workspace.browserProfile,
-      installed: Set(ChromiumBrowser.allCases.filter(\.isInstalled)), browsers: browsers)
+      groups, browserProfile: workspace.browserProfile, installed: installed, browsers: browsers)
     let toast = OpenToast(
       workspace: group == nil ? workspace.name : "\(workspace.name) › \(groups[0].name)",
       apps: Set(groups.flatMap(\.apps).map(\.item).filter(\.isEnabled).map(\.id)),
       tabs: Set(groups.flatMap(\.tabs).map(\.item).filter(\.isEnabled).map(\.id)))
     show(toast)
-    activeWorkspace = workspace.id
-    DockIcon.lastBroughtForward = .distantPast
-    if group == nil {
-      openFailures = [:]
-      markingOpens = [:]
-    }
     for item in groups.flatMap(\.items) {
       openFailures[item.id] = nil
-      markingOpens[item.id] = toast.id
+      attempts[item.id] = OpenAttempt(
+        open: toast.id, kind: item.kind, profile: workspace.browserProfile)
     }
-    plan.run { self.recordOpenFailure($0, $1, from: toast.id) }
+    for (item, message) in plan.failures {
+      // A tab the plan leaves out has nothing wrong of its own: the workspace has no profile that
+      // can open it.
+      recordOpenFailure(
+        item, message, from: toast.id,
+        reveal: toast.tabs.contains(item) ? .setting(.browserProfile) : .item(item))
+    }
+    guard !plan.opensNothing else { return }
+    activeWorkspace = workspace.id
+    DockIcon.lastBroughtForward = .distantPast
+    effects.launch(plan) { self.recordOpenFailure($0, $1, from: toast.id, reveal: .item($0)) }
     guard group == nil else { return }
-    leaveOthers(workspace.switchBehavior ?? settings.switchBehavior, keeping: workspace.id)
+    effects.leaveOthers(
+      workspace.switchBehavior ?? settings.switchBehavior, workspace.id, store.workspaces, browsers)
   }
 
   /// A `slashie://open/<name>` link: opens the workspace it names, as a hotkey does. With no
@@ -516,47 +579,42 @@ final class Hub {
   /// hides every workspace's, so it runs only while the active workspace is listed.
   func hideOthersOfActiveWorkspace() {
     guard let activeWorkspace else { return }
-    leaveOthers(.hide, keeping: activeWorkspace)
-  }
-
-  /// Hides or quits the apps of every workspace but `kept`, and minimizes or closes their profile
-  /// windows, as `behavior` says.
-  private func leaveOthers(_ behavior: SwitchBehavior, keeping kept: Workspace.ID) {
-    let running = NSWorkspace.shared.runningApplications
-    // Read now, not the cached grant: a hotkey opens a workspace with Slashie in the background.
-    let isAccessibilityGranted = Permission.accessibility.isGranted
-    let touched = behavior.apps(
-      opening: kept, among: store.workspaces,
-      running: running.compactMap { app in
-        app.bundleIdentifier.map {
-          SwitchBehavior.RunningApp(bundleIdentifier: $0, processIdentifier: app.processIdentifier)
-        }
-      },
-      isAccessibilityGranted: isAccessibilityGranted,
-      ownBundleIdentifier: Bundle.main.bundleIdentifier,
-      bundleIdentifier: { Bundle(url: $0)?.bundleIdentifier })
-    for app in running where touched.contains(app.processIdentifier) {
-      // A normal quit, as the Dock's: an app with unsaved work asks, and Slashie doesn't wait.
-      _ = behavior == .hide ? app.hide() : app.terminate()
-    }
-    let profiles = behavior.profiles(
-      opening: kept, among: store.workspaces,
-      isAccessibilityGranted: isAccessibilityGranted,
-      bundleIdentifier: { Bundle(url: $0)?.bundleIdentifier })
-    if !profiles.isEmpty {
-      behavior.handleWindows(
-        of: running, profiles: profiles, browsers: ChromiumBrowser.detectInstalled())
-    }
+    effects.leaveOthers(
+      .hide, activeWorkspace, store.workspaces, effects.detectBrowsers().detected)
   }
 
   /// Marks `item` with why it didn't open, unless a newer open cleared its mark since. Tab
   /// failures arrive up to 10 s per group after the open, long after its toast is gone.
-  func recordOpenFailure(_ item: Item.ID, _ message: String, from open: UUID) {
-    guard markingOpens[item] == open else { return }
-    openFailures[item] = message
+  private func recordOpenFailure(
+    _ item: Item.ID, _ message: String, from open: UUID, reveal: Reveal
+  ) {
+    guard let attempt = attempts[item], attempt.open == open else { return }
+    openFailures[item] = OpenFailure(
+      message: message, reveal: reveal, kind: attempt.kind, profile: attempt.profile)
     guard var current = toast, current.id == open else { return }
     current.failed.insert(item)
     place(current)
+  }
+
+  /// The items of `workspace` its last opens left out, each with why. One changed, turned off or
+  /// given another browser profile since is no longer among them.
+  func failures(in workspace: Workspace) -> [Item.ID: String] {
+    workspace.items.reduce(into: [:]) { failures, item in
+      if let failure = openFailures[item.id],
+        failure.stands(for: item, in: workspace.browserProfile)
+      {
+        failures[item.id] = failure.message
+      }
+    }
+  }
+
+  /// Shows the editor for `id` at the first thing its last opens left out, in the order the editor
+  /// lists them, or at the setting that fixes it. Opens nothing.
+  func review(_ id: Workspace.ID) {
+    guard edit(id), let workspace = selectedWorkspace else { return }
+    let failures = failures(in: workspace)
+    let items = workspace.groups.flatMap { $0.apps.map(\.item.id) + $0.tabs.map(\.item.id) }
+    reveal = items.first { failures[$0] != nil }.flatMap { openFailures[$0]?.reveal }
   }
 
   /// Shows `toast` for about 3 s.

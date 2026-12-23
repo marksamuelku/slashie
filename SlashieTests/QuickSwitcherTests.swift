@@ -175,7 +175,8 @@ struct QuickSwitcherTests {
     let rows = Self.movingRows
 
     #expect(
-      QuickSwitcher.move(Self.id(from, in: rows), direction, in: rows) == Self.id(to, in: rows))
+      QuickSwitcher.move(Self.id(from, in: rows), direction, in: rows, for: "")
+        == Self.id(to, in: rows))
   }
 
   @Test func `↑↓ skip a disabled launch group`() {
@@ -184,10 +185,10 @@ struct QuickSwitcherTests {
     let rows = Self.results("acme", [acme])
 
     #expect(
-      QuickSwitcher.move(Self.id("Acme", in: rows), .down, in: rows)
+      QuickSwitcher.move(Self.id("Acme", in: rows), .down, in: rows, for: "")
         == Self.id("Acme › Email", in: rows))
     #expect(
-      QuickSwitcher.move(Self.id("Acme › Email", in: rows), .up, in: rows)
+      QuickSwitcher.move(Self.id("Acme › Email", in: rows), .up, in: rows, for: "")
         == Self.id("Acme", in: rows))
   }
 
@@ -201,24 +202,99 @@ struct QuickSwitcherTests {
     #expect(QuickSwitcher.workspaceToEdit(nil, in: rows) == nil)
   }
 
+  @Test(
+    arguments: [
+      // Its symbol, its colour, whether its app is on, whether the app's icon stands for it.
+      ("briefcase", nil, true, true),
+      ("briefcase", nil, false, false),
+      ("briefcase", .blue, true, false),
+      ("star", nil, true, false),
+    ] as [(String, IconColor?, Bool, Bool)])
+  func `an app's icon stands for a workspace only until the person picks a symbol or colour`(
+    icon: String, color: IconColor?, isEnabled: Bool, showsApp: Bool
+  ) {
+    var workspace = Self.workspace("Acme", enabled: isEnabled)
+    workspace.icon = icon
+    workspace.iconColor = color
+
+    #expect((QuickSwitcher.appIcon(for: workspace) != nil) == showsApp)
+  }
+
+  @Test(
+    arguments: [
+      ("Globex", "↩ Open · ⌘E Edit · esc Close"),
+      ("Acme", "⌘E Edit · esc Close"),
+      ("Acme › Design", "↩ Launch Group · esc Close"),
+      ("New Workspace", "↩ Run · esc Close"),
+      (nil, "esc Close"),
+    ] as [(String?, String)])
+  func `the hint names only the keys that work on the selection`(selected: String?, hint: String) {
+    var acme = Self.workspace("Acme", groups: ["Design"])
+    let design = acme.groups[0]
+    acme.groups[0].items[0].isEnabled = false
+    let rows: [QuickSwitcher.Row] = [
+      .workspace(Self.workspace("Globex")), .workspace(acme), .group(design, in: acme),
+      .command(.newWorkspace, disabledReason: nil),
+    ]
+
+    #expect(
+      QuickSwitcher.hint(
+        for: selected.map { name in rows[Self.names(rows).firstIndex(of: name)!] }) == hint)
+  }
+
   @Test
   func `the first selection is the first enabled row, else the first dimmed workspace, or none`() {
     let acme = Self.workspace("Acme", enabled: false)
     let globex = Self.workspace("Globex")
 
     #expect(
-      QuickSwitcher.firstSelection(in: Self.results("", [acme, globex])) == .workspace(globex.id))
-    #expect(QuickSwitcher.firstSelection(in: Self.results("acme", [acme])) == .workspace(acme.id))
+      QuickSwitcher.firstSelection(in: Self.results("", [acme, globex]), for: "")
+        == .workspace(globex.id))
+    #expect(
+      QuickSwitcher.firstSelection(in: Self.results("acm", [acme]), for: "acm")
+        == .workspace(acme.id))
     let focusMode = QuickSwitcher.results(
       for: "focus", workspaces: [acme], active: nil, isAccessibilityGranted: true)
-    #expect(QuickSwitcher.firstSelection(in: focusMode) == nil)
+    #expect(QuickSwitcher.firstSelection(in: focusMode, for: "focus") == nil)
+  }
+
+  @Test(arguments: [
+    (["North Studio", "Studio"], "Studio", ["Studio", "North Studio"]),
+    (["Studio", "North Studio"], " studio ", ["Studio", "North Studio"]),
+    (["Studio West", "Studio"], "studio", ["Studio", "Studio West"]),
+    (["Studio", "Studio West"], "studio", ["Studio", "Studio West"]),
+    (["Résumé", "Resume"], "resume", ["Resume", "Résumé"]),
+    (["Resume", "Résumé"], "RÉSUMÉ", ["Résumé", "Resume"]),
+    (["Studio"], "globex", []),
+  ])
+  func `a full name comes first and is selected, whatever the saved order`(
+    saved: [String], query: String, expected: [String]
+  ) {
+    let rows = Self.results(query, saved.map { Self.workspace($0) })
+
+    #expect(Self.names(rows) == expected)
+    #expect(QuickSwitcher.firstSelection(in: rows, for: query) == rows.first?.id)
+  }
+
+  @Test func `a full name with nothing on keeps the selection from what else matches`() {
+    var acme = Self.workspace("Acme", groups: ["Design", "Email"])
+    for group in acme.groups.indices { acme.groups[group].items[0].isEnabled = false }
+    let west = Self.workspace("Acme West")
+    let rows = Self.results("acme", [west, acme])
+
+    #expect(QuickSwitcher.firstSelection(in: rows, for: "acme") == .workspace(acme.id))
+    #expect(QuickSwitcher.workspaceToEdit(.workspace(acme.id), in: rows)?.id == acme.id)
+    // Part of the name still goes to the first that opens.
+    #expect(
+      QuickSwitcher.firstSelection(in: Self.results("acm", [acme, west]), for: "acm")
+        == .workspace(west.id))
   }
 
   @Test func `a selection no longer listed moves to the first selection`() {
     let globex = Self.workspace("Globex")
 
     #expect(
-      QuickSwitcher.move(.workspace(UUID()), .down, in: Self.results("", [globex]))
+      QuickSwitcher.move(.workspace(UUID()), .down, in: Self.results("", [globex]), for: "")
         == .workspace(globex.id))
   }
 }

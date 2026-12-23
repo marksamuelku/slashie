@@ -19,10 +19,9 @@ enum WorkspaceLink {
   /// first in grid order. Saved names are compared on one line, as `name` is: a hand-edited or old
   /// workspaces file can hold one with a line break.
   static func workspace(named name: String, among workspaces: [Workspace]) -> Workspace? {
-    workspaces.first { $0.name.oneLine.compare(name, options: .caseInsensitive) == .orderedSame }
-      ?? workspaces.first {
-        $0.name.oneLine.compare(name, options: [.caseInsensitive, .diacriticInsensitive])
-          == .orderedSame
-      }
+    guard let best = NameMatch.ranked(workspaces, name, names: { [$0.name] }).first,
+      let match = NameMatch(best.name, name), match <= .fullNameIgnoringAccents
+    else { return nil }
+    return best
   }
 }

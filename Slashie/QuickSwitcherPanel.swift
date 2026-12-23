@@ -82,7 +82,7 @@ import SwiftUI
   }
 }
 
-private struct QuickSwitcherView: View {
+struct QuickSwitcherView: View {
   let hub: Hub
   let close: () -> Void
   let fit: (CGFloat) -> Void
@@ -136,11 +136,11 @@ private struct QuickSwitcherView: View {
       .fixedSize(horizontal: false, vertical: true)
       .onGeometryChange(for: CGFloat.self, of: \.size.height, action: fit)
       .onAppear {
-        select(QuickSwitcher.firstSelection(in: rows), proxy)
+        select(QuickSwitcher.firstSelection(in: rows, for: query), proxy)
         isSearchFocused = true
       }
       .onChange(of: query) {
-        select(QuickSwitcher.firstSelection(in: self.rows), proxy)
+        select(QuickSwitcher.firstSelection(in: self.rows, for: query), proxy)
       }
     }
   }
@@ -187,17 +187,24 @@ private struct QuickSwitcherView: View {
         // ←→ aren't handled: they stay with the field's caret.
         .onKeyPress(keys: [.upArrow, .downArrow]) { press in
           select(
-            QuickSwitcher.move(selection, press.key == .upArrow ? .up : .down, in: rows), proxy)
+            QuickSwitcher.move(
+              selection, press.key == .upArrow ? .up : .down, in: rows, for: query), proxy)
           return .handled
         }
         .onKeyPress(.escape) {
           close()
           return .handled
         }
+        // A ↩ still held from the window before this one mustn't run anything here.
+        .onKeyPress(keys: [.return, "\u{3}"], phases: .repeat) { _ in .handled }
         .onSubmit { run(rows.first { $0.id == selection }) }
-      Text(verbatim: "↩ Open · ⌘E Edit · esc Close")
+      Text(verbatim: QuickSwitcher.longestHint)
+        .hidden()
+        .overlay(alignment: .trailing) {
+          Text(verbatim: QuickSwitcher.hint(for: rows.first { $0.id == selection }))
+            .foregroundStyle(.secondaryText)
+        }
         .font(.callout)
-        .foregroundStyle(.secondaryText)
         .fixedSize()
     }
   }
@@ -288,8 +295,8 @@ private struct QuickSwitcherView: View {
   @ViewBuilder private func icon(_ row: QuickSwitcher.Row) -> some View {
     switch row {
     case .workspace(let workspace):
-      if let app = workspace.apps.first(where: \.item.isEnabled)?.app {
-        AppIcon(url: app.url, size: 24)
+      if let app = QuickSwitcher.appIcon(for: workspace) {
+        AppIcon(url: app, size: 24)
       } else {
         Image(systemName: workspace.icon)
           .foregroundStyle(workspace.iconColor?.color ?? .secondary)

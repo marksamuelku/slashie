@@ -88,7 +88,6 @@ enum QuickSwitcher {
     for query: String, workspaces: [Workspace], active: Workspace.ID?,
     isAccessibilityGranted: Bool
   ) -> [Row] {
-    let query = query.trimmingCharacters(in: .whitespaces)
     let focusModeReason: String? =
       if !workspaces.contains(where: { $0.id == active }) {
         "Open a workspace first"
@@ -99,60 +98,62 @@ enum QuickSwitcher {
       }
     let groups = workspaces.filter { $0.groups.count >= 2 }
       .flatMap { workspace in workspace.groups.map { (group: $0, workspace: workspace) } }
-    var rows = ranked(workspaces, query) { [$0.name] }.map(Row.workspace)
-    if !query.isEmpty {
-      rows += ranked(groups, query) { [$0.group.name, $0.workspace.name] }
+    var rows = NameMatch.ranked(workspaces, query) { [$0.name] }.map(Row.workspace)
+    if !query.oneLine.isEmpty {
+      rows += NameMatch.ranked(groups, query) { [$0.group.name, $0.workspace.name] }
         .map { .group($0.group, in: $0.workspace) }
     }
     return rows
-      + ranked(Command.allCases, query) { [$0.name] }
+      + NameMatch.ranked(Command.allCases, query) { [$0.name] }
       .map { .command($0, disabledReason: $0 == .focusMode ? focusModeReason : nil) }
   }
 
-  /// The items with a name matching `query`: names starting with it, then names with a word
-  /// starting with it, then names containing it, each in the order given. An item with several
-  /// names ranks by its best.
-  private static func ranked<Item>(_ items: [Item], _ query: String, names: (Item) -> [String])
-    -> [Item]
-  {
-    guard !query.isEmpty else { return items }
-    return items.enumerated()
-      .compactMap { offset, item -> (rank: Int, offset: Int, item: Item)? in
-        names(item).compactMap { rank($0, query) }.min().map { ($0, offset, item) }
-      }
-      .sorted { ($0.rank, $0.offset) < ($1.rank, $1.offset) }
-      .map(\.item)
-  }
-
-  /// 0 for a prefix, 1 for a word start, 2 for anywhere else, nil for no match.
-  private static func rank(_ name: String, _ query: String) -> Int? {
-    var best: Int?
-    var start = name.startIndex
-    while let found = name.range(
-      of: query, options: [.caseInsensitive, .diacriticInsensitive], range: start..<name.endIndex)
-    {
-      if found.lowerBound == name.startIndex { return 0 }
-      let before = name[name.index(before: found.lowerBound)]
-      if !before.isLetter && !before.isNumber { return 1 }
-      best = 2
-      start = name.index(after: found.lowerBound)
+  /// The workspace whose full name `query` is, dimmed or not: ↩ on it beeps, where the next row
+  /// would open something the person didn't name. Else the first enabled row, else the first dimmed
+  /// workspace, or none.
+  static func firstSelection(in rows: [Row], for query: String) -> Row.ID? {
+    let workspaces = rows.compactMap {
+      if case .workspace(let workspace) = $0 { workspace } else { nil }
     }
-    return best
-  }
-
-  /// The first enabled row, else the first dimmed workspace, or none.
-  static func firstSelection(in rows: [Row]) -> Row.ID? {
-    (rows.first(where: \.isEnabled) ?? rows.first(where: \.isSelectable))?.id
+    if let named = WorkspaceLink.workspace(named: query, among: workspaces) {
+      return .workspace(named.id)
+    }
+    return (rows.first(where: \.isEnabled) ?? rows.first(where: \.isSelectable))?.id
   }
 
   /// The next selectable row from `selection` that way; at either end the selection stays. A
   /// selection no longer listed goes to the first selection.
-  static func move(_ selection: Row.ID?, _ direction: Direction, in rows: [Row]) -> Row.ID? {
+  static func move(
+    _ selection: Row.ID?, _ direction: Direction, in rows: [Row], for query: String
+  ) -> Row.ID? {
     guard let index = rows.firstIndex(where: { $0.id == selection }) else {
-      return firstSelection(in: rows)
+      return firstSelection(in: rows, for: query)
     }
     let ahead = direction == .down ? Array(rows[(index + 1)...]) : rows[..<index].reversed()
     return ahead.first(where: \.isSelectable)?.id ?? selection
+  }
+
+  /// The app whose icon stands for `workspace`: the first one turned on, while the person has given
+  /// it no symbol or colour of its own. Nil shows its symbol, as the grid and the popover do.
+  static func appIcon(for workspace: Workspace) -> URL? {
+    guard workspace.icon == Workspace.icons[0].symbol, workspace.iconColor == nil else {
+      return nil
+    }
+    return workspace.apps.first(where: \.item.isEnabled)?.app.url
+  }
+
+  /// The longest `hint`, whose room the search row keeps so that the field stays put.
+  static let longestHint = "↩ Open · ⌘E Edit · esc Close"
+
+  /// The keys that do something with `row` selected; nil is no selection.
+  static func hint(for row: Row?) -> String {
+    switch row {
+    case .workspace(let workspace):
+      workspace.canOpen ? longestHint : "⌘E Edit · esc Close"
+    case .group(let group, _) where group.canOpen: "↩ Launch Group · esc Close"
+    case .command(_, disabledReason: nil): "↩ Run · esc Close"
+    case .group, .command, nil: "esc Close"
+    }
   }
 
   /// The workspace ⌘E edits: the selected row's, none while a group or command is selected.

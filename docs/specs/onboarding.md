@@ -47,8 +47,8 @@ The maintainer's complaint was "too much text", so the budget is a rule, not a g
 - A window 720 × 540 pt, titled "Welcome to Slashie", on the system window background, not
   resizable. The title bar draws no background of its own.
 - A header row: six progress dots, the current one in the label colour, the others in tertiary
-  label, then "Skip" (borderless, secondary) on the right. The dots aren't buttons: later screens
-  need the earlier ones' answers.
+  label, then "Skip" (borderless, secondary) on the right, on every screen but Try It. The dots
+  aren't buttons: later screens need the earlier ones' answers.
 - A footer, 64 pt tall: "Back" (bordered) and the screen's primary button (prominent). Back is
   hidden on Welcome and on Try It. ↩ presses the primary button when it is enabled; esc does
   nothing.
@@ -94,12 +94,12 @@ The maintainer's complaint was "too much text", so the budget is a rule, not a g
 - Title: "Which apps are part of <name>?"
 - No line under the title.
 - One row per app, listed as `capture-session.md`'s **What is listed** says (running Dock apps
-  with an `.app` bundle, except Slashie and the browsers, in launch order): the app's icon, its
-  name, a checkbox. Every app is checked except Finder. No window title or position: the window
+  with an `.app` bundle, except Slashie and the browsers, in launch order): a checkbox whose label
+  is the rest of the row, the app's icon and its name. Every app is checked except Finder. No window title or position: the window
   frames are saved without being shown.
 - "Add App…" (bordered, under the list) opens a file panel on `/Applications` for one or more `.app` bundles,
-  each added checked. "Rescan" (bordered, `arrow.clockwise`) reads the running apps again and
-  resets the checks; added apps stay.
+  each added checked. "Rescan" (bordered, `arrow.clockwise`) reads the running apps again and keeps
+  the person's checks (`capture-session.md`'s **Choices**); added apps stay.
 - With no app listed: "No apps are open." in secondary text in place of the list.
 - Primary: "Continue". It is always enabled: a job can be tabs only.
 
@@ -110,12 +110,12 @@ The maintainer's complaint was "too much text", so the budget is a rule, not a g
 - A profile picker listing each Chromium profile that has a window open ("Chrome · Work"), plus
   "None", defaulting as `capture-session.md`'s **Defaults** says for a new workspace: the profile
   of the frontmost Chromium window, else None.
-- One row per tab of every window of the picked profile, in window order: favicon, title and
-  checkbox, the URL as the row's tooltip. A tab with no favicon (no Full Disk Access, a page the
+- One row per tab of every window of the picked profile, in window order: a checkbox whose label is
+  the rest of the row, the favicon and title, with the URL as the row's tooltip. A tab with no favicon (no Full Disk Access, a page the
   profile never visited) shows the `globe` symbol
   (`docs/decisions/0016-favicons-from-the-browser.md`). Checked by default, except a tab
   `capture-session.md` lists dimmed ("Not a web page") or unchecked (a repeated URL).
-- "Rescan" reads the tabs again, as on Apps.
+- "Rescan" reads the tabs again and keeps the person's checks and profile, as on Apps.
 - With no Chromium window open: "No Chrome, Brave or Edge window is open." The notes for a missing
   grant or a failed read are `capture-session.md`'s **Missing grants**, word for word, each shown
   only when it applies.
@@ -123,6 +123,10 @@ The maintainer's complaint was "too much text", so the budget is a rule, not a g
   Automation; after the person answers, "Rescan" reads them.
 - Primary: "Create Workspace", disabled while the tabs are being read and when no app on the Apps
   screen and no tab here is checked.
+- Beside Back and the primary, in secondary text: "Reading what’s open…" while the apps or the tabs
+  are being read; then what is saved, "3 apps · 4 tabs", a page open twice counted once and a zero
+  left out. With nothing checked: "Choose a tab or go back to add an app.", or "Go back to add an
+  app." when no web page is listed under any profile.
 
 ### Saving
 
@@ -134,7 +138,7 @@ opens.
 ### 6. Try It
 
 - Title: "<name> is ready".
-- Line: "Open it from anywhere."
+- Line: "Optional · Try a shortcut". The workspace is saved, so nothing here has to be done.
 - A checklist, each row an empty circle that turns into a check mark in `systemGreen` once done:
   - "Click the Slashie icon in the menu bar": done when the menu bar popover shows.
   - "Press ⌃⌥⌘1", with the workspace's own hotkey: done when the hotkey is pressed, which opens
@@ -151,7 +155,8 @@ opens.
   from VoiceOver.
 - "Make Another" (bordered, on the left of the footer) goes back to Name with the field empty and every check reset; the
   next Try It is about the new workspace.
-- Primary: "Done". It closes the window and opens the hub with the workspace selected.
+- Primary: "Done", enabled with no row ticked. It closes the window and opens the hub with the
+  workspace selected. There is no "Skip": it would do the same.
 
 ### Skipping and closing
 
@@ -232,8 +237,9 @@ Unit tests over pure code:
 
 - When it shows: unchanged.
 - The Full Disk Access row's state: unchanged.
-- Navigation: which screens show Back, each screen's primary title, Continue on Name disabled for
-  a refused name, "Create Workspace" disabled with nothing checked.
+- Navigation: which screens show Back and Skip, each screen's primary title, Continue on Name
+  disabled for a refused name, "Create Workspace" disabled with nothing checked, and the line beside
+  it for each state.
 - Try It's rows from the workspace's and the quick switcher's hotkeys and which registered.
 
 QA (no grants, no real browser, in the background): a fresh home shows Welcome; every screen's

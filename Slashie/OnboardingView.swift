@@ -27,7 +27,7 @@ struct OnboardingView: View {
           }
         case .permissions: PermissionsStep(isAccessibilityGranted: hub.isAccessibilityGranted)
         case .name: NameStep(entries: $entries, refusal: nameRefusal)
-        case .apps: AppsStep(entries: $entries, name: validName ?? "")
+        case .apps: AppsStep(capture: entries.capture, name: validName ?? "")
         case .tabs: TabsStep(capture: entries.capture, name: validName ?? "")
         case .tryIt:
           // Read from the store: the hub can rename it or change its hotkey meanwhile, and only
@@ -141,9 +141,11 @@ struct OnboardingView: View {
     }
     .frame(maxWidth: .infinity)
     .overlay(alignment: .topTrailing) {
-      Button("Skip", action: close)
-        .buttonStyle(.borderless)
-        .foregroundStyle(.secondaryText)
+      if entries.step.showsSkip {
+        Button("Skip", action: close)
+          .buttonStyle(.borderless)
+          .foregroundStyle(.secondaryText)
+      }
     }
     .padding(.horizontal, 18)
     .padding(.top, 8)
@@ -158,6 +160,13 @@ struct OnboardingView: View {
         Button("Make Another") { entries = Entries(step: .name) }
       }
       Spacer()
+      if step == .tabs {
+        Text(Onboarding.createStatus(entries.capture))
+          .font(.callout)
+          .foregroundStyle(.secondaryText)
+          .monospacedDigit()
+          .padding(.trailing, 4)
+      }
       if step.showsBack {
         Button("Back") {
           if let previous = Onboarding.Step(rawValue: step.rawValue - 1) { entries.step = previous }
@@ -188,10 +197,8 @@ struct OnboardingView: View {
   var step = Onboarding.Step.welcome
   var name = ""
   var isNameEdited = false
-  /// Its rows are nil until Apps first shows, its tabs until Tabs does.
+  /// Its apps are nil until Apps first shows, its session until Tabs does.
   let capture = SessionCapture(savingTo: nil)
-  /// Added with Add App…; a rescan keeps them.
-  var addedApps: [AppItem] = []
   /// Saved by Create Workspace.
   var created: Workspace.ID?
 }
@@ -313,25 +320,23 @@ private struct NameStep: View {
 }
 
 private struct AppsStep: View {
-  @Binding var entries: Entries
+  let capture: SessionCapture
   let name: String
-
-  private var capture: SessionCapture { entries.capture }
 
   var body: some View {
     VStack(spacing: 18) {
       StepTitle(title: "Which apps are part of \(name)?")
       VStack(alignment: .leading, spacing: 10) {
-        if let rows = capture.rows {
+        if let apps = capture.apps {
           RowBox {
-            if rows.isEmpty {
+            if apps.isEmpty {
               Text("No apps are open.")
                 .foregroundStyle(.secondaryText)
                 .frame(maxWidth: .infinity, minHeight: 38)
             } else {
-              ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+              ForEach(Array(apps.enumerated()), id: \.offset) { index, app in
                 if index > 0 { Divider() }
-                self.row(row, at: index)
+                row(app)
               }
             }
           }
@@ -339,61 +344,30 @@ private struct AppsStep: View {
           ProgressView().controlSize(.small)
         }
         HStack(spacing: 8) {
-          Button("Add App…", action: addApps)
+          Button("Add App…") { capture.add(AppItem.chooseFromApplications(excluding: [])) }
           Button("Rescan", systemImage: "arrow.clockwise") { Task { await scan() } }
-            .disabled(capture.rows == nil)
+            .disabled(capture.apps == nil)
         }
       }
       .frame(width: 520, alignment: .leading)
       .padding(.top, 8)
     }
-    // Only the first time: Back then Continue keeps the checks.
+    // Only the first time: Back then Continue shows the list as it was left.
     .task {
-      if capture.rows == nil { await scan() }
+      if capture.apps == nil { await scan() }
     }
   }
 
-  private func row(_ row: SessionCapture.Row, at index: Int) -> some View {
-    HStack(spacing: 10) {
-      AppIcon(url: row.app.url, size: 28)
-      Text(verbatim: row.app.name).lineLimit(1)
-      Spacer(minLength: 12)
-      Toggle(
-        row.app.name,
-        isOn: Binding(get: { row.isChecked }, set: { capture.rows?[index].isChecked = $0 })
-      )
-      .toggleStyle(.checkbox)
-      .labelsHidden()
-    }
-    .frame(minHeight: 38)
-  }
-
-  /// The running apps at their default checks, then the added ones not running now, checked.
   private func scan() async {
-    guard await capture.scanApps(reading: CapturedApp.readSession) else { return }
-    list(entries.addedApps)
+    await capture.scanApps(reading: CapturedApp.readSession)
   }
 
-  /// A picked app that is already listed is checked instead of listed again.
-  private func addApps() {
-    let picked = AppItem.chooseFromApplications(excluding: [])
-    entries.addedApps += picked.filter { item in
-      !entries.addedApps.contains { item.isApp(at: $0.url) }
-    }
-    list(picked)
-    capture.rows = capture.rows?.map { row in
-      var row = row
-      if picked.contains(where: { $0.isApp(at: row.app.url) }) { row.isChecked = true }
-      return row
-    }
-  }
-
-  private func list(_ added: [AppItem]) {
-    let listed = (capture.rows ?? []).map(\.app.url)
-    capture.rows? += added.filter { item in !listed.contains { item.isApp(at: $0) } }.map {
-      .init(
-        app: CapturedApp(url: $0.url, name: $0.name, bundleIdentifier: nil, window: .none),
-        isChecked: true)
+  private func row(_ app: CapturedApp) -> some View {
+    CheckboxRow(
+      name: app.name, detail: "", isOn: Bindable(capture)[isAppChecked: app], height: 38
+    ) {
+      AppIcon(url: app.url, size: 28)
+      Text(verbatim: app.name).lineLimit(1)
     }
   }
 }
@@ -421,7 +395,7 @@ private struct TabsStep: View {
       .frame(width: 520, alignment: .leading)
       .padding(.top, 8)
     }
-    // Only the first time: Back then Continue keeps the profile and checks.
+    // Only the first time: Back then Continue shows the list as it was left.
     .task {
       if capture.session == nil { await capture.scanTabs(reading: SessionTabs.read) }
     }
@@ -430,8 +404,8 @@ private struct TabsStep: View {
   @ViewBuilder private var content: some View {
     if let session = capture.session {
       if let open = session.profiles.first(where: { $0.target == capture.profile }) {
-        if let tabs = open.tabs {
-          list(tabs)
+        if open.tabs != nil {
+          list
         } else {
           warning(
             "Slashie isn’t allowed to read \(open.browser.rawValue)’s tabs. Turn it on in System Settings › Privacy & Security › Automation."
@@ -468,20 +442,26 @@ private struct TabsStep: View {
     .fixedSize()
   }
 
-  private func list(_ tabs: [CapturedTab]) -> some View {
-    let listings = TabListing.listings(tabs, savingTo: nil)
-    let request = FaviconRequest(profile: capture.profile, pages: tabs.map(\.address))
+  private var list: some View {
+    let request = FaviconRequest(
+      profile: capture.profile, pages: capture.tabs.map(\.tab.address))
     return RowBox {
-      ForEach(Array(tabs.enumerated()), id: \.offset) { index, tab in
+      ForEach(Array(capture.tabs.enumerated()), id: \.offset) { index, listed in
         if index > 0 { Divider() }
-        row(tab, isWebPage: listings[index] != .notWebPage, at: index)
+        row(listed)
       }
     }
     .loadingFavicons(request, into: $favicons)
   }
 
-  private func row(_ tab: CapturedTab, isWebPage: Bool, at index: Int) -> some View {
-    HStack(spacing: 10) {
+  private func row(_ listed: SessionCapture.ListedTab) -> some View {
+    let tab = listed.tab
+    let isWebPage = listed.listing != .notWebPage
+    let detail = isWebPage ? tab.address : "Not a web page, \(tab.address)"
+    return CheckboxRow(
+      name: tab.displayTitle, detail: detail,
+      isOn: Bindable(capture)[isTabChecked: listed], height: 38
+    ) {
       FaviconImage(image: favicons[tab.address])
         .frame(width: 16)
         .accessibilityHidden(true)
@@ -490,14 +470,12 @@ private struct TabsStep: View {
       if !isWebPage {
         Text("Not a web page").font(.subheadline).foregroundStyle(.secondaryText)
       }
-      Toggle(tab.displayTitle, isOn: Bindable(capture)[isTabChecked: index])
-        .toggleStyle(.checkbox)
-        .labelsHidden()
-        .disabled(!isWebPage)
     }
-    .frame(minHeight: 38)
+    .disabled(!isWebPage)
     .opacity(isWebPage ? 1 : 0.5)
     .help(tab.address)
+    // Again: the tooltip replaces the row's own hint.
+    .accessibilityHint(Text(verbatim: detail))
   }
 
   private func warning(_ text: String) -> some View {
@@ -524,7 +502,7 @@ private struct TryItStep: View {
         .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(Color(.cardBorder)) }
         .padding(.top, 16)
         .accessibilityHidden(true)
-      StepTitle(title: "\(workspace.name) is ready", text: "Open it from anywhere.")
+      StepTitle(title: "\(workspace.name) is ready", text: "Optional · Try a shortcut")
       RowBox {
         let rows = Onboarding.tryItRows(
           for: workspace, quickSwitcher: hub.settings.quickSwitcherHotkey,

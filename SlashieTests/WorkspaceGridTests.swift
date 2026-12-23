@@ -10,10 +10,13 @@ struct WorkspaceGridTests {
     let hub = Hub(
       store: WorkspaceStore(fileURL: folder.appending(path: "workspaces.json")),
       settings: AppSettings(fileURL: folder.appending(path: "settings.json"), workspaces: []),
+      effects: Hub.OpenEffects(
+        detectBrowsers: { ([], []) }, launch: { _, _ in }, leaveOthers: { _, _, _, _ in }),
       toastFloats: { _ in false })
-    // An app that isn't there fails while planning, so nothing launches.
-    let gone = Item(kind: .app(AppItem(url: URL(filePath: "/nowhere/Gone.app"), name: "Gone")))
-    hub.add(Workspace(name: "Acme", icon: "briefcase", groups: [LaunchGroup(items: [gone])]))
+    let app = Item(
+      kind: .app(
+        AppItem(url: URL(filePath: "/System/Applications/Calculator.app"), name: "Calculator")))
+    hub.add(Workspace(name: "Acme", icon: "briefcase", groups: [LaunchGroup(items: [app])]))
     let window = NSWindow(
       contentRect: CGRect(x: 0, y: 0, width: 800, height: 600), styleMask: .titled,
       backing: .buffered, defer: true)

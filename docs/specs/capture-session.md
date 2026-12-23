@@ -72,10 +72,10 @@ never listed under a guessed profile.
   command and the menu bar popover's "Capture Current Session…" open the sheet. From the quick
   switcher and the popover, the hub window comes forward first.
 - The sheet reads the session when it opens. "Rescan Windows" (bordered button with
-  `arrow.clockwise`) reads it again and resets every checkbox to its default.
+  `arrow.clockwise`) reads it again and keeps what the person chose (**Choices** below).
 - When Accessibility is granted while the sheet is open, the sheet reads the session again once,
   as "Rescan Windows" does, when Slashie next becomes active. Becoming active without a new grant
-  reads nothing, so the person's checks stay. A grant that arrives while the session is still being
+  reads nothing. A grant that arrives while the session is still being
   read starts a new read at that point too, and the earlier read's result is dropped.
 
 ### The sheet
@@ -91,9 +91,11 @@ title row. "Save To", "Name" and "Group" are right-aligned labels before their c
 - With an existing workspace of two or more groups picked, a "Group" picker follows, listing its
   groups, defaulting to the first.
 - **Apps** section, header "Apps" (`headline`) with "3 of 4 selected" on the right, the apps in a
-  grouped box. Each row: the app's icon, its name, its front window's title as the secondary
-  line, then its position in secondary text with tabular figures on the right ("Studio Display ·
-  1280 × 1390"), then a checkbox.
+  grouped box. Each row is one checkbox, first in the row as in the editor, and the rest of the row
+  is its label, so a click anywhere on it checks or unchecks: the app's icon, its name, its front
+  window's title as the secondary line, then its position in secondary text with tabular figures on
+  the right ("Studio Display · 1280 × 1390"). VoiceOver reads one control per row, named after the
+  app or the tab, with the rest as its hint.
   - A minimized front window reads "Minimized", one in full screen "Full screen", and an app with
     no window "No window": none of them saves a frame. A full-screen frame would reopen stretched
     over the visible frame, as Save Window Layout skips it (`layout-restore.md`).
@@ -103,7 +105,7 @@ title row. "Save To", "Name" and "Group" are right-aligned labels before their c
 - **Tabs** section, header "Tabs" with, on the right, "2 of 3 selected" while tabs are listed and
   a profile picker listing each Chromium profile that has a window open ("Chrome · Acme Work"),
   plus "None". The tabs of every window of the picked profile are listed in window order in a
-  grouped box, one row each: title, URL in secondary text, checkbox.
+  grouped box, one row each: checkbox, title, URL in secondary text.
   - Defaults to the picked workspace's own profile when it has a window open; else the profile of
     the frontmost Chromium window; else None.
   - When the picked workspace already has a profile, the picker is fixed to it: a workspace has one
@@ -118,14 +120,41 @@ title row. "Save To", "Name" and "Group" are right-aligned labels before their c
   - A tab the picked workspace already has (same URL) says "In workspace" and is unchecked.
 - **Save window positions** checkbox, on by default, under the lists. Off, no frame is saved or
   changed.
-- Footer: "Cancel" and the prominent "Create Workspace" (New Workspace) or "Update Workspace"
-  (existing). It is disabled while the session is being read, when nothing is checked, or when
-  the new name is refused.
+- Footer, always in view: on the left, where the capture goes and what saving it changes, then
+  "Cancel" and the prominent "Create Workspace" (New Workspace) or "Update Workspace" (existing).
+  - Into an existing workspace: "Studio · 2 new apps · 4 new tabs · 1 layout change", each part only
+    when it isn't zero, and "Studio › Morning Ops · …" with two or more groups. New apps and new
+    pages count once each; a layout change is an app the workspace already lists whose saved frame
+    changes; a new app with a frame is only a new app. "Studio · No changes" when there are none.
+  - Into a new one: "New Workspace · 3 apps · 4 tabs", or "New Workspace · Nothing selected".
+  - The counts come from the merge that saves, and follow every check, scan, profile, group and Save
+    To change. While the session is being read, only the destination shows. A line too long for the
+    footer puts the counts under the name, which is cut in the middle.
+  - The button is disabled while the session is being read, when nothing is checked, when the new
+    name is refused, or when an existing workspace would get no changes.
 
 ### Defaults
 
 - Every listed app is checked except Finder.
 - Every tab of the picked profile is checked, except the ones above.
+
+### Choices
+
+- What the person checked, unchecked or picked holds until the sheet closes, through "Rescan
+  Windows" and the read after a grant. Everything they left alone follows the defaults for the
+  latest read, so a new app or tab starts at its default and one that is gone leaves the list.
+- An app is the same one by its bundle's resolved path. A tab is the same one by its browser, its
+  profile and its page, whatever its place in the list.
+- A page left out stays out, however many copies of it a later read finds, and also after a read it
+  wasn't open in. A page that was checked through a second copy is checked on its first copy after a
+  read.
+- Each Save To choice has its own checks and profile, and each profile its own tab checks: going
+  back to one brings them back. "Save window positions" is one choice for the whole sheet.
+- Checking or unchecking a tab also picks its profile, so another browser window in front at the
+  next read doesn't swap the list for another profile's tabs.
+- The picked profile holds while it has a window open; without one, the default applies until it has
+  one again. A workspace's own profile always wins.
+- Cancel and saving forget all of it.
 
 ### What is listed
 
@@ -167,7 +196,7 @@ title row. "Save To", "Name" and "Group" are right-aligned labels before their c
 - Tabs are added in the order listed; a tab's title is trimmed to one line, as Add Tab does.
 - An existing workspace with no browser profile takes the one picked in the Tabs section, as a
   new workspace does, when a tab is saved into it; one that has a profile keeps it, since the
-  picker is fixed to it (maintainer, 2026-12-13, on #131). An Update with no tab checked leaves
+  picker is fixed to it (maintainer, 2026-12-13, on #131). An Update that adds no tab leaves
   the profile unset: the picker's default is the frontmost window's profile, which the person
   may never have chosen (review of #205).
 
@@ -189,7 +218,7 @@ tab items, and the profile is the workspace's `browserProfile`.
   one profile. Chrome's full window list can't stand in: it holds off-screen 1×1 and 33 pt helper
   windows beside the real ones.
 - An app that quits while the sheet is open is still saved from what was read.
-- The same URL open in two tabs: the second is listed unchecked.
+- The same URL open in two tabs: the second is listed unchecked. Checking both saves the page once.
 - A window frame on a display that is later unplugged saves fine: placement falls back as
   `layout-restore.md` says.
 
@@ -208,6 +237,8 @@ tab items, and the profile is the workspace's `browserProfile`.
 - "Acme Properties (Update Workspace)" becomes the workspace's name in the picker, with the button
   naming the action.
 - "Create New Workspace..." becomes "New Workspace" with a Name field.
+- The checkboxes move from the end of a row to its start: a native checkbox comes before its label,
+  and the label is what makes the whole row a target.
 - The frame labels ("Left Half", "Right Top") become the display name and size, which say exactly
   what is saved.
 - "Remember current window positions & display arrangement" becomes "Save window positions".
@@ -228,6 +259,9 @@ Unit tests over pure code:
   tabs already in the workspace unchecked.
 - The profile picker's default: the workspace's own profile, else the frontmost window's, else
   None; a Safari workspace's is Safari, with no tabs listed.
+- Choices through a read: apps and tabs in another order, new and gone ones, a page with more or
+  fewer copies, one page in two profiles, a profile that closes, another Save To choice and back,
+  and apps added by hand.
 - Reading again on a grant: once when Accessibility goes from not granted to granted, and not when
   nothing changed. A read that a newer one overtook changes neither the apps nor the tabs.
 - Joining AppleScript windows to Accessibility windows as record 0010 decides, on recorded inputs:

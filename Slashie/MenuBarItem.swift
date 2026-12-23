@@ -123,12 +123,16 @@ import SwiftUI
 /// On macOS 26 and later, the look a `MenuBarExtra` window has there.
 private struct PopoverBackground: ViewModifier {
   func body(content: Content) -> some View {
+    let shape = RoundedRectangle(cornerRadius: 16)
+    // Without it, the window behind the popover sets how readable its text is: 2.6:1 for secondary
+    // text in dark over a white one (docs/decisions/0025-layer-under-the-popovers-text.md).
+    let content = content.background(Color(nsColor: .windowBackgroundColor).opacity(0.6), in: shape)
     if #available(macOS 26, *) {
       content
-        .glassEffect(.regular, in: .rect(cornerRadius: 16))
+        .glassEffect(.regular, in: shape)
         // The glass draws a faint shadow past its corners, which the window's own shadow would
         // trace as a dark square edge.
-        .clipShape(.rect(cornerRadius: 16))
+        .clipShape(shape)
     } else {
       content.background(PanelMaterial(material: .popover, radius: 16))
     }

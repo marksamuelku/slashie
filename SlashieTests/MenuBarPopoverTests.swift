@@ -29,6 +29,55 @@ struct MenuBarPopoverTests {
   }
 }
 
+extension MenuBarPopoverTests {
+  @Test(.timeLimit(.minutes(1))) @MainActor
+  func `↩ opens the highlighted workspace on a press, not on a key repeat`() async throws {
+    let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    let hub = Hub(
+      store: WorkspaceStore(fileURL: folder.appending(path: "workspaces.json")),
+      settings: AppSettings(fileURL: folder.appending(path: "settings.json"), workspaces: []),
+      effects: Hub.OpenEffects(
+        detectBrowsers: { ([], []) }, launch: { _, _ in }, leaveOthers: { _, _, _, _ in }),
+      toastFloats: { _ in false })
+    let app = Item(
+      kind: .app(
+        AppItem(url: URL(filePath: "/System/Applications/Calculator.app"), name: "Calculator")))
+    hub.add(Workspace(name: "Studio", icon: "star", groups: [LaunchGroup(items: [app])]))
+    var dismissals = 0
+    let window = NSWindow(
+      contentRect: CGRect(x: 0, y: 0, width: 400, height: 300), styleMask: .titled,
+      backing: .buffered, defer: true)
+    window.isReleasedWhenClosed = false
+    let host = NSHostingView(rootView: MenuBarPopover(hub: hub) { dismissals += 1 })
+    window.contentView = host
+    window.layoutIfNeeded()
+    func field(in view: NSView) -> NSTextField? {
+      view as? NSTextField ?? view.subviews.lazy.compactMap(field).first
+    }
+    window.makeFirstResponder(try #require(field(in: host)))
+    let editor = try #require(window.firstResponder as? NSTextView)
+    editor.insertText("studio", replacementRange: editor.selectedRange())
+    // The highlight follows the text a turn later.
+    try await Task.sleep(for: .milliseconds(100))
+
+    window.sendEvent(try returnKeyDown(isRepeat: true))
+    #expect(hub.activeWorkspace == nil)
+    #expect(dismissals == 0)
+
+    window.sendEvent(try returnKeyDown(isRepeat: false))
+    #expect(hub.activeWorkspace == hub.selection)
+    #expect(dismissals == 1)
+  }
+
+  private func returnKeyDown(isRepeat: Bool) throws -> NSEvent {
+    try #require(
+      NSEvent.keyEvent(
+        with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0,
+        context: nil, characters: "\r", charactersIgnoringModifiers: "\r", isARepeat: isRepeat,
+        keyCode: 36))
+  }
+}
+
 struct PopoverListTests {
   private let studio = workspace("Studio", groups: 2)
   private let stale = workspace("Stale", groups: 1, isEnabled: false)
@@ -53,11 +102,11 @@ struct PopoverListTests {
 
   @Test func `a row's actions are its groups, when it has several, then Edit Workspace`() {
     #expect(
-      PopoverList.actions(of: studio) == [
+      PopoverList.actions(of: studio, hasFailures: false) == [
         .group(studio.groups[0].id, in: studio.id), .group(studio.groups[1].id, in: studio.id),
         .edit(studio.id),
       ])
-    #expect(PopoverList.actions(of: home) == [.edit(home.id)])
+    #expect(PopoverList.actions(of: home, hasFailures: false) == [.edit(home.id)])
   }
 
   @Test func `the highlight moves through rows and shown actions, and stays at either end`() {
@@ -67,16 +116,28 @@ struct PopoverListTests {
 
     var visited: [PopoverList.Entry?] = []
     for _ in 1...7 {
-      list.move(.down, in: all)
+      list.move(.down, in: all, failing: [])
       visited.append(list.highlight)
     }
     #expect(
       visited
-        == [.workspace(studio.id)] + PopoverList.actions(of: studio)
+        == [.workspace(studio.id)] + PopoverList.actions(of: studio, hasFailures: false)
         + [.workspace(stale.id), .workspace(home.id), .workspace(home.id)])
 
-    for _ in 1...7 { list.move(.up, in: all) }
+    for _ in 1...7 { list.move(.up, in: all, failing: []) }
     #expect(list.highlight == .workspace(studio.id))
+  }
+
+  @Test func `Review… comes first among a row's actions while something of it failed to open`() {
+    var list = PopoverList()
+    list.toggleActions(of: home.id)
+    let entries = list.entries(in: all, failing: [home.id, studio.id])
+    #expect(
+      entries == [
+        .workspace(studio.id), .workspace(stale.id), .workspace(home.id), .review(home.id),
+        .edit(home.id),
+      ])
+    #expect(!list.entries(in: all, failing: [studio.id]).contains(.review(home.id)))
   }
 
   @Test(arguments: [
@@ -89,6 +150,40 @@ struct PopoverListTests {
     #expect(all.first { .workspace($0.id) == highlight }?.name == name)
   }
 
+  @Test(arguments: [
+    (["North Studio", "Studio"], "Studio", ["Studio", "North Studio"]),
+    (["Studio", "North Studio"], " studio ", ["Studio", "North Studio"]),
+    (["Studio West", "Studio"], "studio", ["Studio", "Studio West"]),
+    (["Studio", "Studio West"], "studio", ["Studio", "Studio West"]),
+    (["Résumé", "Resume"], "resume", ["Resume", "Résumé"]),
+    (["Resume", "Résumé"], "RÉSUMÉ", ["Résumé", "Resume"]),
+    (["Studio"], "globex", []),
+  ])
+  func `a full name comes first, whatever the saved order`(
+    saved: [String], query: String, expected: [String]
+  ) {
+    let workspaces = saved.map { Self.workspace($0, groups: 1) }
+    var list = PopoverList()
+    list.query = query
+    list.highlightFirstMatch(in: workspaces)
+
+    let matches = list.matches(in: workspaces)
+    #expect(matches.map(\.name) == expected)
+    #expect(list.highlight == matches.first.map { .workspace($0.id) })
+  }
+
+  @Test func `a full name with nothing on keeps the highlight, and the arrows leave it`() {
+    let west = Self.workspace("Studio West", groups: 1)
+    let off = Self.workspace("Studio", groups: 1, isEnabled: false)
+    var list = PopoverList()
+    list.query = "studio"
+    list.highlightFirstMatch(in: [west, off])
+    #expect(list.highlight == .workspace(off.id))
+
+    list.move(.down, in: [west, off], failing: [])
+    #expect(list.highlight == .workspace(west.id))
+  }
+
   @Test func `a first match with nothing on gives way to a later one that can open`() {
     var list = PopoverList()
     list.query = "st"
@@ -98,7 +193,7 @@ struct PopoverListTests {
 
   @Test func `changed text takes the highlight back to the first match, and no text clears it`() {
     var list = searching("o")
-    list.move(.down, in: all)
+    list.move(.down, in: all, failing: [])
     #expect(list.highlight == .workspace(home.id))
     list.query = "ho"
     list.highlightFirstMatch(in: all)
@@ -125,7 +220,7 @@ struct PopoverListTests {
     let whileCollapsed = list.hideActions()
     #expect(!whileCollapsed)
     _ = list.showActions(isCaretAtEnd: true)
-    for _ in 0..<moves { list.move(.down, in: all) }
+    for _ in 0..<moves { list.move(.down, in: all, failing: []) }
     let whileExpanded = list.hideActions()
     #expect(whileExpanded)
     #expect(list.expanded == nil)
@@ -143,7 +238,7 @@ struct PopoverListTests {
   @Test func `one row is expanded at a time, and a hidden action's highlight goes to its row`() {
     var list = searching("studio")
     _ = list.showActions(isCaretAtEnd: true)
-    list.move(.down, in: all)
+    list.move(.down, in: all, failing: [])
     list.toggleActions(of: home.id)
     #expect(list.expanded == home.id)
     #expect(list.highlight == .workspace(studio.id))

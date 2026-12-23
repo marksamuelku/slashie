@@ -98,6 +98,10 @@ struct HubView: View {
             Button("Duplicate", systemImage: "plus.square.on.square") { hub.duplicate(workspace) }
               .help("Duplicate")
             Menu("More", systemImage: "ellipsis.circle") {
+              // With the Dock icon off there is no Workspace menu, and with one group no button in
+              // the header.
+              Button("New Launch Group", action: hub.addGroup)
+              Divider()
               Button("Delete Workspace…") { hub.requestDeletion(of: workspace) }
             }
             .menuIndicator(.hidden)

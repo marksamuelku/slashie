@@ -3,17 +3,37 @@ import Testing
 
 @testable import Slashie
 
+/// Records what an open would do outside Slashie, and does none of it.
+@MainActor private final class RecordedEffects {
+  var launched: [LaunchPlan] = []
+  /// What macOS would report later, one per launch.
+  var reportFailure: [(Item.ID, String) -> Void] = []
+  var left: [SwitchBehavior] = []
+}
+
 @MainActor struct HubTests {
-  let hub = Hub(
-    store: WorkspaceStore(
-      fileURL: FileManager.default.temporaryDirectory
-        .appending(path: UUID().uuidString).appending(path: "workspaces.json")),
-    settings: AppSettings(
-      fileURL: FileManager.default.temporaryDirectory
-        .appending(path: UUID().uuidString).appending(path: "settings.json"),
-      workspaces: []))
+  let hub: Hub
+  private let effects = RecordedEffects()
 
   init() {
+    hub = Hub(
+      store: WorkspaceStore(
+        fileURL: FileManager.default.temporaryDirectory
+          .appending(path: UUID().uuidString).appending(path: "workspaces.json")),
+      settings: AppSettings(
+        fileURL: FileManager.default.temporaryDirectory
+          .appending(path: UUID().uuidString).appending(path: "settings.json"),
+        workspaces: []),
+      effects: Hub.OpenEffects(
+        detectBrowsers: {
+          let work = BrowserProfile(directory: "Default", name: "Work")
+          return ([.chrome], [DetectedBrowser(browser: .chrome, profiles: .success([work]))])
+        },
+        launch: { [effects] in
+          effects.launched.append($0)
+          effects.reportFailure.append($1)
+        },
+        leaveOthers: { [effects] behavior, _, _, _ in effects.left.append(behavior) }))
     for name in ["Acme", "Globex", "Initech"] {
       hub.add(Workspace(name: name, icon: "briefcase"))
     }
@@ -382,6 +402,17 @@ import Testing
     #expect(hub.isEditing)
   }
 
+  @Test func `a second group goes to the end with its name to type, and opens nothing`() throws {
+    hub.addGroup()
+
+    let workspace = try #require(hub.selectedWorkspace)
+    #expect(workspace.groups.map(\.name) == ["Main", "Group 2"])
+    #expect(hub.groupNameToFocus == workspace.groups[1].id)
+    #expect(hub.isEditing)
+    #expect(hub.toast == nil)
+    #expect(effects.launched.isEmpty)
+  }
+
   @Test func `deleting a group asks first only when it has items`() throws {
     hub.addGroup()
     hub.addGroup()
@@ -501,81 +532,231 @@ import Testing
     #expect(hub.toast?.failed.count == 1)
   }
 
-  @Test
-  func `launching a group opens only its items and clears only its marks; opening all clears all`()
-    throws
-  {
-    // Apps that aren't there fail while planning, so nothing launches.
-    func gone(_ name: String) -> Item {
-      Item(kind: .app(AppItem(url: URL(filePath: "/nowhere/\(name).app"), name: name)))
-    }
-    let first = gone("First")
-    var fixed = gone("Fixed")
-    fixed.isEnabled = false
-    let second = gone("Second")
+  private nonisolated static func gone(_ name: String) -> Item {
+    Item(kind: .app(AppItem(url: URL(filePath: "/nowhere/\(name).app"), name: name)))
+  }
+
+  /// An app that is on every Mac, so it plans to launch; `effects` never launches it.
+  private nonisolated static func installed() -> Item {
+    Item(
+      kind: .app(
+        AppItem(url: URL(filePath: "/System/Applications/Calculator.app"), name: "Calculator")))
+  }
+
+  private nonisolated static func tab(_ page: String = "board") -> Item {
+    Item(kind: .tab(TabItem(title: page, url: URL(string: "https://example.com/\(page)")!)))
+  }
+
+  /// Adds a workspace that quits the others, with one group per list of items.
+  private func addHooli(_ groups: [Item]..., profile: BrowserTarget? = nil) throws -> Workspace {
     hub.add(
       Workspace(
         name: "Hooli", icon: "briefcase",
-        groups: [
-          LaunchGroup(name: "Main", items: [first]),
-          LaunchGroup(name: "Morning Ops", items: [fixed, second]),
-        ]))
-    let workspace = try #require(hub.selectedWorkspace)
-    hub.openFailures = [first.id: "old", fixed.id: "old"]
+        groups: groups.enumerated().map { LaunchGroup(name: "Group \($0 + 1)", items: $1) },
+        browserProfile: profile, switchBehavior: .quit))
+    return try #require(hub.selectedWorkspace)
+  }
 
-    hub.open(workspace, group: workspace.groups[1].id)
+  enum Entry: CaseIterable {
+    /// The hub, the menu bar popover and the quick switcher.
+    case open
+    case hotkey, link, intent
+  }
 
-    #expect(hub.toast?.workspace == "Hooli › Morning Ops")
-    #expect(hub.toast?.apps == [second.id])
-    #expect(hub.openFailures.keys.sorted() == [first.id, second.id].sorted())
-    #expect(hub.openFailures[first.id] == "old")
-    #expect(hub.activeWorkspace == workspace.id)
+  private func open(_ workspace: Workspace, from entry: Entry) throws {
+    switch entry {
+    case .open: hub.open(workspace)
+    case .hotkey: hub.hotkeys.onPress(.workspace(workspace.id))
+    case .link: hub.openLink(try #require(URL(string: "slashie://open/\(workspace.name)"))) {}
+    case .intent: hub.openFromLauncher(workspace.id)
+    }
+  }
 
-    hub.openFailures[fixed.id] = "old"
-    hub.open(workspace)
+  @Test(arguments: Entry.allCases, [true, false])
+  func `an open that can launch nothing keeps the active workspace and leaves the others alone`(
+    entry: Entry, hasActive: Bool
+  ) throws {
+    let active = hasActive ? hub.store.workspaces.first?.id : nil
+    hub.activeWorkspace = active
+    let tab = Self.tab()
+    let hooli = try addHooli([tab])
 
-    #expect(hub.toast?.workspace == "Hooli")
-    #expect(hub.openFailures.keys.sorted() == [first.id, second.id].sorted())
+    try open(hooli, from: entry)
+
+    #expect(hub.activeWorkspace == active)
+    #expect(effects.launched.isEmpty)
+    #expect(effects.left.isEmpty)
+    #expect(hub.failures(in: hooli) == [tab.id: LaunchPlan.missingProfileMessage])
+    #expect(hub.toast?.failed == [tab.id])
   }
 
   @Test(
     arguments: [
-      (nil, nil, ["First", "Second"]),
-      ("Hooli", nil, []),
-      ("Hooli", "Morning Ops", ["First"]),
-      ("Acme", nil, []),
-    ] as [(String?, String?, [String])])
-  func `a late failure marks its item unless a newer open cleared that item's mark`(
-    newer: String?, group: String?, marked: [String]
+      ([gone("Gone")], nil),
+      ([tab()], .chromium(.chrome, profileDirectory: "Profile 9")),
+      ([tab()], .chromium(.edge, profileDirectory: "Default")),
+    ] as [([Item], BrowserTarget?)])
+  func `a missing app and an unavailable profile are known before anything changes`(
+    items: [Item], profile: BrowserTarget?
   ) throws {
-    // Disabled, so nothing launches and only the failures the test reports land.
-    func disabled(_ name: String) -> Item {
-      var item = Item(kind: .app(AppItem(url: URL(filePath: "/nowhere/\(name).app"), name: name)))
-      item.isEnabled = false
-      return item
-    }
-    let first = disabled("First")
-    let second = disabled("Second")
-    hub.add(
-      Workspace(
-        name: "Hooli", icon: "briefcase",
-        groups: [
-          LaunchGroup(name: "Main", items: [first]),
-          LaunchGroup(name: "Morning Ops", items: [second]),
-        ]))
-    hub.open(try #require(hub.selectedWorkspace))
-    let older = try #require(hub.toast).id
-    // Tab failures arrive up to 10 s per group late, long after the 3 s toast is gone.
+    let hooli = try addHooli(items, profile: profile)
+
+    hub.open(hooli)
+
+    #expect(hub.activeWorkspace == nil)
+    #expect(effects.launched.isEmpty)
+    #expect(effects.left.isEmpty)
+    #expect(hub.failures(in: hooli).count == 1)
+  }
+
+  @Test(arguments: Entry.allCases)
+  func `with one item to launch an open goes ahead, and reports the rest`(entry: Entry) throws {
+    let app = Self.installed()
+    let tab = Self.tab()
+    let hooli = try addHooli([app, tab])
+
+    try open(hooli, from: entry)
+
+    #expect(hub.activeWorkspace == hooli.id)
+    #expect(effects.launched.map { $0.apps.map(\.item) } == [[app.id]])
+    #expect(effects.left == [.quit])
+    #expect(Set(hub.failures(in: hooli).keys) == [tab.id])
+  }
+
+  @Test func `a launch group never leaves the others, and a failed one keeps the active workspace`()
+    throws
+  {
+    let hooli = try addHooli([Self.gone("Gone")], [Self.installed()])
+
+    hub.open(hooli, group: hooli.groups[0].id)
+    #expect(hub.activeWorkspace == nil)
+
+    hub.open(hooli, group: hooli.groups[1].id)
+    #expect(hub.activeWorkspace == hooli.id)
+    #expect(hub.toast?.workspace == "Hooli › Group 2")
+    #expect(effects.left.isEmpty)
+  }
+
+  @Test func `picking a profile clears the tabs' failures, and the retry opens them`() throws {
+    let hooli = try addHooli([Self.tab()])
+    hub.open(hooli)
+
+    hub.binding(for: hooli).wrappedValue.browserProfile = .chromium(
+      .chrome, profileDirectory: "Default")
+    let fixed = try #require(hub.selectedWorkspace)
+    #expect(hub.failures(in: fixed) == [:])
+    hub.open(fixed)
+
+    #expect(hub.activeWorkspace == hooli.id)
+    #expect(effects.launched.map(\.tabs.count) == [1])
+    #expect(effects.left == [.quit])
+  }
+
+  private enum Newer { case none, workspace, group, otherWorkspace }
+
+  @Test(
+    arguments: [
+      (.none, ["First", "Second"]),
+      (.workspace, []),
+      // Only the second group's items are tried again.
+      (.group, ["First"]),
+      (.otherWorkspace, ["First", "Second"]),
+    ] as [(Newer, [String])])
+  private func `a late failure marks its item unless a newer open tried the item again`(
+    newer: Newer, marked: [String]
+  ) throws {
+    let other = try #require(hub.store.workspaces.first)
+    let first = Self.installed()
+    let second = Self.installed()
+    let hooli = try addHooli([first], [second])
+    hub.open(hooli)
+    // Failures arrive up to 10 s per group late, long after the 3 s toast is gone.
     hub.toast = nil
-    if let newer {
-      let workspace = try #require(hub.store.workspaces.first { $0.name == newer })
-      hub.open(workspace, group: workspace.groups.first { $0.name == group }?.id)
+    switch newer {
+    case .none: break
+    case .workspace: hub.open(hooli)
+    case .group: hub.open(hooli, group: hooli.groups[1].id)
+    case .otherWorkspace: hub.open(other)
     }
 
-    for item in [first, second] { hub.recordOpenFailure(item.id, "late", from: older) }
+    for item in [first, second] { effects.reportFailure[0](item.id, "late") }
 
     let ids = ["First": first.id, "Second": second.id]
-    #expect(Set(hub.openFailures.keys) == Set(marked.compactMap { ids[$0] }))
+    #expect(Set(hub.failures(in: hooli).keys) == Set(marked.compactMap { ids[$0] }))
+  }
+
+  @Test func `launching a group keeps another group's failures and clears its own`() throws {
+    let first = Self.installed()
+    let second = Self.installed()
+    let hooli = try addHooli([first], [second])
+    hub.open(hooli)
+    for item in [first, second] { effects.reportFailure[0](item.id, "late") }
+
+    hub.open(hooli, group: hooli.groups[1].id)
+    #expect(Set(hub.failures(in: hooli).keys) == [first.id])
+
+    hub.open(hooli)
+    #expect(hub.failures(in: hooli) == [:])
+  }
+
+  @Test func `Review shows the first thing left out, in the editor's order, and opens nothing`()
+    throws
+  {
+    let app = Self.installed()
+    let tabs = [Self.tab("board"), Self.tab("docs")]
+    let hooli = try addHooli(
+      [tabs[0], app], [tabs[1]], profile: .chromium(.chrome, profileDirectory: "Default"))
+    hub.open(hooli)
+    let report = effects.reportFailure[0]
+    hub.toast = nil
+    // The second group's tabs fail long after the toast, with another workspace selected.
+    hub.showAllWorkspaces()
+    hub.selection = hub.store.workspaces.first?.id
+    report(tabs[1].id, "late")
+
+    hub.review(hooli.id)
+    #expect(hub.selection == hooli.id)
+    #expect(hub.isEditing)
+    #expect(hub.reveal == .item(tabs[1].id))
+
+    // The editor lists a group's apps before its tabs.
+    report(tabs[0].id, "late")
+    report(app.id, "late")
+    hub.review(hooli.id)
+    #expect(hub.reveal == .item(app.id))
+    #expect(effects.launched.count == 1)
+  }
+
+  @Test(
+    arguments: [nil, .chromium(.chrome, profileDirectory: "Profile 9")] as [BrowserTarget?])
+  func `Review shows the Browser Profile setting for tabs left out for want of one`(
+    profile: BrowserTarget?
+  ) throws {
+    let hooli = try addHooli([Self.tab(), Self.installed()], profile: profile)
+    hub.open(hooli)
+
+    hub.review(hooli.id)
+
+    #expect(hub.reveal == .setting(.browserProfile))
+  }
+
+  @Test func `a failure goes once its item is turned off, changed or removed`() throws {
+    let items = [Self.installed(), Self.installed(), Self.installed(), Self.installed()]
+    let hooli = try addHooli(items)
+    hub.open(hooli)
+    for item in items { effects.reportFailure[0](item.id, "late") }
+
+    var edited = hooli
+    edited.updateItem(items[0].id) { $0.isEnabled = false }
+    edited.updateItem(items[1].id) {
+      $0.kind = .app(
+        AppItem(
+          url: URL(filePath: "/System/Applications/Calculator.app"), name: "Calculator",
+          opens: [URL(filePath: "/tmp/Ledger.xlsx")]))
+    }
+    edited.groups[0].items.remove(at: 2)
+
+    #expect(Set(hub.failures(in: edited).keys) == [items[3].id])
   }
 
   @Test func `new workspaces take ⌃⌥⌘1 to ⌃⌥⌘9 in order, and the tenth none`() {
@@ -664,8 +845,7 @@ import Testing
   }
 
   @Test func `a link opens the workspace it names, without showing the hub`() throws {
-    let gone = Item(kind: .app(AppItem(url: URL(filePath: "/nowhere/Gone.app"), name: "Gone")))
-    hub.add(Workspace(name: "Hooli", icon: "briefcase", groups: [LaunchGroup(items: [gone])]))
+    _ = try addHooli([Self.installed()])
     var showsHub = false
 
     hub.openLink(try #require(URL(string: "slashie://open/hooli"))) { showsHub = true }
@@ -678,7 +858,7 @@ import Testing
   @Test func `opening a workspace ends Slashie's claim on the front`() throws {
     DockIcon.lastBroughtForward = .now
 
-    hub.open(try #require(hub.store.workspaces.first))
+    hub.open(try addHooli([Self.installed()]))
 
     #expect(DockIcon.lastBroughtForward == .distantPast)
   }

@@ -5,14 +5,12 @@ struct BrowserProfileCard: View {
   @Binding var browserProfile: BrowserTarget?
   let hub: Hub
   let browsers: [DetectedBrowser]
-  /// The last open left the workspace's tabs out for want of a profile.
-  let isProfileMissing: Bool
+  let needsProfile: Bool
   var focusedSetting: FocusState<WorkspaceSetting?>.Binding
 
   @Environment(\.openSettings) private var openSettings
 
-  nonisolated static let missingMessage =
-    "Choose a browser profile to open this workspace’s tabs."
+  static let missingMessage = "Choose a browser profile to open tabs."
 
   var body: some View {
     EditorCard(title: "Browser Profile", symbol: "globe") {
@@ -39,7 +37,7 @@ struct BrowserProfileCard: View {
       Text("Opens each launch group’s tabs in one new window of this profile.")
         .font(.subheadline)
         .foregroundStyle(.secondaryText)
-      if isProfileMissing {
+      if needsProfile {
         Label(Self.missingMessage, systemImage: "exclamationmark.triangle")
           .font(.callout)
           .labelStyle(.warning)

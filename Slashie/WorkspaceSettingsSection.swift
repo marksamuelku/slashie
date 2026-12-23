@@ -52,6 +52,11 @@ struct WorkspaceSettingsSection: View {
         }
       }
     }
+    .onChange(of: hub.reveal(in: workspace.id), initial: true) {
+      guard case .setting(let setting) = hub.reveal(in: workspace.id) else { return }
+      hub.reveal = nil
+      show(setting)
+    }
   }
 
   private var header: some View {
@@ -85,7 +90,7 @@ struct WorkspaceSettingsSection: View {
     CardRows(spacing: 14, columns: columns) {
       BrowserProfileCard(
         browserProfile: $workspace.browserProfile, hub: hub, browsers: browsers,
-        isProfileMissing: Self.isProfileMissing(workspace, failures: hub.openFailures),
+        needsProfile: workspace.needsBrowserProfile,
         focusedSetting: $focusedSetting
       )
       .id(WorkspaceSetting.browserProfile)
@@ -115,8 +120,7 @@ struct WorkspaceSettingsSection: View {
       profileProblem: BrowserProfileCard.savedProblem(
         of: workspace.browserProfile, browsers: browsers, isInstalled: \.isInstalled)?.message,
       isHotkeyTaken: hub.hotkeys.taken.contains(.workspace(workspace.id)),
-      default: hub.settings.switchBehavior, isAccessibilityGranted: hub.isAccessibilityGranted,
-      failures: hub.openFailures)
+      default: hub.settings.switchBehavior, isAccessibilityGranted: hub.isAccessibilityGranted)
   }
 
   private func show(_ setting: WorkspaceSetting) {
@@ -128,6 +132,10 @@ struct WorkspaceSettingsSection: View {
       // With Keyboard navigation off, buttons and pickers refuse the focus, and SwiftUI gives it to
       // the first text field instead: the workspace name, selected, where the next key replaces it.
       if NSApp.isFullKeyboardAccessEnabled { focusedSetting = setting }
+      // Asked for from outside the editor, it is still being pushed in, and a scroll made during
+      // the push is dropped.
+      try? await Task.sleep(for: .seconds(0.3))
+      scrollTo(setting)
     }
   }
 
@@ -139,16 +147,15 @@ struct WorkspaceSettingsSection: View {
   }
 
   /// What shows under the collapsed header, at most one line per card, in the cards' order.
-  /// `profileProblem` is the Browser Profile card's warning about the saved profile.
+  /// `profileProblem` is the Browser Profile card's warning about the saved profile. A missing
+  /// profile isn't among them: the launch groups ask for one beside the tabs that need it.
   nonisolated static func problems(
     _ workspace: Workspace, profileProblem: String?, isHotkeyTaken: Bool, default: SwitchBehavior,
-    isAccessibilityGranted: Bool, failures: [Item.ID: String]
+    isAccessibilityGranted: Bool
   ) -> [(setting: WorkspaceSetting, message: String)] {
     var problems: [(setting: WorkspaceSetting, message: String)] = []
     if let profileProblem {
       problems.append((.browserProfile, profileProblem))
-    } else if isProfileMissing(workspace, failures: failures) {
-      problems.append((.browserProfile, BrowserProfileCard.missingMessage))
     }
     if isHotkeyTaken, let hotkey = workspace.hotkey {
       problems.append((.hotkey, "Hotkey \(hotkey) is taken by another app."))
@@ -162,17 +169,6 @@ struct WorkspaceSettingsSection: View {
       }
     }
     return problems
-  }
-
-  /// The last open left tabs out because the workspace has no browser profile. A tab can also carry
-  /// a failure from a profile the person has since set to None, which isn't this.
-  nonisolated static func isProfileMissing(
-    _ workspace: Workspace, failures: [Item.ID: String]
-  ) -> Bool {
-    workspace.browserProfile == nil
-      && workspace.tabs.contains {
-        $0.item.isEnabled && failures[$0.item.id] == LaunchPlan.missingProfileMessage
-      }
   }
 
   private nonisolated static func hasSavedLayout(_ workspace: Workspace) -> Bool {

@@ -31,8 +31,19 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
 - It takes keyboard focus without bringing the hub window or any other Slashie window forward,
   and shows over full-screen apps on the current Space.
 - The search row on top: the `magnifyingglass` symbol, the field (20 pt text) with the
-  placeholder "Search workspaces, groups and commands", and on the right the hint "↩ Open · ⌘E
-  Edit · esc Close". The panel has no footer and no section headers.
+  placeholder "Search workspaces, groups and commands", and on the right a hint with the keys that
+  work on the selected row. The panel has no footer and no section headers.
+
+  | Selected | Hint |
+  |---|---|
+  | A workspace | ↩ Open · ⌘E Edit · esc Close |
+  | A disabled workspace | ⌘E Edit · esc Close |
+  | A launch group | ↩ Launch Group · esc Close |
+  | A command | ↩ Run · esc Close |
+  | Nothing, or no results | esc Close |
+
+  It follows the selection, however it moves. It keeps the room of the longest one, so the field
+  stays put.
 - Opening it again shows an empty field and selects the first result that can run; with none, the
   first disabled workspace.
 
@@ -40,9 +51,10 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
 
 - Under the search row, one vertical list of rows: the workspaces, then the launch groups (only
   while something is typed), then the commands. No section headers, no tiles, no chips.
-- A row is 44 pt tall: an icon on the left (a workspace's first enabled app icon, else its own
-  symbol, in its icon colour when it has one; a group's `square.stack`; a
-  command's own symbol), the name (a group reads "<workspace> › <group>"), and on the right the
+- A row is 44 pt tall: an icon on the left (a workspace's own symbol, in its icon colour when it has
+  one, once the person has picked a symbol or a colour, so it looks as it does in the grid and the
+  popover; with the default uncoloured briefcase, its first enabled app's icon, else the briefcase;
+  a group's `square.stack`; a command's own symbol), the name (a group reads "<workspace> › <group>"), and on the right the
   hotkey or shortcut in secondary text, as are the placeholder, the hint and the "No results"
   line. The list shows up to 8 rows, then scrolls.
 - One selection, with the accent ring. ↑↓ move it, stopping at the ends. ←→ always belong to the
@@ -76,8 +88,14 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
   listed only when something is typed.
 - Typing matches each name case- and diacritic-insensitively. A workspace and a command match on
   their name; a launch group matches on its own name or its workspace's name.
-- Within each kind, names that start with the query come first, then names with a word that
-  starts with it, then names that contain it; ties keep sidebar or table order.
+- Within each kind, the name that is the whole query comes first, ignoring case, then one that is
+  it ignoring accents too. Then come names that start with the query, names with a word that starts
+  with it, and names that contain it. Ties keep sidebar or table order. Spaces around the query
+  don't count. The menu bar popover ranks workspaces the same way, and a link finds the same full
+  name.
+- Typing selects the first result that can run, else the first disabled workspace. When the query is
+  a workspace's whole name, that workspace is selected even with nothing turned on: ⌘E edits it, and
+  ↵ beeps instead of opening a client, group or command the person didn't name.
 - No match: the panel shows "No results for “<query>”" under the search row.
 - ↑ or ↓ with no selectable row that way leaves the selection where it is.
 
@@ -85,6 +103,7 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
 
 - ↵ or a click runs the selected row and closes the panel. A workspace opens with the
   same toast and switch behavior as Open Workspace; a group as Launch Group.
+- A ↵ still held from the window before doesn't run anything here: only a new press does.
 - The workspace or group must have an enabled item: otherwise its row is disabled with "Nothing
   turned on to open", and ↵ beeps.
 - "⌘E Edit" or ⌘E closes the panel, brings the hub forward and shows that workspace's

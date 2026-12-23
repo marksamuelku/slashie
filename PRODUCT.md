@@ -39,10 +39,14 @@ or a quick switcher.
   open (default), hide others (focus mode) or quit others (a normal quit, never forced). A
   global default with a per-workspace override. Apps in both workspaces are left alone;
   browsers are handled per profile window, not per app: hiding minimizes other profiles'
-  windows, and quitting closes them.
+  windows, and quitting closes them. When nothing of the workspace being opened can launch, the
+  one being left is kept as it is and stays active.
+- Says what failed to open. The workspace's row in the menu bar popover counts the failed items,
+  and its Review… shows the first one in the editor with the reason. Nothing is kept past a quit.
 - Captures the current session: running apps, their front window frames, and the tabs of the
   one Chromium browser profile the user picks, saved into a new or an existing workspace after
-  the user picks what to keep.
+  the user picks what to keep. Reading the session again keeps those picks, and the sheet counts
+  what will be added or changed before anything is saved.
 - Switches from anywhere: a menu bar popover listing workspaces (a click on one opens it; its
   actions, or a right-click, edit it, and its actions also launch one of its groups; a right-click
   on the menu bar icon has the app's commands, Quit included), a global hotkey per workspace
@@ -57,7 +61,8 @@ or a quick switcher.
   hasn't been checked.
 - Onboards new users: what it does, the Accessibility and Full Disk Access permissions (asked up
   front; Automation is asked per browser by macOS on first use), then the first workspace, named
-  by the person and made from the apps and tabs open now.
+  by the person and made from the apps and tabs open now. Trying its shortcuts after that is
+  optional.
 - Settings: launch at login, active workspace in the menu bar, Slashie in the Dock (on by
   default), the "When opening a workspace" default, automatic update checks, browser profile
   mapping and shortcuts. Browser profiles need Full Disk Access: macOS refuses another app's

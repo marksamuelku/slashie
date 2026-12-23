@@ -10,8 +10,14 @@ struct LaunchGroupCard: View {
   /// Keyed by the tab's address.
   let favicons: [String: NSImage]
   var focusedGroup: FocusState<LaunchGroup.ID?>.Binding
+  var reviewedItem: AccessibilityFocusState<Item.ID?>.Binding
 
   private var isGrouped: Bool { workspace.groups.count > 1 }
+  private var failures: [Item.ID: String] { hub.failures(in: workspace) }
+  /// Asked for once per group, beside its tabs.
+  private var needsProfile: Bool {
+    workspace.needsBrowserProfile && group.tabs.contains(where: \.item.isEnabled)
+  }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
@@ -135,12 +141,13 @@ struct LaunchGroupCard: View {
       ) {
         ForEach(group.apps, id: \.item.id) { item, app in
           AppRow(
-            app: app, isEnabled: enabledBinding(item), problem: hub.openFailures[item.id],
+            app: app, isEnabled: enabledBinding(item), problem: problem(of: item),
             edit: { hub.editingApp = item }
           ) {
             itemMenu(item, among: group.apps.map(\.item.id))
           }
           .draggable(item.id.uuidString)
+          .id(item.id)
         }
       }
       .padding(.bottom, 4)
@@ -155,11 +162,24 @@ struct LaunchGroupCard: View {
         .foregroundStyle(.secondaryText)
         .padding(.vertical, 8)
     }
+    if needsProfile {
+      Divider()
+      HStack(spacing: 12) {
+        Label(BrowserProfileCard.missingMessage, systemImage: "exclamationmark.triangle")
+          .font(.callout)
+          .labelStyle(.warning)
+          .frame(maxWidth: .infinity, alignment: .leading)
+        Button("Choose Profile…") { hub.reveal = .setting(.browserProfile) }
+          .buttonStyle(.bordered)
+      }
+      .padding(.vertical, 8)
+    }
     ForEach(group.tabs, id: \.item.id) { item, tab in
       Divider()
       TabRow(
         tab: tab, favicon: favicons[tab.url.absoluteString], isEnabled: enabledBinding(item),
-        problem: hub.openFailures[item.id]
+        // The line above the tabs says it once for all of them.
+        problem: needsProfile ? nil : problem(of: item)
       ) {
         itemMenu(item, among: group.tabs.map(\.item.id))
       }
@@ -170,6 +190,7 @@ struct LaunchGroupCard: View {
         }
         return true
       }
+      .id(item.id)
     }
   }
 
@@ -196,6 +217,12 @@ struct LaunchGroupCard: View {
     }
   }
 
+  private func problem(of item: Item) -> ItemProblem? {
+    failures[item.id].map {
+      ItemProblem(message: $0, item: item.id, reviewedItem: reviewedItem)
+    }
+  }
+
   private func enabledBinding(_ item: Item) -> Binding<Bool> {
     Binding(
       get: { item.isEnabled },
@@ -209,7 +236,7 @@ struct LaunchGroupCard: View {
 private struct AppRow<Menu: View>: View {
   let app: AppItem
   @Binding var isEnabled: Bool
-  let problem: String?
+  let problem: ItemProblem?
   let edit: () -> Void
   @ViewBuilder let menu: Menu
 
@@ -221,7 +248,11 @@ private struct AppRow<Menu: View>: View {
           AppIcon(url: app.url, size: 32)
           VStack(alignment: .leading, spacing: 1) {
             Text(app.name)
-            Text(detail).font(.subheadline).foregroundStyle(.secondaryText)
+            if let problem {
+              problem.line
+            } else {
+              Text(detail).font(.subheadline).foregroundStyle(.secondaryText)
+            }
           }
           .lineLimit(1)
           Spacer(minLength: 0)
@@ -231,7 +262,7 @@ private struct AppRow<Menu: View>: View {
       .buttonStyle(.plain)
       .help("Edit what \(app.name) opens")
       .opacity(isEnabled ? 1 : 0.5)
-      if let problem { ProblemMark(message: problem) }
+      problem?.mark
       ItemMenu(name: app.name) { menu }
     }
     .frame(height: 48)
@@ -250,7 +281,7 @@ private struct TabRow<Menu: View>: View {
   let tab: TabItem
   let favicon: NSImage?
   @Binding var isEnabled: Bool
-  let problem: String?
+  let problem: ItemProblem?
   @ViewBuilder let menu: Menu
 
   /// The title, or the address for a tab saved with a blank title.
@@ -269,15 +300,19 @@ private struct TabRow<Menu: View>: View {
         // No priority over the address: a long title and a long address share the row, so
         // neither shrinks to a stub.
         if !isUntitled { Text(tab.title) }
-        Text(tab.url.displayAddress)
-          .font(.subheadline)
-          .foregroundStyle(.secondaryText)
-          .truncationMode(.middle)
+        if let problem {
+          problem.line
+        } else {
+          Text(tab.url.displayAddress)
+            .font(.subheadline)
+            .foregroundStyle(.secondaryText)
+            .truncationMode(.middle)
+        }
         Spacer(minLength: 0)
       }
       .lineLimit(1)
       .opacity(isEnabled ? 1 : 0.5)
-      if let problem { ProblemMark(message: problem) }
+      problem?.mark
       ItemMenu(name: name) { menu }
     }
     .frame(height: 32)
@@ -317,15 +352,27 @@ private struct ItemMenu<Content: View>: View {
   }
 }
 
-/// Why an item didn't open when its workspace last did: a mark, with the reason as its tooltip.
-private struct ProblemMark: View {
+/// Why an item didn't open when its workspace last did.
+private struct ItemProblem {
   let message: String
+  let item: Item.ID
+  let reviewedItem: AccessibilityFocusState<Item.ID?>.Binding
 
-  var body: some View {
+  /// The reason in place of the row's secondary line, cut when it doesn't fit. VoiceOver reads the
+  /// mark's.
+  var line: some View {
+    Text(verbatim: message)
+      .font(.subheadline)
+      .foregroundStyle(Color(nsColor: StatusLabelStyle.error.textColor))
+      .accessibilityHidden(true)
+  }
+
+  var mark: some View {
     Image(systemName: "exclamationmark.circle")
       .foregroundStyle(.red)
       .help(message)
       .accessibilityLabel(Text(verbatim: message))
+      .accessibilityFocused(reviewedItem, equals: item)
   }
 }
 

@@ -39,7 +39,7 @@ struct CaptureSheet: View {
         Spacer()
         Button("Rescan Windows", systemImage: "arrow.clockwise") { Task { await capture.scan() } }
           .buttonStyle(.bordered)
-          .disabled(capture.rows == nil || capture.session == nil)
+          .disabled(capture.apps == nil || capture.session == nil)
       }
 
       ScrollView {
@@ -50,8 +50,8 @@ struct CaptureSheet: View {
             HStack(alignment: .firstTextBaseline) {
               Text("Apps").font(.headline)
               Spacer()
-              if let rows = capture.rows {
-                count(rows.filter(\.isChecked).count, of: rows.count)
+              if let apps = capture.apps {
+                count(capture.checkedApps.count, of: apps.count)
               }
             }
             apps
@@ -61,12 +61,8 @@ struct CaptureSheet: View {
             HStack(alignment: .firstTextBaseline) {
               Text("Tabs").font(.headline)
               Spacer()
-              if let open = capture.session?.profiles.first(where: {
-                $0.target == capture.profile
-              }),
-                let tabs = open.tabs
-              {
-                count(capture.checkedTabs.count, of: tabs.count)
+              if !capture.tabs.isEmpty {
+                count(capture.checkedTabs.count, of: capture.tabs.count)
               }
               if capture.session != nil { profilePicker }
             }
@@ -93,15 +89,7 @@ struct CaptureSheet: View {
       // from the scroll bar setting: with the lists fitting, no scroll bar shows.
       .padding(.trailing, contentWidth - scrollWidth)
 
-      HStack {
-        Spacer()
-        Button("Cancel", role: .cancel) { dismiss() }
-          .keyboardShortcut(.cancelAction)
-        Button(saveTo == nil ? "Create Workspace" : "Update Workspace", action: save)
-          .buttonStyle(.borderedProminent)
-          .keyboardShortcut(.defaultAction)
-          .disabled(!capture.canSave || (saveTo == nil && refusal?.name == name))
-      }
+      footer
     }
     .padding(20)
     // A fixed height, the hub's smallest: a sheet that grew after the scan stayed where it was
@@ -115,6 +103,44 @@ struct CaptureSheet: View {
         }
       }
     }
+  }
+
+  private var footer: some View {
+    // Nil while the session is being read: what would be saved isn't known yet.
+    let changes =
+      capture.apps == nil || capture.session == nil
+      ? nil : capture.changes(to: picked, group: group)
+    return HStack {
+      ViewThatFits(in: .horizontal) {
+        Text(verbatim: destinationName)
+          + (changes.map { Text(" · ") + Text($0.summary) } ?? Text(verbatim: ""))
+        VStack(alignment: .leading) {
+          Text(verbatim: destinationName).truncationMode(.middle)
+          if let changes { Text(changes.summary) }
+        }
+      }
+      .font(.callout)
+      .foregroundStyle(.secondaryText)
+      .monospacedDigit()
+      .lineLimit(1)
+      .accessibilityElement(children: .combine)
+      Spacer(minLength: 12)
+      Button("Cancel", role: .cancel) { dismiss() }
+        .keyboardShortcut(.cancelAction)
+      Button(saveTo == nil ? "Create Workspace" : "Update Workspace", action: save)
+        .buttonStyle(.borderedProminent)
+        .keyboardShortcut(.defaultAction)
+        .disabled(
+          !capture.canSave || (saveTo == nil ? refusal?.name == name : changes?.isEmpty != false))
+    }
+  }
+
+  /// "Studio › Morning Ops": the group only when there are several to pick from.
+  private var destinationName: String {
+    guard let picked else { return "New Workspace" }
+    guard picked.groups.count > 1 else { return picked.name }
+    let target = picked.groups.first { $0.id == group } ?? picked.groups[0]
+    return "\(picked.name) › \(target.name)"
   }
 
   private func count(_ checked: Int, of all: Int) -> some View {
@@ -176,14 +202,14 @@ struct CaptureSheet: View {
   }
 
   @ViewBuilder private var apps: some View {
-    if let rows = capture.rows {
-      if rows.isEmpty {
+    if let apps = capture.apps {
+      if apps.isEmpty {
         Text("No other apps are open.").foregroundStyle(.secondaryText)
       } else {
         list {
-          ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+          ForEach(Array(apps.enumerated()), id: \.offset) { index, app in
             if index > 0 { Divider() }
-            self.row(row, at: index)
+            row(app)
           }
         }
       }
@@ -192,9 +218,13 @@ struct CaptureSheet: View {
     }
   }
 
-  private func row(_ row: SessionCapture.Row, at index: Int) -> some View {
-    let app = row.app
-    return HStack(spacing: 10) {
+  private func row(_ app: CapturedApp) -> some View {
+    let isListed = picked?.lists(app.url) == true
+    let detail = [app.window.title ?? "", isListed ? "In workspace" : "", app.window.position]
+    return CheckboxRow(
+      name: app.name, detail: detail.filter { !$0.isEmpty }.joined(separator: ", "),
+      isOn: $capture[isAppChecked: app], height: 44
+    ) {
       AppIcon(url: app.url, size: 28)
       VStack(alignment: .leading, spacing: 1) {
         Text(verbatim: app.name).lineLimit(1)
@@ -206,7 +236,7 @@ struct CaptureSheet: View {
         }
       }
       Spacer(minLength: 12)
-      if picked?.lists(app.url) == true {
+      if isListed {
         Text("In workspace").font(.callout).foregroundStyle(.tint)
       }
       Text(verbatim: app.window.position)
@@ -214,14 +244,7 @@ struct CaptureSheet: View {
         .foregroundStyle(.secondaryText)
         .monospacedDigit()
         .lineLimit(1)
-      Toggle(
-        app.name,
-        isOn: Binding(get: { row.isChecked }, set: { capture.rows?[index].isChecked = $0 })
-      )
-      .toggleStyle(.checkbox)
-      .labelsHidden()
     }
-    .frame(minHeight: 44)
   }
 
   private func list(@ViewBuilder rows: () -> some View) -> some View {
@@ -259,13 +282,12 @@ struct CaptureSheet: View {
           .foregroundStyle(.secondaryText)
       } else {
         if let open = session.profiles.first(where: { $0.target == profile }) {
-          if let tabs = open.tabs {
-            let listings = TabListing.listings(tabs, savingTo: picked)
-            let request = FaviconRequest(profile: profile, pages: tabs.map(\.address))
+          if open.tabs != nil {
+            let request = FaviconRequest(profile: profile, pages: capture.tabs.map(\.tab.address))
             list {
-              ForEach(Array(zip(tabs, listings).enumerated()), id: \.offset) { index, tab in
+              ForEach(Array(capture.tabs.enumerated()), id: \.offset) { index, listed in
                 if index > 0 { Divider() }
-                tabRow(tab.0, listing: tab.1, at: index)
+                tabRow(listed)
               }
             }
             .loadingFavicons(request, into: $favicons)
@@ -303,8 +325,19 @@ struct CaptureSheet: View {
       .labelStyle(.warning)
   }
 
-  private func tabRow(_ tab: CapturedTab, listing: TabListing, at index: Int) -> some View {
-    HStack(spacing: 10) {
+  private func tabRow(_ listed: SessionCapture.ListedTab) -> some View {
+    let tab = listed.tab
+    let listing = listed.listing
+    let status: String? =
+      switch listing {
+      case .notWebPage: "Not a web page"
+      case .inWorkspace: "In workspace"
+      case .repeated, .new: nil
+      }
+    return CheckboxRow(
+      name: tab.displayTitle, detail: status.map { "\($0), \(tab.address)" } ?? tab.address,
+      isOn: $capture[isTabChecked: listed], height: 34
+    ) {
       HStack(alignment: .firstTextBaseline, spacing: 8) {
         // Centred in the apps' icon column.
         FaviconImage(image: favicons[tab.address])
@@ -318,20 +351,14 @@ struct CaptureSheet: View {
       }
       .lineLimit(1)
       Spacer(minLength: 12)
-      switch listing {
-      case .notWebPage:
-        Text("Not a web page").font(.callout).foregroundStyle(.secondaryText)
-      case .inWorkspace:
-        Text("In workspace").font(.callout).foregroundStyle(.tint)
-      case .repeated, .new:
-        EmptyView()
+      if let status {
+        Text(status)
+          .font(.callout)
+          .foregroundStyle(
+            listing == .inWorkspace ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondaryText))
       }
-      Toggle(tab.displayTitle, isOn: $capture[isTabChecked: index])
-        .toggleStyle(.checkbox)
-        .labelsHidden()
-        .disabled(listing == .notWebPage)
     }
-    .frame(minHeight: 34)
+    .disabled(listing == .notWebPage)
     .opacity(listing == .notWebPage ? 0.5 : 1)
   }
 
