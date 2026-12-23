@@ -91,9 +91,11 @@ title row. "Save To", "Name" and "Group" are right-aligned labels before their c
 - With an existing workspace of two or more groups picked, a "Group" picker follows, listing its
   groups, defaulting to the first.
 - **Apps** section, header "Apps" (`headline`) with "3 of 4 selected" on the right, the apps in a
-  grouped box. Each row: the app's icon, its name, its front window's title as the secondary
-  line, then its position in secondary text with tabular figures on the right ("Studio Display ·
-  1280 × 1390"), then a checkbox.
+  grouped box. Each row is one checkbox, first in the row as in the editor, and the rest of the row
+  is its label, so a click anywhere on it checks or unchecks: the app's icon, its name, its front
+  window's title as the secondary line, then its position in secondary text with tabular figures on
+  the right ("Studio Display · 1280 × 1390"). VoiceOver reads one control per row, named after the
+  app or the tab, with the rest as its hint.
   - A minimized front window reads "Minimized", one in full screen "Full screen", and an app with
     no window "No window": none of them saves a frame. A full-screen frame would reopen stretched
     over the visible frame, as Save Window Layout skips it (`layout-restore.md`).
@@ -103,7 +105,7 @@ title row. "Save To", "Name" and "Group" are right-aligned labels before their c
 - **Tabs** section, header "Tabs" with, on the right, "2 of 3 selected" while tabs are listed and
   a profile picker listing each Chromium profile that has a window open ("Chrome · Acme Work"),
   plus "None". The tabs of every window of the picked profile are listed in window order in a
-  grouped box, one row each: title, URL in secondary text, checkbox.
+  grouped box, one row each: checkbox, title, URL in secondary text.
   - Defaults to the picked workspace's own profile when it has a window open; else the profile of
     the frontmost Chromium window; else None.
   - When the picked workspace already has a profile, the picker is fixed to it: a workspace has one
@@ -233,6 +235,8 @@ tab items, and the profile is the workspace's `browserProfile`.
 - "Acme Properties (Update Workspace)" becomes the workspace's name in the picker, with the button
   naming the action.
 - "Create New Workspace..." becomes "New Workspace" with a Name field.
+- The checkboxes move from the end of a row to its start: a native checkbox comes before its label,
+  and the label is what makes the whole row a target.
 - The frame labels ("Left Half", "Right Top") become the display name and size, which say exactly
   what is saved.
 - "Remember current window positions & display arrangement" becomes "Save window positions".

@@ -94,8 +94,8 @@ The maintainer's complaint was "too much text", so the budget is a rule, not a g
 - Title: "Which apps are part of <name>?"
 - No line under the title.
 - One row per app, listed as `capture-session.md`'s **What is listed** says (running Dock apps
-  with an `.app` bundle, except Slashie and the browsers, in launch order): the app's icon, its
-  name, a checkbox. Every app is checked except Finder. No window title or position: the window
+  with an `.app` bundle, except Slashie and the browsers, in launch order): a checkbox whose label
+  is the rest of the row, the app's icon and its name. Every app is checked except Finder. No window title or position: the window
   frames are saved without being shown.
 - "Add App…" (bordered, under the list) opens a file panel on `/Applications` for one or more `.app` bundles,
   each added checked. "Rescan" (bordered, `arrow.clockwise`) reads the running apps again and keeps
@@ -110,8 +110,8 @@ The maintainer's complaint was "too much text", so the budget is a rule, not a g
 - A profile picker listing each Chromium profile that has a window open ("Chrome · Work"), plus
   "None", defaulting as `capture-session.md`'s **Defaults** says for a new workspace: the profile
   of the frontmost Chromium window, else None.
-- One row per tab of every window of the picked profile, in window order: favicon, title and
-  checkbox, the URL as the row's tooltip. A tab with no favicon (no Full Disk Access, a page the
+- One row per tab of every window of the picked profile, in window order: a checkbox whose label is
+  the rest of the row, the favicon and title, with the URL as the row's tooltip. A tab with no favicon (no Full Disk Access, a page the
   profile never visited) shows the `globe` symbol
   (`docs/decisions/0016-favicons-from-the-browser.md`). Checked by default, except a tab
   `capture-session.md` lists dimmed ("Not a web page") or unchecked (a repeated URL).

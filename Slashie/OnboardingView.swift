@@ -354,15 +354,12 @@ private struct AppsStep: View {
   }
 
   private func row(_ app: CapturedApp) -> some View {
-    HStack(spacing: 10) {
+    CheckboxRow(
+      name: app.name, detail: "", isOn: Bindable(capture)[isAppChecked: app], minHeight: 38
+    ) {
       AppIcon(url: app.url, size: 28)
       Text(verbatim: app.name).lineLimit(1)
-      Spacer(minLength: 12)
-      Toggle(app.name, isOn: Bindable(capture)[isAppChecked: app])
-        .toggleStyle(.checkbox)
-        .labelsHidden()
     }
-    .frame(minHeight: 38)
   }
 }
 
@@ -449,7 +446,10 @@ private struct TabsStep: View {
   }
 
   private func row(_ tab: CapturedTab, isWebPage: Bool, at index: Int) -> some View {
-    HStack(spacing: 10) {
+    CheckboxRow(
+      name: tab.displayTitle, detail: isWebPage ? tab.address : "Not a web page, \(tab.address)",
+      isOn: Bindable(capture)[isTabChecked: index], minHeight: 38
+    ) {
       FaviconImage(image: favicons[tab.address])
         .frame(width: 16)
         .accessibilityHidden(true)
@@ -458,12 +458,8 @@ private struct TabsStep: View {
       if !isWebPage {
         Text("Not a web page").font(.subheadline).foregroundStyle(.secondaryText)
       }
-      Toggle(tab.displayTitle, isOn: Bindable(capture)[isTabChecked: index])
-        .toggleStyle(.checkbox)
-        .labelsHidden()
-        .disabled(!isWebPage)
     }
-    .frame(minHeight: 38)
+    .disabled(!isWebPage)
     .opacity(isWebPage ? 1 : 0.5)
     .help(tab.address)
   }

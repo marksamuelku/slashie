@@ -221,7 +221,12 @@ struct CaptureSheet: View {
   }
 
   private func row(_ app: CapturedApp) -> some View {
-    HStack(spacing: 10) {
+    let isListed = picked?.lists(app.url) == true
+    let detail = [app.window.title ?? "", isListed ? "In workspace" : "", app.window.position]
+    return CheckboxRow(
+      name: app.name, detail: detail.filter { !$0.isEmpty }.joined(separator: ", "),
+      isOn: $capture[isAppChecked: app], minHeight: 44
+    ) {
       AppIcon(url: app.url, size: 28)
       VStack(alignment: .leading, spacing: 1) {
         Text(verbatim: app.name).lineLimit(1)
@@ -233,7 +238,7 @@ struct CaptureSheet: View {
         }
       }
       Spacer(minLength: 12)
-      if picked?.lists(app.url) == true {
+      if isListed {
         Text("In workspace").font(.callout).foregroundStyle(.tint)
       }
       Text(verbatim: app.window.position)
@@ -241,11 +246,7 @@ struct CaptureSheet: View {
         .foregroundStyle(.secondaryText)
         .monospacedDigit()
         .lineLimit(1)
-      Toggle(app.name, isOn: $capture[isAppChecked: app])
-        .toggleStyle(.checkbox)
-        .labelsHidden()
     }
-    .frame(minHeight: 44)
   }
 
   private func list(@ViewBuilder rows: () -> some View) -> some View {
@@ -327,7 +328,16 @@ struct CaptureSheet: View {
   }
 
   private func tabRow(_ tab: CapturedTab, listing: TabListing, at index: Int) -> some View {
-    HStack(spacing: 10) {
+    let status: String? =
+      switch listing {
+      case .notWebPage: "Not a web page"
+      case .inWorkspace: "In workspace"
+      case .repeated, .new: nil
+      }
+    return CheckboxRow(
+      name: tab.displayTitle, detail: status.map { "\($0), \(tab.address)" } ?? tab.address,
+      isOn: $capture[isTabChecked: index], minHeight: 34
+    ) {
       HStack(alignment: .firstTextBaseline, spacing: 8) {
         // Centred in the apps' icon column.
         FaviconImage(image: favicons[tab.address])
@@ -341,20 +351,14 @@ struct CaptureSheet: View {
       }
       .lineLimit(1)
       Spacer(minLength: 12)
-      switch listing {
-      case .notWebPage:
-        Text("Not a web page").font(.callout).foregroundStyle(.secondaryText)
-      case .inWorkspace:
-        Text("In workspace").font(.callout).foregroundStyle(.tint)
-      case .repeated, .new:
-        EmptyView()
+      if let status {
+        Text(status)
+          .font(.callout)
+          .foregroundStyle(
+            listing == .inWorkspace ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondaryText))
       }
-      Toggle(tab.displayTitle, isOn: $capture[isTabChecked: index])
-        .toggleStyle(.checkbox)
-        .labelsHidden()
-        .disabled(listing == .notWebPage)
     }
-    .frame(minHeight: 34)
+    .disabled(listing == .notWebPage)
     .opacity(listing == .notWebPage ? 0.5 : 1)
   }
 
