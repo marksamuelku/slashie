@@ -13,6 +13,8 @@ struct CheckboxRow<Content: View>: View {
   var body: some View {
     Toggle(isOn: $isOn) {
       HStack(spacing: 10) { content }
+        // A fixed colour, or macOS dims a disabled row's name on top of the row's own dimming.
+        .foregroundStyle(Color(nsColor: .labelColor))
         .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .leading)
         .contentShape(.rect)
     }
