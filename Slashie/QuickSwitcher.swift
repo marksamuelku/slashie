@@ -133,6 +133,15 @@ enum QuickSwitcher {
     return ahead.first(where: \.isSelectable)?.id ?? selection
   }
 
+  /// The app whose icon stands for `workspace`: the first one turned on, while the person has given
+  /// it no symbol or colour of its own. Nil shows its symbol, as the grid and the popover do.
+  static func appIcon(for workspace: Workspace) -> URL? {
+    guard workspace.icon == Workspace.icons[0].symbol, workspace.iconColor == nil else {
+      return nil
+    }
+    return workspace.apps.first(where: \.item.isEnabled)?.app.url
+  }
+
   /// The longest `hint`, whose room the search row keeps so that the field stays put.
   static let longestHint = "↩ Open · ⌘E Edit · esc Close"
 

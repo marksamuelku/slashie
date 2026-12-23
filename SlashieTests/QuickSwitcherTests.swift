@@ -204,6 +204,24 @@ struct QuickSwitcherTests {
 
   @Test(
     arguments: [
+      // Its symbol, its colour, whether its app is on, whether the app's icon stands for it.
+      ("briefcase", nil, true, true),
+      ("briefcase", nil, false, false),
+      ("briefcase", .blue, true, false),
+      ("star", nil, true, false),
+    ] as [(String, IconColor?, Bool, Bool)])
+  func `an app's icon stands for a workspace only until the person picks a symbol or colour`(
+    icon: String, color: IconColor?, isEnabled: Bool, showsApp: Bool
+  ) {
+    var workspace = Self.workspace("Acme", enabled: isEnabled)
+    workspace.icon = icon
+    workspace.iconColor = color
+
+    #expect((QuickSwitcher.appIcon(for: workspace) != nil) == showsApp)
+  }
+
+  @Test(
+    arguments: [
       ("Globex", "↩ Open · ⌘E Edit · esc Close"),
       ("Acme", "⌘E Edit · esc Close"),
       ("Acme › Design", "↩ Launch Group · esc Close"),

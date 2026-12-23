@@ -295,8 +295,8 @@ struct QuickSwitcherView: View {
   @ViewBuilder private func icon(_ row: QuickSwitcher.Row) -> some View {
     switch row {
     case .workspace(let workspace):
-      if let app = workspace.apps.first(where: \.item.isEnabled)?.app {
-        AppIcon(url: app.url, size: 24)
+      if let app = QuickSwitcher.appIcon(for: workspace) {
+        AppIcon(url: app, size: 24)
       } else {
         Image(systemName: workspace.icon)
           .foregroundStyle(workspace.iconColor?.color ?? .secondary)
