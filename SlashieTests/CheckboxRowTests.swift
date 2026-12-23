@@ -8,6 +8,11 @@ import Testing
 
   private let model = Model()
 
+  /// Not key though it could be, as when another app is in front: SwiftUI then ignores some clicks.
+  private final class KeyableWindow: NSWindow {
+    override var canBecomeKey: Bool { true }
+  }
+
   private struct Row: View {
     @Bindable var model: Model
     var body: some View {
@@ -26,7 +31,7 @@ import Testing
   private func click(at point: CGPoint, isDisabled: Bool = false) throws {
     // SwiftUI takes clicks only in a window that is ordered in: this one is off every screen, and
     // never key.
-    let window = NSWindow(
+    let window = KeyableWindow(
       contentRect: CGRect(x: -9000, y: -9000, width: 400, height: 44), styleMask: .borderless,
       backing: .buffered, defer: false)
     window.isReleasedWhenClosed = false

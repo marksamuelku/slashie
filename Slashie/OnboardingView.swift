@@ -457,8 +457,9 @@ private struct TabsStep: View {
   private func row(_ listed: SessionCapture.ListedTab) -> some View {
     let tab = listed.tab
     let isWebPage = listed.listing != .notWebPage
+    let detail = isWebPage ? tab.address : "Not a web page, \(tab.address)"
     return CheckboxRow(
-      name: tab.displayTitle, detail: isWebPage ? tab.address : "Not a web page, \(tab.address)",
+      name: tab.displayTitle, detail: detail,
       isOn: Bindable(capture)[isTabChecked: listed], height: 38
     ) {
       FaviconImage(image: favicons[tab.address])
@@ -473,6 +474,8 @@ private struct TabsStep: View {
     .disabled(!isWebPage)
     .opacity(isWebPage ? 1 : 0.5)
     .help(tab.address)
+    // Again: the tooltip replaces the row's own hint.
+    .accessibilityHint(Text(verbatim: detail))
   }
 
   private func warning(_ text: String) -> some View {

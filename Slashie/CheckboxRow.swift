@@ -24,9 +24,11 @@ struct CheckboxRow<Content: View>: View {
         .contentShape(.rect)
     }
     .toggleStyle(.checkbox)
-    // The control ignores clicks above and below its checkbox, and between it and the label.
+    // The control ignores clicks above and below its checkbox, and between it and the label. A
+    // click that also brings the window forward counts, as it does on the control.
     .background {
       Color.clear.contentShape(.rect).onTapGesture { isOn.toggle() }
+        .allowsWindowActivationEvents()
     }
     .accessibilityLabel(Text(verbatim: name))
     .accessibilityHint(Text(verbatim: detail))
