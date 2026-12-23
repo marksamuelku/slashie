@@ -118,9 +118,18 @@ title row. "Save To", "Name" and "Group" are right-aligned labels before their c
   - A tab the picked workspace already has (same URL) says "In workspace" and is unchecked.
 - **Save window positions** checkbox, on by default, under the lists. Off, no frame is saved or
   changed.
-- Footer: "Cancel" and the prominent "Create Workspace" (New Workspace) or "Update Workspace"
-  (existing). It is disabled while the session is being read, when nothing is checked, or when
-  the new name is refused.
+- Footer, always in view: on the left, where the capture goes and what saving it changes, then
+  "Cancel" and the prominent "Create Workspace" (New Workspace) or "Update Workspace" (existing).
+  - Into an existing workspace: "Studio · 2 new apps · 4 new tabs · 1 layout change", each part only
+    when it isn't zero, and "Studio › Morning Ops · …" with two or more groups. New apps and new
+    pages count once each; a layout change is an app the workspace already lists whose saved frame
+    changes; a new app with a frame is only a new app. "Studio · No changes" when there are none.
+  - Into a new one: "New Workspace · 3 apps · 4 tabs", or "New Workspace · Nothing selected".
+  - The counts come from the merge that saves, and follow every check, scan, profile, group and Save
+    To change. While the session is being read, only the destination shows. A line too long for the
+    footer puts the counts under the name, which is cut in the middle.
+  - The button is disabled while the session is being read, when nothing is checked, when the new
+    name is refused, or when an existing workspace would get no changes.
 
 ### Defaults
 
@@ -183,7 +192,7 @@ title row. "Save To", "Name" and "Group" are right-aligned labels before their c
 - Tabs are added in the order listed; a tab's title is trimmed to one line, as Add Tab does.
 - An existing workspace with no browser profile takes the one picked in the Tabs section, as a
   new workspace does, when a tab is saved into it; one that has a profile keeps it, since the
-  picker is fixed to it (maintainer, 2026-12-13, on #131). An Update with no tab checked leaves
+  picker is fixed to it (maintainer, 2026-12-13, on #131). An Update that adds no tab leaves
   the profile unset: the picker's default is the frontmost window's profile, which the person
   may never have chosen (review of #205).
 

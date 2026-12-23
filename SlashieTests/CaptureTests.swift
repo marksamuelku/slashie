@@ -197,6 +197,101 @@ struct CaptureTests {
     #expect(workspace.browserProfile == expected)
   }
 
+  @Test func `a checked tab the workspace already has doesn't give it a profile`() {
+    var workspace = Self.saved
+    workspace.browserProfile = nil
+
+    workspace.addCapture(
+      [], tabs: [CapturedTab(title: "Docs", address: "https://example.com/docs")],
+      profile: Self.contoso, to: workspace.groups[0].id, savesFrames: true)
+
+    #expect(workspace.browserProfile == nil)
+  }
+
+  /// Lists Mail with a frame, in both groups, Notes with none, and the Docs page.
+  private static let studioWorkspace: Workspace = {
+    var workspace = Workspace(name: "Studio", icon: "house")
+    workspace.groups = [
+      LaunchGroup(
+        name: "Main",
+        items: [
+          appItem("Mail", frame: frame(x: 0)), appItem("Notes"),
+          Item(kind: .tab(TabItem(title: "Docs", url: URL(string: "https://example.com/docs")!))),
+        ]),
+      LaunchGroup(name: "Writing", items: [appItem("Mail", frame: frame(x: 0))]),
+    ]
+    return workspace
+  }()
+
+  @MainActor
+  @Test(
+    arguments: [
+      // The front windows read, the pages open, Save window positions, the summary, whether nothing
+      // changes. Every app and page read is checked.
+      ([("Mail", frame(x: 0))], ["docs"], true, "No changes", true),
+      ([("Mail", frame(x: 640))], ["docs"], true, "1 layout change", false),
+      ([("Mail", frame(x: 640))], ["docs"], false, "No changes", true),
+      ([("Mail", nil), ("Notes", nil)], [], true, "No changes", true),
+      (
+        [("Mail", frame(x: 640)), ("Notes", frame(x: 0)), ("Pages", frame(x: 0)), ("Slack", nil)],
+        ["docs", "plan", "plan", "board"], true,
+        "2 new apps · 2 new tabs · 2 layout changes", false
+      ),
+      ([], ["plan"], true, "1 new tab", false),
+    ] as [([(String, WindowFrame?)], [String], Bool, String, Bool)])
+  func `the summary counts what the save then changes`(
+    windows: [(String, WindowFrame?)], pages: [String], savesFrames: Bool, summary: String,
+    isEmpty: Bool
+  ) {
+    let before = Self.studioWorkspace
+    let writing = before.groups[1].id
+    let capture = SessionCapture(savingTo: before)
+    capture.list(
+      windows.map { name, frame in
+        Self.captured(name, frame.map { .shown(title: "", frame: $0) } ?? .unread)
+      })
+    let chrome = OpenProfile(
+      browser: .chrome, profile: BrowserProfile(directory: "Default", name: "Acme Work"),
+      tabs: pages.map { CapturedTab(title: $0, address: "https://example.com/\($0)") })
+    capture.list(SessionTabs(profiles: [chrome], frontmost: Self.acme), browsers: [])
+    for index in pages.indices { capture[isTabChecked: index] = true }
+    capture.savesFrames = savesFrames
+
+    let changes = capture.changes(to: before, group: writing)
+    #expect(String(changes.summary.characters) == summary)
+    #expect(changes.isEmpty == isEmpty)
+
+    let hub = Hub(
+      store: WorkspaceStore(
+        fileURL: URL.temporaryDirectory.appending(path: "\(UUID())/workspaces.json")),
+      settings: AppSettings(
+        fileURL: URL.temporaryDirectory.appending(path: "\(UUID())/settings.json"), workspaces: []))
+    hub.store.workspaces = [before]
+    hub.addCapture(
+      capture.checkedApps, tabs: capture.pickedTabs, profile: capture.profile, to: before.id,
+      group: writing, savesFrames: savesFrames)
+    let after = hub.store.workspaces[0]
+    #expect((after == before) == isEmpty)
+    #expect(
+      String(CaptureChanges(from: before, to: after).summary.characters) == summary)
+    #expect(after.groups[0].items.map(\.id) == before.groups[0].items.map(\.id))
+    #expect(hub.selection == before.id)
+    #expect(hub.toast == nil)
+  }
+
+  @MainActor @Test func `a new workspace's summary counts all it gets`() {
+    let capture = SessionCapture(savingTo: nil)
+    capture.list([Self.captured("Notes", .shown(title: "", frame: Self.frame(x: 0)))])
+    capture.list(Self.session(frontmost: Self.acme), browsers: [])
+    #expect(
+      String(capture.changes(to: nil, group: nil).summary.characters) == "1 app · 2 tabs")
+
+    capture[isAppChecked: Self.captured("Notes")] = false
+    capture.profile = nil
+    #expect(
+      String(capture.changes(to: nil, group: nil).summary.characters) == "Nothing selected")
+  }
+
   @Test func `a new workspace takes the picked profile even with no tab`() {
     let workspace = Workspace(
       name: "Acme", capturing: [Self.captured("Notes")], tabs: [], profile: Self.acme,

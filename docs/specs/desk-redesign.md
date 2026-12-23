@@ -363,7 +363,8 @@ today's; only the look changes.
   - Apps and Tabs are grouped boxes, with their header and count ("4 of 5 selected") above each.
   - Positions are in secondary text with tabular figures.
   - "Save window positions" is a checkbox under the lists.
-  - The footer has "Cancel" and "Create Workspace" or "Update Workspace" (prominent).
+  - The footer has the destination and what saving changes in secondary text on the left, then
+    "Cancel" and "Create Workspace" or "Update Workspace" (prominent).
 - Opened from the grid with a tile selected, Save To defaults to that workspace, as the spec
   says for "the selected workspace". Opened from the editor, it defaults to the edited workspace.
 

@@ -89,15 +89,7 @@ struct CaptureSheet: View {
       // from the scroll bar setting: with the lists fitting, no scroll bar shows.
       .padding(.trailing, contentWidth - scrollWidth)
 
-      HStack {
-        Spacer()
-        Button("Cancel", role: .cancel) { dismiss() }
-          .keyboardShortcut(.cancelAction)
-        Button(saveTo == nil ? "Create Workspace" : "Update Workspace", action: save)
-          .buttonStyle(.borderedProminent)
-          .keyboardShortcut(.defaultAction)
-          .disabled(!capture.canSave || (saveTo == nil && refusal?.name == name))
-      }
+      footer
     }
     .padding(20)
     // A fixed height, the hub's smallest: a sheet that grew after the scan stayed where it was
@@ -111,6 +103,46 @@ struct CaptureSheet: View {
         }
       }
     }
+  }
+
+  private var footer: some View {
+    // Nil while the session is being read: what would be saved isn't known yet.
+    let changes =
+      capture.apps == nil || capture.session == nil
+      ? nil : capture.changes(to: picked, group: group)
+    return HStack {
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 0) {
+          Text(verbatim: destinationName)
+          if let changes { Text(" · ") + Text(changes.summary) }
+        }
+        VStack(alignment: .leading) {
+          Text(verbatim: destinationName).truncationMode(.middle)
+          if let changes { Text(changes.summary) }
+        }
+      }
+      .font(.callout)
+      .foregroundStyle(.secondaryText)
+      .monospacedDigit()
+      .lineLimit(1)
+      .accessibilityElement(children: .combine)
+      Spacer(minLength: 12)
+      Button("Cancel", role: .cancel) { dismiss() }
+        .keyboardShortcut(.cancelAction)
+      Button(saveTo == nil ? "Create Workspace" : "Update Workspace", action: save)
+        .buttonStyle(.borderedProminent)
+        .keyboardShortcut(.defaultAction)
+        .disabled(
+          !capture.canSave || (saveTo == nil ? refusal?.name == name : changes?.isEmpty != false))
+    }
+  }
+
+  /// "Studio › Morning Ops": the group only when there are several to pick from.
+  private var destinationName: String {
+    guard let picked else { return "New Workspace" }
+    guard picked.groups.count > 1 else { return picked.name }
+    let group = picked.groups.first { $0.id == group } ?? picked.groups[0]
+    return "\(picked.name) › \(group.name)"
   }
 
   private func count(_ checked: Int, of all: Int) -> some View {

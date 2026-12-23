@@ -168,6 +168,16 @@ final class SessionCapture {
     }
   }
 
+  /// What saving would change in `workspace`, nil for a new one.
+  func changes(to workspace: Workspace?, group: LaunchGroup.ID?) -> CaptureChanges {
+    guard let workspace else { return CaptureChanges(from: nil, to: self.workspace(named: "")) }
+    var saved = workspace
+    saved.addCapture(
+      checkedApps, tabs: pickedTabs, profile: profile, to: group ?? workspace.groups[0].id,
+      savesFrames: savesFrames)
+    return CaptureChanges(from: workspace, to: saved)
+  }
+
   /// A new workspace of the checked apps and tabs, opening its tabs in `profile`. `name` is
   /// already validated.
   func workspace(named name: String) -> Workspace {
@@ -265,6 +275,50 @@ final class SessionCapture {
   }
 }
 
+/// What saving a capture changes in a workspace, read off the merge itself, so that what the sheet
+/// announces is what it saves.
+struct CaptureChanges {
+  private let apps: Int
+  private let tabs: Int
+  private let frames: Int
+  private let isNewWorkspace: Bool
+
+  /// `before` is nil for a new workspace.
+  init(from before: Workspace?, to after: Workspace) {
+    isNewWorkspace = before == nil
+    apps = after.apps.count - (before?.apps.count ?? 0)
+    tabs = after.tabs.count - (before?.tabs.count ?? 0)
+    let listed = before?.apps ?? []
+    let moved = after.apps.filter { new in
+      listed.contains { $0.item.id == new.item.id && $0.app.frame != new.app.frame }
+    }
+    // By app, not by item: two groups can list the same one.
+    frames = Set(moved.map { $0.app.url.resolvingSymlinksInPath().path }).count
+  }
+
+  var isEmpty: Bool { apps + tabs + frames == 0 }
+
+  /// "2 new apps · 4 new tabs · 1 layout change", or "3 apps · 4 tabs" for a new workspace.
+  var summary: AttributedString {
+    var parts: [AttributedString] = []
+    if isNewWorkspace {
+      if apps > 0 { parts.append(AttributedString(localized: "^[\(apps) app](inflect: true)")) }
+      if tabs > 0 { parts.append(AttributedString(localized: "^[\(tabs) tab](inflect: true)")) }
+    } else {
+      if apps > 0 { parts.append(AttributedString(localized: "^[\(apps) new app](inflect: true)")) }
+      if tabs > 0 { parts.append(AttributedString(localized: "^[\(tabs) new tab](inflect: true)")) }
+      if frames > 0 {
+        parts.append(AttributedString(localized: "^[\(frames) layout change](inflect: true)"))
+      }
+    }
+    guard var summary = parts.first else {
+      return AttributedString(isNewWorkspace ? "Nothing selected" : "No changes")
+    }
+    for part in parts.dropFirst() { summary += AttributedString(" · ") + part }
+    return summary
+  }
+}
+
 /// An app's front window at the moment it was read.
 enum CapturedWindow: Hashable {
   /// Without Accessibility nothing about the window can be read.
@@ -326,14 +380,13 @@ extension Workspace {
   /// note. An app it already lists keeps its place and gets the frame read, when one was; with
   /// `savesFrames` off no frame is saved or changed. Then the tabs whose URL it doesn't have yet,
   /// titled on one line as Add Tab does; one Add Tab would refuse is skipped. A workspace with no
-  /// profile takes `profile` when tabs are added: with none, the picker's profile is only its
+  /// profile takes `profile` when a tab is added: with none, the picker's profile is only its
   /// default, which the person may never have chosen. One with a profile keeps it. Nothing is
   /// removed.
   mutating func addCapture(
     _ captured: [CapturedApp], tabs: [CapturedTab], profile: BrowserTarget?,
     to group: LaunchGroup.ID, savesFrames: Bool
   ) {
-    if !tabs.isEmpty { browserProfile = browserProfile ?? profile }
     for app in captured {
       let frame = savesFrames ? app.window.frame : nil
       guard lists(app.url) else {
@@ -346,10 +399,11 @@ extension Workspace {
         updateItem(item.id) { $0.kind = .app(listed) }
       }
     }
+    var pages = Set(self.tabs.map(\.tab.url.webPage))
     for tab in tabs {
-      guard let url = TabItem.validatedURL(tab.address),
-        !hasTab(showing: url)
+      guard let url = TabItem.validatedURL(tab.address), pages.insert(url.webPage).inserted
       else { continue }
+      browserProfile = browserProfile ?? profile
       add(
         [Item(kind: .tab(TabItem(title: TabItem.validatedTitle(tab.title, for: url), url: url)))],
         to: group)
