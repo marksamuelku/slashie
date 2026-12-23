@@ -282,8 +282,8 @@ Apps show their own icon from the system, browsers their own app icon, tabs thei
 - **Settings:** the `Settings` scene with toolbar tabs; each tab a grouped `Form`. A row has a
   name, at most one line, and its control at the trailing end.
 - **Menu bar popover:** Liquid Glass on macOS 26 and later, as a `MenuBarExtra` window has, and
-  the system popover material before, both under a layer that keeps the text readable. A search field, a list of workspaces, and a footer with
-  a text button and icon buttons.
+  the system popover material before, both under a layer that keeps the text readable. A search
+  field, a list of workspaces, and a footer with a text button and icon buttons.
   - A row is at least 48 pt tall, on the `control` radius, with no resting fill: the icon tile
     (32 pt, `card` fill), the name (`headline`) over Active or the counts (`subheadline`), the
     hotkey, and a disclosure chevron. Expanded, its actions sit under it, indented to the name.

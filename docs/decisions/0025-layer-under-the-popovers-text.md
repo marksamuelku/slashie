@@ -30,6 +30,9 @@ A dimmed row's text is between 1.5 and 2.0, so it still looks off beside the oth
 
 ## Rejected
 
+The first is measured as above. The others are measured on solid blocks of text in a test panel of the
+popover's size, which read higher than letters do.
+
 - **50%.** Light over black and dark over white stay just under, at 4.41 and 4.37.
 - **A tint in the glass itself.** The system treats it as a hint: in dark over white, more tint made
   the contrast worse.
@@ -40,8 +43,8 @@ A dimmed row's text is between 1.5 and 2.0, so it still looks off beside the oth
 
 ## Consequences
 
-- Under the pointer a row's fill lightens in dark: over white, secondary text drops to about 3.9 while
-  the pointer is on the row, and the name stays above 4.5.
+- Under the pointer a row's fill lightens in dark: over white, in the test panel, secondary text drops
+  from 5.5 to 3.9 while the pointer is on the row, and the name stays above 4.5.
 - The numbers in 0022 were taken another way, so only the pairs above compare with each other.
 - Not measured: macOS 15, the popover while it has the keyboard, and the system's Increase Contrast
   setting. The high-contrast appearances alone changed nothing.
