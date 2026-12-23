@@ -139,8 +139,8 @@ struct CaptureSheet: View {
   private var destinationName: String {
     guard let picked else { return "New Workspace" }
     guard picked.groups.count > 1 else { return picked.name }
-    let group = picked.groups.first { $0.id == group } ?? picked.groups[0]
-    return "\(picked.name) › \(group.name)"
+    let target = picked.groups.first { $0.id == group } ?? picked.groups[0]
+    return "\(picked.name) › \(target.name)"
   }
 
   private func count(_ checked: Int, of all: Int) -> some View {
