@@ -21,11 +21,9 @@ struct PopoverList {
   private(set) var expanded: Workspace.ID?
   private(set) var highlight: Entry?
 
-  private var trimmedQuery: String { query.trimmingCharacters(in: .whitespaces) }
-
+  /// The best match first; in saved order with no text.
   func matches(in workspaces: [Workspace]) -> [Workspace] {
-    let query = trimmedQuery
-    return workspaces.filter { query.isEmpty || $0.name.localizedStandardContains(query) }
+    NameMatch.ranked(workspaces, query) { [$0.name] }
   }
 
   /// What a row's disclosure shows: its groups, when it has several, then Edit Workspace.
@@ -41,11 +39,15 @@ struct PopoverList {
     }
   }
 
-  /// After the text changes: the first match that can open, else the first match, so → still
-  /// reaches its actions. None with no text.
+  /// After the text changes: the workspace whose full name it is, even with nothing on, so ↩ never
+  /// opens one the person didn't name. Else the first match that can open, else the first match, so
+  /// → still reaches its actions. None with no text.
   mutating func highlightFirstMatch(in workspaces: [Workspace]) {
-    let matches = trimmedQuery.isEmpty ? [] : matches(in: workspaces)
-    highlight = (matches.first(where: \.canOpen) ?? matches.first).map { .workspace($0.id) }
+    let matches = query.oneLine.isEmpty ? [] : matches(in: workspaces)
+    let first =
+      WorkspaceLink.workspace(named: query, among: matches)
+      ?? matches.first(where: \.canOpen) ?? matches.first
+    highlight = first.map { .workspace($0.id) }
   }
 
   /// At either end the highlight stays. With none, or one no longer listed, it goes to the first row.
@@ -174,9 +176,10 @@ struct MenuBarPopover: View {
         }
         // Not onSubmit: a submitted field selects its text, so after a beep → would move the caret
         // and the next letter would replace the search. \u{3} is the keypad's Enter.
-        .onKeyPress(keys: [.return, "\u{3}"]) { _ in
+        .onKeyPress(keys: [.return, "\u{3}"]) { press in
           guard !isComposing else { return .ignored }
-          runHighlight()
+          // A ↩ still held from the window before this one mustn't open anything here.
+          if press.phase == .down { runHighlight() }
           return .handled
         }
         .onChange(of: list.query) {

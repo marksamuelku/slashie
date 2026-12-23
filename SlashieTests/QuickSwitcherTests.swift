@@ -175,7 +175,8 @@ struct QuickSwitcherTests {
     let rows = Self.movingRows
 
     #expect(
-      QuickSwitcher.move(Self.id(from, in: rows), direction, in: rows) == Self.id(to, in: rows))
+      QuickSwitcher.move(Self.id(from, in: rows), direction, in: rows, for: "")
+        == Self.id(to, in: rows))
   }
 
   @Test func `↑↓ skip a disabled launch group`() {
@@ -184,10 +185,10 @@ struct QuickSwitcherTests {
     let rows = Self.results("acme", [acme])
 
     #expect(
-      QuickSwitcher.move(Self.id("Acme", in: rows), .down, in: rows)
+      QuickSwitcher.move(Self.id("Acme", in: rows), .down, in: rows, for: "")
         == Self.id("Acme › Email", in: rows))
     #expect(
-      QuickSwitcher.move(Self.id("Acme › Email", in: rows), .up, in: rows)
+      QuickSwitcher.move(Self.id("Acme › Email", in: rows), .up, in: rows, for: "")
         == Self.id("Acme", in: rows))
   }
 
@@ -207,18 +208,53 @@ struct QuickSwitcherTests {
     let globex = Self.workspace("Globex")
 
     #expect(
-      QuickSwitcher.firstSelection(in: Self.results("", [acme, globex])) == .workspace(globex.id))
-    #expect(QuickSwitcher.firstSelection(in: Self.results("acme", [acme])) == .workspace(acme.id))
+      QuickSwitcher.firstSelection(in: Self.results("", [acme, globex]), for: "")
+        == .workspace(globex.id))
+    #expect(
+      QuickSwitcher.firstSelection(in: Self.results("acm", [acme]), for: "acm")
+        == .workspace(acme.id))
     let focusMode = QuickSwitcher.results(
       for: "focus", workspaces: [acme], active: nil, isAccessibilityGranted: true)
-    #expect(QuickSwitcher.firstSelection(in: focusMode) == nil)
+    #expect(QuickSwitcher.firstSelection(in: focusMode, for: "focus") == nil)
+  }
+
+  @Test(arguments: [
+    (["North Studio", "Studio"], "Studio", ["Studio", "North Studio"]),
+    (["Studio", "North Studio"], " studio ", ["Studio", "North Studio"]),
+    (["Studio West", "Studio"], "studio", ["Studio", "Studio West"]),
+    (["Studio", "Studio West"], "studio", ["Studio", "Studio West"]),
+    (["Résumé", "Resume"], "resume", ["Resume", "Résumé"]),
+    (["Resume", "Résumé"], "RÉSUMÉ", ["Résumé", "Resume"]),
+    (["Studio"], "globex", []),
+  ])
+  func `a full name comes first and is selected, whatever the saved order`(
+    saved: [String], query: String, expected: [String]
+  ) {
+    let rows = Self.results(query, saved.map { Self.workspace($0) })
+
+    #expect(Self.names(rows) == expected)
+    #expect(QuickSwitcher.firstSelection(in: rows, for: query) == rows.first?.id)
+  }
+
+  @Test func `a full name with nothing on keeps the selection from what else matches`() {
+    var acme = Self.workspace("Acme", groups: ["Design", "Email"])
+    for group in acme.groups.indices { acme.groups[group].items[0].isEnabled = false }
+    let west = Self.workspace("Acme West")
+    let rows = Self.results("acme", [west, acme])
+
+    #expect(QuickSwitcher.firstSelection(in: rows, for: "acme") == .workspace(acme.id))
+    #expect(QuickSwitcher.workspaceToEdit(.workspace(acme.id), in: rows)?.id == acme.id)
+    // Part of the name still goes to the first that opens.
+    #expect(
+      QuickSwitcher.firstSelection(in: Self.results("acm", [acme, west]), for: "acm")
+        == .workspace(west.id))
   }
 
   @Test func `a selection no longer listed moves to the first selection`() {
     let globex = Self.workspace("Globex")
 
     #expect(
-      QuickSwitcher.move(.workspace(UUID()), .down, in: Self.results("", [globex]))
+      QuickSwitcher.move(.workspace(UUID()), .down, in: Self.results("", [globex]), for: "")
         == .workspace(globex.id))
   }
 }

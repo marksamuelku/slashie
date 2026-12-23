@@ -76,8 +76,14 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
   listed only when something is typed.
 - Typing matches each name case- and diacritic-insensitively. A workspace and a command match on
   their name; a launch group matches on its own name or its workspace's name.
-- Within each kind, names that start with the query come first, then names with a word that
-  starts with it, then names that contain it; ties keep sidebar or table order.
+- Within each kind, the name that is the whole query comes first, ignoring case, then one that is
+  it ignoring accents too. Then come names that start with the query, names with a word that starts
+  with it, and names that contain it. Ties keep sidebar or table order. Spaces around the query
+  don't count. The menu bar popover ranks workspaces the same way, and a link finds the same full
+  name.
+- Typing selects the first result that can run, else the first disabled workspace. When the query is
+  a workspace's whole name, that workspace is selected even with nothing turned on: ⌘E edits it, and
+  ↵ beeps instead of opening a client, group or command the person didn't name.
 - No match: the panel shows "No results for “<query>”" under the search row.
 - ↑ or ↓ with no selectable row that way leaves the selection where it is.
 
@@ -85,6 +91,7 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
 
 - ↵ or a click runs the selected row and closes the panel. A workspace opens with the
   same toast and switch behavior as Open Workspace; a group as Launch Group.
+- A ↵ still held from the window before doesn't run anything here: only a new press does.
 - The workspace or group must have an enabled item: otherwise its row is disabled with "Nothing
   turned on to open", and ↵ beeps.
 - "⌘E Edit" or ⌘E closes the panel, brings the hub forward and shows that workspace's

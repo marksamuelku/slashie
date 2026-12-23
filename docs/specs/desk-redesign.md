@@ -421,8 +421,9 @@ today's; only the look changes.
   Current Session…", a divider, "Settings…", "Check for Updates…", a divider, "Quit Slashie". Each
   does what the same command does elsewhere, and is disabled in the same cases.
 - **Popover**, 400 pt wide, on Liquid Glass (the system popover material before macOS 26):
-  - On top, the field "Jump to Workspace…", which filters by name as today.
-  - Then the workspaces as a list in saved order, one row each, at least 48 pt tall, scrolling past
+  - On top, the field "Jump to Workspace…", which filters by name and ranks the matches as the quick
+    switcher does (`quick-switcher.md`).
+  - Then the workspaces as a list, in saved order while the field is empty, one row each, at least 48 pt tall, scrolling past
     420 pt. A row shows, from the left: the workspace's symbol in its icon colour, in a neutral
     32 pt icon tile; its name (`headline`), on one line, truncated at the end; its hotkey in
     secondary text, when it has one; and a disclosure button. Under the name is "Active" after a
@@ -453,9 +454,11 @@ today's; only the look changes.
     Open Slashie Window and Settings.
     - ↓ and ↑ move a highlight, with the accent ring, through the rows and the expanded row's
       actions, and scroll it into view. Each change to the text highlights the first match that can
-      open, or the first match when none can, and ↓ and ↑ move it from there. While the field is
+      open, or the first match when none can, and ↓ and ↑ move it from there. A workspace whose
+      whole name is typed is highlighted even when it can't open. While the field is
       empty, at first or once its text is deleted, nothing is highlighted until ↓ or ↑ is pressed.
-    - ↩ runs what is highlighted. On a row or action that can't open, it beeps.
+    - ↩ runs what is highlighted, on a press and not on a key repeat. On a row or action that can't
+      open, it beeps.
     - → shows the highlighted row's actions when the caret is at the end of the field. ← hides them,
       from the expanded row or from one of its actions, and leaves the row highlighted. Otherwise both
       move the caret.

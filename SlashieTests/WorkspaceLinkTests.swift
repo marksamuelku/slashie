@@ -39,4 +39,18 @@ struct WorkspaceLinkTests {
 
     #expect(WorkspaceLink.workspace(named: query, among: workspaces)?.name == matched)
   }
+
+  @Test(arguments: [
+    (["North Studio", "Studio"], "Studio"),
+    (["Studio", "North Studio"], "Studio"),
+    (["Studio West", "Studio"], "Studio"),
+    (["Studio", "Studio West"], "Studio"),
+    (["Studio West", "North Studio"], nil),
+  ])
+  func `a link opens only a full name, whatever the saved order`(saved: [String], matched: String?)
+  {
+    let workspaces = saved.map { Workspace(name: $0, icon: "briefcase") }
+
+    #expect(WorkspaceLink.workspace(named: "studio", among: workspaces)?.name == matched)
+  }
 }
