@@ -12,6 +12,11 @@ struct LaunchGroupCard: View {
   var focusedGroup: FocusState<LaunchGroup.ID?>.Binding
 
   private var isGrouped: Bool { workspace.groups.count > 1 }
+  private var failures: [Item.ID: String] { hub.failures(in: workspace) }
+  /// Asked for once per group, beside its tabs.
+  private var needsProfile: Bool {
+    workspace.needsBrowserProfile && group.tabs.contains(where: \.item.isEnabled)
+  }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
@@ -135,7 +140,7 @@ struct LaunchGroupCard: View {
       ) {
         ForEach(group.apps, id: \.item.id) { item, app in
           AppRow(
-            app: app, isEnabled: enabledBinding(item), problem: hub.openFailures[item.id],
+            app: app, isEnabled: enabledBinding(item), problem: failures[item.id],
             edit: { hub.editingApp = item }
           ) {
             itemMenu(item, among: group.apps.map(\.item.id))
@@ -155,11 +160,24 @@ struct LaunchGroupCard: View {
         .foregroundStyle(.secondaryText)
         .padding(.vertical, 8)
     }
+    if needsProfile {
+      Divider()
+      HStack(spacing: 12) {
+        Label(BrowserProfileCard.missingMessage, systemImage: "exclamationmark.triangle")
+          .font(.callout)
+          .labelStyle(.warning)
+          .frame(maxWidth: .infinity, alignment: .leading)
+        Button("Choose Profile…") { hub.reveal = .setting(.browserProfile) }
+          .buttonStyle(.bordered)
+      }
+      .padding(.vertical, 8)
+    }
     ForEach(group.tabs, id: \.item.id) { item, tab in
       Divider()
       TabRow(
         tab: tab, favicon: favicons[tab.url.absoluteString], isEnabled: enabledBinding(item),
-        problem: hub.openFailures[item.id]
+        // The line above the tabs says it once for all of them.
+        problem: needsProfile ? nil : failures[item.id]
       ) {
         itemMenu(item, among: group.tabs.map(\.item.id))
       }

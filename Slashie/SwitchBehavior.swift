@@ -99,6 +99,37 @@ enum SwitchBehavior: String, Codable, CaseIterable {
     [" (Incognito)", " (Guest)", " (InPrivate)", " (Private)"].contains { title.hasSuffix($0) }
   }
 
+  /// Hides or quits the apps of every workspace but `kept`, and minimizes or closes their profile
+  /// windows. `browsers` is what `ChromiumBrowser.detectInstalled()` found.
+  @MainActor func leaveOthers(
+    keeping kept: Workspace.ID, among workspaces: [Workspace], browsers: [DetectedBrowser]
+  ) {
+    let running = NSWorkspace.shared.runningApplications
+    // Read now, not the hub's cached grant: a hotkey opens a workspace with Slashie in the
+    // background.
+    let isAccessibilityGranted = Permission.accessibility.isGranted
+    let touched = apps(
+      opening: kept, among: workspaces,
+      running: running.compactMap { app in
+        app.bundleIdentifier.map {
+          RunningApp(bundleIdentifier: $0, processIdentifier: app.processIdentifier)
+        }
+      },
+      isAccessibilityGranted: isAccessibilityGranted,
+      ownBundleIdentifier: Bundle.main.bundleIdentifier,
+      bundleIdentifier: { Bundle(url: $0)?.bundleIdentifier })
+    for app in running where touched.contains(app.processIdentifier) {
+      // A normal quit, as the Dock's: an app with unsaved work asks, and Slashie doesn't wait.
+      _ = self == .hide ? app.hide() : app.terminate()
+    }
+    let profiles = profiles(
+      opening: kept, among: workspaces, isAccessibilityGranted: isAccessibilityGranted,
+      bundleIdentifier: { Bundle(url: $0)?.bundleIdentifier })
+    if !profiles.isEmpty {
+      handleWindows(of: running, profiles: profiles, browsers: browsers)
+    }
+  }
+
   /// Minimizes (hide) or closes (quit) the windows of the running browsers that belong to
   /// `profiles`. Closing presses the window's close button, so a browser's own "close all tabs?"
   /// prompt still asks.

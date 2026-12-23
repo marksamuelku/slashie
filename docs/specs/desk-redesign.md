@@ -270,6 +270,11 @@ Behaviour:
 - **Tabs:** under the apps, one row each, 32 pt tall, separated by hairlines. Each row has the
   checkbox, the favicon (16 pt, centred in the apps' icon column), the title, the URL in
   secondary text, and ⋯.
+- **No browser profile:** while the workspace has none, a group with a tab turned on shows one line
+  above its tabs, before the workspace is ever opened: "Choose a browser profile to open tabs."
+  with the warning symbol, and "Choose Profile…" (bordered), which does what "Go to Setting" does
+  for the Browser Profile card. Its tabs carry no mark of their own for it. The line goes once a
+  profile is picked or no tab is on.
 - **Footer:** "Add App…" and "Add Tab…" (`plus`, borderless, secondary). They add to this group,
   as the chips do today.
 - The empty-state lines stay: "No apps yet. Add the apps this workspace opens." and "No tabs yet.
@@ -304,9 +309,7 @@ Behaviour:
   - Accessibility is missing and this workspace needs it: the When Opening This Workspace card's
     warning when that card shows it, and the Window Layout card's when an app has a saved position
     or a group has a target display.
-  - An open left tabs out because the workspace has no browser profile: "Choose a browser profile to
-    open this workspace’s tabs." It goes as soon as a profile is picked, or the tabs left out are
-    turned off.
+  - A missing browser profile isn't among them: the launch groups ask for one beside the tabs.
 - **Save Window Layout while collapsed:** its result shows as a line under the header, in secondary
   text, with the Window Layout card's text ("Saved 6 apps.") and for as long as the card shows it.
 - Each problem line ends with "Go to Setting" (bordered), which expands the section and scrolls to
@@ -327,9 +330,8 @@ Behaviour:
   under the control, as today.
 - **Browser Profile** (`globe`): the picker as today ("None", "<browser> · <profile>", "Safari ·
   Default"). Line: "Opens each launch group’s tabs in one new window of this profile." Warnings
-  and "Show in Settings" as today. When an open left tabs out because the workspace has no browser
-  profile, the card also warns "Choose a browser profile to open this workspace’s tabs.", for as
-  long as the collapsed line would show.
+  and "Show in Settings" as today. While the workspace has a tab turned on and no browser profile, the
+  card also warns "Choose a browser profile to open tabs."
 - **Hotkey** (`keyboard`): the hotkey recorder as today, with its clear button. Line: "Works from
   any app." Recorder messages as today.
 - **When Opening This Workspace** (`eye.slash`): the picker as today ("Default (<global
@@ -629,7 +631,7 @@ Unit tests over pure code, next to the code they cover:
 - The editor's subtitle with one group and with three.
 - Workspace Settings' summary: Default resolved to each Settings choice, an override, and with and
   without a saved layout. Which problem lines show: none for another browser's unreadable profiles,
-  none for a missing browser profile once one is picked, and none for Accessibility in a workspace
+  none for a missing browser profile, and none for Accessibility in a workspace
   with no saved position or target display that keeps others open.
 - `iconColor`: saved and read back, copied by Duplicate, and Default for a missing or unknown value,
   with the rest of the workspace intact.

@@ -92,10 +92,13 @@ Mockup: `docs/design/mockups/launch-groups.html`. This spec also defines the sto
 - "Launch Group" shows the same toast as Open Workspace, with "<workspace> › <group>" in place of
   the workspace name: "Opening Acme Properties › Morning Ops · 2 apps, 1 tab".
 - A failure marks the item in the editor as today. A Launch Group run clears only the marks of
-  the items in that group; Open Workspace clears all of them.
+  the items in that group; Open Workspace clears all of that workspace's, and leaves other
+  workspaces' marks alone. A mark also goes once its item is turned off, changed or removed, and a
+  tab's once another browser profile is picked.
 - Launch Group never hides or quits anything: switch behavior applies to opening a whole workspace
   only (`switch-behavior.md`).
-- Launch Group marks the workspace active, as Open Workspace does.
+- Launch Group marks the workspace active, as Open Workspace does, unless the group can open
+  nothing (`switch-behavior.md`).
 
 ## Data
 
@@ -151,7 +154,8 @@ Mockup: `docs/design/mockups/launch-groups.html`. This spec also defines the sto
 
 - A workspace whose tabs are all in one group and whose apps are in another opens one browser
   window.
-- A group with tabs but no browser profile: its tabs fail with today's message, "Choose a browser
+- A group with tabs turned on but no browser profile: before it is ever opened, one line above its
+  tabs asks for a profile (`desk-redesign.md`). Opened anyway, its tabs fail with "Choose a browser
   profile in the workspace’s editor to open tabs."
 - Safari: each group's tabs open as one new Safari window, through one Apple Events script per
   window.

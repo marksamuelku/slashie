@@ -12,6 +12,10 @@ struct LaunchPlan {
   /// Items that won't open, each with the message shown on it.
   var failures: [Item.ID: String] = [:]
 
+  /// Known before anything launches: an open that would do nothing mustn't leave the workspace the
+  /// person is in.
+  var opensNothing: Bool { apps.isEmpty && tabs.isEmpty }
+
   static let missingProfileMessage =
     "Choose a browser profile in the workspace’s editor to open tabs."
 
@@ -97,11 +101,10 @@ struct LaunchPlan {
 
 extension LaunchPlan {
   /// Starts the apps at once and the tab windows one after another, and returns. `failed` gets
-  /// each item that doesn't open: the planned failures right away, the rest as macOS reports them.
+  /// each item macOS reports it couldn't open, not the planned `failures`.
   /// A group's tabs window goes to its target display. Without Accessibility no window is placed,
   /// and nothing says so here: the editor does.
   @MainActor func run(failed: @escaping @MainActor (Item.ID, String) -> Void) {
-    for (item, message) in failures { failed(item, message) }
     let displays = Display.connected()
     let canPlace = Permission.accessibility.isGranted
     for app in apps {

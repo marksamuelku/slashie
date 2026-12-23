@@ -30,6 +30,10 @@ struct Workspace: Codable, Identifiable, Hashable {
   var apps: [(item: Item, app: AppItem)] { groups.flatMap(\.apps) }
   var tabs: [(item: Item, tab: TabItem)] { groups.flatMap(\.tabs) }
   var canOpen: Bool { items.contains(where: \.isEnabled) }
+  /// Has tabs to open and no browser profile to open them in.
+  var needsBrowserProfile: Bool {
+    browserProfile == nil && tabs.contains(where: \.item.isEnabled)
+  }
 
   /// Changes the item with `id`, in whichever group holds it.
   mutating func updateItem(_ id: Item.ID, _ change: (inout Item) -> Void) {

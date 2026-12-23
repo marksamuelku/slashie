@@ -4,6 +4,21 @@ import Testing
 @testable import Slashie
 
 struct WorkspaceTests {
+  @Test(
+    arguments: [
+      (true, nil, true), (false, nil, false), (true, .safari, false),
+    ] as [(Bool, BrowserTarget?, Bool)])
+  func `a workspace needs a browser profile only for tabs that are on`(
+    isEnabled: Bool, profile: BrowserTarget?, needsProfile: Bool
+  ) {
+    let tab = Item(
+      isEnabled: isEnabled,
+      kind: .tab(TabItem(title: "Board", url: URL(string: "https://example.com/board")!)))
+    let workspace = Workspace(
+      name: "Acme", icon: "briefcase", groups: [LaunchGroup(items: [tab])], browserProfile: profile)
+    #expect(workspace.needsBrowserProfile == needsProfile)
+  }
+
   static let acme = Workspace(name: "Acme", icon: "briefcase")
   static let globex = Workspace(name: "Globex", icon: "house")
 

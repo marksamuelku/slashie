@@ -313,7 +313,7 @@ Apps show their own icon from the system, browsers their own app icon, tabs thei
     named “<name>”", with a warning icon and no counts.
   - When some items fail to open, " · <n> items failed" follows the app and tab counts, which
     leave those items out. When nothing opens, it reads "Couldn’t open <workspace> · <n> items
-    failed". Both have the warning icon.
+    failed", and the workspace that was active stays active. Both have the warning icon.
   - When the hub window isn't in view (closed, minimised, hidden, on another Space, or with its
     bottom-right corner off the screen, under the Dock or under another window), it shows 24 pt
     in from the bottom-right of the screen instead, in a panel that takes neither focus nor

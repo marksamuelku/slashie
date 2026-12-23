@@ -25,6 +25,13 @@ inspector's "Focus Mode on Launch"). Builds on the stored shape in `launch-group
 - Each workspace's editor has the same choice with a fourth option, "Default", which is
   what every workspace starts with.
 - Opening a whole workspace applies its behavior: its own override, else the global default.
+- An open that can launch nothing, no app and no tab, changes nothing: the active workspace stays
+  active (or none does), and nothing is hidden, minimized, quit or closed. The toast and the marks
+  in the editor say what failed. This is known before anything launches: an app that isn't there,
+  no browser profile, or one that can't be read or found. It holds wherever the workspace is
+  opened from.
+- With at least one app or tab to launch, the open goes ahead with its behavior and reports what
+  failed. A failure macOS reports later doesn't undo it.
 - "Others" are the apps and browser profile windows of every other workspace, not every running
   app. An app no workspace lists is never touched.
 - An app the opening workspace lists, turned on or off, is left alone, even when another

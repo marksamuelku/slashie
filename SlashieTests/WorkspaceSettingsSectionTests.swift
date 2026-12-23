@@ -28,12 +28,11 @@ struct WorkspaceSettingsSectionTests {
 
   private func problems(
     _ workspace: Workspace, profileProblem: String? = nil, isHotkeyTaken: Bool = false,
-    default: SwitchBehavior = .keep, isAccessibilityGranted: Bool = false,
-    failures: [Item.ID: String] = [:]
+    default: SwitchBehavior = .keep, isAccessibilityGranted: Bool = false
   ) -> [String] {
     WorkspaceSettingsSection.problems(
       workspace, profileProblem: profileProblem, isHotkeyTaken: isHotkeyTaken, default: `default`,
-      isAccessibilityGranted: isAccessibilityGranted, failures: failures
+      isAccessibilityGranted: isAccessibilityGranted
     ).map { "\($0.setting): \($0.message)" }
   }
 
@@ -94,24 +93,8 @@ struct WorkspaceSettingsSectionTests {
     #expect(problems(withSavedLayout, default: .hide, isAccessibilityGranted: true) == [])
   }
 
-  @Test func `an open without a browser profile asks for one until it is picked`() {
-    var workspace = workspace
-    let failures = [tab.id: LaunchPlan.missingProfileMessage]
-    #expect(
-      problems(workspace, failures: failures)
-        == ["browserProfile: Choose a browser profile to open this workspace’s tabs."])
-    workspace.browserProfile = .safari
-    #expect(problems(workspace, failures: failures) == [])
-  }
-
-  @Test func `a tab turned off since the open no longer asks for a profile`() {
-    var workspace = workspace
-    workspace.updateItem(tab.id) { $0.isEnabled = false }
-    #expect(problems(workspace, failures: [tab.id: LaunchPlan.missingProfileMessage]) == [])
-  }
-
-  @Test func `a tab or an app that failed for another reason doesn't ask for a profile`() {
-    let failures = [tab.id: "Brave isn’t installed.", app.id: "Notes wasn’t found."]
-    #expect(problems(workspace, failures: failures) == [])
+  @Test func `a missing browser profile is no line here: the launch groups ask for it`() {
+    #expect(workspace.needsBrowserProfile)
+    #expect(problems(workspace) == [])
   }
 }
