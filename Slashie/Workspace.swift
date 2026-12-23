@@ -348,12 +348,15 @@ struct TabItem: Codable, Hashable {
   /// is kept as it is.
   static func validatedURL(_ text: String) -> URL? {
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-    // Keycaps, joined emoji, subdivision flags, and the zero-width non-joiner after an Arabic-script
-    // letter or an Indic virama, where words need it.
+    // Keycaps, joined emoji, the flags of England, Scotland and Wales (a black flag and hidden
+    // letters), and the zero-width non-joiner after an Arabic-script letter or an Indic virama,
+    // where words need it.
     let withJoiners =
       #/
       [0-9\#*] \x{FE0F} \x{20E3}
-      | \x{1F3F4} [\x{E0030}-\x{E0039}\x{E0061}-\x{E007A}]+ \x{E007F}
+      | \x{1F3F4} \x{E0067} \x{E0062}
+        (?: \x{E0065} \x{E006E} \x{E0067} | \x{E0073} \x{E0063} \x{E0074}
+          | \x{E0077} \x{E006C} \x{E0073} ) \x{E007F}
       | [\p{Emoji}--\p{ASCII}] \x{FE0F}? \p{Emoji_Modifier}?
         (?: \x{200D} [\p{Emoji}--\p{ASCII}] \x{FE0F}? \p{Emoji_Modifier}? )*
       | [\p{Script=Arabic}\p{Canonical_Combining_Class=9}] \x{200C} (?=\p{L})
