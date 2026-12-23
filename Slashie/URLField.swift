@@ -11,6 +11,8 @@ struct URLField: NSViewRepresentable {
   func makeNSView(context: Context) -> NSTextField {
     let field = Field(string: text)
     field.font = .preferredFont(forTextStyle: .body)
+    // Without it, a pasted line break makes the field taller.
+    field.usesSingleLineMode = true
     field.cell?.isScrollable = true
     field.cell?.sendsActionOnEndEditing = false
     field.placeholderString = placeholder

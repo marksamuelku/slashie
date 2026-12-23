@@ -44,8 +44,15 @@ import Testing
 }
 
 @MainActor struct URLFieldTests {
-  @Test func `the URL field is one line of its own font tall`() throws {
-    #expect(try HostedURLField().field().frame.height == 24)
+  @Test(arguments: ["", "https://example.com/board\n", "https://example.com/\nboard"])
+  func `the URL field is one line of its own font tall`(pasted: String) throws {
+    let url = HostedURLField()
+    try url.edit().insertText(pasted, replacementRange: NSRange(location: 0, length: 0))
+
+    url.window.layoutIfNeeded()
+
+    #expect(try url.field().frame.height == 24)
+    #expect(TabItem.validatedURL(url.text) == TabItem.validatedURL(pasted))
   }
 
   @Test func `Return submits the typed address and keeps the field focused`() throws {
