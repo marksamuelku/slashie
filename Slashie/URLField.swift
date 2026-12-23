@@ -9,7 +9,7 @@ struct URLField: NSViewRepresentable {
   let submit: () -> Void
 
   func makeNSView(context: Context) -> NSTextField {
-    let field = NSTextField(string: text)
+    let field = Field(string: text)
     field.font = .preferredFont(forTextStyle: .body)
     field.cell?.isScrollable = true
     field.cell?.sendsActionOnEndEditing = false
@@ -42,5 +42,28 @@ struct URLField: NSViewRepresentable {
     }
 
     @MainActor @objc func submit() { parent.submit() }
+  }
+
+  private final class Field: NSTextField {
+    override class var cellClass: AnyClass? {
+      get { Cell.self }
+      set {}
+    }
+  }
+
+  /// Keeps a typed text replacement shortcut (`omw`) as it is. The setting is the field editor's,
+  /// which the window's other fields share, so it goes back when editing ends.
+  private final class Cell: NSTextFieldCell {
+    override func setUpFieldEditorAttributes(_ editor: NSText) -> NSText {
+      let editor = super.setUpFieldEditorAttributes(editor)
+      (editor as? NSTextView)?.isAutomaticTextReplacementEnabled = false
+      return editor
+    }
+
+    override func endEditing(_ editor: NSText) {
+      super.endEditing(editor)
+      (editor as? NSTextView)?.isAutomaticTextReplacementEnabled =
+        NSSpellChecker.isAutomaticTextReplacementEnabled
+    }
   }
 }

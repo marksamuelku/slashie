@@ -80,4 +80,18 @@ import Testing
 
     #expect(editor.hasMarkedText())
   }
+
+  @Test func `text replacement is off in the URL field and back on once focus leaves`() throws {
+    let url = HostedURLField()
+    let editor = try url.edit()
+    #expect(!editor.isAutomaticTextReplacementEnabled)
+
+    editor.doCommand(by: #selector(NSResponder.insertNewline))
+    #expect(!editor.isAutomaticTextReplacementEnabled)
+
+    // The window's other AppKit fields edit in this same editor.
+    url.window.makeFirstResponder(nil)
+    #expect(
+      editor.isAutomaticTextReplacementEnabled == NSSpellChecker.isAutomaticTextReplacementEnabled)
+  }
 }
