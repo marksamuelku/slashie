@@ -354,7 +354,8 @@ today's; only the look changes.
   workspace and pick the apps it opens. You can add tabs next." Then the icon picker (52 pt tile,
   40 pt today)
   beside "Workspace Name" and its field. Then "Apps" with "Add App…" (bordered) on the right,
-  and the apps in a grouped box, each row with its icon, name and "Remove". Footer: "Saved on
+  and the apps in a grouped box, each row with its icon, name and "Remove". The box is at most
+  250 pt tall and then scrolls, to the last app when one is added, so the footer stays in view. Footer: "Saved on
   this Mac." on the left, then "Cancel" and "Create Workspace" (prominent). Create Workspace
   opens the new workspace's editor.
 - **Capture Current Session** (640 pt wide, at most 672): as `capture-session.md` says.

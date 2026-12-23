@@ -51,23 +51,16 @@ struct NewWorkspaceSheet: View {
         }
         if !apps.isEmpty {
           GroupBox {
-            VStack(spacing: 0) {
-              ForEach(Array(apps.enumerated()), id: \.element.url) { index, app in
-                if index > 0 { Divider() }
-                HStack(spacing: 10) {
-                  AppIcon(url: app.url, size: 28)
-                  Text(app.name).lineLimit(1)
-                  Spacer(minLength: 12)
-                  Button("Remove") { apps.removeAll { $0.url == app.url } }
-                    .buttonStyle(.borderless)
-                    .foregroundStyle(.secondaryText)
-                    .accessibilityLabel("Remove \(app.name)")
+            ScrollViewReader { proxy in
+              ScrollView { appRows }
+                // Any taller and the buttons under it run off a small screen.
+                .frame(maxHeight: 250)
+                .fixedSize(horizontal: false, vertical: true)
+                .onChange(of: apps) { old, new in
+                  guard new.count > old.count, let last = new.last else { return }
+                  proxy.scrollTo(last.url)
                 }
-                .frame(minHeight: 44)
-              }
             }
-            // The box's own inset is about 5 pt; the mockup draws rows and dividers 15 pt in.
-            .padding(.horizontal, 10)
           }
         }
       }
@@ -84,6 +77,26 @@ struct NewWorkspaceSheet: View {
     }
     .padding(20)
     .frame(width: 520)
+  }
+
+  private var appRows: some View {
+    VStack(spacing: 0) {
+      ForEach(Array(apps.enumerated()), id: \.element.url) { index, app in
+        if index > 0 { Divider() }
+        HStack(spacing: 10) {
+          AppIcon(url: app.url, size: 28)
+          Text(app.name).lineLimit(1)
+          Spacer(minLength: 12)
+          Button("Remove") { apps.removeAll { $0.url == app.url } }
+            .buttonStyle(.borderless)
+            .foregroundStyle(.secondaryText)
+            .accessibilityLabel("Remove \(app.name)")
+        }
+        .frame(minHeight: 44)
+      }
+    }
+    // The box's own inset is about 5 pt; the mockup draws rows and dividers 15 pt in.
+    .padding(.horizontal, 10)
   }
 
   private func create() {
