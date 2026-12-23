@@ -82,17 +82,20 @@ struct NewWorkspaceSheet: View {
   private var appRows: some View {
     VStack(spacing: 0) {
       ForEach(Array(apps.enumerated()), id: \.element.url) { index, app in
-        if index > 0 { Divider() }
-        HStack(spacing: 10) {
-          AppIcon(url: app.url, size: 28)
-          Text(app.name).lineLimit(1)
-          Spacer(minLength: 12)
-          Button("Remove") { apps.removeAll { $0.url == app.url } }
-            .buttonStyle(.borderless)
-            .foregroundStyle(.secondaryText)
-            .accessibilityLabel("Remove \(app.name)")
+        // One view per app: scrolling to an app stops at the first view with its id.
+        VStack(spacing: 0) {
+          if index > 0 { Divider() }
+          HStack(spacing: 10) {
+            AppIcon(url: app.url, size: 28)
+            Text(app.name).lineLimit(1)
+            Spacer(minLength: 12)
+            Button("Remove") { apps.removeAll { $0.url == app.url } }
+              .buttonStyle(.borderless)
+              .foregroundStyle(.secondaryText)
+              .accessibilityLabel("Remove \(app.name)")
+          }
+          .frame(minHeight: 44)
         }
-        .frame(minHeight: 44)
       }
     }
     // The box's own inset is about 5 pt; the mockup draws rows and dividers 15 pt in.
