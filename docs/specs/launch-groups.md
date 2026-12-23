@@ -36,8 +36,9 @@ Mockup: `docs/design/mockups/launch-groups.html`. This spec also defines the sto
 
 ### Adding the second group
 
-- The Workspace menu has "New Launch Group" for the selected workspace. It works with any number
-  of groups, including one.
+- The Workspace menu, and the ⋯ menu in the editor's toolbar, have "New Launch Group" for the
+  selected workspace. Both work with any number of groups, including one. The ⋯ menu is the one that
+  is left when the Dock icon is off and the app has no menu bar menus.
 - With two or more groups, "New Launch Group" (`plus`, borderless) sits on the right of the
   "Launch Groups" header, as `desk-redesign.md` says.
 - A new group is added at the end, named "Group 2", "Group 3" and so on (the first number no group

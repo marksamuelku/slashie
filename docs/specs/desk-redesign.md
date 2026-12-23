@@ -234,7 +234,8 @@ Behaviour:
   to the grid, with the workspace still selected there, the keyboard focus on the grid, and the
   scroll position it had. If the selected tile would be out of view, the grid scrolls to it.
 - Trailing: "Duplicate" (`plus.square.on.square`, icon only, tooltip "Duplicate"), a ⋯ menu
-  (`ellipsis.circle`, tooltip "More") holding "Delete Workspace…", then "Open Workspace"
+  (`ellipsis.circle`, tooltip "More") holding "New Launch Group", a divider and "Delete
+  Workspace…", then "Open Workspace"
   (`play.fill`, prominent capsule, ⌘O). Open Workspace is disabled, with "Turn on an app or tab
   to open", when no item is on.
 - Duplicate opens the copy's editor.
@@ -254,8 +255,8 @@ Behaviour:
 
 - A section header: "Launch Groups" (`title3`, semibold) on the left. With two or more groups,
   "New Launch Group" (`plus`, borderless) is on the right. With one group, the header reads
-  "Apps and Tabs" and has no button. The Workspace menu's "New Launch Group" still adds the
-  second group (`launch-groups.md`).
+  "Apps and Tabs" and has no button. "New Launch Group" in the toolbar's ⋯ menu, or in the
+  Workspace menu, still adds the second group (`launch-groups.md`).
 - Groups are cards, 16 pt apart, two per row when the content is at least 1000 pt wide,
   otherwise one per row. With one group, one card fills the row.
 - **Group card header** (two or more groups): the group's name as an editable field (`title2`,

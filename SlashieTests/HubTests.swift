@@ -402,6 +402,17 @@ import Testing
     #expect(hub.isEditing)
   }
 
+  @Test func `a second group goes to the end with its name to type, and opens nothing`() throws {
+    hub.addGroup()
+
+    let workspace = try #require(hub.selectedWorkspace)
+    #expect(workspace.groups.map(\.name) == ["Main", "Group 2"])
+    #expect(hub.groupNameToFocus == workspace.groups[1].id)
+    #expect(hub.isEditing)
+    #expect(hub.toast == nil)
+    #expect(effects.launched.isEmpty)
+  }
+
   @Test func `deleting a group asks first only when it has items`() throws {
     hub.addGroup()
     hub.addGroup()
