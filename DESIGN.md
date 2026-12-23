@@ -282,7 +282,7 @@ Apps show their own icon from the system, browsers their own app icon, tabs thei
 - **Settings:** the `Settings` scene with toolbar tabs; each tab a grouped `Form`. A row has a
   name, at most one line, and its control at the trailing end.
 - **Menu bar popover:** Liquid Glass on macOS 26 and later, as a `MenuBarExtra` window has, and
-  the system popover material before. A search field, a list of workspaces, and a footer with
+  the system popover material before, both under a layer that keeps the text readable. A search field, a list of workspaces, and a footer with
   a text button and icon buttons.
   - A row is at least 48 pt tall, on the `control` radius, with no resting fill: the icon tile
     (32 pt, `card` fill), the name (`headline`) over Active or the counts (`subheadline`), the
@@ -298,8 +298,9 @@ Apps show their own icon from the system, browsers their own app icon, tabs thei
   - A row with nothing on is dimmed and has no hover or pressed state; its chevron stays at full
     strength. Dimmed text is in the secondary style as well as at half opacity: on glass, opacity
     alone barely dims primary text.
-  - On glass, secondary text depends on the window behind the popover. Over plain white, then black,
-    it is 6.2:1 and 3.6:1 in light, and 3.2:1 and 8.7:1 in dark: under 4.5:1 in two of the four.
+  - Under the content, over the glass or the material, is the window background colour at 60% (record
+    0025). It keeps the rows' secondary text at 4.5:1 or more over a white, a mid-grey and a black
+    window, in light and dark.
   - The keyboard highlight is the accent ring, at full strength on a dimmed row too. The active row
     has no ring.
   - The footer buttons use the stock `.accessoryBar` style, which brings the hover fill and the

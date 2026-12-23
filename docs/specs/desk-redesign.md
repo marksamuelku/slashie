@@ -32,6 +32,7 @@ apply for look; their flows still do.
 - Record 0018 holds: the popover is a non-activating panel, so showing it must not bring the hub
   forward.
 - Record 0020 adds the optional icon colour.
+- Record 0025 puts a layer under the menu bar popover's text.
 
 ## Decided
 
@@ -424,7 +425,8 @@ today's; only the look changes.
 - A right-click or a Control-click on the item opens a menu: "Open Slashie Window", "Capture
   Current Session…", a divider, "Settings…", "Check for Updates…", a divider, "Quit Slashie". Each
   does what the same command does elsewhere, and is disabled in the same cases.
-- **Popover**, 400 pt wide, on Liquid Glass (the system popover material before macOS 26):
+- **Popover**, 400 pt wide, on Liquid Glass (the system popover material before macOS 26), with the
+  window background colour at 60% under its content (record 0025):
   - On top, the field "Jump to Workspace…", which filters by name and ranks the matches as the quick
     switcher does (`quick-switcher.md`).
   - Then the workspaces as a list, in saved order while the field is empty, one row each, at least 48 pt tall, scrolling past
