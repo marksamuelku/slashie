@@ -133,6 +133,20 @@ enum QuickSwitcher {
     return ahead.first(where: \.isSelectable)?.id ?? selection
   }
 
+  /// The longest `hint`, whose room the search row keeps so that the field stays put.
+  static let longestHint = "↩ Open · ⌘E Edit · esc Close"
+
+  /// The keys that do something with `row` selected; nil is no selection.
+  static func hint(for row: Row?) -> String {
+    switch row {
+    case .workspace(let workspace):
+      workspace.canOpen ? longestHint : "⌘E Edit · esc Close"
+    case .group(let group, _) where group.canOpen: "↩ Launch Group · esc Close"
+    case .command(_, disabledReason: nil): "↩ Run · esc Close"
+    case .group, .command, nil: "esc Close"
+    }
+  }
+
   /// The workspace ⌘E edits: the selected row's, none while a group or command is selected.
   static func workspaceToEdit(_ selection: Row.ID?, in rows: [Row]) -> Workspace? {
     for case .workspace(let workspace) in rows where Row.ID.workspace(workspace.id) == selection {

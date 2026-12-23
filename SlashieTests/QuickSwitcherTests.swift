@@ -202,6 +202,28 @@ struct QuickSwitcherTests {
     #expect(QuickSwitcher.workspaceToEdit(nil, in: rows) == nil)
   }
 
+  @Test(
+    arguments: [
+      ("Globex", "↩ Open · ⌘E Edit · esc Close"),
+      ("Acme", "⌘E Edit · esc Close"),
+      ("Acme › Design", "↩ Launch Group · esc Close"),
+      ("New Workspace", "↩ Run · esc Close"),
+      (nil, "esc Close"),
+    ] as [(String?, String)])
+  func `the hint names only the keys that work on the selection`(selected: String?, hint: String) {
+    var acme = Self.workspace("Acme", groups: ["Design"])
+    let design = acme.groups[0]
+    acme.groups[0].items[0].isEnabled = false
+    let rows: [QuickSwitcher.Row] = [
+      .workspace(Self.workspace("Globex")), .workspace(acme), .group(design, in: acme),
+      .command(.newWorkspace, disabledReason: nil),
+    ]
+
+    #expect(
+      QuickSwitcher.hint(
+        for: selected.map { name in rows[Self.names(rows).firstIndex(of: name)!] }) == hint)
+  }
+
   @Test
   func `the first selection is the first enabled row, else the first dimmed workspace, or none`() {
     let acme = Self.workspace("Acme", enabled: false)

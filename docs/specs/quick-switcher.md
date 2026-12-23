@@ -31,8 +31,19 @@ Mockup: `docs/design/mockups/desk/quick-switcher-dark.png` for the look (`desk-r
 - It takes keyboard focus without bringing the hub window or any other Slashie window forward,
   and shows over full-screen apps on the current Space.
 - The search row on top: the `magnifyingglass` symbol, the field (20 pt text) with the
-  placeholder "Search workspaces, groups and commands", and on the right the hint "↩ Open · ⌘E
-  Edit · esc Close". The panel has no footer and no section headers.
+  placeholder "Search workspaces, groups and commands", and on the right a hint with the keys that
+  work on the selected row. The panel has no footer and no section headers.
+
+  | Selected | Hint |
+  |---|---|
+  | A workspace | ↩ Open · ⌘E Edit · esc Close |
+  | A disabled workspace | ⌘E Edit · esc Close |
+  | A launch group | ↩ Launch Group · esc Close |
+  | A command | ↩ Run · esc Close |
+  | Nothing, or no results | esc Close |
+
+  It follows the selection, however it moves. It keeps the room of the longest one, so the field
+  stays put.
 - Opening it again shows an empty field and selects the first result that can run; with none, the
   first disabled workspace.
 

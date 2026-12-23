@@ -198,9 +198,13 @@ struct QuickSwitcherView: View {
         // A ↩ still held from the window before this one mustn't run anything here.
         .onKeyPress(keys: [.return, "\u{3}"], phases: .repeat) { _ in .handled }
         .onSubmit { run(rows.first { $0.id == selection }) }
-      Text(verbatim: "↩ Open · ⌘E Edit · esc Close")
+      Text(verbatim: QuickSwitcher.longestHint)
+        .hidden()
+        .overlay(alignment: .trailing) {
+          Text(verbatim: QuickSwitcher.hint(for: rows.first { $0.id == selection }))
+            .foregroundStyle(.secondaryText)
+        }
         .font(.callout)
-        .foregroundStyle(.secondaryText)
         .fixedSize()
     }
   }
