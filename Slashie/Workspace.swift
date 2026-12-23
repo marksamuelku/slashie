@@ -425,18 +425,21 @@ struct TabItem: Codable, Hashable {
       | [\p{Emoji}--\p{ASCII}--[\x{1F1E6}-\x{1F1FF}]] \x{FE0F}? \p{Emoji_Modifier}?
         (?: \x{200D} [\p{Emoji}--\p{ASCII}--[\x{1F1E6}-\x{1F1FF}]] \x{FE0F}? \p{Emoji_Modifier}? )*
       /#.matchingSemantics(.unicodeScalar)
-    let nonJoiner = /\p{L}\p{M}*\x{200C}(?=\p{L})/.matchingSemantics(.unicodeScalar)
+    let nonJoiner = /\x{200C}(?=\p{L})/.matchingSemantics(.unicodeScalar)
+    // An Arabic-script letter that connects to the next one, or an Indic vowel killer. Fonts also
+    // draw other letters differently at a non-joiner, by too little to see. Swift's own regex
+    // doesn't know joining types.
+    let joinsNext = #"([\p{Joining_Type=Dual_Joining}&&\p{Arabic}]\p{M}*|\p{ccc=Virama})$"#
     return
       text
       // Before the emoji: taking one out would put the letters around it side by side.
       .replacing(nonJoiner) {
-        let index = text.unicodeScalars.index(before: $0.range.upperBound)
         // Letters further off can change how these two are drawn. All of a long address would take
         // seconds to lay out once per non-joiner.
-        let before = text[..<index].suffix(32)
+        let before = text[..<$0.range.lowerBound].suffix(32)
         let after = text[$0.range.upperBound...].prefix(32)
-        return glyphs(before + "\u{200C}" + after) == glyphs(before + after)
-          ? $0.output : text[$0.range.lowerBound..<index]
+        return before.range(of: joinsNext, options: .regularExpression) != nil
+          && glyphs(before + "\u{200C}" + after) != glyphs(before + after) ? "" : $0.output
       }
       .replacing(emoji) {
         $0.output.unicodeScalars.contains("\u{200D}") && !isOnePicture($0.output) ? $0.output : ""

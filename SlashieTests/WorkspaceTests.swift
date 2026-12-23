@@ -87,7 +87,8 @@ struct WorkspaceTests {
     "h\u{FFFC}f", "h\u{E0100}f", "h\u{200C}f", "h\u{200D}f", "1\u{FE0F}f", "👍\u{200D}f",
     "🍎\u{200D}🍎", "🇫\u{200D}🇮", "\u{26F9}\u{200D}\u{2642}",
     "👍\u{E0067}\u{E007F}", "🏴\u{E0061}\u{E007F}", "می\u{200C}", "د\u{200C}ر", "ا\u{200C}f",
-    "ݙ\u{200C}ر", "ب\u{34F}\u{200C}ه", "ب👍\u{200C}ه", "ب\u{200C}👍ه", "و\u{200C}ىص",
+    "ݙ\u{200C}ر", "ب\u{34F}\u{200C}ه", "ب👍\u{200C}ه", "ب\u{200C}👍ه", "و\u{200C}ىص", "մ\u{200C}կ",
+    "ヷ\u{200C}ツ", "ܐ\u{200C}ܐ", "ܕ\u{200C}ܐ", "و\u{200C}آ", "آ\u{200C}ک", "ߺ\u{200C}ߪ",
   ])
   func `a web address with an invisible character inside it is refused`(path: String) {
     #expect(TabItem.validatedURL("example.com/\(path)") == nil)
