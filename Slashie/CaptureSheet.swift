@@ -112,10 +112,8 @@ struct CaptureSheet: View {
       ? nil : capture.changes(to: picked, group: group)
     return HStack {
       ViewThatFits(in: .horizontal) {
-        HStack(spacing: 0) {
-          Text(verbatim: destinationName)
-          if let changes { Text(" · ") + Text(changes.summary) }
-        }
+        Text(verbatim: destinationName)
+          + (changes.map { Text(" · ") + Text($0.summary) } ?? Text(verbatim: ""))
         VStack(alignment: .leading) {
           Text(verbatim: destinationName).truncationMode(.middle)
           if let changes { Text(changes.summary) }
@@ -225,7 +223,7 @@ struct CaptureSheet: View {
     let detail = [app.window.title ?? "", isListed ? "In workspace" : "", app.window.position]
     return CheckboxRow(
       name: app.name, detail: detail.filter { !$0.isEmpty }.joined(separator: ", "),
-      isOn: $capture[isAppChecked: app], minHeight: 44
+      isOn: $capture[isAppChecked: app], height: 44
     ) {
       AppIcon(url: app.url, size: 28)
       VStack(alignment: .leading, spacing: 1) {
@@ -338,7 +336,7 @@ struct CaptureSheet: View {
       }
     return CheckboxRow(
       name: tab.displayTitle, detail: status.map { "\($0), \(tab.address)" } ?? tab.address,
-      isOn: $capture[isTabChecked: listed], minHeight: 34
+      isOn: $capture[isTabChecked: listed], height: 34
     ) {
       HStack(alignment: .firstTextBaseline, spacing: 8) {
         // Centred in the apps' icon column.

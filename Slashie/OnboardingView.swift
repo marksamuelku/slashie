@@ -364,7 +364,7 @@ private struct AppsStep: View {
 
   private func row(_ app: CapturedApp) -> some View {
     CheckboxRow(
-      name: app.name, detail: "", isOn: Bindable(capture)[isAppChecked: app], minHeight: 38
+      name: app.name, detail: "", isOn: Bindable(capture)[isAppChecked: app], height: 38
     ) {
       AppIcon(url: app.url, size: 28)
       Text(verbatim: app.name).lineLimit(1)
@@ -459,7 +459,7 @@ private struct TabsStep: View {
     let isWebPage = listed.listing != .notWebPage
     return CheckboxRow(
       name: tab.displayTitle, detail: isWebPage ? tab.address : "Not a web page, \(tab.address)",
-      isOn: Bindable(capture)[isTabChecked: listed], minHeight: 38
+      isOn: Bindable(capture)[isTabChecked: listed], height: 38
     ) {
       FaviconImage(image: favicons[tab.address])
         .frame(width: 16)
