@@ -343,15 +343,29 @@ struct TabItem: Codable, Hashable {
 
   /// An http(s) URL with a host; a bare `example.com/path` gets `https://`. A one-word host
   /// (`http://wiki`) is accepted only with its scheme typed. Whitespace is trimmed from the ends
-  /// and refused inside, as are control and invisible format characters. Characters a URL can't
-  /// hold are percent-encoded; an escape already in the text (`%20`) is kept as it is.
+  /// and refused inside, as are control and invisible characters, except those an emoji or a word
+  /// needs. Characters a URL can't hold are percent-encoded; an escape already in the text (`%20`)
+  /// is kept as it is.
   static func validatedURL(_ text: String) -> URL? {
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    // Keycaps, joined emoji, subdivision flags, and the zero-width non-joiner after an Arabic-script
+    // letter or an Indic virama, where words need it.
+    let withJoiners =
+      #/
+      [0-9\#*] \x{FE0F} \x{20E3}
+      | \x{1F3F4} [\x{E0030}-\x{E0039}\x{E0061}-\x{E007A}]+ \x{E007F}
+      | [\p{Emoji}--\p{ASCII}] \x{FE0F}? \p{Emoji_Modifier}?
+        (?: \x{200D} [\p{Emoji}--\p{ASCII}] \x{FE0F}? \p{Emoji_Modifier}? )*
+      | [\p{Script=Arabic}\p{Canonical_Combining_Class=9}] \x{200C} (?=\p{L})
+      /#.matchingSemantics(.unicodeScalar)
     // The parser percent-encodes whitespace and invisible characters (a zero-width space from a
-    // paste), so the saved URL would open a different page than the one shown.
+    // paste), so the saved URL would open a different page than the one shown. The braille blank
+    // and the object replacement character show as nothing, but Unicode doesn't class them so.
     guard
-      !trimmed.unicodeScalars.contains(where: {
-        $0.properties.isWhitespace || [.control, .format].contains($0.properties.generalCategory)
+      !trimmed.replacing(withJoiners, with: "").unicodeScalars.contains(where: {
+        $0.properties.isWhitespace || $0.properties.isDefaultIgnorableCodePoint
+          || [.control, .format].contains($0.properties.generalCategory)
+          || ["\u{2800}", "\u{FFFC}"].contains($0)
       })
     else { return nil }
     // Only a leading scheme counts: "example.com/?next=http://x" is still bare.

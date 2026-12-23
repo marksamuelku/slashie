@@ -83,6 +83,24 @@ struct WorkspaceTests {
   }
 
   @Test(arguments: [
+    "h\u{3164}f", "h\u{FE0F}f", "h\u{34F}f", "h\u{2800}f", "h\u{115F}f", "h\u{1160}f", "h\u{FFA0}f",
+    "h\u{FFFC}f", "h\u{E0100}f", "h\u{200C}f", "h\u{200D}f", "1\u{FE0F}f", "👍\u{200D}f",
+    "👍\u{E0067}\u{E007F}", "می\u{200C}",
+  ])
+  func `a web address with an invisible character inside it is refused`(path: String) {
+    #expect(TabItem.validatedURL("example.com/\(path)") == nil)
+  }
+
+  @Test(arguments: [
+    "👨‍👩‍👧", "1️⃣", "🇫🇮", "👩🏽‍💻", "🏳️‍🌈", "🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}",
+    "می\u{200C}خواهم", "क्\u{200C}ष",
+  ])
+  func `a web address keeps the joiners of an emoji or a word`(path: String) throws {
+    let url = try #require(TabItem.validatedURL("example.com/\(path)"))
+    #expect(url.path(percentEncoded: false) == "/\(path)")
+  }
+
+  @Test(arguments: [
     ("\nBoard\r\n", "Board"),
     ("example.com/\nboard", "example.com/ board"),
     ("Sprint\n\nboard", "Sprint board"),
