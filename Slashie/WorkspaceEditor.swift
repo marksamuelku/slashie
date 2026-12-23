@@ -55,8 +55,8 @@ struct WorkspaceEditor: View {
           proxy.scrollTo(id, anchor: .top)
         }
       }
-      .onChange(of: hub.reveal, initial: true) {
-        guard case .item(let id) = hub.reveal else { return }
+      .onChange(of: hub.reveal(in: workspace.id), initial: true) {
+        guard case .item(let id) = hub.reveal(in: workspace.id) else { return }
         hub.reveal = nil
         // Twice, as for a new group.
         Task {

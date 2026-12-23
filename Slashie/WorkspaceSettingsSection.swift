@@ -52,8 +52,8 @@ struct WorkspaceSettingsSection: View {
         }
       }
     }
-    .onChange(of: hub.reveal, initial: true) {
-      guard case .setting(let setting) = hub.reveal else { return }
+    .onChange(of: hub.reveal(in: workspace.id), initial: true) {
+      guard case .setting(let setting) = hub.reveal(in: workspace.id) else { return }
       hub.reveal = nil
       show(setting)
     }

@@ -59,6 +59,9 @@ final class Hub {
   var reveal: Reveal? {
     didSet { if reveal != nil { showEditor() } }
   }
+  /// `reveal` for the editor of `id` to act on. An editor another one is replacing is still on
+  /// screen, and would clear it before the new one read it.
+  func reveal(in id: Workspace.ID) -> Reveal? { selection == id ? reveal : nil }
   /// The workspace whose window layout waits on the Forget confirmation.
   var pendingLayoutForget: Workspace?
   /// The last Save Window Layout, which the Window Layout card reports for about 3 s.
