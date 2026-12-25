@@ -66,6 +66,20 @@ import Testing
     #expect(url.window.firstResponder === editor)
   }
 
+  @Test func `an undo and a redo report the address the URL field shows`() throws {
+    let url = HostedURLField()
+    let editor = try url.edit()
+    editor.insertText("example.com", replacementRange: NSRange(location: 0, length: 0))
+
+    editor.undoManager?.undo()
+    #expect(try url.field().stringValue == "")
+    #expect(url.text == "")
+
+    editor.undoManager?.redo()
+    #expect(try url.field().stringValue == "example.com")
+    #expect(url.text == "example.com")
+  }
+
   @Test func `leaving the URL field submits nothing`() throws {
     let url = HostedURLField()
     try url.edit().insertText("example.com", replacementRange: NSRange(location: 0, length: 0))
