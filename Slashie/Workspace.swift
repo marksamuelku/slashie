@@ -383,17 +383,21 @@ struct TabItem: Codable, Hashable {
     // of a name on evil.com. More symbols look like a delimiter than a list can keep up with, so
     // this refuses all symbols and punctuation but emoji, the marks RFC 5892 lets a name have ("·"),
     // and the East Asian forms of "-", "." and "・". Letters that look like a slash ("ノ") stay.
-    let notInNames =
-      #/
-      [[\p{S}\p{P}]--\p{ASCII}--\p{Emoji}
-        --[\x{B7}\x{375}\x{5F3}\x{5F4}\x{6FD}\x{6FE}\x{F0B}\x{30FB}]
-        --[\x{3002}\x{FF0D}\x{FF0E}\x{FF61}\x{FF65}]]
-      /#.matchingSemantics(.unicodeScalar)
-    // The parser spells some characters out ("½" as "1⁄2"), which can put a symbol in the host.
     let typedHost = String(scalars[afterScheme..<pathStart])
-    guard
-      !(typedHost + typedHost.precomposedStringWithCompatibilityMapping).contains(notInNames)
-    else { return nil }
+    // ASCII never matches the regex, and building it on every call slowed down the capture sheet,
+    // which validates every open tab on each render.
+    if !typedHost.utf8.allSatisfy({ $0 < 0x80 }) {
+      let notInNames =
+        #/
+        [[\p{S}\p{P}]--\p{ASCII}--\p{Emoji}
+          --[\x{B7}\x{375}\x{5F3}\x{5F4}\x{6FD}\x{6FE}\x{F0B}\x{30FB}]
+          --[\x{3002}\x{FF0D}\x{FF0E}\x{FF61}\x{FF65}]]
+        /#.matchingSemantics(.unicodeScalar)
+      // The parser spells some characters out ("½" as "1⁄2"), which can put a symbol in the host.
+      guard
+        !(typedHost + typedHost.precomposedStringWithCompatibilityMapping).contains(notInNames)
+      else { return nil }
+    }
     let escaped = scalars[pathStart...]
       .split(separator: "#", maxSplits: 1, omittingEmptySubsequences: false)
       .map {
