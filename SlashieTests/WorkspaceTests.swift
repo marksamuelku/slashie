@@ -70,7 +70,9 @@ struct WorkspaceTests {
     ("1.2", nil),
     ("192.168.0.1/admin", "https://192.168.0.1/admin"),
     ("bücher.de", "https://xn--bcher-kva.de"),
-    ("ノート.jp", "https://xn--fdkl2l.jp"),
+    ("ノート・a－b。jp", "https://xn--a-b-um4b3a5yf.jp"),
+    ("l·l.cat", "https://xn--ll-0ea.cat"),
+    ("☃.net", "https://xn--n3h.net"),
     ("http://[::1]:8080/", "http://[::1]:8080/"),
     ("http://[::g]/", nil),
     ("http://[example.com]/", nil),
@@ -98,7 +100,9 @@ struct WorkspaceTests {
     #expect(TabItem.validatedURL(text)?.absoluteString == expected)
   }
 
-  @Test(arguments: ["\u{2044}", "\u{2215}", "\u{29F5}", "\u{A789}", "\u{2F03}", "㎧", "⅟"])
+  @Test(arguments: [
+    "\u{2044}", "\u{2215}", "\u{29F5}", "\u{A789}", "\u{2F03}", "㎧", "⅟", "🙼", "⧶", "‰",
+  ])
   func `a web address with a lookalike delimiter is refused only in its host`(lookalike: String) {
     #expect(TabItem.validatedURL("example.com\(lookalike).evil.com") == nil)
     #expect(TabItem.validatedURL("https://example.com\(lookalike).evil.com") == nil)

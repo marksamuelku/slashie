@@ -349,8 +349,9 @@ struct TabItem: Codable, Hashable {
   /// An http(s) URL with a host; a bare `example.com/path` gets `https://`. A one-word host
   /// (`http://wiki`) is accepted only with its scheme typed. Whitespace is trimmed from the ends
   /// and refused inside, as are control and invisible characters, except those an emoji or a word
-  /// needs. A symbol in the host that looks like a delimiter is refused too. Characters a URL can't
-  /// hold are percent-encoded; an escape already in the text (`%20`) is kept as it is.
+  /// needs. The host can't have symbols or punctuation that names don't, as many look like a "/".
+  /// Characters a URL can't hold are percent-encoded; an escape already in the text (`%20`) is kept
+  /// as it is.
   static func validatedURL(_ text: String) -> URL? {
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
     // The parser percent-encodes whitespace and invisible characters (a zero-width space from a
@@ -379,18 +380,19 @@ struct TabItem: Codable, Hashable {
     let pathStart =
       scalars[afterScheme...].firstIndex { "/?#".unicodeScalars.contains($0) } ?? scalars.endIndex
     // "example.com⁄.evil.com" looks like a page on example.com, but the parser takes the "⁄" as part
-    // of a name on evil.com. These are the lookalikes of "/", "\" and ":" in Unicode's
-    // confusables.txt that it accepts, less the letters ("ノ"), which real names use.
-    let lookalikes =
-      "\u{2044}\u{2215}\u{2571}\u{27CB}\u{29F8}\u{2AFB}\u{2AFD}\u{1735}\u{2041}\u{1D23A}\u{2F03}"
-      + "\u{31D2}\u{31D3}\u{2216}\u{2572}\u{27CD}\u{29F5}\u{29F9}\u{244A}\u{2CF9}\u{1D20F}\u{1D23B}"
-      + "\u{2F02}\u{31D4}\u{2F8}\u{A789}\u{2236}\u{2237}\u{205A}\u{2E2C}\u{589}\u{1361}\u{1393}\u{16EC}"
-      + "\u{1803}\u{1809}\u{1123A}\u{1D108}"
-    // The parser spells some characters out ("㎧" as "m∕s"), which can put a lookalike in the host.
+    // of a name on evil.com. More symbols look like a delimiter than a list can keep up with, so
+    // this refuses all symbols and punctuation but emoji, the marks RFC 5892 lets a name have ("·"),
+    // and the East Asian forms of "-", "." and "・". Letters that look like a slash ("ノ") stay.
+    let notInNames =
+      #/
+      [[\p{S}\p{P}]--\p{ASCII}--\p{Emoji}
+        --[\x{B7}\x{375}\x{5F3}\x{5F4}\x{6FD}\x{6FE}\x{F0B}\x{30FB}]
+        --[\x{3002}\x{FF0D}\x{FF0E}\x{FF61}\x{FF65}]]
+      /#.matchingSemantics(.unicodeScalar)
+    // The parser spells some characters out ("½" as "1⁄2"), which can put a symbol in the host.
     let typedHost = String(scalars[afterScheme..<pathStart])
     guard
-      !(typedHost + typedHost.precomposedStringWithCompatibilityMapping).unicodeScalars
-        .contains(where: lookalikes.unicodeScalars.contains)
+      !(typedHost + typedHost.precomposedStringWithCompatibilityMapping).contains(notInNames)
     else { return nil }
     let escaped = scalars[pathStart...]
       .split(separator: "#", maxSplits: 1, omittingEmptySubsequences: false)
