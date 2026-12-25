@@ -98,7 +98,7 @@ struct WorkspaceTests {
     #expect(TabItem.validatedURL(text)?.absoluteString == expected)
   }
 
-  @Test(arguments: ["\u{2044}", "\u{2215}", "\u{29F5}", "\u{A789}"])
+  @Test(arguments: ["\u{2044}", "\u{2215}", "\u{29F5}", "\u{A789}", "\u{2F03}", "㎧", "⅟"])
   func `a web address with a lookalike delimiter is refused only in its host`(lookalike: String) {
     #expect(TabItem.validatedURL("example.com\(lookalike).evil.com") == nil)
     #expect(TabItem.validatedURL("https://example.com\(lookalike).evil.com") == nil)

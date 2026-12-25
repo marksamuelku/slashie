@@ -386,7 +386,11 @@ struct TabItem: Codable, Hashable {
       + "\u{31D2}\u{31D3}\u{2216}\u{2572}\u{27CD}\u{29F5}\u{29F9}\u{244A}\u{2CF9}\u{1D20F}\u{1D23B}"
       + "\u{2F02}\u{31D4}\u{2F8}\u{A789}\u{2236}\u{2237}\u{205A}\u{2E2C}\u{589}\u{1361}\u{1393}\u{16EC}"
       + "\u{1803}\u{1809}\u{1123A}\u{1D108}"
-    guard !scalars[afterScheme..<pathStart].contains(where: lookalikes.unicodeScalars.contains)
+    // The parser spells some characters out ("㎧" as "m∕s"), which can put a lookalike in the host.
+    let typedHost = String(scalars[afterScheme..<pathStart])
+    guard
+      !(typedHost + typedHost.precomposedStringWithCompatibilityMapping).unicodeScalars
+        .contains(where: lookalikes.unicodeScalars.contains)
     else { return nil }
     let escaped = scalars[pathStart...]
       .split(separator: "#", maxSplits: 1, omittingEmptySubsequences: false)
