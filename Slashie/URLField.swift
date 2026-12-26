@@ -19,6 +19,10 @@ struct URLField: NSViewRepresentable {
     field.delegate = context.coordinator
     field.target = context.coordinator
     field.action = #selector(Coordinator.submit)
+    for name in [Notification.Name.NSUndoManagerDidUndoChange, .NSUndoManagerDidRedoChange] {
+      NotificationCenter.default.addObserver(
+        field, selector: #selector(Field.reportText), name: name, object: nil)
+    }
     return field
   }
 
@@ -50,6 +54,12 @@ struct URLField: NSViewRepresentable {
     override class var cellClass: AnyClass? {
       get { Cell.self }
       set {}
+    }
+
+    // AppKit reports no text change for an undo or a redo.
+    @objc func reportText() {
+      delegate?.controlTextDidChange?(
+        Notification(name: NSControl.textDidChangeNotification, object: self))
     }
   }
 

@@ -349,8 +349,9 @@ struct TabItem: Codable, Hashable {
   /// An http(s) URL with a host; a bare `example.com/path` gets `https://`. A one-word host
   /// (`http://wiki`) is accepted only with its scheme typed. Whitespace is trimmed from the ends
   /// and refused inside, as are control and invisible characters, except those an emoji or a word
-  /// needs. Characters a URL can't hold are percent-encoded; an escape already in the text (`%20`)
-  /// is kept as it is.
+  /// needs. The host can't have symbols or punctuation that names don't, as many look like a "/".
+  /// Characters a URL can't hold are percent-encoded; an escape already in the text (`%20`) is kept
+  /// as it is.
   static func validatedURL(_ text: String) -> URL? {
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
     // The parser percent-encodes whitespace and invisible characters (a zero-width space from a
@@ -378,6 +379,25 @@ struct TabItem: Codable, Hashable {
     let afterScheme = scalars.firstRange(of: "://".unicodeScalars)!.upperBound
     let pathStart =
       scalars[afterScheme...].firstIndex { "/?#".unicodeScalars.contains($0) } ?? scalars.endIndex
+    // "example.com⁄.evil.com" looks like a page on example.com, but the parser takes the "⁄" as part
+    // of a name on evil.com. More symbols look like a delimiter than a list can keep up with, so
+    // this refuses all symbols and punctuation but emoji, the marks RFC 5892 lets a name have ("·"),
+    // and the East Asian forms of "-", "." and "・". Letters that look like a slash ("ノ") stay.
+    let typedHost = String(scalars[afterScheme..<pathStart])
+    // ASCII never matches the regex, and building it on every call slowed down the capture sheet,
+    // which validates every open tab on each render.
+    if !typedHost.utf8.allSatisfy({ $0 < 0x80 }) {
+      let notInNames =
+        #/
+        [[\p{S}\p{P}]--\p{ASCII}--\p{Emoji}
+          --[\x{B7}\x{375}\x{5F3}\x{5F4}\x{6FD}\x{6FE}\x{F0B}\x{30FB}]
+          --[\x{3002}\x{FF0D}\x{FF0E}\x{FF61}\x{FF65}]]
+        /#.matchingSemantics(.unicodeScalar)
+      // The parser spells some characters out ("½" as "1⁄2"), which can put a symbol in the host.
+      guard
+        !(typedHost + typedHost.precomposedStringWithCompatibilityMapping).contains(notInNames)
+      else { return nil }
+    }
     let escaped = scalars[pathStart...]
       .split(separator: "#", maxSplits: 1, omittingEmptySubsequences: false)
       .map {
